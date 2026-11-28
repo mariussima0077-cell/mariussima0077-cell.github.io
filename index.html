@@ -1385,13 +1385,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-vsb]');if(
 const dayK=()=>new Date(SEC.now()).toISOString().slice(0,10),weekK=()=>{const d=new Date(SEC.now());d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
 // v16-238: the daily gift grows with every level (VIP_DAY) · Essence / Builder Kit = hours of your own Idle (grows with your progress)
 const VGT='<img class="tki" src="img/gticket.webp">';
-function vipDayGift(n){const D=VIP_DAY[n]||{};return{tk:D.tk||0,ct:D.ct||0,gt:D.gt||0,dm:D.dm||0,ess:D.es?Math.floor(D.es*.5*ESS_U()):0,bk:D.bk?Math.floor(D.bk*65*PART_U()):0,key:D.key||0,rs:(window.RAID&&RAID.on()&&D.rs)||0};}
+function vipDayGift(n){const D=VIP_DAY[n]||{};return{tk:D.tk||0,ct:D.ct||0,gt:D.gt||0,dm:D.dm||0,ess:D.es?Math.floor(D.es*.5*ESS_U()):0,bk:D.bk?Math.floor(D.bk*65*PART_U()):0,key:D.key||0,rs:(window.RAID&&window.RAID.on()&&D.rs)||0};} // window.RAID = Server Raid (raid.js) – RAID here = the thieves' raid
 function vipKeys(n){if(!n||!window.DGK)return[];const K=DGK.K,a=[];if(n>=K.length){K.forEach(d=>a.push(d));return a;}const o=Math.floor(SEC.now()/864e5);for(let i=0;i<n;i++)a.push(K[(o+i)%K.length]);return a;}   // fewer keys than dungeons → a different dungeon every day
 function vipDayTxt(n,big){const P=vipDayGift(n),b=x=>big?'<b>'+x+'</b>':x,a=[TKI+' '+b(P.tk)];if(P.ct)a.push(CTI+' '+b(P.ct));if(P.gt)a.push(VGT+' '+b(P.gt));a.push(DMI+' '+b(P.dm));
-  if(P.ess)a.push(ESI+' '+b(nfmt(P.ess)));if(P.bk)a.push(PKI('bk')+' '+b(nfmt(P.bk)));if(P.key)a.push('<img class="tki" src="img/ui2/i_key.webp"> '+b(P.key)+(P.key>=4?' (1 every dungeon)':''));if(P.rs)a.push(RAID.ic()+' '+b(P.rs));return a.join(' · ');}
+  if(P.ess)a.push(ESI+' '+b(nfmt(P.ess)));if(P.bk)a.push(PKI('bk')+' '+b(nfmt(P.bk)));if(P.key)a.push('<img class="tki" src="img/ui2/i_key.webp"> '+b(P.key)+(P.key>=4?' (1 every dungeon)':''));if(P.rs)a.push(window.RAID.ic()+' '+b(P.rs));return a.join(' · ');}
 function vipDaily(){if(!VLV||G.vipD===dayK())return;const P=vipDayGift(VLV);G.vipD=dayK();try{SEC.rebase&&SEC.rebase();}catch(e){}
   G.h.tk+=P.tk;G.h.ct+=P.ct;if(P.gt)G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+P.gt;G.dm=(G.dm||0)+P.dm;if(P.ess)G.ess=(G.ess||0)+P.ess;if(P.bk)pkAdd('bk',P.bk);
-  try{vipKeys(P.key).forEach(d=>DGK.add(d,1));}catch(e){}if(P.rs)try{RAID.give(P.rs);}catch(e){}save();toast('👑 VIP '+VLV+' daily gift: '+vipDayTxt(VLV),3500);lastPanelKey='';}
+  try{vipKeys(P.key).forEach(d=>DGK.add(d,1));}catch(e){}if(P.rs)try{window.RAID.give(P.rs);}catch(e){}save();toast('👑 VIP '+VLV+' daily gift: '+vipDayTxt(VLV),3500);lastPanelKey='';}
 function vipWeekly(){if(!VLV||G.vipW===weekK())return;const n=3*VLV;G.vipW=weekK();try{SEC.rebase&&SEC.rebase();}catch(e){}G.h.tk+=n;G.h.ct+=n;G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+n;
   try{if(window.DGK)DGK.K.forEach(d=>DGK.add(d,1));}catch(e){}save();toast('👑 VIP weekly chest: '+TKI+' +'+n+' · '+CTI+' +'+n+' · '+VGT+' +'+n+' · 🗝 +1 in every dungeon',3500);lastPanelKey='';}   // v16-238 fix: DGK.add(1) gave no key at all
 vipRefresh();
