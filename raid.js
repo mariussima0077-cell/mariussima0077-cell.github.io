@@ -31,7 +31,7 @@ const curK=()=>dayN()%2?'B':'A';
 // pictures – Marius' images replace the placeholders (IMG.has = picture exists)
 const IMG={card:'img/raid/m_raid.webp',stone:'img/raid/stone.webp',bg:'img/raid/raid_bg.webp',arena:'img/raid/raid_arena.webp',
   bossA:'img/raid/boss_A.webp',bossB:'img/raid/boss_B.webp',wA:'img/raid/wpn_A.webp',wB:'img/raid/wpn_B.webp',title:'img/raid/title.webp'};
-const HAS={card:1,stone:1};                                             // placeholders made by Claude (tools/raid_ph.py) – the rest falls back
+const HAS={card:1,stone:1,bg:1,arena:1,bossA:1,bossB:1,wA:1,wB:1,title:1}; // v16-409: Marius' pictures (tools/raid_cut.py) – battle bosses still the chapter-boss drawings until the animation sheets
 const FB={bg:'img/forge/forge_bg.webp',arena:'img/wb/wb_arena.webp',bossA:'',bossB:'',wA:'img/forge/tool_m5_3.webp',wB:'img/forge/tool_m5_5.webp',title:''};
 const im=k=>HAS[k]?IMG[k]:(FB[k]||'');
 // ---------------------------------------------------------------- numbers
@@ -110,7 +110,7 @@ const css=document.createElement('style');css.textContent=`
 .rdBx{margin-top:10px;border-radius:14px;border:1px solid #ff5c8a44;background:#12151cdd;padding:10px}
 .rdBx h4{margin:0 0 6px;font-size:13px;color:#ff8fb0;letter-spacing:.5px;display:flex;justify-content:space-between;gap:6px}.rdBx p{margin:0 0 6px;font-size:11px;color:#9aa4ae;line-height:1.35}
 .rdBs{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--bc);box-shadow:0 0 14px var(--bc);height:210px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 60%,var(--bc) 0,#000 70%)}
-.rdBs img{height:88%;object-fit:contain;filter:drop-shadow(0 6px 8px #000a)}.rdBs .q{font-size:64px;margin-bottom:40px;opacity:.5}
+.rdBs img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #000a)}.rdBs .q{font-size:64px;margin-bottom:40px;opacity:.5}
 .rdBs b{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:22px;color:var(--bc);text-shadow:0 2px 4px #000,0 0 8px #000}
 .rdBs small{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#cfd8dc;text-shadow:0 1px 2px #000}
 .rdCl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;margin:4px 0}.rdCl .l{width:96px;flex:none}.rdCl.g .l{color:#66ff99}.rdCl.b .l{color:#ff6b6b}.rdCl span.n{font-size:10px;color:#cfd8dc;margin-right:4px}
@@ -121,7 +121,7 @@ const css=document.createElement('style');css.textContent=`
 .rdGo.g{border-image-source:url(img/ui8/btn_gold_s.webp);color:#3a2300;text-shadow:none}.rdGo.bl{border-image-source:url(img/ui8/btn_blue_s.webp)}.rdGo.off{border-image-source:url(img/ui8/btn_grey_s.webp);color:#e8edf2}
 .rdSm{height:34px;--bh:34px;font-size:12px;width:auto;padding:0 12px;margin:0}
 .rdWs{display:flex;gap:6px}.rdWs button{flex:1}
-.rdWp{display:flex;gap:12px;align-items:center}.rdWp .f{width:96px;height:96px;flex:none;border-radius:16px;border:2px solid var(--wc);box-shadow:0 0 12px var(--wc);background:#0d1016;display:flex;align-items:center;justify-content:center}.rdWp .f img{width:84%;height:84%;object-fit:contain}
+.rdWp{display:flex;gap:12px;align-items:center}.rdWp .f{width:96px;height:96px;flex:none;border-radius:16px;border:2px solid var(--wc);box-shadow:0 0 12px var(--wc);background:#0d1016;display:flex;align-items:center;justify-content:center}.rdWp .f img{width:100%;height:100%;object-fit:contain}
 .rdWp .t b{display:block;font-size:16px}.rdWp .t span{font-size:12px;color:#cfd8dc}
 .rdBar{height:8px;border-radius:4px;background:#2a2f36;overflow:hidden;margin:8px 0}.rdBar i{display:block;height:100%;background:var(--wc)}
 .rdSt{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.rdSt div{background:#1b2028;border-radius:8px;padding:5px 2px;text-align:center;font-size:10px;color:#9aa4ae}.rdSt b{display:block;font-size:13px;color:#fff}
@@ -146,16 +146,18 @@ function canUp(k){const w=S().w[k];return w.lv<LVMAX&&S().st>=cost(w.lv);}
 function todo(){if(!ON())return false;const r=S();if(r.d.n<TRY)return true;if(DQ.some((q,i)=>!r.d.q.includes(i)&&r.d.n>=q.n))return true;if(chOK().length)return true;return false;}
 function chOK(){const r=S();return r.k.n>0?CT.map((q,i)=>i).filter(i=>!r.k.cl.includes(i)&&(r.k.ch||0)>=CT[i].h):[];}
 function render(){const r=S(),k=curK(),B0=BOSS[k],W=$('rdW');
-  const tt=HAS.title?'<img src="'+IMG.title+'" alt="SERVER RAID">':'<div class="tt">SERVER RAID</div>';
+  const tt=HAS.title?'<i class="rdPH" data-ph="title" style="flex:1;display:flex;justify-content:center"></i>':'<div class="tt">SERVER RAID</div>';
   let h='<div class="rdHd"><button class="rdBk" data-r="back" aria-label="back">↩</button>'+tt+'<div style="width:56px"></div></div>';
   h+='<div class="rdRb"><span>'+SI()+' '+r.st.toLocaleString('en')+'</span><span><span>CHANNEL</span> '+chan()+' · <span>SERVERS</span> '+((chan()-1)*5+1)+'-'+chan()*5+'</span></div>';
   const wd=canUp('A')||canUp('B');
   h+='<div class="rdTb">'+[['raid','RAID',todo()],['weapon','WEAPONS',wd],['shop','SHOP',0]].map(([t,n,d])=>'<button data-r="tab" data-t="'+t+'" class="'+(TAB===t?'on':'')+'">'+n+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="rdBd">';
   if(TAB==='raid')h+=raidTab(r,k,B0);else if(TAB==='weapon')h+=wpnTab(r);else h+=shopTab(r);
-  h+='</div>';W.innerHTML=h;}
+  h+='</div>';W.innerHTML=h;W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});}
+// rule 28 nov (no flash): the big pictures are made ONCE and moved back into the new HTML
+const NODES={};function node(k){const u=im(k);if(!u)return null;if(!NODES[k]){const i=new Image();i.decoding='async';i.src=u;i.alt='';if(k==='title')i.style.cssText='max-height:62px;max-width:100%;object-fit:contain';NODES[k]=i;}return NODES[k];}
 function raidTab(r,k,B0){const L=LAY(),nxt=(dayN()+1)*DAY-now();let h='';
   const bi=im('boss'+k);
-  h+='<div class="rdBs" style="--bc:'+B0.col+'"><b>'+B0.n+'</b>'+(bi?'<img src="'+bi+'" alt="">':'<div class="q">👹</div>')+'<small><span>BOSS OF THE DAY</span> · <span>next boss in</span> '+left(nxt)+'</small></div>';
+  h+='<div class="rdBs" style="--bc:'+B0.col+'"><b>'+B0.n+'</b>'+(bi?'<i class="rdPH" data-ph="boss'+k+'" style="height:88%;display:flex;align-items:flex-end"></i>':'<div class="q">👹</div>')+'<small><span>BOSS OF THE DAY</span> · <span>next boss in</span> '+left(nxt)+'</small></div>';
   h+='<div class="rdBx"><div class="rdCl g"><span class="l">×2 DAMAGE</span>'+B0.good.map(c=>CI(c)+'<span class="n">'+CLN[c]+'</span>').join('')+'</div><div class="rdCl b"><span class="l">IMMUNE · 0</span>'+B0.bad.map(c=>CI(c)+'<span class="n">'+CLN[c]+'</span>').join('')+'</div><p>'+B0.d+'</p></div>';
   const tm=team(k),HB=T().HB,O=T().G.h.own;let pw=0;try{pw=autoTeam(k).filter(x=>tm.includes(x.id)).reduce((a,x)=>a+x.pw,0);}catch(e){}
   h+='<div class="rdBx"><h4><span>RAID TEAM</span><button class="rdGo bl rdSm" data-r="auto">AUTO TEAM</button></h4><div class="rdTm">'+[0,1,2,3,4,5].map(i=>{const id=tm[i],H=id&&HB[id];if(!H)return '<div class="e"></div>';let u='';try{u=CAMPAIGN.portraitURL(H);}catch(e){}return '<div style="--gc:'+(['#9e9e9e','#4cdc4c','#29b6f6','#d05cff','#ffd21a','#ff3b3b'][H.gr||0])+'"><img src="'+u+'" alt=""></div>';}).join('')+'</div>'+
@@ -172,7 +174,7 @@ function raidTab(r,k,B0){const L=LAY(),nxt=(dayN()+1)*DAY-now();let h='';
   return h;}
 function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math.floor(w.lv/40))],mx=w.lv>=LVMAX,co=cost(w.lv),ch=chance(k),ok=canUp(k);let h='';
   h+='<div class="rdWs">'+['A','B'].map(x=>'<button class="rdGo '+(x===k?'g':'off')+' rdSm" style="height:40px" data-r="wk" data-k="'+x+'">'+BOSS[x].wn+(canUp(x)?'<i class="rdDot"></i>':'')+'</button>').join('')+'</div>';
-  h+='<div class="rdBx" style="--wc:'+c+'"><div class="rdWp"><div class="f"><img src="'+im('w'+k)+'" alt=""></div><div class="t"><b>'+B0.wn+'</b><span><span>for</span> '+B0.n+'</span><br><span>Lv</span> <b style="display:inline;font-size:20px;color:'+c+'">'+w.lv+'</b> / '+LVMAX+'</div></div>';
+  h+='<div class="rdBx" style="--wc:'+c+'"><div class="rdWp"><div class="f"><i class="rdPH" data-ph="w'+k+'" style="width:84%;height:84%;display:flex;align-items:center;justify-content:center"></i></div><div class="t"><b>'+B0.wn+'</b><span><span>for</span> '+B0.n+'</span><br><span>Lv</span> <b style="display:inline;font-size:20px;color:'+c+'">'+w.lv+'</b> / '+LVMAX+'</div></div>';
   h+='<div class="rdBar"><i style="width:'+(w.lv/LVMAX*100)+'%"></i></div>';
   h+='<div class="rdSt"><div>ATK<b>+'+(s.lv+s.atk).toFixed(1)+'%</b></div><div>HP<b>+'+(s.lv+s.hp).toFixed(1)+'%</b></div><div>DEF<b>+'+(s.lv+s.def).toFixed(1)+'%</b></div><div>CRIT DMG<b>+'+s.cdm+'%</b></div><div>SKILL DMG<b>+'+s.skd+'%</b></div><div>BOSS DMG<b>+'+s.bos+'%</b></div></div>';
   h+='<p style="margin-top:6px">'+'<span>Only in the SERVER RAID against this boss. Every level +0.5% ATK / HP / DEF.</span></p>';
