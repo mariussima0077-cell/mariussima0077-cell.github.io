@@ -60,8 +60,8 @@ function S(){const G=T().G;if(!G.rd)G.rd={st:0,w:{},d:{},k:{},b:{},pend:[]};cons
   ['A','B'].forEach(k=>{if(!r.w[k])r.w[k]={lv:0,pt:0,sl:[]};});if(!r.pend)r.pend=[];if(!r.tm)r.tm={};
   const d=dayN();if(r.d.d!==d)r.d={d,n:0,dmg:0,cl:[],q:[]};
   const E=per();if(r.k.wk!==E.R)r.k={wk:E.R,n:0,dmg:0,cl:[],ch:0,rank:0};   // channel tiers + ranking = per raid (3 days)
-  // a NEW raid starts → the weapon of this boss starts again at Lv 0 (the stat slots keep their stats and come back at Lv 25, 50…; stones are kept)
-  if(E.on&&r.ev!==E.P){r.ev=E.P;const w=r.w[E.k];w.lv=0;w.pt=0;}
+  // a NEW raid starts → the weapon of this boss starts again at Lv 0 with EMPTY stat slots (v16-411 Marius: „statusurile la zero tot timpul”) – only the stones are kept
+  if(E.on&&r.ev!==E.P){r.ev=E.P;const w=r.w[E.k];w.lv=0;w.pt=0;w.sl=[];}
   const w=wkS();
   if(r.b.d!==d){r.b.d=d;r.b.n=0;}if(r.b.wk!==w){r.b.wk=w;r.b.n2=0;}if(!r.b.e)r.b.e={};
   if(ON()&&!r.gift){r.gift=1;r.st+=3000;} // test account: something to test with
@@ -170,7 +170,7 @@ function raidTab(r,k,B0){const L=LAY(),E=per();let h='';
   h+='<div class="rdBx"><h4><span>RAID TEAM</span><button class="rdGo bl rdSm" data-r="auto">AUTO TEAM</button></h4><div class="rdTm">'+[0,1,2,3,4,5].map(i=>{const id=tm[i],H=id&&HB[id];if(!H)return '<div class="e"></div>';let u='';try{u=CAMPAIGN.portraitURL(H);}catch(e){}return '<div style="--gc:'+(['#9e9e9e','#4cdc4c','#29b6f6','#d05cff','#ffd21a','#ff3b3b'][H.gr||0])+'"><img src="'+u+'" alt=""></div>';}).join('')+'</div>'+
     '<p>'+(tm.length?'<span>Only for the raid – your battle team does not change.</span>'+(pw?' · <span>POWER</span> '+fd(pw):''):'<span>No heroes of these classes yet – summon some!</span>')+'</p></div>';
   const tl=TRY-r.d.n;
-  if(!E.on)h+='<button class="rdGo off" data-r="fight"><span>PAUSE · NEXT RAID IN</span> '+left(E.st-now())+'</button><div class="rdBx"><p><span>Every boss stays 3 days, then 3 days of pause. When a new raid starts, its weapon starts again at Lv 0 – your Raid Stones and the stats of the slots are kept. Save stones in the pause to go higher!</span></p></div>';
+  if(!E.on)h+='<button class="rdGo off" data-r="fight"><span>PAUSE · NEXT RAID IN</span> '+left(E.st-now())+'</button><div class="rdBx"><p><span>Every boss stays 3 days, then 3 days of pause. When a new raid starts, its weapon starts again at Lv 0 with empty stat slots – only your Raid Stones are kept. Save stones in the pause to go higher!</span></p></div>';
   else{h+='<button class="rdGo'+(tl>0&&tm.length?'':' off')+'" data-r="fight">'+(tl>0?'<span>ATTACK · 60 s</span> ('+tl+'/'+TRY+')':'<span>NO ATTACKS LEFT · NEW TOMORROW</span>')+(tl>0&&tm.length?'<i class="rdDot"></i>':'')+'</button>';
   h+='<div class="rdBx"><h4><span>TODAY\'S DAMAGE</span><b>'+fd(r.d.dmg)+'</b></h4><p><span>Every attack:</span> '+SI()+' <span>Raid Stones by damage. Tiers by HP bars – they arrive by themselves.</span></p>'+
     DT.map((q,i)=>{const got=r.d.cl.includes(i);return '<div class="rdRow'+(got?' ok':'')+'"><span><b>'+fd(q.b*L)+'</b> ('+q.b+' <span>bars</span>)</span><b>'+SI()+' +'+q.s+(got?' ✓':'')+'</b></div>';}).join('')+'</div>';
