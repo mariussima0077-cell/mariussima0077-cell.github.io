@@ -14,7 +14,7 @@
 
 import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure} from './online.js';
 import {EP_N, EP_H} from './ept.js';
-import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
+import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml, guardAlert} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
 
 // v16-70: players who got VIP as a gift from Marius (personal Mail in the game) – their VIP jump is not cheating
 const GIFT_VIP = ['160672a2'];
@@ -25,7 +25,7 @@ const GIFT_UNBAN_UNTIL = Date.parse('2026-11-24T00:00:00Z');
 const TESTER_UNBAN = ['03245000-cda3-4e5c-9e6d-d388955218a8'];   // v16-103: one-time unban (Wazza4ever)
 // v16-162: personal diamond gifts (GIFT_DM, giftDm, isGiftDm) live in online.js – sent at check-in AND at online sync
 const PARTS_T = Date.parse('2026-11-21T00:00:00Z');   // v16-129: garages upgraded with parts (buildings rule recalibrated in v16-150)
-const BAN_AT = 100;                          // suspicion points that trigger an automatic ban
+const BAN_AT = 100;                          // suspicion points that USED to trigger an automatic ban – since v16-413 they send Marius an alert instead
 const FLAG_PTS = {edited_save:60, speed_hack:45, money_jump:35, ticket_jump:30, gear_ticket_jump:30, vip_jump:35, clock_back:20,
   mem_edit:100, unpaid_pack:100, honeypot:100};   // v16-157: honeypot = a bait value that only a cheat tool can change
 // ------------------------------------------------------------------ v16-157 SMARTER GUARD (Marius, 22 nov 2026)
@@ -36,7 +36,11 @@ const SHADOW_AT = 60;
 const KIND = {mem_edit:'proof', honeypot:'proof', unpaid_pack:'proof', impossible:'proof', edited_save:'save', speed_hack:'speed', clock_back:'clock',
   money_jump:'econ', ticket_jump:'econ', gear_ticket_jump:'econ', vip_jump:'econ'};
 const kindsOf = s => new Set(String(s || '').split(',').filter(Boolean));
-const canBan = k => k.has('proof') || k.size >= 2;
+const wouldBan = k => k.has('proof') || k.size >= 2;
+// v16-413 (Marius 28 nov: „să nu-l dea ban, doar să-mi dea mie o notificare… dacă dăm ban-uri așa aiurea s-ar putea să pierdem jucători”)
+// → NO automatic ban any more. Instead: hidden from rankings (shadow) + a red alert to Marius (guardAlert). Only Marius bans, in /admin.
+const AUTO_BAN = false;
+const canBan = k => AUTO_BAN && wouldBan(k);
 // fastest possible campaign stage: ~5 s of fight at speed ×1 → ~1.7 s at ×3, + 3 s AUTO NEXT countdown (tested with sims, v16-157)
 const STAGE_MIN_S = 4, RCPT_MIN_MS = 1200;
 // power: in simulations a team never won when the monsters were 2× stronger → only ×3.5 or more counts (manual skills, luck)
@@ -281,6 +285,7 @@ async function report(b, env) {
   const banned = old && old.banned ? 1 : (score >= BAN_AT && canBan(kinds) && !adminUnban ? 1 : 0);
   const shadow = old && old.shadow === 2 ? 2 : (!banned && score >= SHADOW_AT ? 1 : old && old.shadow === 1 && score >= 30 ? 1 : 0);
   if (shadow === 1 && !(old && old.shadow)) why.push('→ hidden (shadow)');
+  if (pts && !banned && score >= BAN_AT && wouldBan(kinds)) await guardAlert(env, b.pid, score, kinds, why.join(' · ') || (old && old.reason));
   const flags = [...new Set([...(old && old.flags ? old.flags.split(',') : []), ...(b.flags || [])])].filter(Boolean).join(',');
   await db.prepare(`INSERT INTO players(pid,first,last,ver,app,money,sold,xp,vip,lv,best,tk,gtk,heroes,stars,mythic,score,banned,reason,flags,bmax,shadow,sig,pw,dk)
     VALUES(?1,?2,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24)
@@ -329,6 +334,7 @@ async function scan(env) {
       const score = p.score + 50, ban = score >= BAN_AT && canBan(k) && !au ? 1 : 0, sh = p.shadow === 2 ? 2 : (!ban && score >= SHADOW_AT ? 1 : p.shadow || 0);   // v16-157
       await db.prepare('UPDATE players SET score=?, banned=?, reason=?, sig=?, shadow=? WHERE pid=?').bind(score, ban, why.join(' · '), [...k].join(','), sh, p.pid).run();
       await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(p.pid, now, ban ? 'ban' : 'flag', 'bot: ' + why.join(' · ')).run();
+      if (!ban && score >= BAN_AT && wouldBan(k)) await guardAlert(env, p.pid, score, k, 'bot: ' + why.join(' · '));
     }
   }
   // a2) v16-150 (server, once): give back the points of the old 'buildings +N levels' rule written after the PARTS update (21 nov)
@@ -379,7 +385,8 @@ async function scan(env) {
         const k = kindsOf(p.sig); k.add('pvp'); const score = p.score + 25, ban = score >= BAN_AT && canBan(k) ? 1 : 0, sh = p.shadow === 2 ? 2 : (!ban && score >= SHADOW_AT ? 1 : p.shadow || 0);
         const w = `feeding: beat ${f.n}× an account from the same phone (${String(f.dpid).slice(0, 8)})`;
         await db.prepare('UPDATE players SET score=?, banned=?, shadow=?, sig=?, reason=? WHERE pid=?').bind(score, ban, sh, [...k].join(','), w, f.apid).run();
-        await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(f.apid, now, ban ? 'ban' : 'flag', w).run(); }
+        await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(f.apid, now, ban ? 'ban' : 'flag', w).run();
+        if (!ban && score >= BAN_AT && wouldBan(k)) await guardAlert(env, f.apid, score, k, w); }
     } catch (e) {}
     // h) compared with everybody: a NEW account (< 3 days) already in the top 1 % of stages → "to check" (no points)
     const act = (await db.prepare('SELECT best FROM players WHERE last>? AND banned=0 ORDER BY best DESC').bind(now - 7 * day).all()).results;
@@ -969,7 +976,7 @@ ${SEC('prog', '🏁 Player progress', progH)}
 ${SEC('eco', '💎 Economy – what the game gave', ecoH)}
 ${SEC('buys', '💳 Purchases', noH(buyH) || '<div class=c>No purchases yet.</div>')}
 ${SEC('quit', '🚪 Where new players stop', noH(quitH))}
-${SEC('bad', '⚠️ Flagged / banned (' + bad.length + ')', `<small>👻 = hidden (shadow): plays normally but is out of rankings, opponents and prizes. Ban needs a PROOF or 2 different kinds of signs. Points go down 10 a day with honest play.</small>${bad.map(p => { const r = lastR[p.pid], pv = r ? powLine(r) : '';
+${SEC('bad', '⚠️ Flagged / banned (' + bad.length + ')', `<small>👻 = hidden (shadow): plays normally but is out of rankings, opponents and prizes. 🚨 Since v16-413 the bot NEVER bans by itself: score ≥ 100 with a PROOF or 2 kinds of signs → you get an alert in Discord #admin-alerts and YOU decide here (BAN or ✅). Points go down 10 a day with honest play.</small>${bad.map(p => { const r = lastR[p.pid], pv = r ? powLine(r) : '';
   return `<div class=c><b class="${p.banned ? 'b' : 'f'}">${p.banned ? '🚫 BANNED' : '⚠️ score ' + p.score}</b>${p.shadow ? ' 👻' : ''} · ${who(p.pid)} <small>${esc(p.pid).slice(0, 13)}…</small><br>${esc(p.reason)}<br><small>kinds: <b>${esc(p.sig || '–')}</b>${(p.sig || '').includes('proof') || (p.sig || '').split(',').length >= 2 ? ' (ban possible)' : ' (1 kind → no automatic ban)'} · flags: ${esc(p.flags)}</small><br>${pv ? pv + '<br>' : ''}<small>money ${p.money} · lv ${p.lv} · stage ${p.best} · last ${d(p.last)}</small><br><a href="?key=${k}&p=${encodeURIComponent(p.pid)}">📈 player card</a> · ${p.banned ? `<a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">✅ unban</a>` : `<a href="?key=${k}&ban=${encodeURIComponent(p.pid)}">🚫 ban</a> · <a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">clear</a>`}</div>`; }).join('') || '<div class=c>Nobody flagged 👍</div>'}` + `<h4 style="margin:10px 4px 2px">🔎 To check (no points, 3 days)</h4>${rv.map(e => `<div class=c><small>${d(e.t)} · ${esc(e.kind)} · ${e.pid !== '-' ? `<a href="?key=${k}&p=${encodeURIComponent(e.pid)}">${NM[e.pid] ? esc(NM[e.pid]) : esc(e.pid).slice(0, 10)}</a>` : ''}</small><br>${esc(e.detail)}</div>`).join('') || '<div class=c>Nothing 👍</div>'}`)}
 ${SEC('ver', '📦 Game versions (7 days)', noH(verH))}
 ${SEC('integ', '🔒 Play Integrity (' + (ig.g || 0) + ' OK of ' + (ig.n || 0) + ')', `<div class=c>${igr.map(r => `<b>${r.n}</b> × ${esc(r.r === 'app=PLAY_RECOGNIZED dev=MEETS_DEVICE_INTEGRITY lic=LICENSED · old or foreign token' ? '⏳ good phone, last check from before the v16-120 fix (app not opened since)' : r.r)}`).join('<br>') || 'no checks yet'}</div>

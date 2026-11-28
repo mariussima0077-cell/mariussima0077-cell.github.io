@@ -33,6 +33,12 @@ export async function hEnsure(db) { if (hReady) return;
   ]); hReady = true; }
 const getM = async (db, k) => { const r = await db.prepare('SELECT v FROM hmeta WHERE k=?').bind(k).first(); return r ? r.v : null; };
 const setM = (db, k, v) => db.prepare('INSERT INTO hmeta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, String(v)).run();
+// v16-413 (Marius 28 nov): the bot NO LONGER bans by itself – a player who would have been banned → red alert (Discord #admin-alerts, ping) → Marius decides in /admin
+export async function guardAlert(env, pid, score, kinds, why) { try { const db = env.DB; await hEnsure(db);
+  if (await db.prepare("SELECT 1 FROM events WHERE pid=? AND kind='alert' AND t>?").bind(pid, Date.now() - 864e5).first()) return;   // once a day per player
+  // /api/health is public → no name / id here: Marius opens /admin („Flagged” list, newest first)
+  await alert(db, 'red', `🚨 TORQUE GUARD – a player looks like cheating (score ${score} · signs: ${[...kinds].join(', ') || '?'} · ${String(why || '').replace(/[0-9a-f]{8,}/gi, '…').slice(0, 220)}). He is NOT banned – only hidden from rankings. Open /admin → Flagged → BAN or ✅ OK.`);
+  await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(pid, Date.now(), 'alert', 'sent to Marius (no auto ban)').run(); } catch (e) {} }
 const alert = (db, lvl, txt) => db.prepare('INSERT INTO alerts(t,lvl,txt) VALUES(?,?,?)').bind(Date.now(), lvl, String(txt).slice(0, 900)).run();
 
 // a server crash: one row per kind of error (area + message); a NEW one (or one that came back after 👍 DONE) makes an alert
