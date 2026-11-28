@@ -557,8 +557,20 @@ CLAIM DAY #	#일차 받기	#日目を受け取る
 CHOOSE # MYTHIC	MYTHIC #명 선택	MYTHICを#人選ぶ
 TAKE THIS MYTHIC	이 MYTHIC 받기	このMYTHICにする
 🎉 Day # collected!	🎉 #일차 수령!	🎉 #日目を受け取りました!
-: all players of # servers fight the same boss. # bosses take turns every day – # classes deal double damage, the other # deal nothing (IMMUNE). AUTO TEAM picks the right heroes. Level up the raid weapon of each boss with Raid Stones.	: #개 서버의 모든 플레이어가 같은 보스와 싸웁니다. 보스 #마리가 매일 교대 – #개 클래스는 2배 피해, 나머지 #개는 피해 없음 (면역). 자동 팀이 알맞은 영웅을 고릅니다. 레이드 스톤으로 보스별 레이드 무기를 강화하세요.	: #つのサーバーの全プレイヤーが同じボスと戦う。ボス#体が毎日交代――#クラスは2倍ダメージ、残り#クラスはダメージなし（無効）。オートチームが最適なヒーローを選ぶ。レイドストーンで各ボスのレイド武器を強化しよう。
 : log in # days on this server – day # = a Legendary hero, day # = a MYTHIC hero of your choice (# of #)!	: 이 서버에 #일 접속 – #일차 = 전설 영웅, #일차 = 원하는 MYTHIC 영웅 (#/#)!	: このサーバーに#日ログイン――#日目 = レジェンドヒーロー、#日目 = 好きなMYTHICヒーロー（#/#）!
 Bigger VIP gifts + Diamond Pass auto-collect	더 큰 VIP 선물 + Diamond Pass 자동 수령	VIPギフト増量 + Diamond Pass自動受取
 VIP #-# daily gift: more diamonds every day – VIP #: # · VIP #: # · VIP #: # · VIP #: #.	VIP #-# 일일 선물: 매일 더 많은 다이아몬드 – VIP #: # · VIP #: # · VIP #: # · VIP #: #.	VIP #-#のデイリーギフト: 毎日ダイヤ増量 – VIP #: # · VIP #: # · VIP #: # · VIP #: #。
 DIAMOND PASS now also collects your Idle Rewards by itself (like the Platinum Pass).	DIAMOND PASS도 이제 Idle Rewards를 자동으로 수령합니다 (Platinum Pass처럼).	DIAMOND PASSもIdle Rewardsを自動で受け取るようになりました（Platinum Passと同じ）。
+RAID DAY	레이드 일차	レイド日目
+ends in	종료까지	終了まで
+PAUSE · NEXT RAID IN	휴식 · 다음 레이드까지	休止 · 次のレイドまで
+Every boss stays # days, then # days of pause. When a new raid starts, its weapon starts again at Lv # – your Raid Stones and the stats of the slots are kept. Save stones in the pause to go higher!	보스는 #일 동안 머문 뒤 #일 휴식합니다. 새 레이드가 시작되면 무기가 Lv #부터 다시 시작 – 레이드 스톤과 슬롯 스탯은 유지됩니다. 휴식 동안 스톤을 모아 더 높이 가세요!	ボスは#日間とどまり、その後#日間休止。新しいレイドが始まると武器はLv #から再スタート――レイドストーンと枠のステータスは残ります。休止中にストーンを貯めてもっと上へ!
+Pause · the next raid starts soon	휴식 · 곧 다음 레이드 시작	休止 · 次のレイドはまもなく
+Only during its own raid – now:	해당 레이드 중에만 – 현재:	自分のレイド中のみ――現在:
+Pause – upgrades open when the raid starts.	휴식 – 레이드가 시작되면 강화 가능.	休止――レイド開始で強化できます。
+ACTIVE AT Lv	활성 Lv	有効 Lv
+CHANNEL REWARDS · THIS RAID	채널 보상 · 이번 레이드	チャンネル報酬 · 今回のレイド
+All players of the # servers attack together. Attack at least once in this raid to claim.	#개 서버의 모든 플레이어가 함께 공격합니다. 이번 레이드에서 최소 1회 공격해야 수령 가능.	#つのサーバーの全プレイヤーが一緒に攻撃。今回のレイドで1回以上攻撃すると受け取れます。
+Total damage of this raid (# days). Rewards by Mail when it ends.	이번 레이드 총 피해량 (#일). 종료 시 메일로 보상.	今回のレイドの合計ダメージ（#日）。終了時にメールで報酬。
+RAID REWARDS · BY MAIL WHEN IT ENDS	레이드 보상 · 종료 시 메일	レイド報酬 · 終了時にメール
+: all players of # servers fight the same boss. Each boss stays # days, then # days of pause, then the other boss. # classes deal double damage, the other # deal nothing (IMMUNE). AUTO TEAM picks the right heroes. The raid weapon starts again at Lv # every raid – save Raid Stones to go higher.	: #개 서버의 모든 플레이어가 같은 보스와 싸웁니다. 보스는 #일 머문 뒤 #일 휴식, 그다음 다른 보스. #개 클래스는 2배 피해, 나머지 #개는 피해 없음 (면역). 자동 팀이 알맞은 영웅을 고릅니다. 레이드 무기는 매 레이드마다 Lv #부터 다시 – 레이드 스톤을 모아 더 높이 가세요.	: #つのサーバーの全プレイヤーが同じボスと戦う。ボスは#日間とどまり、#日間休止、その後もう一体のボス。#クラスは2倍ダメージ、残り#クラスはダメージなし（無効）。オートチームが最適なヒーローを選ぶ。レイド武器は毎回Lv #から再スタート――レイドストーンを貯めてもっと上へ。

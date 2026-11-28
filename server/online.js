@@ -52,7 +52,9 @@ const WB_DAY = 6;        // max hits per UTC day (3 keys per local day → up to
 const WB_CAP = 60;
 const RD_RW = [[1,1,{dm:2000,tk:20,gt:10}],[2,3,{dm:1300,tk:12,gt:6}],[4,10,{dm:800,tk:8,gt:4}],[11,50,{dm:400,tk:4,gt:2}],[51,100,{dm:200,tk:2,gt:1}]]; // v16-408 SERVER RAID weekly (same table in raid.js RW)
 const RD_DAY = 6, RD_CAP = 200;   // max hits per UTC day · one hit ≤ RD_CAP × team power (×2 classes + raid weapon)
-const chOf = srv => Math.ceil((srv || 1) / 5);       // one 60 s hit can be at most WB_CAP × team power (normal play: ~1-5 ×)
+const chOf = srv => Math.ceil((srv || 1) / 5);
+// v16-410 (Marius 28 nov): a raid boss stays 3 days, then 3 days pause (UTC days) – period P: even = raid, odd = pause · key 'p<P>' = one raid
+const RD_EVD = 3, rdPer = t => { const P = Math.floor(Math.floor(t / DAY) / RD_EVD); return {P, on:P % 2 === 0, R:P % 2 === 0 ? P : P - 1, st:(P % 2 === 0 ? P : P - 1) * RD_EVD * DAY}; };       // one 60 s hit can be at most WB_CAP × team power (normal play: ~1-5 ×)
 const SEASON_RW = [[150,3],[300,5],[500,8],[800,12],[1200,16],[2000,25]];
 // v16-212 (Marius 23 nov): ARENA MEDALS – the Arena's own currency, kept HERE on the server (arena.med), spent in the ARENA SHOP.
 // win +10 · loss +3 · daily mail by league · season-end mail by league (the mail gives 'am', added to arena.med when the mail is claimed)
@@ -617,16 +619,16 @@ async function rewardsTick(env) {
     await db.prepare('DELETE FROM wboss WHERE wk<?').bind(dayKey(weekStart(now) - 21 * DAY)).run();
   }
   if (wlast !== wk) await kvSet(env, 'wbwk', wk);
-  // v16-408 SERVER RAID: the week is over → mail the top 100 of each CHANNEL (5 servers)
-  const rlast = await kvGet(env, 'rdwk');
-  if (rlast && rlast !== wk) {
+  // v16-408/410 SERVER RAID: a raid (3 days) is over → mail the top 100 of each CHANNEL (5 servers)
+  const rnow = 'p' + rdPer(now).P, rlast = await kvGet(env, 'rdwk');   // P (not R): the mail goes out as soon as the pause starts
+  if (rlast && rlast !== rnow) {
     const rows = (await db.prepare('SELECT r.uid, r.ch, r.dmg FROM raid r LEFT JOIN prof p ON p.uid=r.uid LEFT JOIN players pl ON pl.pid=p.pid WHERE r.wk=? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND COALESCE(pl.score,0)<50 AND substr(p.pid,1,4)<>\'bot_\' AND substr(p.pid,1,4)<>\'tst_\' ORDER BY r.ch, r.dmg DESC').bind(rlast).all()).results;
     let ch = -1, n = 0;
     for (const r of rows) { if (r.ch !== ch) { ch = r.ch; n = 0; } n++; if (n > 100) continue;
-      const t = RD_RW.find(q => n >= q[0] && n <= q[1]); if (t) await mail(env, r.uid, '👹', 'Server Raid – weekly ranking', `Your rank last week in channel ${r.ch}: #${n} (damage ${r.dmg.toLocaleString('en-US')}).`, t[2]); }
-    await db.prepare('DELETE FROM raid WHERE wk<?').bind(dayKey(weekStart(now) - 21 * DAY)).run();
+      const t = RD_RW.find(q => n >= q[0] && n <= q[1]); if (t) await mail(env, r.uid, '👹', 'Server Raid – ranking', `Your rank in the last raid, channel ${r.ch}: #${n} (damage ${r.dmg.toLocaleString('en-US')}).`, t[2]); }
+    await db.prepare('DELETE FROM raid WHERE t<?').bind(now - 21 * DAY).run();
   }
-  if (rlast !== wk) await kvSet(env, 'rdwk', wk);
+  if (rlast !== rnow) await kvSet(env, 'rdwk', rnow);
   // v16-99 TIME EVENTS: an event is over → mail the top 100 of each server
   for (const tr of ['A', 'B']) { const ci = evIdx(now), key = 'ev_' + tr, li = await kvGet(env, key);
     if (li !== null && +li < ci) { const eid = tr + li, k = evKind(tr, +li), tkk = EV_TKK[k];
@@ -965,8 +967,8 @@ export async function online(op, b, env) {
     return {ok:true, top:top.map(r => ({uid:r.uid, name:r.name, sc:r.sc})), me:p.uid, rank, sc:me ? me.sc : 0};
   }
   if (op === 'rdhit') { if (await isBanned(env, b.pid)) return {banned:1};   // v16-408 SERVER RAID
-    const ws = weekStart(now), wk = dayKey(ws), day = dayKey(now), t = +b.t || now, ch = chOf(p.srv);
-    if (t < ws || t > now + 6e4) return {err:'bad'};
+    const E = rdPer(now), wk = 'p' + E.R, day = dayKey(now), t = +b.t || now, ch = chOf(p.srv);
+    if (!rdPer(t).on || rdPer(t).R !== E.R || t > now + 6e4) return {err:'bad'};   // only hits made during the running (or just ended) raid
     let dmg = Math.round(num(b.dmg, 0, 1e15)); const cap = Math.max(5e5, (p.pow || 0) * RD_CAP); if (dmg > cap) dmg = cap;
     const r = await db.prepare('SELECT * FROM raid WHERE uid=? AND wk=?').bind(p.uid, wk).first();
     const nday = r && r.day === day ? r.nday + 1 : 1; if (nday > RD_DAY) return {err:'limit'};
@@ -978,12 +980,12 @@ export async function online(op, b, env) {
     return {ok:true, dmg:me.dmg, rank, ch:tot.h};
   }
   if (op === 'rdrank') {
-    const ws = weekStart(now), wk = dayKey(ws), ch = chOf(p.srv);
+    const E = rdPer(now), wk = 'p' + E.R, ws = E.st, ch = chOf(p.srv);
     const top = (await db.prepare('SELECT r.uid, r.dmg, r.srv, p.name, p.icon, p.frame FROM raid r JOIN prof p ON p.uid=r.uid LEFT JOIN players pl ON pl.pid=p.pid WHERE r.ch=? AND r.wk=? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 ORDER BY r.dmg DESC LIMIT 100').bind(ch, wk).all()).results;
     const me = await db.prepare('SELECT dmg FROM raid WHERE uid=? AND wk=?').bind(p.uid, wk).first();
     const rank = me ? (await db.prepare('SELECT COUNT(*) n FROM raid WHERE ch=? AND wk=? AND dmg>?').bind(ch, wk, me.dmg).first()).n + 1 : 0;
     const tot = await db.prepare('SELECT COALESCE(SUM(hits),0) h FROM raid WHERE ch=? AND wk=?').bind(ch, wk).first();
-    return {ok:true, top:top.map(r => ({uid:r.uid, name:r.name, icon:r.icon, frame:r.frame, dmg:r.dmg, srv:r.srv})), dmg:me ? me.dmg : 0, rank, name:p.name, ch:tot.h, chan:ch, end:ws + 7 * DAY, now};
+    return {ok:true, top:top.map(r => ({uid:r.uid, name:r.name, icon:r.icon, frame:r.frame, dmg:r.dmg, srv:r.srv})), dmg:me ? me.dmg : 0, rank, name:p.name, ch:tot.h, chan:ch, end:ws + RD_EVD * DAY, on:E.on, now};
   }
   if (op === 'wbrank') {
     const ws = weekStart(now), wk = dayKey(ws);

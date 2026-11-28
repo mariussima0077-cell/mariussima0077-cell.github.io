@@ -166,7 +166,7 @@ const MG={arena:`<b>ARENA</b>: your battle team fights other players' teams. 5 f
   dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Money, gear and NITRO BOOST.`,
   forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the JUNKYARD and the SCRAP GOLEM. Also on the hero page, under the hero.`, // v16-388
   dyno:`<b>DYNO GARAGE</b>: tune your car and test it on the dyno – 3 free runs a day. Every run gives tuning chips for your heroes – equip them with the TUNE button on the hero page. Better cars give better chips!`, // v16-398
-  raid:`<b>SERVER RAID</b>: all players of 5 servers fight the same boss. 2 bosses take turns every day – 3 classes deal double damage, the other 3 deal nothing (IMMUNE). AUTO TEAM picks the right heroes. Level up the raid weapon of each boss with Raid Stones.`}; // v16-408
+  raid:`<b>SERVER RAID</b>: all players of 5 servers fight the same boss. Each boss stays 3 days, then 3 days of pause, then the other boss. 3 classes deal double damage, the other 3 deal nothing (IMMUNE). AUTO TEAM picks the right heroes. The raid weapon starts again at Lv 0 every raid – save Raid Stones to go higher.`}; // v16-408
 let hubDone=false; // max one mini-guide each time the Battle Hub is opened
 setInterval(()=>{if(!isOpen('hub')){hubDone=false;return;}if(running||hubDone||!window.__TE)return;
   const open=Object.keys(MG).filter(k=>vis(document.querySelector('#hub.open .hubM[data-hb="'+k+'"]:not(.lk)')));
