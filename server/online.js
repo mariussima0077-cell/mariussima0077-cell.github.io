@@ -49,7 +49,10 @@ const EV_NAME = {hero:'Hero Summon Festival', gear:'Gear Summon Forge', crew:'Cr
 const evIdx = t => Math.floor((t - EV_E0) / EV_DUR), evKind = (tr, i) => EV_TRK[tr][((i % EV_TRK[tr].length) + EV_TRK[tr].length) % EV_TRK[tr].length];
 const WB_RW = [[1,1,{dm:1500,tk:15,gt:10}],[2,3,{dm:1000,tk:10,gt:6}],[4,10,{dm:600,tk:6,gt:4}],[11,50,{dm:300,tk:3,gt:2}],[51,100,{dm:150,tk:2,gt:1}]];
 const WB_DAY = 6;        // max hits per UTC day (3 keys per local day → up to 6 in one UTC day around midnight)
-const WB_CAP = 60;       // one 60 s hit can be at most WB_CAP × team power (normal play: ~1-5 ×)
+const WB_CAP = 60;
+const RD_RW = [[1,1,{dm:2000,tk:20,gt:10}],[2,3,{dm:1300,tk:12,gt:6}],[4,10,{dm:800,tk:8,gt:4}],[11,50,{dm:400,tk:4,gt:2}],[51,100,{dm:200,tk:2,gt:1}]]; // v16-408 SERVER RAID weekly (same table in raid.js RW)
+const RD_DAY = 6, RD_CAP = 200;   // max hits per UTC day · one hit ≤ RD_CAP × team power (×2 classes + raid weapon)
+const chOf = srv => Math.ceil((srv || 1) / 5);       // one 60 s hit can be at most WB_CAP × team power (normal play: ~1-5 ×)
 const SEASON_RW = [[150,3],[300,5],[500,8],[800,12],[1200,16],[2000,25]];
 // v16-212 (Marius 23 nov): ARENA MEDALS – the Arena's own currency, kept HERE on the server (arena.med), spent in the ARENA SHOP.
 // win +10 · loss +3 · daily mail by league · season-end mail by league (the mail gives 'am', added to arena.med when the mail is claimed)
@@ -127,6 +130,9 @@ async function ensure(env) {
     db.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS wboss(uid INTEGER, wk TEXT, srv INTEGER, dmg INTEGER DEFAULT 0, best INTEGER DEFAULT 0, hits INTEGER DEFAULT 0, day TEXT, nday INTEGER DEFAULT 0, t INTEGER, PRIMARY KEY(uid, wk))'),
     db.prepare('CREATE INDEX IF NOT EXISTS wboss_rank ON wboss(srv, wk, dmg)'),
+    // v16-408 SERVER RAID (cross-server): ch = channel of 5 servers (1-5 → 1, 6-10 → 2 …)
+    db.prepare('CREATE TABLE IF NOT EXISTS raid(uid INTEGER, wk TEXT, ch INTEGER, srv INTEGER, dmg INTEGER DEFAULT 0, hits INTEGER DEFAULT 0, day TEXT, nday INTEGER DEFAULT 0, t INTEGER, PRIMARY KEY(uid, wk))'),
+    db.prepare('CREATE INDEX IF NOT EXISTS raid_rank ON raid(ch, wk, dmg)'),
     db.prepare('CREATE TABLE IF NOT EXISTS evt(uid INTEGER, eid TEXT, srv INTEGER, sc INTEGER DEFAULT 0, t INTEGER, PRIMARY KEY(uid, eid))'),
     db.prepare('CREATE INDEX IF NOT EXISTS evt_rank ON evt(eid, srv, sc)'),
     // v16-185 TORQUE GRAND PRIX (one-time event): Road points per player, first finishers of the ULTIMATE mission
@@ -611,6 +617,16 @@ async function rewardsTick(env) {
     await db.prepare('DELETE FROM wboss WHERE wk<?').bind(dayKey(weekStart(now) - 21 * DAY)).run();
   }
   if (wlast !== wk) await kvSet(env, 'wbwk', wk);
+  // v16-408 SERVER RAID: the week is over → mail the top 100 of each CHANNEL (5 servers)
+  const rlast = await kvGet(env, 'rdwk');
+  if (rlast && rlast !== wk) {
+    const rows = (await db.prepare('SELECT r.uid, r.ch, r.dmg FROM raid r LEFT JOIN prof p ON p.uid=r.uid LEFT JOIN players pl ON pl.pid=p.pid WHERE r.wk=? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND COALESCE(pl.score,0)<50 AND substr(p.pid,1,4)<>\'bot_\' AND substr(p.pid,1,4)<>\'tst_\' ORDER BY r.ch, r.dmg DESC').bind(rlast).all()).results;
+    let ch = -1, n = 0;
+    for (const r of rows) { if (r.ch !== ch) { ch = r.ch; n = 0; } n++; if (n > 100) continue;
+      const t = RD_RW.find(q => n >= q[0] && n <= q[1]); if (t) await mail(env, r.uid, '👹', 'Server Raid – weekly ranking', `Your rank last week in channel ${r.ch}: #${n} (damage ${r.dmg.toLocaleString('en-US')}).`, t[2]); }
+    await db.prepare('DELETE FROM raid WHERE wk<?').bind(dayKey(weekStart(now) - 21 * DAY)).run();
+  }
+  if (rlast !== wk) await kvSet(env, 'rdwk', wk);
   // v16-99 TIME EVENTS: an event is over → mail the top 100 of each server
   for (const tr of ['A', 'B']) { const ci = evIdx(now), key = 'ev_' + tr, li = await kvGet(env, key);
     if (li !== null && +li < ci) { const eid = tr + li, k = evKind(tr, +li), tkk = EV_TKK[k];
@@ -947,6 +963,27 @@ export async function online(op, b, env) {
     if (op === 'evsc') return {ok:true, rank, sc:me ? me.sc : 0};
     const top = (await db.prepare('SELECT e.uid, e.sc, p.name FROM evt e JOIN prof p ON p.uid=e.uid LEFT JOIN players pl ON pl.pid=p.pid WHERE e.eid=? AND e.srv=? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>\'tst_\' ORDER BY e.sc DESC, e.t ASC LIMIT 100').bind(eid, p.srv).all()).results;
     return {ok:true, top:top.map(r => ({uid:r.uid, name:r.name, sc:r.sc})), me:p.uid, rank, sc:me ? me.sc : 0};
+  }
+  if (op === 'rdhit') { if (await isBanned(env, b.pid)) return {banned:1};   // v16-408 SERVER RAID
+    const ws = weekStart(now), wk = dayKey(ws), day = dayKey(now), t = +b.t || now, ch = chOf(p.srv);
+    if (t < ws || t > now + 6e4) return {err:'bad'};
+    let dmg = Math.round(num(b.dmg, 0, 1e15)); const cap = Math.max(5e5, (p.pow || 0) * RD_CAP); if (dmg > cap) dmg = cap;
+    const r = await db.prepare('SELECT * FROM raid WHERE uid=? AND wk=?').bind(p.uid, wk).first();
+    const nday = r && r.day === day ? r.nday + 1 : 1; if (nday > RD_DAY) return {err:'limit'};
+    if (r) await db.prepare('UPDATE raid SET ch=?, srv=?, dmg=dmg+?, hits=hits+1, day=?, nday=?, t=? WHERE uid=? AND wk=?').bind(ch, p.srv, dmg, day, nday, now, p.uid, wk).run();
+    else await db.prepare('INSERT INTO raid(uid,wk,ch,srv,dmg,hits,day,nday,t) VALUES(?,?,?,?,?,1,?,1,?)').bind(p.uid, wk, ch, p.srv, dmg, day, now).run();
+    const me = await db.prepare('SELECT dmg FROM raid WHERE uid=? AND wk=?').bind(p.uid, wk).first();
+    const rank = (await db.prepare('SELECT COUNT(*) n FROM raid WHERE ch=? AND wk=? AND dmg>?').bind(ch, wk, me.dmg).first()).n + 1;
+    const tot = await db.prepare('SELECT COALESCE(SUM(hits),0) h FROM raid WHERE ch=? AND wk=?').bind(ch, wk).first();
+    return {ok:true, dmg:me.dmg, rank, ch:tot.h};
+  }
+  if (op === 'rdrank') {
+    const ws = weekStart(now), wk = dayKey(ws), ch = chOf(p.srv);
+    const top = (await db.prepare('SELECT r.uid, r.dmg, r.srv, p.name, p.icon, p.frame FROM raid r JOIN prof p ON p.uid=r.uid LEFT JOIN players pl ON pl.pid=p.pid WHERE r.ch=? AND r.wk=? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 ORDER BY r.dmg DESC LIMIT 100').bind(ch, wk).all()).results;
+    const me = await db.prepare('SELECT dmg FROM raid WHERE uid=? AND wk=?').bind(p.uid, wk).first();
+    const rank = me ? (await db.prepare('SELECT COUNT(*) n FROM raid WHERE ch=? AND wk=? AND dmg>?').bind(ch, wk, me.dmg).first()).n + 1 : 0;
+    const tot = await db.prepare('SELECT COALESCE(SUM(hits),0) h FROM raid WHERE ch=? AND wk=?').bind(ch, wk).first();
+    return {ok:true, top:top.map(r => ({uid:r.uid, name:r.name, icon:r.icon, frame:r.frame, dmg:r.dmg, srv:r.srv})), dmg:me ? me.dmg : 0, rank, name:p.name, ch:tot.h, chan:ch, end:ws + 7 * DAY, now};
   }
   if (op === 'wbrank') {
     const ws = weekStart(now), wk = dayKey(ws);

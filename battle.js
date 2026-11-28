@@ -2063,9 +2063,10 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;
   if(tgt.defB>0)a*=.8;if(tgt.hero&&tgt.tl&&tgt.shield>0&&tgt.h&&tgt.h.id==='m5_9')a*=1-TV(tgt); // CRUMPLE ZONE talent (Anvil)if(src.weak>0)a*=.7;
   if(src.hero&&src.br==='ranger'&&!tgt.hero&&(tgt.boss||tgt.wbB))a*=1+RB_BOSS; // v16-349 ranger role
   if(tgt.wbB&&src.hero&&src.role===B.tw.weak)a*=1.3; // v16-60 WORLD BOSS: the weak class deals +30%
+  if(B.tw&&B.tw.rd&&window.RAID){if(tgt.wbB&&src.hero){const k=RAID.mult(src.role,o.skill||mult>1.15);if(!k){if(!B.sim&&B.t-(src.imT||-9)>1.2){src.imT=B.t;try{num(tgt.x+rnd(-30,30)*S,headY(tgt)+40*S,'IMMUNE','#b0bec5',0);}catch(e){}}return 0;}a*=k;}else if(tgt.hero&&!src.hero)a*=RAID.taken();} // v16-408 SERVER RAID: ×2 strong classes · immune classes deal 0 · raid weapon stats
   let ss=0;if(src.tl&&src.hero&&src.h&&src.h.id==='m5_8'&&!tgt.hero&&tgt.hp<tgt.max*.3)a*=1+TV(src); // EXECUTION talent (Shade)
   if(src.hero&&src.sstep&&!o.skill){ss=1;src.sstep=0;if(!B.sim)talTxt(src,'SHADOW STEP');}
-  const crit=o.crit||ss||(src.hero&&tgt.vlock>0)||(!o.noCrit&&Math.random()<Math.min(src.hero?CRIT_CAP:1,src.crit+(src.critB>0?.15:0)));if(crit)a*=src.cdm||CRIT_DM;
+  const crit=o.crit||ss||(src.hero&&tgt.vlock>0)||(!o.noCrit&&Math.random()<Math.min(src.hero?CRIT_CAP:1,src.crit+(src.critB>0?.15:0)));if(crit)a*=src.cdm||CRIT_DM;if(crit&&B.tw&&B.tw.rd&&tgt.wbB&&src.hero&&window.RAID)a*=RAID.critK();
   if(!o.skill&&!B.sim&&src.h&&HITFX[src.h.id]&&!tgt.hero&&B.t-(src.hfxT||-9)>.2){src.hfxT=B.t;const H=HITFX[src.h.id];atl8(H.k,tgt,0,{d:.32,f0:crit?H.c:H.n0,n:4,hm:crit?.95:.7,min:60,mid:1});}
   a=Math.max(1,Math.round(a));let left=a;
   if(tgt.shield>0){const s=Math.min(tgt.shield,left);tgt.shield-=s;left-=s;}
@@ -2780,7 +2781,7 @@ function drawBG(t){const P=B.bgP;
   if(B.tw){const im=twArenaImg();if(!im.complete){bgWait();return;}if(im.complete&&im.naturalWidth){ // v16-60: the arena picture is scaled ONCE into a screen-sized canvas (cheaper every frame on slow phones)
     const cw=Math.round(W*BDPR),ch=Math.round(H*BDPR),key=im.src+cw+'x'+ch;let c=TWA.c;
     if(!c||TWA.ck!==key){c=TWA.c=TWA.c||document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d',{alpha:false}),k=Math.max(W/1024,H/1536)*1.04*BDPR,w=1024*k;x.drawImage(im,(cw-w)/2,-12*k,w,1536*k);TWA.ck=key;}
-    g.drawImage(c,0,0,cw,ch,0,0,W,H);return;}}
+    g.drawImage(c,0,0,cw,ch,0,0,W,H);if(B.tw.rd&&window.RAID)try{RAID.drawW(g,W,H,t,FY0,FY1);}catch(e){}return;}}
   // v15 speed-up: while the team stands still the background layers are merged into 2 cached pictures (2 copies per frame instead of 8)
   const still=B.phase!=='intro'&&B.phase!=='march'; // v16-25: before, the 2 full-screen caches were re-drawn EVERY frame while the background scrolled
   if(still&&(B._cs!==B.scroll||B._cW!==W||B._cD!==DPR||!B._cA)){B._cs=B.scroll;B._cW=W;B._cD=DPR;
@@ -2975,7 +2976,7 @@ const BIM={};['pause','x1','x15','x2','x3','aoff','aon'].forEach(k=>{const im=ne
 function ibtn(x,y,s,k,id){const im=BIM[k];if(!im||!im.complete||!im.naturalWidth)return false;g.drawImage(im,x,y,s,s*im.naturalHeight/im.naturalWidth);HIT.push({x,y,w:s,h:s,id});return true;}
 function drawHUD(t){HIT=[];const top=10,bh=38;
   if(!ibtn(8,top-2,44,'pause','pause')){btn(10,top,44,bh,'',false,'pause');g.drawImage(badgeCv('pause','#ffb300',64),10+22-13,top+bh/2-13,26,26);}
-  g.textAlign='center';const tt=B.tw&&B.tw.demo?B.stage.n:(B.wbB?(B.tw.fg?'THE FORGE':'WORLD BOSS'):B.tw&&B.tw.dg?'DUNGEON':B.tw?'TOWER':sLabel(B.si))+' · '+B.stage.n.toUpperCase();let fs=Math.round(15*S);g.font='900 '+fs+'px Game,system-ui';while(fs>9&&g.measureText(tt).width>W-250){fs--;g.font='900 '+fs+'px Game,system-ui';}g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(tt,W/2,top+17);g.fillStyle='#ffe0b2';g.fillText(tt,W/2,top+17);
+  g.textAlign='center';const tt=B.tw&&B.tw.demo?B.stage.n:(B.wbB?(B.tw.rd?'SERVER RAID':B.tw.fg?'THE FORGE':'WORLD BOSS'):B.tw&&B.tw.dg?'DUNGEON':B.tw?'TOWER':sLabel(B.si))+' · '+B.stage.n.toUpperCase();let fs=Math.round(15*S);g.font='900 '+fs+'px Game,system-ui';while(fs>9&&g.measureText(tt).width>W-250){fs--;g.font='900 '+fs+'px Game,system-ui';}g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(tt,W/2,top+17);g.fillStyle='#ffe0b2';g.fillText(tt,W/2,top+17);
   const nw=B.wbB?0:B.stage.w.length;for(let i=0;i<nw;i++){const x=W/2+(i-(nw-1)/2)*22,y=top+33;const boss=B.stage.w[i].some(m=>MON[m].boss);g.fillStyle=i<B.wave?'#66bb6a':i===B.wave?'#ffb300':'rgba(255,255,255,.25)';
     if(boss){g.font='900 13px Game,system-ui';g.fillText('💀',x,y+5);}else{rr(g,x-7,y-3,14,7,3);g.fill();}}
   if(ibtn(W-104,top-2,44,B.spd===3?'x3':B.spd===2?'x2':B.spd===1.5?'x15':'x1','spd')){if(B.spd===1.5&&!(TE().spdX?TE().spdX():TE().spd2()))g.drawImage(badgeCv('lock','#8d6e63',64),W-104+32,top-6,16,16);}
@@ -3888,7 +3889,7 @@ function twRew(f0){const F=twFloor(f0),f=Math.min(f0,500),r={money:REWARD(F.eq).
   if(f0%5===0)r.tk=2+Math.floor(f/150);if(f0%10===0){r.dm=Math.round((100+f/5)/10)*10;r.gtk=3+Math.floor(f/150);r.ct=1+Math.floor(f/200);}if(f0%50===0)r.dm+=f0>500?400:400+f;const T=TE(),x=f0%10===0?3:1;r.ess=Math.round(.8*x*T.ESS_Ui(F.eq));r.gp=Math.round(x*T.GP_Ui(F.eq));r.pk={bk:Math.round((130+20*f)*x)};return r;} // v16-129: Torque Tower → Builder Kit · v16-161: Essence / Gear Parts by the floor's stage (not yours)
 const twG=()=>{const G=TE().G;if(!G.tw)G.tw={b:0};return G.tw;};
 const twOK=()=>TE().G.cp.best>=TW_UNLOCK;
-const TWA={};function twArenaImg(){const k=B&&B.tw&&B.tw.wb?'wb':B&&B.tw&&B.tw.dg?'dg_'+B.tw.dg:'im';if(!TWA[k]){TWA[k]=new Image();TWA[k].decoding='async';TWA[k].src=k==='wb'?'img/wb/wb_arena.webp':k.startsWith('dg_')?'img/dg/bt_'+k.slice(3)+'.webp':'img/ui6/tw_arena.webp';}return TWA[k];}
+const TWA={};function twArenaImg(){const k=B&&B.tw&&B.tw.rd&&window.RAID&&RAID.arena()?'rd':B&&B.tw&&B.tw.wb?'wb':B&&B.tw&&B.tw.dg?'dg_'+B.tw.dg:'im';if(!TWA[k]){TWA[k]=new Image();TWA[k].decoding='async';TWA[k].src=k==='rd'?RAID.arena():k==='wb'?'img/wb/wb_arena.webp':k.startsWith('dg_')?'img/dg/bt_'+k.slice(3)+'.webp':'img/ui6/tw_arena.webp';}return TWA[k];}
 function twPower(f){const F=twFloor(f);let p=0;F.w.forEach(w=>w.forEach(t=>{const M=MON[t];p+=(M.hp*.25+M.atk*6+M.def*4)*F.mul;}));return Math.round(p/F.w.length*1.05*(F.mod>=0?1.12:1));}
 function twRewHtml(r,big){const T=TE(),a=EGI(r);if(r.dm)a.push(T.DMI+' '+r.dm);if(r.gtk)a.push(GTKI+' '+r.gtk);if(r.tk)a.push(TKI+' '+r.tk);if(r.ct)a.push('<img src="img/cticket.webp" alt=""> '+r.ct);if(big)a.push('<img src="img/ui2/i_coins.webp" alt=""> '+T.fmt(r.money));return '<span class="twRw">'+a.join(' &nbsp;')+'</span>';}
 const twMap=()=>TALL.map(1024,1786,[[1100,1]]);
@@ -3937,8 +3938,8 @@ function anxTower(can,go){const G=TE().G;const show=()=>{const on=G.cp.autoNext!
   const start=()=>{clearInterval(ANX.id);ANX.n=0;if(!can||G.cp.autoNext===false||window.__TUTON)return show();ANX.n=3;show();
     ANX.id=setInterval(()=>{if(!$('cpRes').classList.contains('open')){clearInterval(ANX.id);return;}{const bo=document.getElementById('bsOv');if(bo&&bo.classList.contains('open'))return;} /* v16-350: AUTO NEXT waits while BATTLE STATS is open */ANX.n--;show();if(ANX.n<=0){clearInterval(ANX.id);$('cpRes').classList.remove('open');go();}},1000);};
   start();return ()=>{G.cp.autoNext=G.cp.autoNext===false;TE().save();start();};}
-function twFinish(win,retreat){if(B.tw&&B.tw.demo){const cb=B.tw.cb,trn=B.tw.trn,L=B.heroes.filter(u=>u.hero);close();try{cb&&cb(win);}catch(e){}if(trn)setTimeout(()=>bStats(L),300); /* v16-351: Training Room → BATTLE STATS */return;}{const F0=B.tw||{};if(window.TEQ&&!retreat&&(win||F0.wb))TEQ(F0.wb?'wb':F0.dg?'dg':'tower',1);}   // v16-238: daily quests
-  if(B.tw.fg)return fgFinish(win,retreat);if(B.tw.wb)return wbFinish(win,retreat);if(B.tw.dg)return dgFinish(win,retreat);if(B.tw.ct)return ctFinish(win,retreat);const T=TE(),G=T.G,t=twG(),F=B.tw,f=F.f;let html;
+function twFinish(win,retreat){if(B.tw&&B.tw.demo){const cb=B.tw.cb,trn=B.tw.trn,L=B.heroes.filter(u=>u.hero);close();try{cb&&cb(win);}catch(e){}if(trn)setTimeout(()=>bStats(L),300); /* v16-351: Training Room → BATTLE STATS */return;}{const F0=B.tw||{};if(window.TEQ&&!retreat&&!F0.rd&&(win||F0.wb))TEQ(F0.wb?'wb':F0.dg?'dg':'tower',1);}   // v16-238: daily quests
+  if(B.tw.rd)return rdFinish(win,retreat);if(B.tw.fg)return fgFinish(win,retreat);if(B.tw.wb)return wbFinish(win,retreat);if(B.tw.dg)return dgFinish(win,retreat);if(B.tw.ct)return ctFinish(win,retreat);const T=TE(),G=T.G,t=twG(),F=B.tw,f=F.f;let html;
   if(win&&f===t.b+1){const r=twRew(f);t.b=f;G.money+=r.money;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;if(r.ct)G.h.ct+=r.ct;T.save();if(r.tk)T.addTickets(r.tk,'Tower floor '+f);
     const rws=[[`<img src="img/ui2/i_coins.webp">`,T.fmt(r.money)],[T.DMI,'+'+r.dm]];if(r.pk&&T.PKI)for(const q in r.pk)rws.push([T.PKI(q),'+'+T.nf(r.pk[q])]);if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.tk)rws.push([TKI,'+'+r.tk]);if(r.ct)rws.push(['<img src="img/cticket.webp">','+'+r.ct]);
     html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY"><div class="rsL">TORQUE TOWER · FLOOR ${f}<small>${f>=TW_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
@@ -4015,6 +4016,7 @@ const HUBM=[
  {k:'camp',im:'m_camp',sh:160,cx:600},{k:'arena',im:'m_arena',sh:143,cx:670},{k:'tower',im:'m_tower',sh:144,cx:600},
  {k:'class',im:'m_class',sh:143,cx:735},{k:'cup',im:'m_cup',sh:144,cx:690},{k:'boss',full:'img/wb/m_boss.webp',ar:1100/250},{k:'dg',full:'img/dg/m_dg.webp',ar:1100/255}];
 HUBM.push({k:'forge',im:'m_forge',sh:143,cx:560});
+if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'raid',full:'img/raid/m_raid.webp',ar:1100/250}); // v16-408 SERVER RAID – only the owner's test account until the Grand Release
 if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'dyno',full:'img/dyno/m_dyno.webp',ar:1100/198}); // v16-398 (Marius 28 nov): DYNO GARAGE – only the owner's test account until the Grand Release // v16-392: THE FORGE for everybody (Marius 27 nov), opens at chapter 5 (stage 121)
 const FG_UNLOCK=120,fgOK=()=>TE().G.cp.best>=FG_UNLOCK||!!(window.SEC&&SEC.TEST_ACC); // v16-60: WORLD BOSS in place of COMING SOON (Marius' banner, shown whole)
 const HUB_L=395,HUB_R=46,HUB_W=1012;
@@ -4047,6 +4049,7 @@ function hubOpen(){HM=0;rootOn();HUBS.from=0;hubEl.classList.add('open');hubRend
 function hubClose(){hubEl.classList.remove('open');close();}
 function hubGo(k){if(k==='back'){hubClose();return;}
   if(k==='dyno'){if(window.TDYNO)TDYNO.open();return;}
+  if(k==='raid'){if(window.RAID)RAID.open();return;}
   if(k==='forge'){if(!fgOK()){TE().toast('🔒 THE FORGE opens after campaign stage '+sLabel(FG_UNLOCK),2600);return;}if(window.TFORGE)TFORGE.open();return;}
   if(k==='soon'){TE().toast('🔒 New battle modes are coming soon!',2200);return;}
   if(k==='tower'&&!twOK()){TE().toast('🔒 TORQUE TOWER opens after campaign stage '+sLabel(TW_UNLOCK),2600);return;}
@@ -4293,6 +4296,8 @@ MSPR.tow2={w:259,h:234,ax:139.0,ay:225.0,ih:188.0,wb:{v2:1,ni:6,pr:3,fxP:1,fx:{w
 for(const [k,sp] of [['scrap','scrapzilla2'],['crushk','crusher2'],['infp','inferno2'],['tows','tow2']]){MON[k].sp=sp;MON[k].dr='spr_'+sp;}
 // v16-388 THE FORGE boss SCRAP GOLEM (Marius' 4 sheets, tools/golem_cut.py): World Boss engine, own tries + rewards (forge.js)
 MON.golem={n:'SCRAP GOLEM',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[40,120],dr:'spr_golem2',dr0:'titan',sp:'golem2',sc:1,noLz:1,desc:'Forge boss'};
+// v16-408 SERVER RAID bosses (placeholders = chapter-boss drawings until Marius' pictures arrive)
+MON.rdA=Object.assign({},MON.kraken,{n:'IRON COLOSSUS',summ:null,lc:'#ff9100',desc:'Raid boss'});MON.rdB=Object.assign({},MON.hydra,{n:'PHANTOM ENGINE',summ:null,lc:'#b388ff',desc:'Raid boss'});
 MSPR.golem2={w:196,h:238,ax:97.0,ay:228.0,ih:203.0,wb:{v2:1,ni:6,pr:3,fxP:1,fx:{w:1024,h:171,ya:0.9}}};MDRAW.spr_golem2=(g,u,t)=>drawSprMon(g,u,t,'golem2');
 MON.scrap.lz=[138,150];MON.infp.lz=[60,0];
 // v16-393 (Marius 27 nov: „toți boșii ăia mari își pierd claritatea… fă-i puțin mai mici”): the big sprite bosses were drawn bigger than their pictures
@@ -4404,6 +4409,18 @@ function fgFinish(win,retreat){const dmg=Math.round(B.wbD||0),r=window.TFORGE?TF
     <div class="cpRow"><button class="cpGo" data-a="fg">THE FORGE</button></div></div>`;
   $('cpResBox').classList.remove('rsSk');$('cpResBox').classList.add('wbSk');$('cpResBox').innerHTML=html;$('cpRes').classList.add('open');bsBtn();$('cpResBox').scrollTop=0;clearInterval(ANX.id);
   $('cpResBox').onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;$('cpRes').classList.remove('open');$('cpResBox').classList.remove('wbSk');$('bt').classList.remove('open');showMap();close();if(window.TFORGE)TFORGE.open('boss');};}
+// v16-408 SERVER RAID (raid.js, Marius 28 nov): same 60 s endless-HP fight as the World Boss · 2 bosses · own team (AUTO TEAM) · class ×2 / IMMUNE · raid weapon behind the team
+function rdFight(L,bk){const eq=wbEq(),R=window.RAID?RAID.boss(bk):{n:'RAID BOSS',m:'kraken'};return {wb:1,rd:1,rk:bk,f:0,eq,mod:-1,mul:stageMul0(eq)*.6,L,weak:null,boss:true,mini:false,w:[[R.m]],st:{n:R.n,bio:18,w:[[R.m]],boss:true,mini:false}};}
+function rdGo(L,bk,ids){let team=(ids||[]).map(heroOf).filter(Boolean).slice(0,TMAX);if(!team.length)team=teamHeroes();if(!team.length)team=bestTeam().map(heroOf);rootOn();['cpGear','cpPop','hub','wb','tw','ct'].forEach(id=>{const e=$(id);if(e)e.classList.remove('open');});
+  try{team.forEach(h=>{const d=sprOf(h);if(d)sprLoad(d);});const M=MON[(window.RAID?RAID.boss(bk):{m:'kraken'}).m];if(M&&M.sp)msprLoad(M.sp);}catch(e){}safeStart(wbEq(),team,rdFight(L,bk));return !!(B&&B.wbB&&running);}
+function rdFinish(win,retreat){const dmg=Math.round(B.wbD||0),r=window.RAID?RAID.done(dmg,B.tw.rk):{html:'',n:'SERVER RAID'};
+  const html=`<div class="wbRes"><div class="wbRK" style="color:#ff5c8a">${r.n||'SERVER RAID'}</div><div class="wbRK">${B.wbUp?'TIME UP!':retreat?'RETREAT':'TEAM DEFEATED'}</div>
+    <div class="wbRD"><img src="img/wb/dmg.webp" alt=""><div><small>DAMAGE</small><b>${fmtD(dmg)}</b></div></div>${r.html}
+    <div class="cpRow"><button class="cpGo" data-a="rd">SERVER RAID</button></div></div>`;
+  $('cpResBox').classList.remove('rsSk');$('cpResBox').classList.add('wbSk');$('cpResBox').innerHTML=html;$('cpRes').classList.add('open');bsBtn();$('cpResBox').scrollTop=0;clearInterval(ANX.id);
+  $('cpResBox').onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;$('cpRes').classList.remove('open');$('cpResBox').classList.remove('wbSk');$('bt').classList.remove('open');showMap();close();if(window.RAID)RAID.open();};}
+// best heroes of some classes (Server Raid AUTO TEAM)
+function rdBest(cls){return myMechs().filter(h=>cls.includes(roleOf(h))).slice(0,TMAX).map(h=>({id:h.id,n:h.n,gr:h.gr||0,role:roleOf(h),pw:pow(h)}));}
 function wbFinish(win,retreat){const T=TE(),w=wbG(),dmg=Math.round(B.wbD||0),before=w.dmg;
   w.dmg+=dmg;const nb=dmg>w.best;w.best=Math.max(w.best,dmg);w.wd+=dmg;w.wbest=Math.max(w.wbest||0,dmg);if(dmg>0)w.pend.push({d:dmg,t:Date.now()});T.save();wbSend();
   const nt=WB_TIER.filter(q=>before<q.b*w.L&&w.dmg>=q.b*w.L).length;
@@ -4752,6 +4769,7 @@ window.CAMPAIGN={heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gp
 // v16-280: VIP set box – 6 pieces of one class set, grade r, into the bag (not equipped)
 CAMPAIGN.sets=()=>SETK.map(k=>({k,n:SETS[k].n,c:SETCOL[k],cls:({engine:'Engine',tuning:'Tuning',inspect:'Inspection',service:'Service',paint:'Body & Paint',elec:'Electronics'})[k]||k}));
 CAMPAIGN.giftSet=(set,r)=>{const g=GR();const L=GSLOT.map(sl=>newItem(sl.k,r,set));L.forEach(it=>g.inv.push(it));TE().save();return L;};
+CAMPAIGN.rdGo=rdGo;CAMPAIGN.rdLayer=ids=>Math.max(500,Math.round(teamPower((ids||[]).map(heroOf).filter(Boolean))*WB_LK));CAMPAIGN.rdBest=rdBest;CAMPAIGN.wbLayer=()=>wbLayer();CAMPAIGN.portraitURL=h=>portraitURL(h);CAMPAIGN.teamIds=()=>teamHeroes().map(h=>h.id);
 CAMPAIGN.ascOne=()=>{const g=GR();const it=newItem(GSLOT[Math.floor(Math.random()*6)].k,6);g.inv.push(it);TE().save();return it;};   // v16-192: Grand Prix Gold/Platinum – 1 Ascended piece
 if(window.SEC&&SEC.TEST_MODE)window.__PW={sv:L=>salvPkGive(L),ap:(h,t)=>autoPlan(h,t),pa:id=>{if(id)gsel=id;const h=gHero();popAuto();const p=document.querySelector(".cpPop.open,#cpPop,.pop.open");return (h?h.n:"nohero")+" | "+((document.getElementById("cpPopBox")||{}).textContent.slice(0,500))+" | "+[...document.querySelectorAll("[class*=pop],[id*=op]")].filter(e=>e.offsetParent).map(e=>e.id||e.className).slice(0,8).join(",");},own:it=>ownerOf(it),ref:aeRefill,ep:enemyPower,tw:twPower,ct:ctPower,dg:dgPower,tp:()=>teamPower(curTeamList()),pw:h=>pow(h),hm:v=>{HM=v?1:0;},ni:newItem,eqp:equip,GSLOT,GMAXR,rol:h=>roleOf(h),SETS,hof:id=>heroOf(id),gr:GR,EG,EG2,CT_K,DGK:DG_K,NST,twR:twRew,ctR:ctRew,coll:()=>collBon()}; // v16-161: for tools/endgame.py
 if(window.SEC&&SEC.TEST_MODE)window.__DEV={gearT:()=>({GR,equip,newItem,slvSync,pow,SLV,popItem,renderGear,gpCost,unitStats}),heroPg:id=>{root.classList.add('open');window.__BATTLE_ON=true;openGear();gsel=id;gpgFrom='';renderGear();gPage('hero');},hm:v=>{HM=v?1:0;},getB:()=>B,fin:w=>finish(w),card:i=>{rootOn();showMap();openCard(i);},ctOpen:k=>ctOpen(k),twOpen:()=>twOpen(),popItem:id=>popItem(id),openGSum:()=>{root.classList.add('open');window.__BATTLE_ON=true;openGear();openGSum();},CP:()=>window.CAMPAIGN,startBattle:(si,ids)=>{root.classList.add('open');window.__BATTLE_ON=true;startBattle(si,(ids||bestTeam()).map(heroOf));},get B(){return B;},gr:()=>GR(),newItem,gPage,openGear,sel:id=>{gsel=id;renderGear();gPage('hero');},tower:f=>{root.classList.add('open');window.__BATTLE_ON=true;const F=twFloor(f);startBattle(F.eq,bestTeam().map(heroOf),F);},twFloor:f=>twFloor(f),ctFloor,ct:(k,f)=>{root.classList.add('open');window.__BATTLE_ON=true;const F=ctFloor(k,f);startBattle(F.eq,ctTeam(k).length?ctTeam(k):bestTeam().map(heroOf),F);},wb:()=>{root.classList.add('open');window.__BATTLE_ON=true;const w=wbG();w.n=0;wbGo();},wbG:()=>wbG(),dg:(k,f)=>{root.classList.add('open');window.__BATTLE_ON=true;startBattle(dgEq(f),bestTeam().map(heroOf),dgFloor(k,f));},dgG:()=>dgG(),dgOpen:k=>{const G=TE().G;G.cp.best=Math.max(G.cp.best,DG_UNLOCK);dgOpen(k);},dgPass:()=>dgPassWin(),wbSet:i=>{WBF=i;},wbOpen:()=>{const G=TE().G;G.cp.best=Math.max(G.cp.best,WB_UNLOCK);wbOpen();},towerW:(w,mul)=>{root.classList.add('open');window.__BATTLE_ON=true;const F=twFloor(1);F.w=[w];F.st.w=F.w;F.mod=-1;F.st.n='TEST';F.mul=mul||.2;startBattle(F.eq,bestTeam().map(heroOf),F);},simRun:(si,ids,t)=>{window.__SIM=1;try{return simRun(si,(ids||bestTeam()).map(heroOf),t);}finally{window.__SIM=0;}}};

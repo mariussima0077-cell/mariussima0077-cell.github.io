@@ -38,7 +38,7 @@ const PASS = {
   sil:  {n:'SILVER PASS',   mult:1, idle:1, cost:1500, perm:1, day:{tk:1, ct:1, gt:1}, spd:2},
   gold: {n:'GOLD PASS',     mult:1, idle:2, cost:3000, perm:1, day:{tk:2, ct:2, gt:2}, spd:2, dk:1},
   plat: {n:'PLATINUM PASS', mult:2, idle:3, price:'€9.99',  start:1000, st:10, day:{dm:250, tk:5, ct:5, gt:5}, spd:3, dk:1, wk:1, auto:1},
-  dia:  {n:'DIAMOND PASS',  mult:2, idle:3, price:'€14.99', start:3000, st:30, day:{dm:350, tk:10, ct:10, gt:10}, spd:3, dk:1, wk:1},
+  dia:  {n:'DIAMOND PASS',  mult:2, idle:3, price:'€14.99', start:3000, st:30, day:{dm:350, tk:10, ct:10, gt:10}, spd:3, dk:1, wk:1, auto:1},   // v16-408 (Marius 28 nov): the dearer pass gets auto-collect too
 };
 // Campaign Funds: rewards at every 3rd chapter (NORMAL / HARD) – v16-203, was every 5th 20-stage chapter
 const FUND = {
@@ -98,7 +98,7 @@ function passTick(){
   for(const k of actv()){ s.dd=s.dd||{}; if(s.dd[k]!==today()){ s.dd[k]=today(); if(s.day!==today()+k) give(PASS[k].day, PASS[k].n+' · daily gift'); } }   // v16-84: every active pass gives its own gift (s.day = old one-gift key, so no double gift today)
   if(on('rail') && window.STREET){ const e=PK().rail; if(e!==s.re){ s.re=e; STREET.give(RAIL.start); t.toast('🚆 RAIL PASS: +'+RAIL.start+' Street Tokens',3500); }   // v16-155
     if(s.rd!==today()){ s.rd=today(); STREET.give(RAIL.day); t.toast('🚆 RAIL PASS · daily gift: +'+RAIL.day+' Street Tokens',3500); } }
-  if(on('plat') && t.idleNow && t.claimIdle && t.idleMax){ const I=t.idleNow(); if(I.hrs>=t.idleMax()-0.01 && I.money>0){ t.claimIdle(); } }
+  if((on('plat')||on('dia')) && t.idleNow && t.claimIdle && t.idleMax){ const I=t.idleNow(); if(I.hrs>=t.idleMax()-0.01 && I.money>0){ t.claimIdle(); } }
 }
 
 // ---------------- buying ----------------
@@ -298,7 +298,7 @@ function render(){
       row(IMG('ui3/v_dm'),'Right away','1,000 '+DMh+' + 10 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+250')+TK3(5,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/v_idle'),'Idle Rewards','+3 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+row(IMG('ui3/v_garage'),'Idle Rewards collected by themselves','✓')+
       '</ul><div class="tot">In 30 days: 8,500 '+DMh+' + 480 tickets</div><div class="foot">'+btn('plat','€9.99')+'</div></div>';
     if(NEWP())h+='<div class="card vp d"><div class="rib">BEST</div><div class="top"><img src="'+IMG('shop/vp_dia')+'" alt=""><div><h3>DIAMOND PASS</h3><div class="sub">Monthly subscription · the richest</div></div></div><ul class="bl">'+
-      row(IMG('ui3/v_dm'),'Right away','3,000 '+DMh+' + 30 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+350')+TK3(10,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/v_idle'),'Idle Rewards','+3 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
+      row(IMG('ui3/v_dm'),'Right away','3,000 '+DMh+' + 30 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+350')+TK3(10,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/v_idle'),'Idle Rewards','+3 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+row(IMG('ui3/v_garage'),'Idle Rewards collected by themselves','✓')+
       '</ul><div class="tot">In 30 days: 13,500 '+DMh+' + 990 tickets</div><div class="foot">'+btn('dia','€14.99')+'</div></div>';
     if(RAILP()||SEC.TEST_MODE){ const TKI='<img src="img/ui12/st_token.webp" alt="" style="height:1.2em;width:auto;vertical-align:-.25em">';   // v16-155 RAIL PASS
       h+='<div class="card vp r"><img class="rbn" src="img/rw/rail_pass_bnr.webp" alt=""><div class="top"><img src="'+IMG('shop/vp_rail')+'" alt="" onerror="this.onerror=null;this.src=\'img/rw/loco4.webp\'"><div><h3>RAIL PASS</h3><div class="sub">Monthly subscription · for train bosses – works with every VIP Pass</div></div></div><ul class="bl">'+

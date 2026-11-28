@@ -14,7 +14,7 @@ export const HNAME = {db:'Database', arena_sim:'Arena fights (test teams)', aren
 const NO_ALERT = new Set(['serr']);   // server crashes alert by themselves in srvErr (one alert per new error)
 const AREA = {fight:'Arena', arena:'Arena', refresh:'Arena', replay:'Arena', atop:'Arena', hist:'Arena', ashop:'Arena Shop', abuy:'Arena Shop', amile:'Arena Shop',
   rw:'Rail Wars', rwsend:'Rail Wars', rwatk:'Rail Wars', rwclaim:'Rail Wars', cup:'Torque Cup', chat:'Chat', say:'Chat', report:'Chat', rank:'Ranking',
-  sync:'Online sync', prof:'Profile', view:'Profile', wbhit:'World Boss', wbrank:'World Boss', gpsc:'Grand Prix', gprank:'Grand Prix', gpfin:'Grand Prix', gppat:'Grand Prix',
+  sync:'Online sync', prof:'Profile', view:'Profile', wbhit:'World Boss', wbrank:'World Boss', rdhit:'Server Raid', rdrank:'Server Raid', gpsc:'Grand Prix', gprank:'Grand Prix', gpfin:'Grand Prix', gppat:'Grand Prix',
   evsc:'Events', evrank:'Events', inbox:'Mail', claim:'Mail', help:'Support', brag:'Announcements', ann:'Announcements', stbuy:'Street Shop'};
 export function areaOf(path) {
   if (path.startsWith('/api/on/')) { const op = path.slice(8); return AREA[op] || 'Online: ' + op; }

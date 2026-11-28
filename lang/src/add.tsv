@@ -356,3 +356,77 @@ TOOL	OUTIL	HERRAMIENTA	FERRAMENTA
 UPGRADES	AMÉLIORATIONS	MEJORAS	MELHORIAS
 SOON	BIENTÔT	PRONTO	EM BREVE
 # / # CHIPS	# / # PUCES	# / # CHIPS	# / # CHIPS
+CHANNEL	CANAL	CANAL	CANAL
+SERVERS	SERVEURS	SERVIDORES	SERVIDORES
+RAID	RAID	RAID	RAIDE
+WEAPONS	ARMES	ARMAS	ARMAS
+BOSS OF THE DAY	BOSS DU JOUR	JEFE DEL DÍA	CHEFE DO DIA
+next boss in	prochain boss dans	próximo jefe en	próximo chefe em
+×# DAMAGE	×# DÉGÂTS	×# DAÑO	×# DANO
+IMMUNE · #	IMMUNISÉ · #	INMUNE · #	IMUNE · #
+A walking fortress of crushed trucks. Electric shocks, paint and speed break its armour – brute force, scanners and medics bounce off.	Une forteresse ambulante de camions écrasés. Les chocs électriques, la peinture et la vitesse brisent son armure – la force brute, les scanners et les médecins rebondissent dessus.	Una fortaleza andante de camiones aplastados. Las descargas eléctricas, la pintura y la velocidad rompen su armadura – la fuerza bruta, los escáneres y los médicos rebotan.	Uma fortaleza ambulante de caminhões esmagados. Choques elétricos, tinta e velocidade quebram sua armadura – força bruta, scanners e médicos ricocheteiam.
+A ghost engine that flickers in and out of the smoke. Heavy hits, scanners and medics find it – shocks, paint and racers pass right through.	Un moteur fantôme qui apparaît et disparaît dans la fumée. Les coups lourds, les scanners et les médecins le trouvent – les chocs, la peinture et les pilotes passent à travers.	Un motor fantasma que aparece y desaparece en el humo. Los golpes fuertes, los escáneres y los médicos lo encuentran – las descargas, la pintura y los pilotos lo atraviesan.	Um motor fantasma que aparece e some na fumaça. Golpes pesados, scanners e médicos o encontram – choques, tinta e pilotos passam direto.
+RAID TEAM	ÉQUIPE DE RAID	EQUIPO DE RAID	EQUIPE DE RAIDE
+AUTO TEAM	ÉQUIPE AUTO	EQUIPO AUTO	EQUIPE AUTO
+Only for the raid – your battle team does not change.	Seulement pour le raid – ton équipe de combat ne change pas.	Solo para el raid – tu equipo de batalla no cambia.	Só para a raide – sua equipe de batalha não muda.
+No heroes of these classes yet – summon some!	Pas encore de héros de ces classes – invoques-en !	Aún no tienes héroes de estas clases – ¡invoca algunos!	Ainda sem heróis dessas classes – invoque alguns!
+NO ATTACKS LEFT · NEW TOMORROW	PLUS D'ATTAQUES · NOUVELLES DEMAIN	SIN ATAQUES · NUEVOS MAÑANA	SEM ATAQUES · NOVOS AMANHÃ
+Every attack:	Chaque attaque :	Cada ataque:	Cada ataque:
+Raid Stones by damage. Tiers by HP bars – they arrive by themselves.	Pierres de Raid selon les dégâts. Paliers en barres de PV – ils arrivent tout seuls.	Piedras de Raid según el daño. Niveles por barras de PV – llegan solos.	Pedras de Raide conforme o dano. Níveis por barras de PV – chegam sozinhos.
+bars	barres	barras	barras
+DAILY MISSIONS	MISSIONS DU JOUR	MISIONES DIARIAS	MISSÕES DIÁRIAS
+Attack the raid boss once (#/#)	Attaque le boss du raid une fois (#/#)	Ataca al jefe del raid una vez (#/#)	Ataque o chefe da raide uma vez (#/#)
+Use all # attacks today (#/#)	Utilise les # attaques aujourd'hui (#/#)	Usa los # ataques hoy (#/#)	Use os # ataques hoje (#/#)
+CHANNEL REWARDS · THIS WEEK	RÉCOMPENSES DU CANAL · CETTE SEMAINE	RECOMPENSAS DEL CANAL · ESTA SEMANA	RECOMPENSAS DO CANAL · ESTA SEMANA
+attacks	attaques	ataques	ataques
+All players of the # servers attack together. Attack at least once this week to claim.	Tous les joueurs des # serveurs attaquent ensemble. Attaque au moins une fois cette semaine pour réclamer.	Todos los jugadores de los # servidores atacan juntos. Ataca al menos una vez esta semana para reclamar.	Todos os jogadores dos # servidores atacam juntos. Ataque pelo menos uma vez nesta semana para resgatar.
+RANKING · CHANNEL	CLASSEMENT · CANAL	CLASIFICACIÓN · CANAL	RANKING · CANAL
+Total damage this week. Rewards by Mail on Monday.	Dégâts totaux de la semaine. Récompenses par Mail le lundi.	Daño total de esta semana. Recompensas por Correo el lunes.	Dano total desta semana. Recompensas por Correio na segunda.
+BOSS DMG	DÉG. BOSS	DAÑO JEFE	DANO CHEFE
+Only in the SERVER RAID against this boss. Every level +#% ATK / HP / DEF.	Seulement dans le SERVER RAID contre ce boss. Chaque niveau +#% ATQ / PV / DÉF.	Solo en el SERVER RAID contra este jefe. Cada nivel +#% ATQ / PV / DEF.	Só no SERVER RAID contra este chefe. Cada nível +#% ATQ / PV / DEF.
+LEVEL UP → Lv	NIVEAU SUP. → Nv	SUBIR NIVEL → Nv	SUBIR NÍVEL → Nv
+Base chance	Chance de base	Probabilidad base	Chance base
+Every failure: +#% next time. A failed try costs the stones only.	Chaque échec : +#% la prochaine fois. Un essai raté ne coûte que les pierres.	Cada fallo: +#% la próxima vez. Un intento fallido solo cuesta las piedras.	Cada falha: +#% na próxima vez. Uma tentativa falha custa só as pedras.
+STAT SLOTS	EMPLACEMENTS DE STATS	RANURAS DE ESTADÍSTICAS	ESPAÇOS DE ATRIBUTOS
+TAP TO REPLACE	TOUCHE POUR REMPLACER	TOCA PARA CAMBIAR	TOQUE PARA TROCAR
+NEW STAT SLOT	NOUVEL EMPLACEMENT DE STAT	NUEVA RANURA DE ESTADÍSTICA	NOVO ESPAÇO DE ATRIBUTO
+CHANCES OF A NEW STAT	CHANCES D'UNE NOUVELLE STAT	PROBABILIDADES DE UNA NUEVA ESTADÍSTICA	CHANCES DE UM NOVO ATRIBUTO
+WHITE	BLANC	BLANCO	BRANCO
+GREEN	VERT	VERDE	VERDE
+BLUE	BLEU	AZUL	AZUL
+PURPLE	VIOLET	MORADO	ROXO
+RED	ROUGE	ROJO	VERMELHO
+Every stat has the same chance (# in #). The same stat can come twice.	Chaque stat a la même chance (# sur #). La même stat peut venir deux fois.	Cada estadística tiene la misma probabilidad (# de #). La misma puede salir dos veces.	Cada atributo tem a mesma chance (# em #). O mesmo atributo pode vir duas vezes.
+REPLACE · SLOT	REMPLACER · EMPLACEMENT	CAMBIAR · RANURA	TROCAR · ESPAÇO
+NOW	ACTUEL	ACTUAL	ATUAL
+OLD	ANCIEN	ANTERIOR	ANTIGO
+A new random stat and grade (chances on the WEAPONS page). Then you choose which one to keep.	Une nouvelle stat et un grade au hasard (chances sur la page ARMES). Ensuite tu choisis laquelle garder.	Una nueva estadística y grado al azar (probabilidades en la página ARMAS). Luego eliges cuál conservar.	Um novo atributo e grau aleatórios (chances na página ARMAS). Depois você escolhe qual manter.
+REPLACE	REMPLACER	CAMBIAR	TROCAR
+KEEP OLD	GARDER L'ANCIEN	CONSERVAR ANTERIOR	MANTER ANTIGO
+TAKE NEW	PRENDRE LE NOUVEAU	TOMAR EL NUEVO	PEGAR O NOVO
+RAID STONES	PIERRES DE RAID	PIEDRAS DE RAID	PEDRAS DE RAIDE
+One currency for both raid weapons – keep it from one boss to the other.	Une seule monnaie pour les deux armes de raid – garde-la d'un boss à l'autre.	Una sola moneda para ambas armas de raid – guárdala de un jefe al otro.	Uma só moeda para as duas armas de raide – guarde de um chefe para o outro.
+today	aujourd'hui	hoy	hoje
+max # times	max # fois	máx. # veces	máx. # vezes
++# Raid Stones	+# Pierres de Raid	+# Piedras de Raid	+# Pedras de Raide
+#/# attacks left	#/# attaques restantes	#/# ataques restantes	#/# ataques restantes
+📶 The ranking needs an internet connection.	📶 Le classement a besoin d'une connexion internet.	📶 La clasificación necesita conexión a internet.	📶 O ranking precisa de conexão com a internet.
+No attacks left today · new tomorrow	Plus d'attaques aujourd'hui · nouvelles demain	Sin ataques hoy · nuevos mañana	Sem ataques hoje · novos amanhã
+No heroes of these classes yet	Pas encore de héros de ces classes	Aún no tienes héroes de estas clases	Ainda sem heróis dessas classes
+AUTO TEAM · the best heroes of the strong classes	ÉQUIPE AUTO · les meilleurs héros des classes fortes	EQUIPO AUTO · los mejores héroes de las clases fuertes	EQUIPE AUTO · os melhores heróis das classes fortes
+Not enough Raid Stones	Pas assez de Pierres de Raid	No hay suficientes Piedras de Raid	Pedras de Raide insuficientes
+Not enough diamonds	Pas assez de diamants	No hay suficientes diamantes	Diamantes insuficientes
+🔓 Unlocks at Lv #	🔓 Se débloque au Nv #	🔓 Se desbloquea en Nv #	🔓 Desbloqueia no Nv #
+🎉 NEW SERVER · #-DAY GIFT	🎉 NOUVEAU SERVEUR · CADEAU # JOURS	🎉 NUEVO SERVIDOR · REGALO DE # DÍAS	🎉 NOVO SERVIDOR · PRESENTE DE # DIAS
+NEW SERVER · #-DAY GIFT	NOUVEAU SERVEUR · CADEAU # JOURS	NUEVO SERVIDOR · REGALO DE # DÍAS	NOVO SERVIDOR · PRESENTE DE # DIAS
+Log in # days on this server – day #: a MYTHIC hero of your choice (# of #).	Connecte-toi # jours sur ce serveur – jour # : un héros MYTHIC au choix (# sur #).	Conéctate # días en este servidor – día #: un héroe MYTHIC a elegir (# de #).	Entre # dias neste servidor – dia #: um herói MYTHIC à escolha (# de #).
+ALL # DAYS COLLECTED	LES # JOURS RÉCUPÉRÉS	LOS # DÍAS RECOGIDOS	OS # DIAS COLETADOS
+CLAIM DAY #	RÉCLAMER JOUR #	RECLAMAR DÍA #	RESGATAR DIA #
+CHOOSE # MYTHIC	CHOISIS # MYTHIC	ELIGE # MYTHIC	ESCOLHA # MYTHIC
+TAKE THIS MYTHIC	PRENDRE CE MYTHIC	TOMAR ESTE MYTHIC	PEGAR ESTE MYTHIC
+🎉 Day # collected!	🎉 Jour # récupéré !	🎉 ¡Día # recogido!	🎉 Dia # coletado!
+: all players of # servers fight the same boss. # bosses take turns every day – # classes deal double damage, the other # deal nothing (IMMUNE). AUTO TEAM picks the right heroes. Level up the raid weapon of each boss with Raid Stones.	 : tous les joueurs de # serveurs combattent le même boss. # boss alternent chaque jour – # classes font des dégâts doublés, les # autres ne font rien (IMMUNISÉ). ÉQUIPE AUTO choisit les bons héros. Améliore l'arme de raid de chaque boss avec des Pierres de Raid.	: todos los jugadores de # servidores luchan contra el mismo jefe. # jefes se turnan cada día – # clases hacen daño doble, las otras # no hacen nada (INMUNE). EQUIPO AUTO elige los héroes correctos. Sube el arma de raid de cada jefe con Piedras de Raid.	: todos os jogadores de # servidores lutam contra o mesmo chefe. # chefes se revezam todo dia – # classes causam dano dobrado, as outras # não causam nada (IMUNE). EQUIPE AUTO escolhe os heróis certos. Melhore a arma de raide de cada chefe com Pedras de Raide.
+: log in # days on this server – day # = a Legendary hero, day # = a MYTHIC hero of your choice (# of #)!	 : connecte-toi # jours sur ce serveur – jour # = un héros Légendaire, jour # = un héros MYTHIC au choix (# sur #) !	: conéctate # días en este servidor – día # = un héroe Legendario, día # = un héroe MYTHIC a elegir (# de #)!	: entre # dias neste servidor – dia # = um herói Lendário, dia # = um herói MYTHIC à escolha (# de #)!
+Bigger VIP gifts + Diamond Pass auto-collect	Cadeaux VIP plus gros + collecte auto du Diamond Pass	Regalos VIP más grandes + recogida automática del Diamond Pass	Presentes VIP maiores + coleta automática do Diamond Pass
+VIP #-# daily gift: more diamonds every day – VIP #: # · VIP #: # · VIP #: # · VIP #: #.	Cadeau quotidien VIP #-# : plus de diamants chaque jour – VIP # : # · VIP # : # · VIP # : # · VIP # : #.	Regalo diario VIP #-#: más diamantes cada día – VIP #: # · VIP #: # · VIP #: # · VIP #: #.	Presente diário VIP #-#: mais diamantes todo dia – VIP #: # · VIP #: # · VIP #: # · VIP #: #.
+DIAMOND PASS now also collects your Idle Rewards by itself (like the Platinum Pass).	Le DIAMOND PASS récupère maintenant aussi tes Idle Rewards tout seul (comme le Platinum Pass).	El DIAMOND PASS ahora también recoge tus Idle Rewards solo (como el Platinum Pass).	O DIAMOND PASS agora também coleta suas Idle Rewards sozinho (como o Platinum Pass).

@@ -165,7 +165,8 @@ const MG={arena:`<b>ARENA</b>: your battle team fights other players' teams. 5 f
   boss:`<b>WORLD BOSS</b> is open! 3 keys a day: hit the boss as hard as you can and climb the damage ranking.`,
   dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Money, gear and NITRO BOOST.`,
   forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the JUNKYARD and the SCRAP GOLEM. Also on the hero page, under the hero.`, // v16-388
-  dyno:`<b>DYNO GARAGE</b>: tune your car and test it on the dyno – 3 free runs a day. Every run gives tuning chips for your heroes – equip them with the TUNE button on the hero page. Better cars give better chips!`}; // v16-398
+  dyno:`<b>DYNO GARAGE</b>: tune your car and test it on the dyno – 3 free runs a day. Every run gives tuning chips for your heroes – equip them with the TUNE button on the hero page. Better cars give better chips!`, // v16-398
+  raid:`<b>SERVER RAID</b>: all players of 5 servers fight the same boss. 2 bosses take turns every day – 3 classes deal double damage, the other 3 deal nothing (IMMUNE). AUTO TEAM picks the right heroes. Level up the raid weapon of each boss with Raid Stones.`}; // v16-408
 let hubDone=false; // max one mini-guide each time the Battle Hub is opened
 setInterval(()=>{if(!isOpen('hub')){hubDone=false;return;}if(running||hubDone||!window.__TE)return;
   const open=Object.keys(MG).filter(k=>vis(document.querySelector('#hub.open .hubM[data-hb="'+k+'"]:not(.lk)')));
@@ -186,6 +187,7 @@ const PG={
   vip2:{ok:()=>isOpen('sheet')&&sel0()==='vip',t:`<b>NEW VIP GIFTS</b>: tap <b>DAILY</b> every day – each VIP level adds more: Crew &amp; Gear tickets, more diamonds, <b>Essence</b>, <b>Builder Kit</b>, <b>Dungeon keys</b>. VIP 7 / 10 = extra <b>World Boss keys</b>. Idle now gives more <b>Essence, Gear Parts and garage parts</b> with VIP.`},
   dq2:{ok:()=>isOpen('dq'),t:`<b>DAILY QUESTS</b> now also have <b>battle quests</b>: campaign, towers, Dungeons, Arena, World Boss. Tap a picture (<b>GO ›</b>) to go straight there. Every quest gives <b>VIP points</b>.`},
   events:{ok:()=>isOpen('ev'),t:`<b>EVENTS</b>: every event running now has its own banner – <b>tap it</b> to open its page. Just play (summon, spend Essence…) to collect points → <b>milestone rewards</b> and <b>TOP 100</b> prizes. The <b>📅 EVENT CALENDAR</b> below shows what comes next.`},
+  ci7:{ok:()=>isOpen('xp')&&!!document.getElementById('c7')&&!!(window.CI7&&CI7.on()),t:`<b>NEW SERVER · 7-DAY GIFT</b>: log in 7 days on this server – day 4 = a Legendary hero, day 7 = a MYTHIC hero of your choice (1 of 3)!`}, // v16-408
   checkin:{ok:()=>isOpen('xp')&&!!document.getElementById('ciGo'),t:`<b>DAILY CHECK-IN</b>: come back every day for free tickets. Missing a day <b>never resets</b> your progress – you simply continue.`},
   // v16-143 (Marius 21 nov: "check the training for everything we added today") – one short guide the first time each new page opens
   roles:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop'),t:`<b>TEAM ROLES</b>: every hero has a role – <b>TANK</b>, <b>WARRIOR</b>, <b>RANGER</b>, <b>MAGE</b>, <b>SUPPORT</b>. 3 different roles in your team = <b>+5%</b>, 4 = <b>+10%</b>, all 5 = <b>+15%</b> attack &amp; HP. ♻ <b>REBIRTH</b> gives back 100% of a hero's Essence.`},

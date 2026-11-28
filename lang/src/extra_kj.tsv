@@ -488,3 +488,77 @@ TOOL	도구	ツール
 UPGRADES	강화	強化
 SOON	곧	近日
 # / # CHIPS	# / # 칩	# / # チップ
+CHANNEL	채널	チャンネル
+SERVERS	서버	サーバー
+RAID	레이드	レイド
+WEAPONS	무기	武器
+BOSS OF THE DAY	오늘의 보스	今日のボス
+next boss in	다음 보스까지	次のボスまで
+×# DAMAGE	×# 피해	×# ダメージ
+IMMUNE · #	면역 · #	無効 · #
+A walking fortress of crushed trucks. Electric shocks, paint and speed break its armour – brute force, scanners and medics bounce off.	찌그러진 트럭으로 만든 걸어다니는 요새. 전기 충격, 페인트, 속도가 갑옷을 부순다 – 힘, 스캐너, 메딕은 튕겨 나간다.	潰れたトラックでできた歩く要塞。電撃、ペイント、スピードが装甲を砕く――パワー、スキャナー、メディックは弾かれる。
+A ghost engine that flickers in and out of the smoke. Heavy hits, scanners and medics find it – shocks, paint and racers pass right through.	연기 속에서 나타났다 사라지는 유령 엔진. 강한 타격, 스캐너, 메딕은 찾아내지만 – 전기, 페인트, 레이서는 그냥 통과한다.	煙の中で現れては消える幽霊エンジン。重い一撃、スキャナー、メディックは捉える――電撃、ペイント、レーサーはすり抜ける。
+RAID TEAM	레이드 팀	レイドチーム
+AUTO TEAM	자동 팀	オートチーム
+Only for the raid – your battle team does not change.	레이드 전용 – 전투 팀은 바뀌지 않습니다.	レイド専用――バトルチームは変わりません。
+No heroes of these classes yet – summon some!	아직 이 클래스의 영웅이 없습니다 – 소환하세요!	このクラスのヒーローがまだいません――召喚しよう!
+NO ATTACKS LEFT · NEW TOMORROW	공격 없음 · 내일 새로	攻撃なし · 明日また
+Every attack:	매 공격:	毎回の攻撃:
+Raid Stones by damage. Tiers by HP bars – they arrive by themselves.	피해량에 따라 레이드 스톤. HP 바 단계 보상은 자동으로 지급됩니다.	ダメージに応じてレイドストーン。HPバーの段階報酬は自動で届きます。
+bars	바	本
+DAILY MISSIONS	일일 미션	デイリーミッション
+Attack the raid boss once (#/#)	레이드 보스 1회 공격 (#/#)	レイドボスを1回攻撃 (#/#)
+Use all # attacks today (#/#)	오늘 # 공격 모두 사용 (#/#)	今日の攻撃#回をすべて使う (#/#)
+CHANNEL REWARDS · THIS WEEK	채널 보상 · 이번 주	チャンネル報酬 · 今週
+attacks	공격	攻撃
+All players of the # servers attack together. Attack at least once this week to claim.	#개 서버의 모든 플레이어가 함께 공격합니다. 이번 주 최소 1회 공격해야 수령 가능.	#つのサーバーの全プレイヤーが一緒に攻撃。今週1回以上攻撃すると受け取れます。
+RANKING · CHANNEL	랭킹 · 채널	ランキング · チャンネル
+Total damage this week. Rewards by Mail on Monday.	이번 주 총 피해량. 보상은 월요일에 메일로.	今週の合計ダメージ。報酬は月曜にメールで。
+BOSS DMG	보스 피해	ボスダメージ
+Only in the SERVER RAID against this boss. Every level +#% ATK / HP / DEF.	이 보스와의 SERVER RAID에서만. 레벨마다 공격 / HP / 방어 +#%.	このボスとのSERVER RAIDのみ。レベルごとに攻撃 / HP / 防御 +#%。
+LEVEL UP → Lv	레벨 업 → Lv	レベルアップ → Lv
+Base chance	기본 확률	基本確率
+Every failure: +#% next time. A failed try costs the stones only.	실패할 때마다 다음 확률 +#%. 실패하면 스톤만 소모됩니다.	失敗ごとに次回+#%。失敗時はストーンのみ消費。
+STAT SLOTS	스탯 슬롯	ステータス枠
+TAP TO REPLACE	탭하여 교체	タップで変更
+NEW STAT SLOT	새 스탯 슬롯	新しいステータス枠
+CHANCES OF A NEW STAT	새 스탯 확률	新ステータスの確率
+WHITE	흰색	白
+GREEN	초록	緑
+BLUE	파랑	青
+PURPLE	보라	紫
+RED	빨강	赤
+Every stat has the same chance (# in #). The same stat can come twice.	모든 스탯의 확률은 같습니다 (#/#). 같은 스탯이 두 번 나올 수 있습니다.	各ステータスの確率は同じ（#/#）。同じステータスが2回出ることもあります。
+REPLACE · SLOT	교체 · 슬롯	変更 · 枠
+NOW	현재	現在
+OLD	이전	以前
+A new random stat and grade (chances on the WEAPONS page). Then you choose which one to keep.	무작위 새 스탯과 등급 (확률은 무기 페이지). 그 후 어느 것을 유지할지 선택합니다.	ランダムな新ステータスと等級（確率は武器ページ）。その後どちらを残すか選びます。
+REPLACE	교체	変更
+KEEP OLD	이전 유지	以前を残す
+TAKE NEW	새로 받기	新しい方を取る
+RAID STONES	레이드 스톤	レイドストーン
+One currency for both raid weapons – keep it from one boss to the other.	두 레이드 무기 공용 화폐 – 보스가 바뀌어도 유지됩니다.	2つのレイド武器共通の通貨――ボスが変わっても持ち越せます。
+today	오늘	今日
+max # times	최대 #회	最大#回
++# Raid Stones	+# 레이드 스톤	+# レイドストーン
+#/# attacks left	남은 공격 #/#	残り攻撃 #/#
+📶 The ranking needs an internet connection.	📶 랭킹은 인터넷 연결이 필요합니다.	📶 ランキングにはインターネット接続が必要です。
+No attacks left today · new tomorrow	오늘 공격 없음 · 내일 새로	今日の攻撃なし · 明日また
+No heroes of these classes yet	아직 이 클래스의 영웅이 없습니다	このクラスのヒーローがまだいません
+AUTO TEAM · the best heroes of the strong classes	자동 팀 · 강한 클래스의 최고 영웅	オートチーム · 有利なクラスの最強ヒーロー
+Not enough Raid Stones	레이드 스톤이 부족합니다	レイドストーンが足りません
+Not enough diamonds	다이아몬드가 부족합니다	ダイヤが足りません
+🔓 Unlocks at Lv #	🔓 Lv #에 해금	🔓 Lv #で解放
+🎉 NEW SERVER · #-DAY GIFT	🎉 새 서버 · #일 선물	🎉 新サーバー · #日間ギフト
+NEW SERVER · #-DAY GIFT	새 서버 · #일 선물	新サーバー · #日間ギフト
+Log in # days on this server – day #: a MYTHIC hero of your choice (# of #).	이 서버에 #일 접속 – #일차: 원하는 MYTHIC 영웅 (#/#).	このサーバーに#日ログイン――#日目: 好きなMYTHICヒーロー（#/#）。
+ALL # DAYS COLLECTED	#일 모두 수령 완료	#日分すべて受取済み
+CLAIM DAY #	#일차 받기	#日目を受け取る
+CHOOSE # MYTHIC	MYTHIC #명 선택	MYTHICを#人選ぶ
+TAKE THIS MYTHIC	이 MYTHIC 받기	このMYTHICにする
+🎉 Day # collected!	🎉 #일차 수령!	🎉 #日目を受け取りました!
+: all players of # servers fight the same boss. # bosses take turns every day – # classes deal double damage, the other # deal nothing (IMMUNE). AUTO TEAM picks the right heroes. Level up the raid weapon of each boss with Raid Stones.	: #개 서버의 모든 플레이어가 같은 보스와 싸웁니다. 보스 #마리가 매일 교대 – #개 클래스는 2배 피해, 나머지 #개는 피해 없음 (면역). 자동 팀이 알맞은 영웅을 고릅니다. 레이드 스톤으로 보스별 레이드 무기를 강화하세요.	: #つのサーバーの全プレイヤーが同じボスと戦う。ボス#体が毎日交代――#クラスは2倍ダメージ、残り#クラスはダメージなし（無効）。オートチームが最適なヒーローを選ぶ。レイドストーンで各ボスのレイド武器を強化しよう。
+: log in # days on this server – day # = a Legendary hero, day # = a MYTHIC hero of your choice (# of #)!	: 이 서버에 #일 접속 – #일차 = 전설 영웅, #일차 = 원하는 MYTHIC 영웅 (#/#)!	: このサーバーに#日ログイン――#日目 = レジェンドヒーロー、#日目 = 好きなMYTHICヒーロー（#/#）!
+Bigger VIP gifts + Diamond Pass auto-collect	더 큰 VIP 선물 + Diamond Pass 자동 수령	VIPギフト増量 + Diamond Pass自動受取
+VIP #-# daily gift: more diamonds every day – VIP #: # · VIP #: # · VIP #: # · VIP #: #.	VIP #-# 일일 선물: 매일 더 많은 다이아몬드 – VIP #: # · VIP #: # · VIP #: # · VIP #: #.	VIP #-#のデイリーギフト: 毎日ダイヤ増量 – VIP #: # · VIP #: # · VIP #: # · VIP #: #。
+DIAMOND PASS now also collects your Idle Rewards by itself (like the Platinum Pass).	DIAMOND PASS도 이제 Idle Rewards를 자동으로 수령합니다 (Platinum Pass처럼).	DIAMOND PASSもIdle Rewardsを自動で受け取るようになりました（Platinum Passと同じ）。
