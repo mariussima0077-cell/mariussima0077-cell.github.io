@@ -17,8 +17,8 @@
 'use strict';
 const T=()=>window.__TE,$=id=>document.getElementById(id);
 const ON=()=>!!(window.CAMPAIGN&&CAMPAIGN.fgOK&&CAMPAIGN.fgOK()); // v16-392: everybody from campaign stage 121 (chapter 5); the test account always
-const MY=['m5_0','m5_1','m5_2','m5_3','m5_4','m5_5','m5_6','m5_7','m5_8','m5_9'];
-const TOOL={m5_0:'Crown Wrench',m5_1:'Twin Turbo Fists',m5_2:'Phoenix Torch',m5_3:'Bulwark Hammer',m5_4:'Starfire Bow',m5_5:'Coil Railgun',m5_6:'Rainbow Spray Staff',m5_7:'Jump-Start Defibrillator',m5_8:'Ghost Wrenches',m5_9:'Crash Shield'};
+const MY=['m5_0','m5_1','m5_2','m5_3','m5_4','m5_5','m5_6','m5_7','m5_8','m5_9'].concat(window.SEC&&SEC.TEST_ACC?['m5_10']:[]); // KILOWATT (m5_10): test account only until 'lansează Kilowatt'
+const TOOL={m5_0:'Crown Wrench',m5_1:'Twin Turbo Fists',m5_2:'Phoenix Torch',m5_3:'Bulwark Hammer',m5_4:'Starfire Bow',m5_5:'Coil Railgun',m5_6:'Rainbow Spray Staff',m5_7:'Jump-Start Defibrillator',m5_8:'Ghost Wrenches',m5_9:'Crash Shield',m5_10:'Storm Clamps'};
 const GN=['Common','Uncommon','Rare','Epic','Legendary','Mythic','Transcendent'];
 const GC=['#cfd8dc','#4cdc4c','#29b6f6','#d05cff','#ffd21a','#ff3b3b','#ff8cf0'];
 const BPN=['','Green','Blue','Purple','Yellow','Red','Rainbow'];
