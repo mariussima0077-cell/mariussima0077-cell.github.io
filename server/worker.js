@@ -12,7 +12,7 @@
 //                           is stored – never the e-mail or the name. Table `accounts` is created by itself.
 // Secrets (Settings → Variables): ADMIN_KEY, SAVE_SALT, GOOGLE_SA (service account JSON), PACKAGE_NAME (e.g. com.torqueempire.game)
 
-import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure} from './online.js';
+import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
 import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml, guardAlert} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
 
@@ -705,11 +705,12 @@ function giftForm(key, pid) {   // v16-313: 💎 + Recruit / Gear / Crew tickets
 ${pid ? `<input type=hidden name=gift value="${escH(pid)}">` : `<input name=gift required placeholder="player name or Player ID" style="${I};flex:1 1 100%">`}
 <input name=dm type=number min=0 max=${GIFT_MAX} placeholder="💎 Diamonds" style="${I};flex:1 1 45%"><input name=tk type=number min=0 max=${GIFT_MAX} placeholder="🎟️ Recruit" style="${I};flex:1 1 45%">
 <input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear tickets" style="${I};flex:1 1 45%"><input name=ct type=number min=0 max=${GIFT_MAX} placeholder="🎖️ Crew tickets" style="${I};flex:1 1 45%">
-<input name=dk type=number min=0 max=1000 placeholder="🔑 keys (each Dungeon)" style="${I};flex:1 1 100%"><input name=msg maxlength=200 placeholder="message (optional)" style="${I};flex:1 1 100%">
+<input name=dk type=number min=0 max=1000 placeholder="🔑 keys (each Dungeon)" style="${I};flex:1 1 100%">
+<select name=hid style="${I};flex:1 1 60%"><option value="">🦸 Mythic hero copies (none)</option>${Object.entries(MYTH).map(([id, n]) => `<option value="${id}">${escH(n)}</option>`).join('')}</select><input name=hn type=number min=0 max=50 placeholder="how many" style="${I};flex:1 1 30%"><input name=msg maxlength=200 placeholder="message (optional)" style="${I};flex:1 1 100%">
 <button style="padding:9px 14px;border-radius:8px;border:0;background:#29b6f6;font-weight:bold;flex:1 1 100%">SEND GIFT 🎁</button><small>Fill only what you want to give. It goes into the player's Mail. Torque Guard knows it → no flag, no ban.</small></form>`;
 }
 async function giftList(db, pid) {
-  let r = []; try { await agEnsure(db); r = (await db.prepare('SELECT a.dm,a.tk,a.gt,a.ct,a.dk,a.msg,a.t,a.sent,a.ts,i.got FROM agift a LEFT JOIN inbox i ON i.id=a.mid WHERE a.pid=? ORDER BY a.id DESC LIMIT 10').bind(pid).all()).results; } catch (e) {}
+  let r = []; try { await agEnsure(db); r = (await db.prepare('SELECT a.dm,a.tk,a.gt,a.ct,a.dk,a.hc,a.msg,a.t,a.sent,a.ts,i.got FROM agift a LEFT JOIN inbox i ON i.id=a.mid WHERE a.pid=? ORDER BY a.id DESC LIMIT 10').bind(pid).all()).results; } catch (e) {}
   if (!r.length) return '';
   const d = t => new Date(t).toISOString().slice(5, 16).replace('T', ' ');
   return `<details class=c><summary><b>🎁 Gifts you sent (${r.length})</b></summary>${r.map(g => `<small>${d(g.t)}</small> ${escH(agTxt(g))} · ${g.got ? '✅ claimed' : g.sent ? '📬 in his Mail' : '⏳ waiting (sent when he goes online)'}${g.msg ? `<br><small>“${escH(g.msg)}”</small>` : ''}`).join('<br>')}</details>`;
@@ -717,10 +718,11 @@ async function giftList(db, pid) {
 async function giftPage(url, env) {
   const db = env.DB, key = env.ADMIN_KEY, k = encodeURIComponent(key), q = (url.searchParams.get('gift') || '').trim().slice(0, 64);
   const num = (x, m) => Math.max(0, Math.min(m, Math.floor(+url.searchParams.get(x) || 0)));
-  const dm = num('dm', GIFT_MAX), G = {dm, tk:num('tk', GIFT_MAX), gt:num('gt', GIFT_MAX), ct:num('ct', GIFT_MAX), dk:num('dk', 1000)}, msg = (url.searchParams.get('msg') || '').trim().slice(0, 200), back = `<a href="/admin?key=${k}">← back</a>`;
-  const gT = agTxt(G), gQ = `&dm=${G.dm}&tk=${G.tk}&gt=${G.gt}&ct=${G.ct}&dk=${G.dk}`; await agEnsure(db);
+  const hid = url.searchParams.get('hid') || '', hn = num('hn', 50), hc = MYTH[hid] && hn > 0 ? JSON.stringify({[hid]:hn}) : null;   // v16-415: Mythic hero copies
+  const dm = num('dm', GIFT_MAX), G = {dm, tk:num('tk', GIFT_MAX), gt:num('gt', GIFT_MAX), ct:num('ct', GIFT_MAX), dk:num('dk', 1000), hc}, msg = (url.searchParams.get('msg') || '').trim().slice(0, 200), back = `<a href="/admin?key=${k}">← back</a>`;
+  const gT = agTxt(G), gQ = `&dm=${G.dm}&tk=${G.tk}&gt=${G.gt}&ct=${G.ct}&dk=${G.dk}${hc ? '&hid=' + hid + '&hn=' + hn : ''}`; await agEnsure(db);
   if (!q) return PAGE('Gift', back + '<div class=c>Write a player name, the in-game ID (number) or Player ID.</div>');
-  if (!gT) return PAGE('Gift', back + '<div class=c>Write at least one amount (💎, tickets or keys).</div>');
+  if (!gT) return PAGE('Gift', back + '<div class=c>Write at least one amount (💎, tickets, keys or hero copies).</div>');
   // who? exact Player ID · start of a Player ID (8+ characters) · exact name · part of a name
   let rs = [];
   try { if (/^\d{1,10}$/.test(q)) rs = (await db.prepare('SELECT pid,name,best FROM prof WHERE uid=?').bind(+q).all()).results;   // v16-370: the short in-game « ID 123 » from the profile (players post it on Discord #free-diamonds)
@@ -735,9 +737,9 @@ async function giftPage(url, env) {
   if (rs.length > 1) return PAGE('Gift', back + `<h2>Which player? (${escH(gT)})</h2>` + rs.map(r => `<div class=c><a href="${link(r)}"><b>${escH(r.name || '(no name)')}</b></a><br><small>${escH(r.pid)} · stage ${r.best | 0}</small></div>`).join(''));
   const P = rs[0], nm = P.name || P.pid.slice(0, 13) + '…', card = `<a href="/admin?key=${k}&p=${encodeURIComponent(P.pid)}">← back to ${escH(nm)}</a>`;
   const nonce = url.searchParams.get('n');
-  if (!nonce) return PAGE('Gift', card + `<div class=c style="border-color:#29b6f6"><h2>🎁 Send ${escH(gT)}?</h2>To: <b>${escH(nm)}</b><br><small>${escH(P.pid)}</small>${msg ? `<br>Message: “${escH(msg)}”` : ''}<br>It goes into his Mail${P.name ? '' : ' (he has no online profile yet → it is sent when he goes online with a name)'}. No flag, no ban.<br><a class=b href="${link(P)}&n=${Date.now().toString(36) + Math.random().toString(36).slice(2, 8)}">YES, SEND 🎁</a></div>`);
+  if (!nonce) return PAGE('Gift', card + `<div class=c style="border-color:#29b6f6"><h2>🎁 Send ${escH(gT)}?</h2>To: <b>${escH(nm)}</b><br><small>${escH(P.pid)}</small>${msg ? `<br>Message: “${escH(msg)}”` : ''}<br>It goes into his Mail${P.name ? '' : ' (he has no online profile yet → it is sent when he goes online with a name)'}.${hc ? ` 🦸 Hero copies arrive only when his game is v16-${HC_CV} or newer.` : ''} No flag, no ban.<br><a class=b href="${link(P)}&n=${Date.now().toString(36) + Math.random().toString(36).slice(2, 8)}">YES, SEND 🎁</a></div>`);
   const now = Date.now();
-  const ins = await db.prepare('INSERT OR IGNORE INTO agift(pid,dm,tk,gt,ct,dk,msg,t,nonce) VALUES(?,?,?,?,?,?,?,?,?)').bind(P.pid, G.dm, G.tk, G.gt, G.ct, G.dk, msg || null, now, nonce.slice(0, 40)).run();
+  const ins = await db.prepare('INSERT OR IGNORE INTO agift(pid,dm,tk,gt,ct,dk,hc,msg,t,nonce) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(P.pid, G.dm, G.tk, G.gt, G.ct, G.dk, hc, msg || null, now, nonce.slice(0, 40)).run();
   if (ins.meta && ins.meta.changes) { await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(P.pid, now, 'gift', `🎁 ${gT} sent by admin${msg ? ' – ' + msg : ''}`).run();
     await adminGifts(env, P.pid); }
   const g = await db.prepare('SELECT sent FROM agift WHERE nonce=?').bind(nonce.slice(0, 40)).first();
@@ -821,6 +823,7 @@ async function gcodeHtml(env) {
 <input name=dm type=number min=0 max=${GIFT_MAX} placeholder="💎 Diamonds" style="${I};flex:1 1 45%"><input name=tk type=number min=0 max=${GIFT_MAX} placeholder="🎟️ Recruit" style="${I};flex:1 1 45%">
 <input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear tickets" style="${I};flex:1 1 45%"><input name=ct type=number min=0 max=${GIFT_MAX} placeholder="🎖️ Crew tickets" style="${I};flex:1 1 45%">
 <input name=dk type=number min=0 max=1000 placeholder="🔑 keys (each Dungeon)" style="${I};flex:1 1 100%">
+<select name=hid style="${I};flex:1 1 60%"><option value="">🦸 Mythic hero copies (none)</option>${Object.entries(MYTH).map(([id, n]) => `<option value="${id}">${escH(n)}</option>`).join('')}</select><input name=hn type=number min=0 max=50 placeholder="how many" style="${I};flex:1 1 30%">
 <input name=lim type=number min=0 placeholder="max players (empty = no limit)" style="${I};flex:1 1 45%"><input name=days type=number min=0 max=365 placeholder="days valid (empty = forever)" style="${I};flex:1 1 45%">
 <input name=msg maxlength=200 placeholder="message in the Mail (optional)" style="${I};flex:1 1 100%">
 <button style="padding:9px 14px;border-radius:8px;border:0;background:#66bb6a;font-weight:bold;flex:1 1 100%">CREATE CODE 🎟️</button><small>Each player can use a code only once. Post the code in Discord #announcements.</small></form>

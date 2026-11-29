@@ -239,9 +239,15 @@ export async function giftDm(env, pid, uid) {
 // The LEDGER rule in worker.js adds these diamonds to the daily maximum (30 days) → the player is never flagged/banned for them.
 // v16-313 (Marius 25 nov): a gift can also hold Recruit / Gear / Crew tickets and Dungeon keys (each of the 4 dungeons)
 let agReady = false;
-export async function agEnsure(db) { if (agReady) return; for (const c of ['tk', 'gt', 'ct', 'dk']) { try { await db.prepare('ALTER TABLE agift ADD COLUMN ' + c + ' INTEGER DEFAULT 0').run(); } catch (e) {} } agReady = true; }
-export const agRw = g => { const r = {}; if (g.dm > 0) r.dm = g.dm | 0; if (g.tk > 0) r.tk = g.tk | 0; if (g.gt > 0) r.gt = g.gt | 0; if (g.ct > 0) r.ct = g.ct | 0; if (g.dk > 0) r.keys = {vault:g.dk | 0, mine:g.dk | 0, forge:g.dk | 0, lab:g.dk | 0}; return r; };
-export const agTxt = g => [g.dm > 0 && (g.dm | 0).toLocaleString('en') + ' Diamonds', g.tk > 0 && g.tk + ' Recruit tickets', g.gt > 0 && g.gt + ' Gear tickets', g.ct > 0 && g.ct + ' Crew tickets', g.dk > 0 && g.dk + ' keys for every Dungeon'].filter(Boolean).join(', ');
+export async function agEnsure(db) { if (agReady) return; for (const c of ['tk', 'gt', 'ct', 'dk']) { try { await db.prepare('ALTER TABLE agift ADD COLUMN ' + c + ' INTEGER DEFAULT 0').run(); } catch (e) {} }
+  try { await db.prepare('ALTER TABLE agift ADD COLUMN hc TEXT').run(); } catch (e) {}   // v16-415: hero copies {id:n}
+  agReady = true; }
+// v16-415 (Marius 29 nov: „trimite la Adi 5 dubluri Doc Volta fără să ia ban”): a gift can hold copies of a Mythic hero.
+// Claim = gain(id) n times (new hero / +1 star each). Sent only to games ≥ HC_CV (older games would lose them).
+export const HC_CV = 416;
+const agHc = g => { try { const o = typeof g.hc === 'string' ? JSON.parse(g.hc) : g.hc; const r = {}; if (o) for (const id in o) if (MYTH[id] && (o[id] | 0) > 0) r[id] = Math.min(50, o[id] | 0); return Object.keys(r).length ? r : null; } catch (e) { return null; } };
+export const agRw = g => { const r = {}; if (g.dm > 0) r.dm = g.dm | 0; if (g.tk > 0) r.tk = g.tk | 0; if (g.gt > 0) r.gt = g.gt | 0; if (g.ct > 0) r.ct = g.ct | 0; if (g.dk > 0) r.keys = {vault:g.dk | 0, mine:g.dk | 0, forge:g.dk | 0, lab:g.dk | 0}; const hc = agHc(g); if (hc) r.hc = hc; return r; };
+export const agTxt = g => [g.dm > 0 && (g.dm | 0).toLocaleString('en') + ' Diamonds', g.tk > 0 && g.tk + ' Recruit tickets', g.gt > 0 && g.gt + ' Gear tickets', g.ct > 0 && g.ct + ' Crew tickets', g.dk > 0 && g.dk + ' keys for every Dungeon', ...Object.entries(agHc(g) || {}).map(([id, n]) => n + '× ' + MYTH[id] + ' (Mythic hero copies)')].filter(Boolean).join(', ');
 // v16-320: Discord server + reward, gift codes (tables created here, admin page in worker.js)
 const DC_GUILD = '1575053634864156773', DC_RW = {dm:500, tk:10, gt:10, ct:10};
 let gcReady = false;
@@ -251,7 +257,8 @@ export async function gcEnsure(db) { if (gcReady) return; await db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS gctry(pid TEXT, t INTEGER)'),
   db.prepare('CREATE INDEX IF NOT EXISTS gctry_pid ON gctry(pid,t)')]); gcReady = true; }
 export async function adminGifts(env, pid, uid) {
-  try { const db = env.DB; await agEnsure(db); const ag = (await db.prepare('SELECT id,dm,tk,gt,ct,dk,msg FROM agift WHERE pid=? AND sent=0 ORDER BY id').bind(pid).all()).results;
+  try { const db = env.DB; await agEnsure(db); let ag = (await db.prepare('SELECT id,dm,tk,gt,ct,dk,hc,msg FROM agift WHERE pid=? AND sent=0 ORDER BY id').bind(pid).all()).results;
+    if (ag.some(g => agHc(g))) { const pl = await db.prepare('SELECT gv FROM players WHERE pid=?').bind(pid).first(); if (!pl || (pl.gv | 0) < HC_CV) ag = ag.filter(g => !agHc(g)); }   // v16-415: hero copies wait for the new game version
     if (!ag.length) return 0;
     if (!(uid > 0)) { const pr = await db.prepare('SELECT uid FROM prof WHERE pid=?').bind(pid).first(); uid = pr && pr.uid; }
     if (!(uid > 0)) return 0;
@@ -269,7 +276,7 @@ async function patList(env, srv) { const t0 = gpT0(srv); if (!t0 || Date.now() <
 async function sysMsg(env, srv, txt) { await env.DB.prepare('INSERT INTO chat(srv,ch,uid,t,txt,lang,sys) VALUES(?,?,0,?,?,?,1)').bind(srv, 'w', Date.now(), txt, 'en').run(); }
 // v16-224 (Marius 23 nov): BIG ANNOUNCEMENTS – the whole server learns when somebody gets a MYTHIC hero or an ASCENDED gear piece.
 // chat row with sys=2 (+ uid of the lucky player, k = JSON data for the golden banner). Every game shows the banner (op 'ann', also in sync).
-const MYTH = {m5_0:'The Torque King', m5_1:'Lady Overdrive', m5_2:'Ignis, the Iron Phoenix', m5_3:'Goliath, the Iron Bulwark', m5_4:'Nova, the Starfire Huntress', m5_5:'Vega, the Railgun Ace', m5_6:'Chroma, the Paint Tempest', m5_7:'Doc Volta, the Pit Medic', m5_8:'Shade, the Ghost Rider', m5_9:'Anvil, the Crash Tester'};
+export const MYTH = {m5_0:'The Torque King', m5_1:'Lady Overdrive', m5_2:'Ignis, the Iron Phoenix', m5_3:'Goliath, the Iron Bulwark', m5_4:'Nova, the Starfire Huntress', m5_5:'Vega, the Railgun Ace', m5_6:'Chroma, the Paint Tempest', m5_7:'Doc Volta, the Pit Medic', m5_8:'Shade, the Ghost Rider', m5_9:'Anvil, the Crash Tester'};
 const GSL = {tool:'Tool', helm:'Helmet', vest:'Work Vest', glove:'Gloves', boots:'Boots', chip:'ECU Chip'}, GSI = ['tool','helm','vest','glove','boots','chip'];
 const GSET = {engine:['Iron Piston',['Piston Hammer','Piston Helm','Piston Plate','Hydraulic Fists','Piston Boots','Engine Core']], tuning:['Nitro Rush',['Nitro Impact Gun','Nitro Racing Helmet','Nitro Racing Vest','Nitro Gloves','Nitro Jet Boots','Nitro Race ECU']],
   inspect:['Laser Scope',['Laser Scanner','Scope Helmet','Circuit Vest','Laser Gloves','Light-Strip Boots','Scan Crystal']], service:['Field Medic',['Healing Wrench','Medic Helmet','Medic Vest','Healing Gloves','Medic Boots','Heart Chip']],
