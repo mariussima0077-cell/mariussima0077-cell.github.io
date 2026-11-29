@@ -582,7 +582,7 @@ const HSK={
  m5_6:{sk:'RAINBOW TEMPEST',skd:'A tornado of magic rainbow paint falls on the biggest group: 260% damage, slow 50% for 4s and the painted enemies deal −30% damage for 5s. Long range.'},
  m5_8:{sk:'EXHAUST PHANTOM',skd:'Shade vanishes in black exhaust smoke, appears behind the weakest enemy and strikes with a red X: 380% damage, always critical (120% around), then PHANTOM HAUNT: they are slowed for 3s. Kit: every attack = 3 quick hits, 30% evade, after an evade his next hit is a sure critical (SHADOW STEP).'},
  m5_9:{sk:'AIRBAG SLAM',skd:'Anvil jumps and slams his car-door shield into the ground: the airbag bursts and a crash-test shockwave hits ALL enemies – 150% damage and stun 2s (CRASH DAZED). He taunts ALL enemies for 4s with a shield of 50% HP.'},
- m5_10:{sk:'SHORT CIRCUIT',skd:'Kilowatt slams his clamp fists into the ground: a lightning dome bursts around him – 240% damage to every enemy close to him and stun 1.5s. His STATIC ARMOR is recharged to 30% HP. Kit: close-combat mage – STATIC ARMOR = a battery shield of 15% HP at the start of every wave, enemies that hit him up close get a 40% shock back.'},
+ m5_10:{sk:'SHORT CIRCUIT',skd:'Kilowatt slams his clamp fists into the ground: a lightning dome bursts around him – 280% damage to every enemy close to him and stun 1.5s. His STATIC ARMOR is recharged to 30% HP. Kit: close-combat mage – STATIC ARMOR = a battery shield of 15% HP at the start of every wave, enemies that hit him up close get a 40% shock back.'},
  m5_7:{sk:'PIT STOP',skd:'A racing ambulance drives through the team: heals every hero 25% HP, gives a shield of 15% HP and +20% ultimate energy to the others. Long range healer.'},
  m5_5:{sk:'OVERDRIVE RAILSHOT',skd:'The hawk drone marks the strongest enemy, then a giant railgun beam: 550% damage to it (always critical) and 160% to every enemy in its lane. Then LOCK-ON: every hit on it is critical for 4s. Long range.'}};
 // v16-17: unique skills for Common → Epic, made from what each hero does in his sprite sheet. p = numbers used by the class skill code
@@ -1228,7 +1228,7 @@ const BROLE={tank:{n:'TANK',c:'#6ec6ff'},warrior:{n:'WARRIOR',c:'#ff6e5a'},range
 const CLS2ROLE={engine:'tank',tuning:'warrior',inspect:'ranger',paint:'mage',elec:'mage',service:'support'},MYTH_ROLE={m5_0:'mage',m5_1:'warrior',m5_2:'support',m5_3:'tank',m5_4:'ranger',m5_5:'ranger',m5_6:'mage',m5_7:'support',m5_8:'warrior',m5_9:'tank',m5_10:'mage'};
 // v16-141: the two Mythic RANGERS shoot from far away (Legend class is melee): range + a bit less HP / DEF
 // v16-349 (Marius 26 nov): every ROLE must be good at its job – Mythic stats by role (they all shared the 'Legend' template)
-const MYTH_RK={m5_10:{hp:1.1,def:1.15,atk:1},m5_3:{hp:1.35,def:1.4,atk:.8},m5_9:{hp:1.35,def:1.4,atk:.8},m5_1:{hp:1.05,def:1.05,atk:1.15},m5_8:{hp:.85,def:.85,atk:1.2},m5_2:{def:1.15,atk:.85}};
+const MYTH_RK={m5_10:{hp:1.15,def:1.2,atk:1.25},m5_3:{hp:1.35,def:1.4,atk:.8},m5_9:{hp:1.35,def:1.4,atk:.8},m5_1:{hp:1.05,def:1.05,atk:1.15},m5_8:{hp:.85,def:.85,atk:1.2},m5_2:{def:1.15,atk:.85}};
 // role bonuses in battle (all grades): warrior lifesteal · ranger +20% vs bosses · mage +20% skill damage · support +20% heals & shields
 const RB_LS=[6,7,8,9,10,12],RB_BOSS=.2,RB_MAGE=1.2,RB_SUP=1.2;
 function roleBonTxt(h){const k=bRoleOf(h);if(!k)return '';return {tank:'TANK · highest HP &amp; DEF – protects the team',warrior:'WARRIOR · heals '+RB_LS[h.gr||0]+'% of the damage he deals',ranger:'RANGER · +20% damage to bosses &amp; mini bosses',mage:'MAGE · +20% skill damage',support:'SUPPORT · +20% heals &amp; shields'}[k];}
@@ -2388,11 +2388,11 @@ const SKF={
    castAct(u,.8,()=>{u.post=.6;shake(14);
      for(const m of alive(B.mons)){damage(u,m,1.5,{skill:1});m.stun=Math.max(m.stun,2);mstat(m,'adaze',u,0);}
      if(!u.dead){u.taunt=4;u.shield=Math.max(u.shield,u.max*.5);}});},
- m5_10(u){ // KILOWATT's SHORT CIRCUIT: he punches both clamps into the ground (skill frame 6); the lightning dome (fxs) grows around him = 240% + stun 1.5s to every enemy close to him, STATIC ARMOR refilled to 30% HP
+ m5_10(u){ // KILOWATT's SHORT CIRCUIT: he punches both clamps into the ground (skill frame 6); the lightning dome (fxs) grows around him = 280% + stun 1.5s to every enemy close to him, STATIC ARMOR refilled to 30% HP
    const R=150*S,near=m=>Math.hypot(m.x-u.x,(m.d-u.d)*(FY1-FY0)*1.25)<R;
    if(!B.sim&&u.spr&&u.spr.fx8)B.fx.push({type:'sheet8',t:-.55,d:1.0,sp:u.spr,x:u.x,dd:u.d});
    castAct(u,.8,()=>{u.post=.6;shake(12);if(!B.sim)B.flash=.15;let n=0;
-     const hit=m=>{damage(u,m,2.4,{skill:1});m.stun=Math.max(m.stun,1.5);mstat(m,'kshort',u,.15);if(!B.sim)atl8('ult_m5_10',m,n*.05,{d:.9,hm:1.8});n++;}; // SHORTED = the 1.5 s stun with his look + icon
+     const hit=m=>{damage(u,m,2.8,{skill:1});m.stun=Math.max(m.stun,1.5);mstat(m,'kshort',u,.15);if(!B.sim)atl8('ult_m5_10',m,n*.05,{d:.9,hm:1.8});n++;}; // SHORTED = the 1.5 s stun with his look + icon
      for(const m of alive(B.mons))if(near(m))hit(m);
      if(!n){const m=alive(B.mons).sort((a,b)=>dist(a,u)-dist(b,u))[0];if(m)hit(m);}
      if(!u.dead)u.shield=Math.max(u.shield,u.max*.3);});},
