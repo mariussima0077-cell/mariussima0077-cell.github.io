@@ -33,8 +33,8 @@ const BOSS={
 const curK=()=>per().k;   // boss of the running raid, or of the next one during the pause
 // pictures – Marius' images replace the placeholders (IMG.has = picture exists)
 const IMG={card:'img/raid/m_raid.webp',stone:'img/raid/stone.webp',bg:'img/raid/raid_bg.webp',arena:'img/raid/raid_arena.webp',
-  bossA:'img/raid/boss_A.webp',bossB:'img/raid/boss_B.webp',wA:'img/raid/wpn_A.webp',wB:'img/raid/wpn_B.webp',title:'img/raid/title.webp'};
-const HAS={card:1,stone:1,bg:1,arena:1,bossA:1,bossB:1,wA:1,wB:1,title:1}; // v16-409: Marius' pictures (tools/raid_cut.py) – battle bosses still the chapter-boss drawings until the animation sheets
+  bossA:'img/raid/boss_A.webp',bossB:'img/raid/boss_B.webp',wA:'img/raid/wpn_A.webp',wB:'img/raid/wpn_B.webp',title:'img/raid/title.webp',score:'img/raid/score.webp'};
+const HAS={card:1,stone:1,bg:1,arena:1,bossA:1,bossB:1,wA:1,wB:1,title:1,score:1}; // v16-425: FORGE SCORE emblem (Marius' picture) // v16-409: Marius' pictures (tools/raid_cut.py) – battle bosses still the chapter-boss drawings until the animation sheets
 const FB={bg:'img/forge/forge_bg.webp',arena:'img/wb/wb_arena.webp',bossA:'',bossB:'',wA:'img/forge/tool_m5_3.webp',wB:'img/forge/tool_m5_5.webp',title:''};
 const im=k=>HAS[k]?IMG[k]:(FB[k]||'');
 // ---------------------------------------------------------------- numbers
@@ -194,8 +194,9 @@ const css=document.createElement('style');css.textContent=`
 #rdP .rdTb button{font-size:12px}
 .rdXp{position:relative;height:16px;border-radius:8px;background:#2a2f36;overflow:hidden;margin:6px 0;border:1px solid #ffffff22}.rdXp i{display:block;height:100%;background:linear-gradient(#5dffa5,#16b45e);transition:width .15s}.rdXp b{position:absolute;inset:0;text-align:center;font-size:11px;line-height:15px;text-shadow:0 1px 2px #000}
 .rdXp.sm{height:6px;margin:4px 0 0;border:0}
-.rdFs{display:flex;gap:10px;align-items:center}.rdFs .sc{width:86px;flex:none;text-align:center;padding:8px 2px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#5ff3ff55,#0c3a4a 70%);border:2px solid #5ff3ff;box-shadow:0 0 12px #5ff3ff66}
-.rdFs .sc small{display:block;font-size:9px;color:#bff9ff}.rdFs .sc b{display:block;font-size:22px;color:#fff;text-shadow:0 0 8px #5ff3ff}.rdFs .tr{flex:1;min-width:0}
+.rdFs{display:flex;gap:10px;align-items:center}.rdFs .sc{position:relative;width:96px;height:112px;flex:none;text-align:center}.rdFs .sc i{position:absolute;left:0;top:0;width:96px;height:96px;filter:drop-shadow(0 0 8px #5ff3ff66)}.rdFs .sc img{width:100%;height:100%;object-fit:contain}
+.rdFs .sc b{position:absolute;left:12%;right:12%;top:65px;height:21px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;text-shadow:0 0 6px #5ff3ff,0 1px 2px #000;z-index:1}
+.rdFs .sc small{position:absolute;left:-4px;right:-4px;bottom:0;font-size:9px;font-weight:900;color:#bff9ff;white-space:nowrap}.rdFs .tr{flex:1;min-width:0}
 .rdFs .ms{display:flex;gap:4px;overflow-x:auto;padding:4px 0 2px}.rdFs .ms button{position:relative;flex:none;width:50px;border-radius:9px;border:1.5px solid #ffffff2a;background:#171b23;color:#fff;font:900 12px Game,system-ui;padding:4px 2px;text-align:center}
 .rdFs .ms button b{display:block}.rdFs .ms button small{display:block;font-size:9px;color:#9fe8ff}.rdFs .ms button em{display:block;font-style:normal;font-size:9px;color:#9aa4ae}
 .rdFs .ms button.can{border-color:#ffd54a;box-shadow:0 0 8px #ffd54a88}.rdFs .ms button.got{opacity:.4}.rdFs .ms button.got em::after{content:' ✓';color:#66ff99}
@@ -258,7 +259,7 @@ function raidTab(r,k,B0){const L=LAY(),E=per();let h='';
 function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math.floor(w.lv/40))],mx=w.lv>=LVMAX,co=tryCost(w.lv),ch=chance(k),ok=canUp(k);let h='';
   h+='<div class="rdWs">'+['A','B'].map(x=>'<button class="rdGo '+(x===k?'g':'off')+' rdSm" style="height:40px" data-r="wk" data-k="'+x+'">'+BOSS[x].wn+(canUp(x)?'<i class="rdDot"></i>':'')+'</button>').join('')+'</div>';
   {const sc=score(k),ni=MS.findIndex(m=>sc<m.s),nx=ni<0?null:MS[ni],pv=ni<=0?0:MS[ni-1].s,okm=msOK(k);
-   h+='<div class="rdBx rdFs" style="--wc:'+c+'"><div class="sc"><small>FORGE SCORE</small><b>'+fK(sc)+'</b></div><div class="tr"><div class="rdXp"><i style="width:'+(nx?Math.min(100,(sc-pv)/(nx.s-pv)*100):100)+'%"></i><b>'+(nx?fK(sc)+' / '+fK(nx.s):'MAX')+'</b></div>'+
+   h+='<div class="rdBx rdFs" style="--wc:'+c+'"><div class="sc"><i class="rdPH" data-ph="score"></i><b>'+fK(sc)+'</b><small>FORGE SCORE</small></div><div class="tr"><div class="rdXp"><i style="width:'+(nx?Math.min(100,(sc-pv)/(nx.s-pv)*100):100)+'%"></i><b>'+(nx?fK(sc)+' / '+fK(nx.s):'MAX')+'</b></div>'+
      '<div class="ms">'+MS.map((m,i)=>{const got=w.ms.includes(i),can=okm.includes(i);return '<button class="'+(got?'got':can?'can':'')+'" data-r="ms" data-i="'+i+'">'+SI('1em')+'<b>'+m.st+'</b>'+(m.dm?'<small><img class="rdI" src="img/ui/diamond.svg" alt="">'+m.dm+'</small>':'')+'<em>'+fK(m.s)+'</em>'+(can?'<i class="rdDot"></i>':'')+'</button>';}).join('')+'</div></div></div>';}
   h+='<div class="rdBx" style="--wc:'+c+'"><div class="rdWp"><div class="f"><i class="rdPH" data-ph="w'+k+'" style="width:84%;height:84%;display:flex;align-items:center;justify-content:center"></i></div><div class="t"><b>'+B0.wn+'</b><span><span>for</span> '+B0.n+'</span><br><span>Lv</span> <b style="display:inline;font-size:20px;color:'+c+'">'+w.lv+'</b> / '+LVMAX+'</div></div>';
   h+='<div class="rdBar"><i style="width:'+(w.lv/LVMAX*100)+'%"></i></div>';
