@@ -161,7 +161,7 @@ function gearHtml(t){
   let h='<div class="sec">GEAR OFFERS · ONE TIME ONLY</div><div class="chain">'+GPACK.map((p,i)=>'<i class="'+(pk[p.k]||i===nxt?'on':'')+'"></i>').join('')+'</div>';
   L.forEach(p=>{ const i=GPACK.indexOf(p), own=!!pk[p.k], prevOk=i===0||pk[GPACK[i-1].k], chOk=ch>=p.ch, lk=!own&&(!prevOk||!chOk), sl=gSlots();
     const why=!prevOk?'🔒 Opens after the '+GPACK[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):!chOk?'🔒 Opens at campaign chapter '+p.ch+' (you: chapter '+ch+')':'';
-    h+='<div class="card gk '+p.cls+(lk?' locked':'')+'"><div class="gkH"><h3>'+p.n+'</h3><span class="gkG" style="color:'+GRC[p.r]+'">'+GRN[p.r].toUpperCase()+(p.sr?' ★'+p.sr:'')+' · '+p.pc+(p.pc===6?' PIECES · FULL SET':' PIECES')+'</span></div>'+
+    h+='<div class="card gk '+p.cls+(lk?' locked':'')+'"><div class="bn"><img src="'+IMG('shop/gk_'+p.k)+'" alt="'+p.n+'"></div><div class="gkH"><span class="gkG" style="color:'+GRC[p.r]+'">'+GRN[p.r].toUpperCase()+(p.sr?' ★'+p.sr:'')+' · '+p.pc+(p.pc===6?' PIECES · FULL SET':' PIECES')+'</span></div>'+
       '<div class="sub">'+(own?'Bought! Open it and choose your set.':why||(p.pc===6?'A full set of the class you choose (6 pieces). ':'You choose the set and the '+p.pc+' slots. ')+'The set stats roll when you open it.')+'</div><div class="items">'+
       sl.slice(0,p.pc).map(o=>'<div class="it" style="box-shadow:inset 0 0 0 2px '+GRC[p.r]+',0 0 8px '+GRC[p.r]+'88"><img src="'+gIcon('',o.k,p.r)+'" alt=""><span class="lbl">'+(p.pc===6?o.n:'?')+'</span></div>').join('')+
       (own?'':item('img/gticket.webp','×'+p.gt))+
@@ -204,7 +204,7 @@ function gClick(a, v){
     gpick.res=res; render(); return; }
 }
 // pre-decode the set badges once (no flash when the picker opens – Marius 28 nov)
-setTimeout(()=>{ try{ gSets().forEach(o=>{ const im=new Image(); im.src=CAMP().setBadge(o.k); if(im.decode) im.decode().catch(()=>{}); }); }catch(e){} }, 6000);
+setTimeout(()=>{ try{ if(gVis()) GPACK.forEach(p=>{ const im=new Image(); im.src=IMG('shop/gk_'+p.k); if(im.decode) im.decode().catch(()=>{}); }); gSets().forEach(o=>{ const im=new Image(); im.src=CAMP().setBadge(o.k); if(im.decode) im.decode().catch(()=>{}); }); }catch(e){} }, 6000);
 // ---------------- page ----------------
 const IMG = p => 'img/'+p+'.webp';
 const cssDoc = '#s2{position:fixed;inset:0;z-index:20;display:none;background:linear-gradient(180deg,#1e2a38 0,#111922 30%,#0b1118 100%);overflow-y:auto;-webkit-overflow-scrolling:touch}#s2.open{display:block}#s2 .s2f{max-width:520px;margin:0 auto;padding:0 12px 40px}';
