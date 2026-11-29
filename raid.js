@@ -60,19 +60,24 @@ const MS=[{s:500,st:3},{s:1500,st:5},{s:3000,st:8},{s:5000,st:10,dm:100},{s:8000
 // LOCK a stat you like – REROLL ALL changes only the unlocked active slots
 const RRA=30,LKC=15;
 // RAID QUESTS – counted over the whole raid (3 days), like the example's Quest page
-const RQ=[{k:'ld',n:1,s:5},{k:'ld',n:2,s:8},{k:'ld',n:3,s:12},{k:'at',n:3,s:5},{k:'at',n:6,s:8},{k:'at',n:9,s:12},{k:'up',n:20,s:6},{k:'up',n:60,s:10},{k:'up',n:120,s:15},{k:'gu',n:1,s:10},{k:'gu',n:3,s:20},{k:'gu',n:5,s:30}];
+// v16-428 (Marius: „verifică să fie toate quests ok, să le putem face până pleacă bossul”): every quest fits in ONE raid (3 days):
+// visits 1/2/3 days · attacks 3/6/9 (3 a day × 3 days) · level ups 15/30/50 (Lv 50 ≈ 450 stones, about what the free sources give in a raid) · 1 GRADE UP (Lv 40)
+// they stay claimable in the pause and only reset when the next raid starts
+const RQ=[{k:'ld',n:1,s:5},{k:'ld',n:2,s:8},{k:'ld',n:3,s:12},{k:'at',n:3,s:5},{k:'at',n:6,s:8},{k:'at',n:9,s:12},{k:'up',n:15,s:6},{k:'up',n:30,s:10},{k:'up',n:50,s:15},{k:'gu',n:1,s:20}];
 const RQT={ld:'Visit the raid: # days',at:'Attack the raid boss: # times',up:'Weapon level up: # times',gu:'Weapon GRADE UP: # times'};
 const DT=[{b:3,s:3},{b:6,s:3},{b:10,s:4},{b:15,s:5},{b:22,s:5},{b:30,s:6},{b:40,s:7},{b:55,s:8}];    // today's damage (HP bars) → stones
 const DQ=[{n:1,s:2,t:'Attack the raid boss once'},{n:3,s:5,t:'Use all 3 attacks today'}];
 const CT=[{h:20,s:10},{h:60,s:15},{h:150,s:20},{h:300,s:30},{h:600,s:40},{h:1000,s:60}];                // channel attacks this week → stones
 const RW=[[1,1,{dm:4000,tk:30,gt:15,rs:250}],[2,3,{dm:2500,tk:20,gt:10,rs:180}],[4,10,{dm:1500,tk:12,gt:6,rs:120}],[11,50,{dm:800,tk:6,gt:3,rs:80}],[51,100,{dm:400,tk:3,gt:2,rs:50}]]; // v16-427 better + Raid Stones (rs) // weekly, same table in server/online.js (RD_RW)
 const SHOPD=[{k:'d1',st:30,dm:300,lim:3,per:'day'},{k:'d2',st:120,dm:1000,lim:3,per:'week'}];
-const SHOPE=[{k:'e1',st:150,price:'€4.99'},{k:'e2',st:350,price:'€9.99'},{k:'e3',st:800,price:'€19.99'}];      // max 3× each – needs Play products (SOON)
+// v16-428 (Marius: „pe lângă stones să primească și diamante… maxim pachetul 49.99”): stones + diamonds, max 3× each PER RAID – needs Play products (SOON)
+// value: diamond packs ≈ 180-190 💎/€, the raid diamond shop ≈ 8-10 💎/stone → every pack ≈ 2.5-3× its price in diamonds (a bundle must beat the diamond packs)
+const SHOPE=[{k:'e1',st:150,dm:300,price:'€4.99'},{k:'e2',st:350,dm:700,price:'€9.99'},{k:'e3',st:800,dm:1500,price:'€19.99'},{k:'e4',st:2200,dm:4000,price:'€49.99'}];
 // ---------------------------------------------------------------- save
 function S(){const G=T().G;if(!G.rd)G.rd={st:0,w:{},d:{},k:{},b:{},pend:[]};const r=G.rd;
   ['A','B'].forEach(k=>{if(!r.w[k])r.w[k]={lv:0,pt:0,sl:[]};const w=r.w[k];if(w.xp==null){w.xp=0;w.pt=0;}if(!w.lk)w.lk=[];if(!w.ms)w.ms=[];});if(!r.pend)r.pend=[];if(!r.tm)r.tm={};
   const d=dayN();if(r.d.d!==d)r.d={d,n:0,dmg:0,cl:[],q:[]};
-  const E=per();if(r.k.wk!==E.R)r.k={wk:E.R,n:0,dmg:0,cl:[],ch:0,rank:0};if(!r.k.ld)r.k.ld=[];if(!r.k.q)r.k.q=[];   // channel tiers + ranking = per raid (3 days)
+  const E=per();if(r.k.wk!==E.R)r.k={wk:E.R,n:0,dmg:0,cl:[],ch:0,rank:0};if(!r.k.ld)r.k.ld=[];if(!r.k.e)r.k.e={};if(!r.k.q)r.k.q=[];   // channel tiers + ranking = per raid (3 days)
   // a NEW raid starts → the weapon of this boss starts again at Lv 0 with EMPTY stat slots (v16-411 Marius: „statusurile la zero tot timpul”) – only the stones are kept
   if(E.on&&r.ev!==E.P){r.ev=E.P;const w=r.w[E.k];w.lv=0;w.pt=0;w.sl=[];w.xp=0;w.lk=[];w.ms=[];}
   const w=wkS();
@@ -94,6 +99,9 @@ function give(n){if(!n)return;S().st+=n;save();}
 // ---------------------------------------------------------------- weapon maths
 function wSum(k){const w=S().w[k],o={atk:0,hp:0,def:0,cdm:0,skd:0,bos:0};(w.sl||[]).forEach((s,i)=>{if(s&&w.lv>=SLOT_AT[i])o[s.k]+=SV[s.k][s.g];});o.lv=w.lv*.5+gB(w.lv);return o;}
 // v16-414 (Marius: "la fiecare trecere de grad pentru armă trebuie să avem big boost"): every new colour (Lv 40/80/120/160/200) a big jump in ATK/HP/DEF
+// v16-428 (Marius: „să fie diferența între grade, ca whales să vadă diferența la raid boss, nu degeaba”): every grade also MULTIPLIES the raid damage
+// White ×1 · Green ×1.25 · Blue ×1.6 · Purple ×2.1 · Gold ×2.8 · Red (Lv 200) ×3.8 – on top of the +% ATK, so a maxed weapon hits ≈ 8× a Lv 50 one
+const GDM=[1,1.25,1.6,2.1,2.8,3.8],gM=lv=>GDM[Math.min(5,Math.floor(lv/40))];
 const GBST=[0,10,15,20,25,30],gB=lv=>GBST.slice(0,Math.min(5,Math.floor(lv/40))+1).reduce((a,b)=>a+b,0);
 function chance(k){const w=S().w[k];if(w.lv>=LVMAX)return 0;if(!isGU(w.lv))return 100;return Math.min(100,GUC[guG(w.lv)]+(w.pt||0));}
 const tryCost=L=>isGU(L)?guCost(L):cost(L);
@@ -106,7 +114,7 @@ function dqOK(){const r=S();return per().on&&DQ.some((q,i)=>!r.d.q.includes(i)&&
 function rollG(){let r=Math.random()*100;for(let g=0;g<GW.length;g++){r-=GW[g];if(r<0)return g;}return 0;}
 function rollS(){return {k:SK[Math.floor(Math.random()*SK.length)],g:rollG()};}
 let CUR='A';
-function mult(role,skill){const B0=BOSS[CUR];if(B0.bad.includes(role))return 0;const s=wSum(CUR);let a=(B0.good.includes(role)?2:1)*(1+(s.lv+s.atk+s.bos)/100);if(skill)a*=1+s.skd/100;return a;}
+function mult(role,skill){const B0=BOSS[CUR];if(B0.bad.includes(role))return 0;const s=wSum(CUR);let a=(B0.good.includes(role)?2:1)*(1+(s.lv+s.atk+s.bos)/100)*gM(S().w[CUR].lv);if(skill)a*=1+s.skd/100;return a;}
 function critK(){return 1+wSum(CUR).cdm/100;}
 function taken(){const s=wSum(CUR);return 1/(1+(s.lv+s.hp+s.def)/100);}
 // weapon picture behind the team (battle canvas)
@@ -124,7 +132,7 @@ function playFx(){if(!FX||TAB!=='weapon')return;const f=FX;FX=null;const W=$('rd
   box.classList.remove('rdFxOk','rdFxNo','rdFxGr');void box.offsetWidth;box.classList.add(f.ok?(f.gr?'rdFxGr':'rdFxOk'):'rdFxNo');
   const L=document.createElement('div');L.className='rdFxL';L.style.setProperty('--fc',f.ok?c:'#ff5252');
   if(f.ok){const n=f.gr?16:10;let sp='';for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.3,d=(f.gr?70:48)+Math.random()*22;sp+='<i style="--dx:'+Math.round(Math.cos(a)*d)+'px;--dy:'+Math.round(Math.sin(a)*d)+'px;--dl:'+Math.round(Math.random()*90)+'ms"></i>';}
-    L.innerHTML='<b class="rg"></b>'+(f.gr?'<b class="rg r2"></b>':'')+sp+'<em>'+(f.gr?'GRADE UP!':'+1 Lv')+'</em>'+(f.gr?'<em class="b2">+'+GBST[Math.min(5,Math.floor(f.lv/40))]+'% ATK / HP / DEF</em>':'');}
+    L.innerHTML='<b class="rg"></b>'+(f.gr?'<b class="rg r2"></b>':'')+sp+'<em>'+(f.gr?'GRADE UP!':'+1 Lv')+'</em>'+(f.gr?'<em class="b2">×'+gM(f.lv)+' <span>RAID DAMAGE</span></em>':'');}
   else L.innerHTML='<b class="rg"></b><em>FAILED</em>';
   box.appendChild(L);const lv=W.querySelector('.rdWp .t b[style]');if(lv&&f.ok){lv.classList.add('rdFxN');}
   if(f.sl!=null){const b=W.querySelectorAll('.rdSl button')[f.sl];if(b)b.classList.add('rdFxS');}
@@ -199,8 +207,16 @@ const css=document.createElement('style');css.textContent=`
 .rdFs .sc small{position:absolute;left:-4px;right:-4px;bottom:0;font-size:9px;font-weight:900;color:#bff9ff;white-space:nowrap}.rdFs .tr{flex:1;min-width:0}
 .rdFs .ms{display:flex;gap:3px;overflow-x:auto;padding:4px 0 2px}.rdFs .ms button{position:relative;flex:none;width:56px;height:64px;border:0;border-radius:0;background:url(img/ci7/day.webp) center/100% 100% no-repeat;color:#fff;font:900 12px Game,system-ui;padding:9px 3px 6px;text-align:center;line-height:1.15;text-shadow:0 1px 2px #000}
 .rdFs .ms button b{display:block}.rdFs .ms button small{display:block;font-size:9px;color:#9fe8ff}.rdFs .ms button em{display:block;font-style:normal;font-size:9px;color:#9aa4ae}
-.rdFs .ms button.can{background-image:url(img/ci7/now.webp)}.rdFs .ms button.top{width:62px;height:76px;background-image:url(img/ci7/d7.webp);padding-top:20px}.rdFs .ms button.got{opacity:.45;filter:grayscale(.6)}.rdFs .ms .rdDot{right:2px;top:2px}.rdFs .ms button.got em::after{content:' ✓';color:#66ff99}
+.rdFs .ms button.can{background-image:url(img/ci7/now.webp)}.rdFs .ms button.top{width:62px;height:76px;background-image:url(img/ci7/d7.webp);padding-top:20px}.rdFs .ms button.got{opacity:.45;filter:grayscale(.6)}.rdFs .ms .rdDot{right:2px;top:2px}
+.rdFs .ms button{filter:drop-shadow(0 0 3px #ff9d3a66)}.rdFs .ms button.can{animation:rdGlG 1.6s ease-in-out infinite}.rdFs .ms button.top{animation:rdGlR 1.3s ease-in-out infinite}.rdFs .ms button.got{animation:none}
+.rdFs .sc i{animation:rdGlC 2.4s ease-in-out infinite}
+@keyframes rdGlG{0%,100%{filter:drop-shadow(0 0 3px #ffd54a99)}50%{filter:drop-shadow(0 0 9px #ffe27a) brightness(1.12)}}
+@keyframes rdGlR{0%,100%{filter:drop-shadow(0 0 4px #ff5a1f99)}50%{filter:drop-shadow(0 0 11px #ff7a2a) brightness(1.1)}}
+@keyframes rdGlC{0%,100%{filter:drop-shadow(0 0 6px #5ff3ff66)}50%{filter:drop-shadow(0 0 14px #5ff3ffcc)}}
+#rdW.lofx .rdFs .ms button,#rdW.lofx .rdFs .sc i{animation:none}@media (prefers-reduced-motion:reduce){.rdFs .ms button,.rdFs .sc i{animation:none!important}}
+.rdPk .i .pd{font-size:16px;color:#9fe8ff;margin-left:6px}.rdFs .ms button.got em::after{content:' ✓';color:#66ff99}
 .rdSl button.lkd{box-shadow:inset 0 0 0 2px #ffd54a}.rdLk{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:8px;background:#0008;font-style:normal;font-size:14px;line-height:26px;text-align:center}.rdLk.on{background:#ffd54a33}
+.rdGp{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px;padding:6px 10px;border-radius:10px;border:2px solid var(--gc);background:linear-gradient(90deg,#000a,#0000);box-shadow:0 0 10px var(--gc);font-weight:900;font-size:12px;color:var(--gc)}.rdGp>span{flex:1}.rdGp b{font-size:22px;color:#fff;text-shadow:0 0 8px var(--gc)}.rdGp small{font-size:10px}
 .rdRs{margin:12px 2px 0;text-align:center;font-size:12px;font-weight:900;color:#ff5252;text-shadow:0 1px 2px #000}
 .rdQ{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff10;font-size:12px;color:#9aa4ae}.rdQ .t{flex:1}.rdQ.on{color:#ffd54a}.rdQ.ok{color:#66ff99;opacity:.7}.rdQ b{font-size:12px;white-space:nowrap}
 .rdPd{display:flex;align-items:flex-end;gap:4px;margin:4px 0 8px}.rdPd>div{flex:1;min-width:0;text-align:center;padding:4px 2px 6px;background:radial-gradient(ellipse at 50% 100%,var(--pc,#fff3) 0,transparent 70%)}
@@ -219,7 +235,7 @@ const PX=document.createElement('div');PX.id='rdX';PX.innerHTML='<div id="rdXB">
 let TAB='raid',WK='A',MSG='',MOK=1,RK=null,RKT=0,FX=null,RRF=null,AU=0; // FX: v16-414 weapon upgrade animation {ok,lv,sl,gr}
 // pictures decoded once (rule 28 nov: no flash)
 const PRE=[];function preload(){if(PRE.length)return;Object.keys(IMG).forEach(k=>{const u=im(k);if(!u)return;const i=new Image();i.decoding='async';i.src=u;PRE.push(i);if(i.decode)i.decode().then(()=>{try{if(window.PAGEFX)PAGEFX.ready.add(new URL(u,location.href).href);}catch(e){}}).catch(()=>{});});}
-function open(tab){if(!ON())return;preload();if(tab)TAB=tab;MSG='';const r0=S();if(per().on&&!r0.k.ld.includes(dayN())){r0.k.ld.push(dayN());save();}sendHits();$('rdW').style.setProperty('--bg','url('+im('bg')+')');PG.classList.add('open');render();sfx('open');fetchRank();}
+function open(tab){if(!ON())return;preload();if(tab)TAB=tab;MSG='';WK=curK(); /* v16-428: the WEAPONS tab opens on the weapon of the boss that is here now */const r0=S();if(per().on&&!r0.k.ld.includes(dayN())){r0.k.ld.push(dayN());save();}sendHits();$('rdW').style.setProperty('--bg','url('+im('bg')+')');PG.classList.add('open');render();sfx('open');fetchRank();}
 function closePage(){PG.classList.remove('open');}
 function left(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return (h?h+'h ':'')+m+'m';}
 function wOn(k){const E=per();return E.on&&E.k===k;}   // only the weapon of the boss that is here NOW can be upgraded
@@ -236,7 +252,7 @@ function render(){const r=S(),k=curK(),B0=BOSS[k],W=$('rdW');
   const wd=wDot('A')||wDot('B');
   h+='<div class="rdTb">'+[['raid','RAID',rDot()],['weapon','WEAPONS',wd],['quest','QUESTS',qDot()],['shop','SHOP',0]].map(([t,n,d])=>'<button data-r="tab" data-t="'+t+'" class="'+(TAB===t?'on':'')+'">'+n+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="rdBd">';
   if(TAB==='raid')h+=raidTab(r,k,B0);else if(TAB==='weapon')h+=wpnTab(r);else if(TAB==='quest')h+=qTab(r);else h+=shopTab(r);
-  h+='</div>';W.innerHTML=h;W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});playFx();
+  h+='</div>';W.innerHTML=h;W.classList.toggle('lofx',!!(window.GFX&&GFX.low));W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});playFx();
   if(RRF&&TAB==='weapon'){const bs=W.querySelectorAll('.rdSl>button');RRF.forEach(i=>{if(bs[i])bs[i].classList.add('rdFxS');});}RRF=null;}
 // rule 28 nov (no flash): the big pictures are made ONCE and moved back into the new HTML
 const NODES={};function node(k){const u=im(k);if(!u)return null;if(!NODES[k]){const i=new Image();i.decoding='async';i.src=u;i.alt='';if(k==='title')i.style.cssText='max-height:62px;max-width:100%;object-fit:contain';NODES[k]=i;}return NODES[k];}
@@ -267,7 +283,8 @@ function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math
   h+='<div class="rdBar"><i style="width:'+(w.lv/LVMAX*100)+'%"></i></div>';
   h+='<div class="rdSt"><div>ATK<b>+'+(s.lv+s.atk).toFixed(1)+'%</b></div><div>HP<b>+'+(s.lv+s.hp).toFixed(1)+'%</b></div><div>DEF<b>+'+(s.lv+s.def).toFixed(1)+'%</b></div><div>CRIT DMG<b>+'+s.cdm+'%</b></div><div>SKILL DMG<b>+'+s.skd+'%</b></div><div>BOSS DMG<b>+'+s.bos+'%</b></div></div>';
   h+='<p style="margin-top:6px">'+'<span>Only in the SERVER RAID against this boss. Every level +0.5% ATK / HP / DEF.</span></p>';
-  {const g=Math.min(5,Math.floor(w.lv/40));h+='<div class="rdRow" style="color:'+c+'"><span><span>GRADE BONUS</span> · '+GN[g].toUpperCase()+'</span><b>+'+gB(w.lv)+'%</b></div>'+(g<5?'<div class="rdRow" style="color:'+GC[g+1]+'"><span><span>NEXT GRADE</span> · Lv '+(g+1)*40+' · '+GN[g+1].toUpperCase()+'</span><b>+'+GBST[g+1]+'% ATK / HP / DEF</b></div>':'');}
+  {const g=Math.min(5,Math.floor(w.lv/40));h+='<div class="rdGp" style="--gc:'+c+'"><span><span>GRADE POWER</span> · '+GN[g].toUpperCase()+'</span><b>×'+GDM[g]+'</b><small><span>RAID DAMAGE</span></small></div>';
+   h+='<div class="rdRow" style="color:'+c+'"><span><span>GRADE BONUS</span> · '+GN[g].toUpperCase()+'</span><b>+'+gB(w.lv)+'% ATK / HP / DEF</b></div>'+(g<5?'<div class="rdRow" style="color:'+GC[g+1]+'"><span><span>NEXT GRADE</span> · Lv '+(g+1)*40+' · '+GN[g+1].toUpperCase()+'</span><b>×'+GDM[g+1]+' · +'+GBST[g+1]+'%</b></div>':'');}
   if(!wOn(k))h+='<div class="rdRow"><span>'+(per().on?'<span>Only during its own raid – now:</span> '+BOSS[curK()].n:'<span>Pause – upgrades open when the raid starts.</span>')+'</span></div><button class="rdGo off">🔒 <span>UPGRADE</span></button>';
   else if(mx)h+='<button class="rdGo off">MAX LEVEL</button>';
   else if(isGU(w.lv)){const g=guG(w.lv)+1,gc=GC[g];
@@ -292,7 +309,7 @@ function qTab(r){const E=per();let h='';
   return h;}
 function shopTab(r){let h='<div class="rdBx"><h4><span>RAID STONES</span><b>'+SI()+' '+r.st.toLocaleString('en')+'</b></h4><p><span>One currency for both raid weapons – keep it from one boss to the other.</span></p>';
   h+=SHOPD.map(p=>{const n=p.per==='day'?r.b.n:r.b.n2,lft=p.lim-n;return '<div class="rdPk"><div class="i">'+SI('1.3em')+' '+p.st+'<small>'+lft+' / '+p.lim+' '+(p.per==='day'?'<span>today</span>':'<span>this week</span>')+'</small></div><button class="rdGo '+(lft>0?'g':'off')+' rdSm" style="height:40px" data-r="buyd" data-k="'+p.k+'"><img class="rdI" src="img/ui/diamond.svg" alt=""> '+p.dm.toLocaleString('en')+'</button></div>';}).join('');
-  h+=SHOPE.map(p=>{const n=(r.b.e||{})[p.k]||0;return '<div class="rdPk"><div class="i">'+SI('1.3em')+' '+p.st+'<small>'+n+' / 3 · <span>max 3 times</span></small></div><button class="rdGo off rdSm" style="height:40px" data-r="buye">'+p.price+' · SOON</button></div>';}).join('');
+  h+=SHOPE.map(p=>{const n=(r.k.e||{})[p.k]||0;return '<div class="rdPk"><div class="i">'+SI('1.3em')+' '+p.st.toLocaleString('en')+' <span class="pd"><img class="rdI" src="img/ui/diamond.svg" alt=""> '+p.dm.toLocaleString('en')+'</span><small>'+n+' / 3 · <span>max 3 per raid</span></small></div><button class="rdGo off rdSm" style="height:40px" data-r="buye">'+p.price+' · SOON</button></div>';}).join('');
   h+='</div>';return h;}
 // ---------------------------------------------------------------- actions
 function fight(){const r=S(),k=curK();if(!per().on){T().toast('Pause · the next raid starts soon',2400);return;}if(r.d.n>=TRY){T().toast('No attacks left today · new tomorrow',2400);return;}
