@@ -671,7 +671,7 @@ const TAL={m5_0:{n:'OVERLOAD CROWN',v:[.5,.65,.8],d:v=>'Every 4th attack the lig
  m5_8:{n:'EXECUTION',v:[.3,.45,.6],d:v=>'Shade deals +'+Math.round(v*100)+'% damage to enemies below 30% HP.'},
  m5_9:{n:'CRUMPLE ZONE',v:[.15,.2,.25],d:v=>'Anvil takes −'+Math.round(v*100)+'% damage while his shield is up.'},
  m5_7:{n:'FIRST AID',v:[.1,.15,.2],d:v=>'Doc Volta\'s heals are +'+Math.round(v*100)+'% stronger. Phase II: the healed hero also gets a 5% HP shield. Phase III: +5% ultimate energy too.'},
- m5_11:{n:'BACKFIRE',v:[.4,.55,.7],d:v=>'Every 3rd cut the exhaust backfires: a fire blast hits the target and the monsters next to it ('+Math.round(v*100)+'% damage).'},
+ m5_11:{n:'AFTERBURN',v:[.2,.3,.4],d:v=>'Burning enemies take +'+Math.round(v*100)+'% damage from Ronin (his REDLINE SLASH sets them all on fire).'},
  m5_10:{n:'BATTERY CHARGE',v:[.5,.65,.8],d:v=>'Every 5th punch the battery discharges: the lightning jumps to 3 more monsters ('+Math.round(v*100)+'% damage).'},
  m5_5:{n:'PIERCING RAIL',v:[.6,.75,.9],d:v=>'Every 3rd shot goes through every monster in the line ('+Math.round(v*100)+'% damage).'}};
 const TAL_LV=[320,360,400],talLvOf=lv=>lv>=TAL_LV[2]?3:lv>=TAL_LV[1]?2:lv>=TAL_LV[0]?1:0;
@@ -680,7 +680,6 @@ function talTxt(u,t){if(!B.sim)num(u.x,headY(u)-14*S,t,'#ff6e6e',0);}
 function talHit(u,tg){const id=u.h.id,v=TV(u);u.tc=(u.tc||0)+1;
   if(id==='m5_0'&&u.tc%4===0){const L=alive(B.mons).filter(m=>m!==tg).sort((a,b)=>dist(a,tg)-dist(b,tg)).slice(0,2);for(const o of L){if(!B.sim){B.fx.push({type:'bolt',x0:tg.x,y0:headY(tg)+16,x1:o.x,y1:headY(o)+16,t:0,d:.22,col:'#ff5252'});}damage(u,o,v,{noCrit:1,skill:1});}if(L.length)talTxt(u,'OVERLOAD!');}
   else if(id==='m5_10'&&u.tc%5===0){const L=alive(B.mons).filter(m=>m!==tg).sort((a,b)=>dist(a,tg)-dist(b,tg)).slice(0,3);for(const o of L){if(!B.sim){B.fx.push({type:'bolt',x0:tg.x,y0:headY(tg)+16,x1:o.x,y1:headY(o)+16,t:0,d:.22,col:'#40c4ff'});}damage(u,o,v,{noCrit:1,skill:1});}if(L.length)talTxt(u,'DISCHARGE!');} // BATTERY CHARGE (Kilowatt)
-  else if(id==='m5_11'&&u.tc%3===0){const L=alive(B.mons).filter(m=>m===tg||dist(m,tg)<80*S);for(const o of L){if(!B.sim)atl8('hit_m5_11',o,0,{d:.34,f0:4,n:4,hm:1.05,min:70,mid:1});damage(u,o,v,{noCrit:1,skill:1});}if(L.length)talTxt(u,'BACKFIRE!');} // BACKFIRE (Ronin)
   else if(id==='m5_6'){wetOn(tg,v);}
   else if(id==='m5_4'){tg.nmk=4;tg.nmv=Math.max(tg.nmk>0?tg.nmv||0:0,v);}
   else if(id==='m5_5'&&u.tc%3===0){let n=0;for(const m of alive(B.mons))if(m!==tg&&Math.abs(m.d-tg.d)<.16&&(m.x-u.x)*u.face>0){damage(u,m,v,{noCrit:1,skill:1});n++;}if(n){talTxt(u,'PIERCE ×'+(n+1));if(!B.sim)B.fx.push({type:'beam',x0:u.x,y0:headY(u)+30,x1:u.face>0?W:0,y1:headY(tg)+16,t:0,d:.2,col:'#ff5252',w:3});}}}
@@ -2103,7 +2102,7 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;if(tgt.invT>0
   let a=src.atk*mult*(src.buff>0?1.3:1)*rnd(.9,1.1);if(src.hero&&src.skK>1&&(o.skill||mult>1.15))a*=src.skK; // v16-99: skill level (+6% skill damage per level)
   a*=tgt.hero?Math.max(1-DEF_CAP,100/(100+tgt.def*3)):100/(100+tgt.def*(tgt.abrk>0?.7:1)*3);/* v16-235: hero armor max -60% (DEF_CAP) */if(tgt.mark>0)a*=1.35;if(tgt.mcrown>0)a*=1.15;if(src.gstun>0)a*=.8;if(tgt.nmk>0&&src.hero)a*=1+(tgt.nmv||0);
   if(src.hero){let ld=0;for(const h of B.heroes)if(!h.dead)ld=Math.max(ld,pv(h,'all',0));if(ld)a*=1+ld/100;
-    const th=pv(src,'paint',1);if(th&&tgt.slow>0)a*=1+th/100;const pr=pv(src,'inspect',1);if(pr&&tgt.mark>0)a*=1+pr/100;}
+    const th=pv(src,'paint',1);if(th&&tgt.slow>0)a*=1+th/100;const pr=pv(src,'inspect',1);if(pr&&tgt.mark>0)a*=1+pr/100;if(src.tl&&src.h&&src.h.id==='m5_11'&&tgt.burn>0)a*=1+TV(src);} // AFTERBURN (Ronin): more damage on burning enemies
   else if(tgt.hero){const ir=pv(tgt,'engine',0);if(ir)a*=1-ir/100;}
   if(tgt.hero&&tgt.h&&tgt.h.id==='m5_10'&&!src.hero&&!src.dead&&!o.skill&&!o.shock&&Math.abs(src.x-tgt.x)<90*S)B.fx.push({type:'call',t:0,d:.01,fn:()=>{if(!src.dead&&!tgt.dead){damage(tgt,src,.4,{noCrit:1,shock:1});if(!B.sim)B.fx.push({type:'bolt',x0:tgt.x,y0:headY(tgt)+20,x1:src.x,y1:headY(src)+16,t:0,d:.16,col:'#40c4ff'});}}}); // KILOWATT STATIC ARMOR: 40% shock back to close attackers
   if(tgt.defB>0)a*=.8;if(tgt.hero&&tgt.tl&&tgt.shield>0&&tgt.h&&tgt.h.id==='m5_9')a*=1-TV(tgt); // CRUMPLE ZONE talent (Anvil)if(src.weak>0)a*=.7;
