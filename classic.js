@@ -35,12 +35,17 @@ NEW.forEach(([n,k,c],j)=>CARS.push({id:'x'+j,n,gr:j<6?3:j<14?4:j<21?5:6,k,c,pric
   r:{dm:.3+j*.05,es:.4+j*.04,gp:.4+j*.04,tk:.012*Math.pow(1.1,12+j)*(1+2*j/23),gt:.012*Math.pow(1.1,12+j)*(1+2*j/23),ct:.012*Math.pow(1.1,12+j)*(1+2*j/23)}   /* v16-131 (Marius: big at the end): last car = 1 Recruit + 1 Gear + 1 Crew ticket per hour */}));
 CARS.forEach((c,i)=>c.b=Math.round(.15*Math.pow(1.12,i)*100)/100);   // battle bonus % per car: car 1 +0.15% … car 12 +0.5% … car 24 +2% … car 36 +8% (all 36 ≈ +72%)
 const BY={};CARS.forEach(c=>BY[c.id]=c);
+// v16-419 (Marius 29 nov: "doar top 1… să primească idle rewards cele mai mari față de celelalte"): the LEGEND CAR of the Grand Prix CHAMPION (#1 of the
+// server, title gpc from the server). Not sold by the dealer, never sold back, does not count in N / 36. The BIGGEST idle rewards of the collection
+// (best dealer car: 4 💎/h, last car: 1 ticket of each/h) – no battle bonus (Grand Prix rule: nothing gives battle power). G.gpc = 1 once the server said so.
+const LEGC={id:'lgnd',n:'Legend Car',gr:6,k:'eternal',c:['#ffd700','#6a1b9a'],price:1e18,rep:0,leg:1,b:0,r:{dm:8,es:2,gp:2,tk:1.5,gt:1.5,ct:1.5}};BY.lgnd=LEGC;
+const hasLeg=()=>{const G=T()&&T().G;if(!G)return false;try{if(!G.gpc&&window.ONLINE&&ONLINE.unl&&ONLINE.unl().includes('gpc')){G.gpc=1;T().save();}}catch(e){}return !!G.gpc;};
 const OPEN_COST=150e3,OPEN_REP=6,SPOTS=6,SPOT_COST=[0,0,500e3,1.5e6,5e6,15e6],FULL_BONUS=.10,SELL_BACK=.5;
 // spot centres on b_collection.webp (560×1033): 2 columns × 3 rows, cars face the middle aisle
 const SPOT=[[130,380],[430,380],[130,558],[430,558],[130,735],[430,735]];
 
 function st(){const G=T().G;if(!G.cc)G.cc={o:0,sp:2,p:['','','','','','']};const s=G.cc;if(!s.own)s.own=s.p.filter(Boolean);return s;}   // v16-129: s.own = every car you own (old saves: the parked ones)
-function owned(){return st().own.map(id=>BY[id]).filter(Boolean);}
+function owned(){const o=st().own.map(id=>BY[id]).filter(c=>c&&!c.leg);if(hasLeg())o.unshift(LEGC);return o;}
 function parked(){return owned();}
 function show6(){return owned().slice().sort((a,b)=>b.price-a.price).slice(0,SPOTS);}   // the 6 most expensive are shown on the map
 // v16-381 COLLECTION DUST (Marius 27 nov: „mașinile din Collection Garage se prăfuiesc; le speli ca bonusul lor să rămână 100%”):
@@ -218,7 +223,7 @@ const fmtS=n=>n>=1e9?'$'+(n/1e9).toFixed(1)+'B':n>=1e6?'$'+(n/1e6).toFixed(n%1e6
 
 // ---------------------------------------------------------------- thumbnails for the pages
 const TH={};
-function thumb(id,w,hh){const key=id+'|'+w;if(TH[key])return TH[key];const c=document.createElement('canvas'),d=2;c.width=w*d;c.height=hh*d;
+function thumb(id,w,hh){if(id==='lgnd')return 'img/gp/lcar.webp';const key=id+'|'+w;if(TH[key])return TH[key];const c=document.createElement('canvas'),d=2;c.width=w*d;c.height=hh*d;
   const g=c.getContext('2d');g.scale(d,d);g.translate(w/2,hh/2);const sc=Math.min(w/54,hh/26)*.95;g.scale(sc,sc);drawCar(g,BY[id],46,20,.6);return TH[key]=c.toDataURL();}
 
 // ---------------------------------------------------------------- page: MY COLLECTION · DEALER
@@ -239,7 +244,7 @@ function render(){const T0=T(),G=T0.G,s=st();document.getElementById('ccMon').in
     h='<div class="ccClosed"><img src="'+thumb('dyn',260,120)+'"><h3>Open your Collection Garage</h3><p>Buy classic cars from the dealer and park them in your private showroom. Every parked car brings <b>diamonds</b> and <b>tickets</b> while you are away (collect them with <b>IDLE</b>).</p>'+
       '<button class="ccBuy'+(ok&&G.money>=OPEN_COST?'':' off')+'" data-cc="open">'+(ok?'OPEN · '+T0.fmt(OPEN_COST):'🔒 REP '+OPEN_REP)+'</button></div>';
     document.getElementById('ccBody').innerHTML=h;return;}
-  if(tab==='g'){const R=rates(),O=owned(),n=O.length,bb=Math.round(battleB()*100)/100,sh=Math.round(shine()*100),hasW=G.lv.wash>0;
+  if(tab==='g'){const R=rates(),O=owned(),n=O.filter(c=>!c.leg).length,bb=Math.round(battleB()*100)/100,sh=Math.round(shine()*100),hasW=G.lv.wash>0;
     h+='<div class="ccSum"><b>YOUR COLLECTION · '+n+' / '+CARS.length+' CARS</b><div>⚔️ All heroes in battle: <b style="color:#7dff8a">+'+bb+'% ATK &amp; HP</b></div><div>'+(n?rwLine(R):'Buy a car to get diamonds, Essence, Gear Parts and tickets')+'</div>'+
       '<small>Idle money +'+n+'% (1% per car) · your 6 most expensive cars are shown in the garage on the map</small>'+
       (hasW&&n?'<div class="ccShine"><div class="ccShB"><i style="width:'+sh+'%"></i><span>🫧 SHINE '+sh+'%</span></div><button class="ccBuy'+(sh>=100?' off':'')+'" data-cc="wash">🫧 WASH ALL</button></div><small>Dusty cars give less battle bonus (down to 80%). Washing is free.</small>':'')+'</div><div class="ccGrid">';
@@ -251,6 +256,8 @@ function render(){const T0=T(),G=T0.G,s=st();document.getElementById('ccMon').in
         '<button class="ccBuy'+(own?' own':cant?' off':'')+'" data-cc="buy:'+m.id+'">'+(own?'✓ OWNED':lk?'🔒 REP '+m.rep:T0.fmt(m.price))+'</button></div>';}}
   document.getElementById('ccBody').innerHTML=h;}
 function pop(id){const T0=T(),G=T0.G,s=st(),m=BY[id],own=s.own.includes(id);
+  if(m.leg){const P=$p();P.innerHTML='<div class="ccPB" style="--gc:'+gc(m.gr)+'"><button class="ccX" data-cc="px">✕</button><em>👑 GRAND PRIX CHAMPION</em><h3>'+m.n+'</h3><img src="'+thumb(id,300,140)+'">'+
+    '<div class="ccPR"><b>WHILE YOU OWN IT</b><div>'+rwLine(m.r,1,0)+'</div><small style="color:#9fb0c0;font-size:11px">The biggest idle rewards of the collection · 1 of 1 · forever</small></div></div>';P.classList.add('open');return;}
   const P=$p();P.innerHTML='<div class="ccPB" style="--gc:'+gc(m.gr)+'"><button class="ccX" data-cc="px">✕</button><em>'+GN[m.gr]+'</em><h3>'+m.n+'</h3><img src="'+thumb(id,300,140)+'">'+
     '<div class="ccPR"><b>WHILE YOU OWN IT</b><div>'+rwLine(m.r,1,m.b)+'</div><small style="color:#9fb0c0;font-size:11px">+1% idle money · counts forever</small></div>'+
     (own?'<button class="ccBuy sell" data-cc="sell:'+id+'">SELL · '+T0.fmt(m.price*SELL_BACK)+'</button>':'<button class="ccBuy" data-cc="buy:'+id+'">BUY · '+T0.fmt(m.price)+(G.rep<m.rep?' · 🔒 REP '+m.rep:'')+'</button>')+'</div>';
@@ -263,7 +270,7 @@ function act(a){const T0=T(),G=T0.G,s=st();
     G.money-=OPEN_COST;s.o=1;T0.save();T0.toast('🏆 Collection Garage OPEN! Buy your first classic car at the dealer.',3500);tab='d';return render();}
   if(a==='spot'){const i=s.sp,c=SPOT_COST[i];if(i>=SPOTS)return;if(G.money<c)return T0.toast('Not enough money',2000);G.money-=c;s.sp++;T0.save();T0.toast('🅿️ Spot '+(i+1)+' unlocked',2200);return render();}
   if(a.startsWith('car:'))return pop(a.slice(4));
-  if(a.startsWith('buy:')){const m=BY[a.slice(4)];if(s.own.includes(m.id))return pop(m.id);
+  if(a.startsWith('buy:')){const m=BY[a.slice(4)];if(!m||m.leg||s.own.includes(m.id))return pop(m.id);
     if(G.rep<m.rep)return T0.toast('🔒 '+m.n+' needs REP '+m.rep,2500);if(G.money<m.price)return T0.toast('Not enough money',2000);
     G.money-=m.price;s.own.push(m.id);s.p=show6().map(c=>c.id);T0.save();$p().classList.remove('open');T0.toast('🚘 '+m.n+' joins your collection! All heroes +'+m.b+'% ATK & HP',3200);tab='g';return render();}
   if(a.startsWith('sell:')){const id=a.slice(5),i=s.own.indexOf(id);if(i<0)return;const btn=$p().querySelector('.sell');
@@ -309,5 +316,5 @@ body:has(#ccP.open) #game,body:has(#ccP.open) #side,body:has(#ccP.open) #side2{v
 #ccP .tki,#ccPop .tki{height:1.3em;vertical-align:-.3em}
 `;document.head.appendChild(css);
 
-window.CC={CARS,drawMap,drawCar,open,close,rates,st,battleB,shine,dust,wash,isOpen:()=>el.classList.contains('open'),sig:()=>{const s=T()&&T().G.cc;return s?s.o+'|'+(s.own||s.p).join(','):'';}};
+window.CC={CARS,drawMap,drawCar,open,close,rates,st,battleB,shine,dust,wash,isOpen:()=>el.classList.contains('open'),sig:()=>{const s=T()&&T().G.cc;return s?s.o+'|'+(s.own||s.p).join(',')+(hasLeg()?'|L':''):'';}};
 })();

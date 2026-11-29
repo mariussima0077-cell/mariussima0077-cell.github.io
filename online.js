@@ -18,7 +18,7 @@ const HI=id=>'img/hero/'+(/^m\d_\d+$/.test(id||'')?id:'m0_0')+'.webp';
 const gradeOf=id=>{const m=/^[mdg](\d)_/.exec(id||'');return m?+m[1]:0;};
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return h>=24?Math.floor(h/24)+'d '+h%24+'h':h?h+'h '+String(m).padStart(2,'0')+'m':m+'m '+String(s).padStart(2,'0')+'s';};
 // v16-88: CV = this game version (number). The server refuses older versions (MIN_CV in server/online.js) → window 'UPDATE REQUIRED'.
-const CV=418;window.TE_CV=CV;
+const CV=419;window.TE_CV=CV;
 // v16-261 (Marius, 23 nov 2026: „server de rezervă în caz de orice”): if the online server cannot be reached 3 times in a row,
 // a small pill at the top says so (no internet / server maintenance) – the game keeps working offline, the progress stays on the phone and syncs later.
 let NETF=0;function netPill(on){let d=document.getElementById('netPill');
@@ -736,7 +736,7 @@ function imgReady(d){const bx=d.querySelector('.box');if(!bx)return;d.style.visi
   const im=[...d.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0);
   Promise.race([Promise.all(im),new Promise(r=>setTimeout(r,700))]).then(()=>{d.style.visibility='';bx.style.animation='';});}
 // v16-416 Grand Prix prizes on the profile: TROPHY #1 (champion) + LEGEND CAR “1 of 1” with his name (TOP 1-3) – nc 1 gold / 2 silver
-const gpPrize=p=>{const n=p&&p.nc|0;if(!n||n>2||!window.GPX)return '';return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0 2px">${n===1?'<img src="img/gp/trophy.webp" alt="" style="height:58px;filter:drop-shadow(0 0 8px #ffd54a)">':''}${GPX.lcar(p.name)}</div><small style="display:block;color:#ffd54a;font:800 10px Game,system-ui">${n===1?'🏆 GRAND PRIX CHAMPION · TROPHY #1':'🏁 GRAND PRIX PODIUM'}</small>`;};
+const gpPrize=p=>{const n=p&&p.nc|0;if(!n||n>2||!window.GPX)return '';return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0 2px">${n===1?'<img src="img/gp/trophy.webp" alt="" style="height:58px;filter:drop-shadow(0 0 8px #ffd54a)">'+GPX.lcar(p.name):''}</div><small style="display:block;color:#ffd54a;font:800 10px Game,system-ui">${n===1?'🏆 GRAND PRIX CHAMPION · TROPHY #1':'🏁 GRAND PRIX PODIUM'}</small>`;};
 async function viewProfile(uid){const r=await call('view',{uid});if(!r.ok){toast('⚠️ Could not load the profile');return;}const p=r.p;
   const d=modal(`<div class="av" style="width:110px;height:118px;margin:0 auto">${avf(p.icon,p.frame)}</div><h4 style="margin:4px 0">${flag(p.cc)} ${onD(p)}${nmc(p)}</h4><div>${tt(p.title)}</div>${gpPrize(p)}
    <div class="stats" style="margin-top:10px;text-align:left"><div>Campaign<b>⚔️ ${stLab(p.best)}</b></div><div>Team power<b>${PWh} ${fmtN(p.pow)}</b></div><div>Arena<b>${p.arena?p.arena.tier.name:'—'}</b></div><div>VIP · Cup wins<b>${p.vip<0?'🙈':p.vip} · 🏆 ${p.cupw}</b></div></div>
