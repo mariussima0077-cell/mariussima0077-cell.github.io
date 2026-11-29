@@ -31,7 +31,7 @@ PAGE_JS = r"""async()=>{const P=__PW,T=__TE,G=T.G,g=P.gr(),out={};
  const maxS=h=>T.hMaxS?T.hMaxS(h):(h.gr===5?20:50);
  const dress=(ids,r,sr,lv)=>{g.eq={};g.inv=[];ids.forEach(id=>{const h=P.hof(id);P.GSLOT.forEach(sl=>{const it=P.ni(sl.k,r,P.SETS[P.rol(h)]?P.rol(h):'all');it.lv=lv||P.GMAXR[r];it.sr=sr;
    if(r>=6)for(let k=5;k<sr;k++){if((k+1)%5===0){const ks=['crit','aspd','en','atk','hp','def'].filter(q=>!it.sub.some(z=>z[0]===q));if(ks.length)it.sub.push([ks[0],0]);}}
-   g.inv.push(it);P.eqp(id,it);});});};
+   g.inv.push(it);const sv=g.slv||(g.slv={});(sv[id]||(sv[id]={}))[sl.k]=it.lv;P.eqp(id,it);});});}; /* v16-418: the + lives on the SLOT */
  const team=ids=>{G.cp.team=ids.slice(0,5);};
  const lv=(n,a)=>mech.forEach(h=>{const o=own(h.id);o.lv=n;o.a=a;});
  // ---- MAX
@@ -44,7 +44,7 @@ PAGE_JS = r"""async()=>{const P=__PW,T=__TE,G=T.G,g=P.gr(),out={};
  mech.filter(h=>h.gr===5).forEach(h=>{delete G.h.own[h.id];});lv(100,4);for(const k in G.lv)G.lv[k]=20;team(ep);dress(ep,4,0,40);out.mid=P.tp();
  // ---- STRONG: 3 Legendary +10 + 2 Mythic with 2 copies, Lv 250 (asc 12), Mythic gear ★3, garages LV 60
  const lg=mech.filter(h=>h.gr===4).slice(0,3).map(h=>h.id),my=mech.filter(h=>h.gr===5).slice(0,2).map(h=>h.id);
- mech.forEach(h=>{const o=own(h.id);o.s=h.gr===4?10:h.gr===5?2:h.gr===3?20:30;});lv(250,12);for(const k in G.lv)G.lv[k]=60;team([...lg,...my]);dress([...lg,...my],5,3);out.strong=P.tp();
+ mech.forEach(h=>{const o=own(h.id);o.s=h.gr===4?10:h.gr===5?2:h.gr===3?20:30;});lv(250,12);for(const k in G.lv)G.lv[k]=60;team([...lg,...my]);dress([...lg,...my],5,3,50);out.strong=P.tp();
  // ---- FINALS
  const I5=Math.min(1499,P.NST-1);P.hm(0);out.camp=P.ep(I5);out.camp2=P.ep(P.NST-1);P.hm(1);out.hard=P.ep(I5);out.hard2=P.ep(P.NST-1);P.hm(0);
  out.tw=P.tw(500);out.ct={};P.CT_K.forEach(k=>out.ct[k]=P.ct(k,500));out.dg={};P.DGK.forEach(k=>out.dg[k]=P.dg(k,30));out.dg100=[31,40,50,60,70,80,90,100].map(f=>Math.max(...P.DGK.map(k=>P.dg(k,f))));

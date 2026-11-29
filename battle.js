@@ -895,10 +895,13 @@ const CPX=()=>{const G=TE().G;if(!HM)return G.cp;if(!G.cph)G.cph={best:0,stars:{
 const hardOK=()=>TE().G.cp.best>=SPC;
 // v16-161 (Marius): ENDGAME RAMP – only the TOP (campaign 1000-1500, towers 300-500) climbs so the finals stay above the strongest possible team.
 // EG = how much stronger the very last stage / floor is than before. Computed by tools/endgame.py (python3 tools/endgame.py --apply) – re-run it after new content that raises power.
-const EG={camp:116.046,hard:0.87,tw:250.564,ct:151.037}; // v16-294: ×6.10 (AWAKENING ×1.5/tier + CRIT DAMAGE: max team 567 M → 3461 M, finals keep the same ratio) // EG-LINE (written by tools/endgame.py)
+const EG={camp:116.046,hard:0.87,tw:17358.44,ct:10463.592}; // v16-294: ×6.10 (AWAKENING ×1.5/tier + CRIT DAMAGE: max team 567 M → 3461 M, finals keep the same ratio) // EG-LINE (written by tools/endgame.py)
 const EGK=(K,x,a,b)=>K===1||x<=a?1:Math.pow(K,Math.min(1,(x-a)/(b-a)));
 // v16-203: stages 1501-2250 (acts 11-15 got 30 stages per chapter) – a second ramp on top: NORMAL 2250 = 1.0 × max, HARD 2250 = 2.0 × max
 const EG2={camp:1.398,hard:0.92}; // EG2-LINE (written by tools/endgame.py)
+// v16-420 (Marius 29 nov: „mărești puterea la WB, dungeons etc., la battle rămâne”): gear +100 / Ascended enhance / stronger Awakening → Torque Tower, Class Towers and Dungeons
+// get NC_K more (ramped: tower floors 50 → 300, Dungeon floors 1 → 30) + the endgame ramp EG.tw / EG.ct re-measured (tools/endgame.py). The CAMPAIGN is NOT changed.
+const NC_K=1.17,NC_X=(f,a,b)=>1+(NC_K-1)*Math.min(1,Math.max(0,(f-a)/(b-a)));
 const MONX=1.25,DG_HARD=1.3; // v16-190 (Marius 22 nov): campaign monsters +25%, Dungeons +30%
 const stageMulN=i=>MONX*stageMul0(i)*HK(i)*EGK(EG.camp,i,999,1499)*EGK(EG2.camp,i,1499,2249);
 // v16-201 (Marius 23 nov: "hard must be hard"): HARD chapter N opens only after NORMAL N, so its first stage must not be weaker than the NORMAL boss of N.
@@ -969,23 +972,28 @@ function gdrop(c){if(c<5)return GDROP[c];const k=Math.min(1,(c-4)/45),A=GDROP[4]
 // v16-213 (Marius: "still looks like Mythic → Ascended"): Ascended card moved to section 3 (drop only), section 2 = Mythic +1 → +50 only
 // v16-212 (Marius 23 nov): gear guide picture – Mythic +50 "<" Ascended (no arrow: a Mythic can not become Ascended)
 // v16-205 (Marius 23 nov): Common → Mythic: NO stars, ENHANCE +1 … +50 (every +5 = a bonus) · ASCENDED: no levels, only ★0 … ★20
-const GMAXR=[50,50,50,50,50,50,1],gMax=it=>GMAXR[it.r],GLV_MAX=50;
-const GMS_SUB=lv=>Math.min(8,Math.floor(Math.min(lv,GLV_MAX)/5)),GMS_SK=.05,GMS_M45=1.4,GMS_M50=2/1.4,GMS_MUL=lv=>(lv>=45?GMS_M45:1)*(lv>=50?GMS_M50:1); // +5 … +40 = extra stats +5% each · +45 = main ×1.4 · +50 = main ×1.43 (×2 in total = what ★5 gave before; levels up to +40 give exactly the old values)
+// v16-420 (Marius 29 nov): ENHANCE +1 … +100 on EVERY grade, ASCENDED too (the + of the slot) – Ascended keeps its stars (duplicates) on top.
+// Every enhance bonus is 10% stronger (+1 = +13.2% main instead of +12%, extra stats +5.5% per step, +45 ×1.54, +50 ×1.571), new main bonuses +75 ×1.25 and +100 ×1.25.
+// Ascended: main stat × √(enhance factor) – an Ascended +N always beats a Mythic +N, an Ascended +1 is exactly the old Ascended.
+const GMAXR=[100,100,100,100,100,100,100],gMax=it=>GMAXR[it.r],GLV_MAX=100;
+const GMS_MM={45:1.54,50:1.5714,75:1.25,100:1.25},GMS_SK=.055;
+const GMS_SUB=lv=>{let n=0;for(let l=5;l<=Math.min(lv||1,GLV_MAX);l+=5)if(!GMS_MM[l])n++;return n;},GMS_MUL=lv=>{let m=1;for(const l in GMS_MM)if((lv||1)>=+l)m*=GMS_MM[l];return m;};
+const ENH_F=lv=>(1+.132*(Math.min(GLV_MAX,lv||1)-1))*GMS_MUL(lv),ENH_FC=lv=>(1+.055*(Math.min(GLV_MAX,lv||1)-1))*GMS_MUL(lv); // +5 … +40 = extra stats +5% each · +45 = main ×1.4 · +50 = main ×1.43 (×2 in total = what ★5 gave before; levels up to +40 give exactly the old values)
 const ASC_A0=11.467,ASC_STEP=1.0382; // Ascended ★0 = 1.3 × Mythic +50 · ★20 = the old Ascended max (Lv 60 ★20)
 function rollR(c,bump){const w=gdrop(c);let r=Math.random()*100,k=0;for(;k<5;k++){r-=w[k];if(r<0)break;}if(bump&&Math.random()<.5)k++;k=Math.min(5,k);if(k===5&&c>=ASC_CH&&Math.random()<.15*Math.min(1,(c-ASC_CH+1)/21))k=6;return k;}
 // v16-224 (Marius): an ASCENDED piece → announcement for the whole server (golden banner + chat)
 function ascBrag(L,src){try{L=L.filter(it=>it&&it.r>=6);if(L.length&&window.ONLINE&&ONLINE.brag&&!(TE().SEC&&TE().SEC.tst))ONLINE.brag('gear',{items:L.map(it=>({s:it.s,set:it.set||''})),src});}catch(e){}}
 function dropItem(c,bump){const g=GR();const rr=rollR(c,bump),it=newItem(GSLOT[Math.floor(Math.random()*6)].k,rr,rollSet(rr));if(rr>=6)ascBrag([it],'camp');if(svAuto(it)){salvPkGive([it]);return {it,sold:salvageV(it),auto:1};}if(g.inv.length>=GHARD_()){return {it,sold:salvageV(it)};}g.inv.push(it);return g.inv.length>GINV_()?{it,over:1}:{it};}
 const itemById=id=>id?GR().inv.find(i=>i.id===id):null;
-const ASC_K=1.2,subV=(it,v)=>it.r>=6?Math.round(v*ASC_K*10)/10:Math.round(v*(1+GMS_SK*GMS_SUB(it.lv||1))*10)/10; // v16-161 (Marius): ASCENDED gear +20% (main + extra stats)
-const mainV=it=>GS[it.s].st==='cdmg'?cdmgV(it):Math.round(GSTAT[GS[it.s].st].v[it.r]*(it.r>=6?ASC_K*ASC_A0*Math.pow(ASC_STEP,Math.min(GSTARMAX6,it.sr||0)):(1+.12*(Math.min(GLV_MAX,it.lv)-1))*GMS_MUL(it.lv))*10)/10;
+const ASC_K=1.2,subV=(it,v)=>Math.round(v*(it.r>=6?ASC_K:1)*(1+GMS_SK*GMS_SUB(it.lv||1))*10)/10; // v16-161 (Marius): ASCENDED gear +20% (main + extra stats)
+const mainV=it=>GS[it.s].st==='cdmg'?cdmgV(it):Math.round(GSTAT[GS[it.s].st].v[it.r]*(it.r>=6?ASC_K*ASC_A0*Math.pow(ASC_STEP,Math.min(GSTARMAX6,it.sr||0))*Math.sqrt(ENH_F(it.lv)):ENH_F(it.lv))*10)/10;
 // v16-294 (Marius 24 nov): GLOVES = CRIT DAMAGE (no more crit chance on gloves: Mythic +50 gave 206% chance). +1 → +50 = ×6.9 · Ascended ★0 = 1.3 × Mythic +50, ★20 ×2.1
-const cdmgV=it=>Math.round(GSTAT.cdmg.v[it.r]*(it.r>=6?6.9*1.3*Math.pow(ASC_STEP,Math.min(GSTARMAX6,it.sr||0)):(1+.05*(Math.min(GLV_MAX,it.lv)-1))*GMS_MUL(it.lv))*10)/10;
+const cdmgV=it=>Math.round(GSTAT.cdmg.v[it.r]*(it.r>=6?6.9*1.3*Math.pow(ASC_STEP,Math.min(GSTARMAX6,it.sr||0))*Math.sqrt(ENH_FC(it.lv)):ENH_FC(it.lv))*10)/10;
 const mainOld=it=>Math.round(GSTAT[GS[it.s].st].v[it.r]*(it.r>=6?ASC_K:1)*(1+.12*(it.lv-1))*gStarK(it.sr)*10)/10; // before v16-205 (migration only)
 // v16-307 (Marius 25 nov): the white band of every piece = LVL of the hero who wears it (follows the hero level automatically). Every LVL = +0.1% main stat, every 10 LVL a BOOST +5% (only ATK / HP / DEF pieces: Tool, Helmet, Work Vest) and a new colour.
 const ILV_ST={atk:1,hp:1,def:1},ILV_L=.1,ILV_10=5,ILV_P=lv=>Math.round(((lv||0)*ILV_L+Math.floor((lv||0)/10)*ILV_10)*10)/10,iLvOf=it=>{const o=ownerOf(it);return o?((TE().lvOf&&TE().lvOf(o))||1):0;},iLvK=lv=>1+ILV_P(lv)/100,iLvCol=lv=>{const t=Math.floor(lv/10);return t?`hsl(${(110+t*9)%360},88%,64%)`:'#e0e0e0';};
 const gLvTxt=it=>{const l=it._lv||iLvOf(it);return l?`<i style="font-style:normal;color:${iLvCol(l)}">LVL ${l}</i>`:'LVL —';};
-const GMS_LIST=()=>{const o=[];for(let l=5;l<=GLV_MAX;l+=5)o.push([l,l===45?'Main stat ×'+GMS_M45:l===50?'Main stat ×'+GMS_M50.toFixed(2)+' (×2)':'Extra stats +'+GMS_SK*100+'%']);return o;}; // +12% of the base value per level (Lv 50 = ×6.9)
+const GMS_LIST=()=>{const o=[];for(let l=5;l<=GLV_MAX;l+=5)o.push([l,GMS_MM[l]?'Main stat ×'+GMS_MM[l].toFixed(2):'Extra stats +'+(GMS_SK*100).toFixed(1)+'%']);return o;}; // +12% of the base value per level (Lv 50 = ×6.9)
 const itemName=it=>it.set&&SETS[it.set]?SETS[it.set].p[GSLOT.indexOf(GS[it.s])]:GNAMES[it.s][it.r];
 const upCost=it=>Math.round(150*Math.pow(it.r+1,1.6)*Math.pow(1.4,Math.min(it.lv,10)-1)*Math.pow(1.08,Math.max(0,it.lv-10))/10)*10;
 // v16-129: salvage also gives GARAGE PARTS – set pieces give the parts of their class's role, other gear a random role
@@ -1001,13 +1009,15 @@ const gpCost0=it=>Math.max(1,Math.round(upCost(it)/10)); // v16-99 cost per piec
 // The cost no longer depends on the grade of the piece (else: upgrade with a Common, then swap in a Mythic) – it grows with the level, ×2 (never lost now)
 const slotCost0=lv=>Math.max(1,2*Math.round(150*Math.pow(1+(lv-1)/10,1.6)*Math.pow(1.4,Math.min(lv,10)-1)*Math.pow(1.08,Math.max(0,lv-10))/10));
 const slotCost=lv=>Math.max(1,Math.round(slotCost0(lv)*1.5)); // v16-406 (Marius 28 nov: „level up mai greu la echipamente”) ×1.5 – old levels are refunded at the old price (g.s15)
-const gpCost=it=>slotCost(it.lv||1);
+// v16-420 (Marius 29 nov: „ceri mai multe resurse pentru enhance”): new levels cost ×2 (ENH_C), +51 … +100 keep climbing (+4% a level on top) – levels bought before are refunded at their old price (g.s18)
+const ENH_C=2,slotCostN=lv=>{const b=Math.min(lv,50);return Math.max(1,Math.round(slotCost(b)*ENH_C*Math.pow((1+(lv-1)/10)/(1+(b-1)/10),1.6)*Math.pow(1.04,lv-b)));};
+const gpCost=it=>slotCostN(it.lv||1);
 const SLV=(hid,s)=>{const v=GR().slv;return (v&&v[hid]&&v[hid][s])||1;};
-const eLv=(it,hid)=>it.r>=6||!hid?it.lv:SLV(hid,it.s);
+const eLv=(it,hid)=>!hid?it.lv:SLV(hid,it.s); // v16-420: Ascended takes the slot + too
 function slvSync(){s15Mig();const g=GR(),sv=g.slv||(g.slv={}),own={};for(const hid in g.eq)for(const s in g.eq[hid])own[g.eq[hid][s]]=hid;
-  for(const it of g.inv){if(it.r>=6)continue;const o=own[it.id];it.lv=(o&&sv[o]&&sv[o][it.s])||1;}}
-function slvRefund(hid){const g=GR(),v=(g.slv||{})[hid],o=((g.s15||{})[hid])||{};let c=0;if(v)for(const s in v)for(let l=1;l<v[s];l++)c+=l<(o[s]||0)?slotCost0(l):slotCost(l);if(g.s15)delete g.s15[hid];return c;}
-function s15Mig(){const g=GR();if(g.m406)return;g.m406=1;g.s15={};const v=g.slv||{};for(const h in v)g.s15[h]={...v[h]};}
+  for(const it of g.inv){const o=own[it.id];it.lv=(o&&sv[o]&&sv[o][it.s])||1;}}
+function slvRefund(hid){const g=GR(),v=(g.slv||{})[hid],o=((g.s15||{})[hid])||{},o2=((g.s18||{})[hid])||{};let c=0;if(v)for(const s in v)for(let l=1;l<v[s];l++)c+=l<(o[s]||0)?slotCost0(l):l<(o2[s]||0)?slotCost(l):slotCostN(l);if(g.s15)delete g.s15[hid];if(g.s18)delete g.s18[hid];return c;}
+function s15Mig(){const g=GR(),v=g.slv||{};if(!g.m406){g.m406=1;g.s15={};for(const h in v)g.s15[h]={...v[h]};}if(!g.m418){g.m418=1;g.s18={};for(const h in v)g.s18[h]={...v[h]};}} // v16-420: s18 = slot levels bought at the price before ×2
 const slvTier=lv=>Math.min(10,Math.floor((lv||1)/5));
 const SLV_COL=['#9e9e9e','#69f0ae','#40c4ff','#448aff','#b388ff','#ea5cff','#ff4081','#ff9100','#ff3d00','#ff1744','#ffd54a']; // v16-311 (Marius): real colour already from +5 (no more white) // corner badge colour: every +5 a new colour
 const GPN=n=>TE().GPI+' '+TE().nf(n);
@@ -1072,7 +1082,7 @@ function collBon(){const T=TE(),O=T.G.h.own;let ss=0;for(const id in O)ss+=O[id]
   collInfo().forEach(c=>{if(c.tot&&c.n>=c.tot)CBON[c.gr].forEach(([s,v])=>b[s]+=v);});
   scInfo().forEach(c=>SC_B[c.gr].forEach(([st,a])=>{for(let i=0;i<c.steps;i++)b[st]+=a[i];}));
   {const ci=cryInfo();for(let i=0;i<ci.steps;i++)CRY_B[i].forEach(([st,v])=>b[st]+=v);}cbK=k;cbV=b;return b;} // v16-375 CRYSTAL COLLECTION
-function gearBon(items,hid){const b={atk:0,hp:0,def:0,crit:0,cdmg:0,aspd:0,en:0};for(let it of items){if(hid&&it.r<6)it={...it,lv:eLv(it,hid)};b[GS[it.s].st]+=hid&&ILV_ST[GS[it.s].st]?Math.round(mainV(it)*iLvK((TE().lvOf&&TE().lvOf(hid))||1)*10)/10:mainV(it);for(const [k,v] of it.sub)b[k]+=subV(it,v);}return b;} // v16-280: + of the hero's slot
+function gearBon(items,hid){const b={atk:0,hp:0,def:0,crit:0,cdmg:0,aspd:0,en:0};for(let it of items){if(hid)it={...it,lv:eLv(it,hid)};b[GS[it.s].st]+=hid&&ILV_ST[GS[it.s].st]?Math.round(mainV(it)*iLvK((TE().lvOf&&TE().lvOf(hid))||1)*10)/10:mainV(it);for(const [k,v] of it.sub)b[k]+=subV(it,v);}return b;} // v16-280: + of the hero's slot
 // item picture: rarity glow + drawn glyph
 // ---------------------------------------------------------------- v14: item pictures – every grade has its own drawing (36 items)
 const IMAT=[{b:'#8d6e57',h:'#c9a68a',l:'#4a3527',a:'#b5562a',t:'#d9c3a5'},{b:'#8fa3a0',h:'#eef6f3',l:'#4d5d59',a:'#43c463',t:'#2e7d32'},{b:'#3f7fd6',h:'#d6ecff',l:'#123a78',a:'#40c4ff',t:'#82b1ff'},
@@ -3608,10 +3618,10 @@ let gstar='';function popItem(id,keep){const T=TE(),G=T.G,g=GR(),it=itemById(id)
   const mx=it.lv>=gMax(it),c=mx?0:gpCost(it);
   let b1='';if(h){b1=o===h.id?`<button class="b1" data-p="ueq" data-it="${it.id}">UNEQUIP</button>`:`<button class="b1" data-p="eq" data-it="${it.id}">EQUIP<small>on ${h.n}</small></button>`;}else b1='<button class="b1 dis">EQUIP</button>';
   let x=`<div class="itW"><button class="itX" data-p="x">✕</button><div class="itHave" title="Your Gear Parts">${TE().GPI}<span><small>YOU HAVE</small>${T.nf(G.gp||0)}</span></div><div class="itIc">${itemCard(it)}</div>
-   <div class="itNm"><b style="color:${GG(it.r).c}">${itemName(it)}</b><small>${GG(it.r).n} ${sl.n} · ${it.r>=6?starsH(it.sr||0,1,1)+' '+(it.sr||0)+'/'+GSTARMAX6:'+'+it.lv+' / +'+GLV_MAX}</small>${it.set?`<small class="itSet">${IMGI(roleBadge(it.set),'1.2em','-.3em')} ${SETS[it.set].n.toUpperCase()} SET · ${ROLE[it.set].n} only</small>`:''}</div>
+   <div class="itNm"><b style="color:${GG(it.r).c}">${itemName(it)}</b><small>${GG(it.r).n} ${sl.n} · ${it.r>=6?starsH(it.sr||0,1,1)+' '+(it.sr||0)+'/'+GSTARMAX6+' · ':''}+${it.lv} / +${GLV_MAX}</small>${it.set?`<small class="itSet">${IMGI(roleBadge(it.set),'1.2em','-.3em')} ${SETS[it.set].n.toUpperCase()} SET · ${ROLE[it.set].n} only</small>`:''}</div>
    <div class="itSt">${rows.slice(0,4).join('')}</div>
-   <div class="itBt">${b1}<button class="b2${mx||(G.gp||0)<c||(!o&&it.r<6)?' dis':''}" data-p="${mx?'':'up'}" data-it="${it.id}">${mx?(it.r>=6?'★ STARS ONLY':'MAX +'+GLV_MAX):!o&&it.r<6?`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>equip first</small>`:`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>${GPN(c)}</small>`}</button><button class="b3" data-p="salv" data-it="${it.id}">${IMGI('img/ui2/i_scrap.webp','1.5em','-.45em')}SALVAGE<small>+${GPN(salvageV(it))}</small></button></div></div><div class="itMore">`;
-  if(it.r<6)x+=`<div class="gNote slvN">🔧 The <b>+</b> belongs to the hero's <b>${sl.n.toUpperCase()} SLOT</b>, not to the piece${o?` · <b style="color:${SLV_COL[slvTier(it.lv)]}">${oh?oh.n:''} ${sl.n} slot +${it.lv}</b>`:''}. Swap the piece – the + stays on the slot.</div>`;
+   <div class="itBt">${b1}<button class="b2${mx||(G.gp||0)<c||!o?' dis':''}" data-p="${mx?'':'up'}" data-it="${it.id}">${mx?'MAX +'+GLV_MAX:!o?`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>equip first</small>`:`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>${GPN(c)}</small>`}</button><button class="b3" data-p="salv" data-it="${it.id}">${IMGI('img/ui2/i_scrap.webp','1.5em','-.45em')}SALVAGE<small>+${GPN(salvageV(it))}</small></button></div></div><div class="itMore">`;
+  x+=`<div class="gNote slvN">🔧 The <b>+</b> belongs to the hero's <b>${sl.n.toUpperCase()} SLOT</b>, not to the piece${o?` · <b style="color:${SLV_COL[slvTier(it.lv)]}">${oh?oh.n:''} ${sl.n} slot +${it.lv}</b>`:''}. Swap the piece – the + stays on the slot.</div>`;
   if(o&&ILV_ST[sl.st]){const l=iLvOf(it);x+=`<div class="gNote">📈 <b style="color:${iLvCol(l)}">LVL ${l}</b> = level of ${oh?oh.n:'the hero'} · every LVL <b>+0.1%</b>, every 10 LVL <b>BOOST +5%</b> ${st.n} → now <b style="color:${iLvCol(l)}">+${ILV_P(l)}%</b></div>`;}
   if(h){const cur=itemById((g.eq[h.id]||{})[it.s]);
     if(o===h.id){x+=`<div class="cpSec">IF YOU UNEQUIP IT FROM ${h.n.toUpperCase()}</div>`+cmpForHero(h,{[it.s]:null},[],[`${sl.n} slot becomes empty`]);}
@@ -3625,20 +3635,20 @@ let gstar='';function popItem(id,keep){const T=TE(),G=T.G,g=GR(),it=itemById(id)
    // v16-121 (Marius): ASCEND merge removed – Ascended only from Gear Summon, campaign battles (ch. 30+) and Idle Rewards
    else if(SM)x+=`<div class="cpSec">${STI('asc')} STARS ${sr} / ${SM} · MAX</div>`;}
   if(!mx){const nx={...it,lv:it.lv+1};x+=`<div class="cpSec">UPGRADE</div><div class="iUp">${st.n}: <b>+${mainV(it)}%</b> ➜ <b class="up">+${mainV(nx)}%</b> <small>(+${it.lv} ➜ +${it.lv+1}${(it.lv+1)%5===0?' · <b style="color:#ffd54a">BONUS!</b>':''})</small></div><div class="iUp iCost">Cost: <b>${GPN(c)}</b> · You have: <b class="${(G.gp||0)<c?'no':'up'}">${GPN(G.gp||0)}</b>${(G.gp||0)<c?` <small>(need ${T.nf(c-(G.gp||0))} more)</small>`:''}</div>`;}
-  if(it.r<6)x+=`<div class="cpSec">ENHANCE BONUSES · +${it.lv} / +${GLV_MAX}</div><div class="gmsL">${GMS_LIST().map(([l,t])=>`<div class="${it.lv>=l?'on':it.lv<l&&it.lv>=l-5?'nx':''}"><b>+${l}</b><img src="img/ui9/gms_${l>=45?'main':'sub'}.webp" alt=""><span>${t}</span><i>${it.lv>=l?'✓':it.lv>=l-5?'NEXT':'🔒'}</i></div>`).join('')}</div>`;
+  x+=`<div class="cpSec">ENHANCE BONUSES · +${it.lv} / +${GLV_MAX}</div><div class="gmsL">${GMS_LIST().map(([l,t])=>`<div class="${it.lv>=l?'on':it.lv<l&&it.lv>=l-5?'nx':''}"><b>+${l}</b><img src="img/ui9/gms_${GMS_MM[l]?'main':'sub'}.webp" alt=""><span>${t}</span><i>${it.lv>=l?'✓':it.lv>=l-5?'NEXT':'🔒'}</i></div>`).join('')}</div>`;
   x+='</div>';
   if(keep)morph($('cpPopBox'),x);else pop(x);$('cpPopBox').classList.add('itPop');}
 // v16-93 GEAR GUIDE – how gear gets stronger than Mythic, with pictures (Marius: "doar scris nu se vede")
 let gdBack='';function gearGuide(back){gdBack=back||'';const T=TE(),sl='tool',st=GSTAT[GS[sl].st];
-  const it=(r,sr,lv)=>({id:'gd'+r+'_'+sr,s:sl,r,lv:lv||GMAXR[r],sr:sr||0,sub:[]}),M0=it(5,0),M5=it(5,5),A5=it(6,5),A0=it(6,0);
+  const it=(r,sr,lv)=>({id:'gd'+r+'_'+sr,s:sl,r,lv:lv||1,sr:sr||0,sub:[]}),M0=it(5,0,GLV_MAX),M5=it(5,5),A5=it(6,5),A0=it(6,0);
   let g='';for(let r=0;r<=6;r++)g+=`<div>${itemCard(it(r,r===6?5:0,1))}<b style="color:${GG(r).c}">${GG(r).n.toUpperCase()}</b></div>`;
-  let L='';for(const l of [1,10,20,30,40,50])L+=`<span><b>+${l}</b></span><span>Mythic</span><span>${st.n} <b>+${mainV(it(5,0,l))}%</b></span>`;L+=`<span>${starsH(0,1,1)}</span><span style="color:${ASC.c}">Ascended ★0</span><span>${st.n} <b>+${mainV(A0)}%</b></span><span>${starsH(20,1)}</span><span style="color:${ASC.c}">Ascended ★20</span><span>${st.n} <b>+${mainV(it(6,20))}%</b></span>`;
+  let L='';for(const l of [1,25,50,75,100])L+=`<span><b>+${l}</b></span><span>Mythic</span><span>${st.n} <b>+${mainV(it(5,0,l))}%</b></span>`;for(const [l,sr] of [[1,0],[50,0],[100,0],[100,20]])L+=`<span><b>+${l}</b> ${starsH(sr,1,sr?0:1)}</span><span style="color:${ASC.c}">Ascended ★${sr}</span><span>${st.n} <b>+${mainV(it(6,sr,l))}%</b></span>`;
   const x=`<div class="gdW"><h2>GEAR GUIDE</h2><div class="sub">HOW GEAR GETS STRONGER THAN MYTHIC</div>
   <div class="gdS"><div class="gdH"><i>1</i>7 GRADES</div><div class="gdG">${g}</div>
    <div class="gdT">Common ➜ Mythic come from <b>Gear Summon</b>, the Campaign and Dungeons.<br><b style="color:${ASC.c}">ASCENDED</b> is the new grade above Mythic.</div></div>
-  <div class="gdS"><div class="gdH"><i>2</i>ENHANCE +1 – +${GLV_MAX} · ${STI('asc')} STARS ONLY ON ASCENDED</div>
+  <div class="gdS"><div class="gdH"><i>2</i>ENHANCE +1 – +${GLV_MAX} · ALL GRADES</div>
    <div class="gdEq">${itemCard(it(5,0,1))}<em class="to">➜</em>${itemCard(M0)}</div>
-   <div class="gdT"><b>Common ➜ Mythic</b>: ENHANCE with Gear Parts up to <b>+${GLV_MAX}</b> – the <b>+ stays on the hero's SLOT</b> when you swap the piece. Every <b>+5</b> unlocks a bonus: +5 … +40 = extra stats <b>+${GMS_SK*100}%</b> each, <b>+45</b> = main stat ×${GMS_M45}, <b>+50</b> = main stat ×2 in total.<br><b style="color:${ASC.c}">ASCENDED</b> has no levels – a new Ascended (★0) is already <b>stronger than a Mythic +50</b>. Only Ascended get <b>stars ★1 – ★20</b> (another Ascended piece of the same slot = +1 star).<br><b>A Mythic can NOT become Ascended</b> – Ascended only drops (see 3).</div>
+   <div class="gdT"><b>Every grade</b> (Ascended too): ENHANCE with Gear Parts up to <b>+${GLV_MAX}</b> – the <b>+ stays on the hero's SLOT</b> when you swap the piece. Every <b>+5</b> unlocks a bonus: extra stats <b>+${(GMS_SK*100).toFixed(1)}%</b> each, <b>+45</b> = main stat ×${GMS_MM[45]}, <b>+50</b> = main stat ×${GMS_MM[50].toFixed(2)}, <b>+75</b> and <b>+100</b> = main stat ×${GMS_MM[100]} each.<br><b style="color:${ASC.c}">ASCENDED</b> with the same + is always <b>stronger than a Mythic</b>. Ascended also get <b>stars ★1 – ★20</b> (another Ascended piece of the same slot = +1 star).<br><b>A Mythic can NOT become Ascended</b> – Ascended only drops (see 3).</div>
    <div class="gdL">${L}</div></div>
   <div class="gdS"><div class="gdH"><i>3</i>${STI('asc')} <span style="color:${ASC.c}">ASCENDED · WHERE TO FIND</span></div>
    <div class="gdEq">${itemCard(A0)}<em class="vs">🎁<small>DROP<br>ONLY</small></em></div>
@@ -3764,7 +3774,7 @@ $('cpPop').addEventListener('click',e=>{const T=TE(),G=T.G;if(e.target.id==='cpP
   const it=el.dataset.it?itemById(+el.dataset.it):null,h=gHero();
   if(a==='eq'&&it&&h){equip(h.id,it);T.save();closePop();renderGear();T.toast('✓ '+itemName(it)+' equipped on '+h.n,1800);return;}
   if(a==='ueq'&&it){const o=ownerOf(it);if(o)delete GR().eq[o][it.s];slvSync();T.save();closePop();renderGear();return;}
-  if(a==='up'&&it){s15Mig();const ow=ownerOf(it);if(!ow&&it.r<6){T.toast('Equip it first – the upgrade (+) belongs to the hero\'s SLOT',2400);return;}const c=gpCost(it);if((G.gp||0)<c){T.toast('Not enough Gear Parts ('+GPN(c)+') · salvage gear, Dungeons, campaign, Idle Rewards',2600);return;}if(it.lv>=gMax(it))return;
+  if(a==='up'&&it){s15Mig();const ow=ownerOf(it);if(!ow){T.toast('Equip it first – the upgrade (+) belongs to the hero\'s SLOT',2400);return;}const c=gpCost(it);if((G.gp||0)<c){T.toast('Not enough Gear Parts ('+GPN(c)+') · salvage gear, Dungeons, campaign, Idle Rewards',2600);return;}if(it.lv>=gMax(it))return;
     const v0=mainV(it),p0=gHero()?pow(gHero()):0;G.gp-=c;{const g=GR(),sv=g.slv||(g.slv={});(sv[ow]||(sv[ow]={}))[it.s]=it.lv+1;slvSync();}T.save();renderGear();popItem(it.id,true);upFx(it,v0,p0);return;}
   if(a==='star'&&it){const f=starFood(it);if(!f)return;
     if(gstar!==it.id+a){gstar=it.id+a;el.innerHTML='TAP AGAIN<small>'+itemName(f)+' '+gLvTxt(f)+' is used</small>';return;}gstar='';
@@ -3850,8 +3860,8 @@ function gsResults(res,n,sold,hd){const T=TE(),best=Math.max(...res.map(o=>o.it.
    ${sold?`<div class="sub">${res.some(o=>o.auto)?'AUTO SALVAGE':'Bag full ('+GINV_()+')'} – salvaged for ${GPN(sold)} + garage parts + Essence</div>`:''}
    <div class="cpRow"><button class="cpGo${GSD().tk+Math.floor((TE().G.dm||0)/TE().DM_SUM)<n?' dis':''}" data-p="gsAgain" data-n="${n}" style="white-space:nowrap;overflow:hidden;padding:0 12px 0 22px">AGAIN ×${n} ${GTKI}</button><button class="cpGo alt" data-p="gsGear">${IMGI(glyphURL('bag','#ffd9b0'))} EQUIP</button></div><button class="cpGo alt" data-p="x">CLOSE</button>`;
   pop(x);}
-function gsRates(){const T=TE();popW('SUMMON RATES','<div class="wS">GEAR · FOR BATTLES ONLY</div>'+GS_RATE.map((p,r)=>wRowB(r,'<b style="color:'+GG(r).c+'">'+GS_NAMES[r]+'</b>',p+'%',(r>=6?'★20':'+'+GLV_MAX)+(GSUBN[r]?' · +'+GSUBN[r]+' stat'+(GSUBN[r]>1?'s':''):''))).join('')+
-  `<div class="wP"><div>Every summon gives 1 random gear piece (Tool, Helmet, Work Vest, Gloves, Boots or ECU Chip).</div><div><b>Summon x10</b> gives <b>11</b> pieces.</div><div><b>Every piece is a SET piece</b> – the 6 class sets have the same chance (${(100/SETK.length).toFixed(1)}% each):</div><div class="gsSetR">${SETK.map(k=>'<span>'+IMGI(roleBadge(k),'1.5em','-.45em')+' '+SETS[k].n+'</span>').join('')}</div><div>${SET_RULE}</div><div>Guaranteed: a <b>Legendary</b> every ${GS_PITY.l} summons and a <b style="color:#ff3b3b">Mythic</b> every ${GS_PITY.m} summons (now ${GSD().pity.l||0}/${GS_PITY.l} · ${GSD().pity.m||0}/${GS_PITY.m}).</div><div>⬆ <b>Enhance</b>: Common → Mythic go to <b>+50</b> with Gear Parts, a bonus every +5. ★ <b>Stars</b> only on Ascended.</div><div style="color:#2ef3ff">✦ <b>Ascended</b> (above Mythic): 0.02% in the summon, or it drops in campaign battles and Idle Rewards from stage ${sLabel(ASC_CH*20)}. Ascended pieces go up to <b>★20</b>: every 5 stars a new star color (gold → red → purple → rainbow) + a new bonus stat.</div><div>No tickets? <b>${T.DM_SUM}</b> ${T.DMI} = 1 summon – you are always asked first.</div></div>
+function gsRates(){const T=TE();popW('SUMMON RATES','<div class="wS">GEAR · FOR BATTLES ONLY</div>'+GS_RATE.map((p,r)=>wRowB(r,'<b style="color:'+GG(r).c+'">'+GS_NAMES[r]+'</b>',p+'%',(r>=6?'+'+GLV_MAX+' · ★20':'+'+GLV_MAX)+(GSUBN[r]?' · +'+GSUBN[r]+' stat'+(GSUBN[r]>1?'s':''):''))).join('')+
+  `<div class="wP"><div>Every summon gives 1 random gear piece (Tool, Helmet, Work Vest, Gloves, Boots or ECU Chip).</div><div><b>Summon x10</b> gives <b>11</b> pieces.</div><div><b>Every piece is a SET piece</b> – the 6 class sets have the same chance (${(100/SETK.length).toFixed(1)}% each):</div><div class="gsSetR">${SETK.map(k=>'<span>'+IMGI(roleBadge(k),'1.5em','-.45em')+' '+SETS[k].n+'</span>').join('')}</div><div>${SET_RULE}</div><div>Guaranteed: a <b>Legendary</b> every ${GS_PITY.l} summons and a <b style="color:#ff3b3b">Mythic</b> every ${GS_PITY.m} summons (now ${GSD().pity.l||0}/${GS_PITY.l} · ${GSD().pity.m||0}/${GS_PITY.m}).</div><div>⬆ <b>Enhance</b>: every grade (Ascended too) goes to <b>+${GLV_MAX}</b> with Gear Parts, a bonus every +5. ★ <b>Stars</b> only on Ascended.</div><div style="color:#2ef3ff">✦ <b>Ascended</b> (above Mythic): 0.02% in the summon, or it drops in campaign battles and Idle Rewards from stage ${sLabel(ASC_CH*20)}. Ascended pieces go up to <b>★20</b>: every 5 stars a new star color (gold → red → purple → rainbow) + a new bonus stat.</div><div>No tickets? <b>${T.DM_SUM}</b> ${T.DMI} = 1 summon – you are always asked first.</div></div>
   <div class="wS">WHERE TO GET ${GTKI} GEAR TICKETS</div><div class="wP">First clear of every campaign stage: <b>+1</b> · mini-boss (X-10): <b>+3</b> · boss (X-20): <b>+5</b> · Daily Check-in: <b>+10</b> every day<br>Start: 10 tickets.</div><button class="wHist" data-p="gsHist">📜 SUMMON HISTORY</button>`);}
 function gsHist(){const T=TE(),g=GSD();popW('SUMMON HISTORY','<div class="wS">Last '+g.hist.length+' of '+g.sum+' gear summons</div>'+(g.hist.length?g.hist.map(o=>wRowB(o.r,'<img src="'+itemIconURL(o.s,o.r)+'" alt=""> <b style="color:'+GG(o.r).c+'">'+GNAMES[o.s][o.r]+'</b>',null,GS_NAMES[o.r])).join(''):'<div class="wP">Nothing yet.</div>'));}
 
@@ -3881,7 +3891,7 @@ function twFloor(f){const R=seeded(5003+f*97),pk=a=>a[Math.floor(R()*a.length)],
   else w=[mk(n),mk(Math.min(5,n+(f%2)))];
   const mod=f<=5?-1:(boss||mini||R()<.6)?Math.floor(R()*6):-1;
   const fe=Math.min(f,500),eq=Math.min(NST-1,Math.round(fe<=300?3+fe*3.2:963+(fe-300)*2.68)); // v16-161: floors 1-300 unchanged, 301-500 climb to stage ~1499 · v16-312: 501+ keep the stage of floor 500
-  const mul=stageMul0(eq)*(boss?.78:mini?.9:1)*(mod>=0?.92:1)*EGK(EG.tw,fe,300,500)*(f>500?Math.pow(TW_UP,f-500):1); // v16-161: endgame ramp floors 300-500
+  const mul=stageMul0(eq)*(boss?.78:mini?.9:1)*(mod>=0?.92:1)*EGK(EG.tw,fe,300,500)*NC_X(fe,50,300)*(f>500?Math.pow(TW_UP,f-500):1); // v16-161: endgame ramp floors 300-500
   return {f,w,mod,eq,mul,boss,mini,st:{n:'FLOOR '+f+(mod>=0?' · '+TW_MOD[mod].n:''),bio:18,w,boss,mini}};}
 const EGI=r=>{const T=TE(),a=[];if(r.ess)a.push(T.ESI+' '+T.nf(r.ess));if(r.gp)a.push(T.GPI+' '+T.nf(r.gp));if(r.pk&&T.PKI)for(const k in r.pk)a.push(T.PKI(k)+' '+T.nf(r.pk[k]));return a;}; // v16-99
 const giveEG=r=>{const G=TE().G;if(r.ess)G.ess=(G.ess||0)+r.ess;if(r.gp)G.gp=(G.gp||0)+r.gp;if(r.pk&&TE().pkAdd)for(const k in r.pk)TE().pkAdd(k,r.pk[k]);}; // v16-129: + garage parts
@@ -4101,7 +4111,7 @@ function ctFloor(k,f){const ci=CT_K.indexOf(k),R=seeded(7001+ci*1009+f*97),pk=a=
   if(boss)w=[mk(n),[cl(TW_BOSS[(f/20-1+ci)%5])]];else if(mini)w=[mk(n),[cl(TW_MINI[((f-10)/20+ci)%5]),one(),one()]];
   else if(f%5===0)w=[mk(n),mk(n),mk(Math.min(5,n+1))];else w=[mk(n),mk(Math.min(5,n+(f%2)))];
   const mod=f<=10?-1:(boss||mini||R()<.4)?Math.floor(R()*6):-1;
-  const fe=Math.min(f,500),eq=Math.min(NST-1,Math.round(fe<=100?2+fe*2.4:242+(fe-100)*3.14)),mul=stageMul0(eq)*(boss?.78:mini?.9:1)*(mod>=0?.92:1)*.85*EGK(EG.ct,fe,300,500)*(f>500?Math.pow(CT_UP,f-500):1); // v16-161: endgame ramp floors 300-500
+  const fe=Math.min(f,500),eq=Math.min(NST-1,Math.round(fe<=100?2+fe*2.4:242+(fe-100)*3.14)),mul=stageMul0(eq)*(boss?.78:mini?.9:1)*(mod>=0?.92:1)*.85*EGK(EG.ct,fe,300,500)*NC_X(fe,50,300)*(f>500?Math.pow(CT_UP,f-500):1); // v16-161: endgame ramp floors 300-500
  
   return {f,ct:k,w,mod,eq,mul,boss,mini,st:{n:ROLE[k].n.toUpperCase()+' '+f+(mod>=0?' · '+TW_MOD[mod].n:''),bio:18,w,boss,mini}};}
 const CT_GR=f=>f<=30?2:f<=60?3:f<=90?4:f<=300||f>500?5:6;const ctSetF=f=>f<=100?f%5===0:f<=300?f%20===0:f<=500?f>=350&&(f-350)%30===0:f%50===0; // v16-312: 501-1000 = a MYTHIC set piece every 50th floor (never Ascended) // v16-161 (Marius): 101-300 a MYTHIC set piece every 20 floors (10) · 350, 380 … 500 = the 6 pieces of an ASCENDED set
@@ -4557,7 +4567,7 @@ function dgFloor(k,f){const D=DG[k],ki=DG_K.indexOf(k),R=seeded(9001+ki*1013+f*8
   const n=Math.min(5,3+Math.floor(f/12)),one=()=>cl(pk(D.pool)),mk=q=>{const w=[];for(let i=0;i<q;i++)w.push(one());return w;};
   const boss=f%10===0,mini=f%5===0&&!boss;let w;
   if(boss)w=[mk(n),[cl(D.boss)]];else if(mini)w=[mk(n),[cl(D.mini),one(),one()]];else w=[mk(n),mk(Math.min(5,n+(f%2)))];
-  const eq=dgEq(f),mul=stageMul0(eq)*(boss?.78:mini?.9:1)*.9/Math.sqrt(PK(eq))*DG_X(f)*DG_HARD; // v16-190 (Marius): dungeons stronger // v16-161 (Marius 13:19: "dungeons a bit easier"): Dungeons take only half of the new PK increase
+  const eq=dgEq(f),mul=stageMul0(eq)*(boss?.78:mini?.9:1)*.9/Math.sqrt(PK(eq))*DG_X(f)*DG_HARD*NC_X(f,1,30); // v16-190 (Marius): dungeons stronger // v16-161 (Marius 13:19: "dungeons a bit easier"): Dungeons take only half of the new PK increase
   return {dg:k,f,w,mod:-1,eq,mul,boss,mini,st:{n:D.n+' · FLOOR '+f,bio:18,w,boss,mini}};}
 function dgRew(k,f){const m=REWARD(dgEq(f)).money,g=dgG(),r={money:Math.round(m*(k==='vault'?5:.6)*DG_RX(f)/10)*10};
   if(k==='mine')r.gear={s:GSLOT[g.c.mine%6].k,r:DG_GR.mine(f)};
