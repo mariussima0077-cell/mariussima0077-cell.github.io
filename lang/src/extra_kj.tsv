@@ -660,3 +660,25 @@ MYTHIC AWAKENING: every tier is now	신화 각성: 이제 각 단계가	神話�
 (was ×#) – Awakened V = ×#. It needs more copies: # · # · # · # · # =	(이전 ×#) – 각성 V = ×#. 필요한 복제가 늘었습니다: # · # · # · # · # =	（以前 ×#）– 覚醒 V = ×#。必要なコピーが増加：# · # · # · # · # =
 (your tiers are kept).	(기존 단계는 유지).	（今の段階はそのまま）。
 Torque Tower, Class Towers and Dungeons are stronger. The campaign is the same.	Torque Tower, 클래스 타워, Dungeons가 더 강해졌습니다. 캠페인은 그대로입니다.	Torque Tower、クラスタワー、Dungeons が強化。キャンペーンは変更なし。
+GRADE UP	등급 업	グレードアップ
+SAFE	안전	確定
+Every UPGRADE fills the bar – no failure. Only the GRADE UP (every # levels) is a chance.	강화할 때마다 바가 차오릅니다 – 실패 없음. 등급 업(#레벨마다)만 확률입니다.	強化するたびにバーがたまります – 失敗なし。グレードアップ(#レベルごと)だけが確率です。
+FORGE SCORE	포지 점수	フォージスコア
+REROLL ALL	전체 재설정	すべて再抽選
+Lock the stats you like	마음에 드는 스탯을 잠그세요	気に入ったステータスをロック
+each	개당	各
+REROLL ALL changes only the others.	전체 재설정은 나머지만 바꿉니다.	すべて再抽選は他のものだけを変えます。
+Unlock this stat first	먼저 이 스탯의 잠금을 해제하세요	先にこのステータスのロックを解除して
+Weapon level, stats and FORGE SCORE reset when a new raid starts – only the Raid Stones are kept.	새 레이드가 시작되면 무기 레벨, 스탯, 포지 점수가 초기화됩니다 – 레이드 스톤만 유지됩니다.	新しいレイドが始まると武器のレベル・ステータス・フォージスコアはリセット – レイドストーンだけ残ります。
+RAID QUESTS · THIS RAID	레이드 퀘스트 · 이번 레이드	レイドクエスト · 今回のレイド
+Counted over the whole raid (# days). Claim them before the next raid starts.	레이드 전체(#일) 동안 집계됩니다. 다음 레이드 시작 전에 받으세요.	レイド全体(#日間)でカウント。次のレイド開始前に受け取ってね。
+Visit the raid: # days (#/#)	레이드 방문: #일 (#/#)	レイドを訪れる: #日 (#/#)
+Attack the raid boss: # times (#/#)	레이드 보스 공격: #회 (#/#)	レイドボスを攻撃: #回 (#/#)
+Weapon level up: # times (#/#)	무기 레벨 업: #회 (#/#)	武器レベルアップ: #回 (#/#)
+Weapon GRADE UP: # times (#/#)	무기 등급 업: #회 (#/#)	武器グレードアップ: #回 (#/#)
+RAID WEAPON	레이드 무기	レイド武器
+normal levels are	일반 레벨은	通常レベルは
+– every UPGRADE fills the bar, AUTO does it for you. Only the	– 강화할 때마다 바가 차고, AUTO가 대신 해 줍니다. 오직	– 強化するたびにバーがたまり、AUTOが代わりにやってくれます。
+every # levels is a chance (+#% after a failure).	(#레벨마다)만 확률입니다(실패 후 +#%).	(#レベルごと)だけが確率です(失敗後+#%)。
+milestones give Raid Stones and diamonds, 🔒 lock the stats you like and REROLL ALL the others. New	단계 보상으로 레이드 스톤과 다이아를 받고, 🔒 마음에 드는 스탯을 잠근 뒤 전체 재설정으로 나머지를 바꾸세요. 새	の段階報酬でレイドストーンとダイヤ、🔒 気に入ったステータスをロックして残りをすべて再抽選。新しい
+tab: daily missions + raid quests.	탭: 일일 미션 + 레이드 퀘스트.	タブ: デイリーミッション + レイドクエスト。

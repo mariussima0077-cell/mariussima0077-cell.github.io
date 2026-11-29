@@ -49,6 +49,19 @@ const RR=40;                                   // Raid Stones for one REPLACE
 function chB(L){if(L<50)return 100;if(L<100)return 80-(L-50)*.6;if(L<150)return 50-(L-100)*.5;return 25-(L-150)*.3;}  // base chance %
 const PITY=5;                                  // every failure +5%
 const cost=L=>4+Math.floor(L/10)*2;            // Raid Stones per try
+// v16-422 (Marius 29 nov, variant C – „ca în exemplu”): normal levels are SAFE – every UPGRADE fills the bar, a full bar = +1 Lv, no failure.
+// Only the GRADE UP (Lv 39→40, 79→80 … 199→200 = new colour + big boost) is a % try: +10% after every failure, a failure costs the stones only.
+const need=L=>Math.max(1,Math.round(70/chB(L)));       // UPGRADE taps for one normal level (1 up to Lv 100, then 2 … 7)
+const isGU=L=>L<LVMAX&&(L+1)%40===0;                   // the next level is a new grade
+const GUC=[80,60,45,35,25],GUP=10;const guCost=L=>cost(L)*3;
+const guG=L=>Math.floor((L+1)/40)-1;
+// FORGE SCORE (like the example): level + grade bonus + active stats → milestones with rewards, again every raid (reset with the weapon)
+const MS=[{s:500,st:3},{s:1500,st:5},{s:3000,st:8},{s:5000,st:10,dm:100},{s:8000,st:12},{s:12000,st:15,dm:200},{s:17000,st:20},{s:22000,st:25,dm:300},{s:27000,st:30,dm:500}];
+// LOCK a stat you like – REROLL ALL changes only the unlocked active slots
+const RRA=30,LKC=15;
+// RAID QUESTS – counted over the whole raid (3 days), like the example's Quest page
+const RQ=[{k:'ld',n:1,s:5},{k:'ld',n:2,s:8},{k:'ld',n:3,s:12},{k:'at',n:3,s:5},{k:'at',n:6,s:8},{k:'at',n:9,s:12},{k:'up',n:20,s:6},{k:'up',n:60,s:10},{k:'up',n:120,s:15},{k:'gu',n:1,s:10},{k:'gu',n:3,s:20},{k:'gu',n:5,s:30}];
+const RQT={ld:'Visit the raid: # days',at:'Attack the raid boss: # times',up:'Weapon level up: # times',gu:'Weapon GRADE UP: # times'};
 const DT=[{b:3,s:3},{b:6,s:3},{b:10,s:4},{b:15,s:5},{b:22,s:5},{b:30,s:6},{b:40,s:7},{b:55,s:8}];    // today's damage (HP bars) → stones
 const DQ=[{n:1,s:2,t:'Attack the raid boss once'},{n:3,s:5,t:'Use all 3 attacks today'}];
 const CT=[{h:20,s:10},{h:60,s:15},{h:150,s:20},{h:300,s:30},{h:600,s:40},{h:1000,s:60}];                // channel attacks this week → stones
@@ -57,11 +70,11 @@ const SHOPD=[{k:'d1',st:30,dm:300,lim:3,per:'day'},{k:'d2',st:120,dm:1000,lim:3,
 const SHOPE=[{k:'e1',st:150,price:'€4.99'},{k:'e2',st:350,price:'€9.99'},{k:'e3',st:800,price:'€19.99'}];      // max 3× each – needs Play products (SOON)
 // ---------------------------------------------------------------- save
 function S(){const G=T().G;if(!G.rd)G.rd={st:0,w:{},d:{},k:{},b:{},pend:[]};const r=G.rd;
-  ['A','B'].forEach(k=>{if(!r.w[k])r.w[k]={lv:0,pt:0,sl:[]};});if(!r.pend)r.pend=[];if(!r.tm)r.tm={};
+  ['A','B'].forEach(k=>{if(!r.w[k])r.w[k]={lv:0,pt:0,sl:[]};const w=r.w[k];if(w.xp==null){w.xp=0;w.pt=0;}if(!w.lk)w.lk=[];if(!w.ms)w.ms=[];});if(!r.pend)r.pend=[];if(!r.tm)r.tm={};
   const d=dayN();if(r.d.d!==d)r.d={d,n:0,dmg:0,cl:[],q:[]};
-  const E=per();if(r.k.wk!==E.R)r.k={wk:E.R,n:0,dmg:0,cl:[],ch:0,rank:0};   // channel tiers + ranking = per raid (3 days)
+  const E=per();if(r.k.wk!==E.R)r.k={wk:E.R,n:0,dmg:0,cl:[],ch:0,rank:0};if(!r.k.ld)r.k.ld=[];if(!r.k.q)r.k.q=[];   // channel tiers + ranking = per raid (3 days)
   // a NEW raid starts → the weapon of this boss starts again at Lv 0 with EMPTY stat slots (v16-411 Marius: „statusurile la zero tot timpul”) – only the stones are kept
-  if(E.on&&r.ev!==E.P){r.ev=E.P;const w=r.w[E.k];w.lv=0;w.pt=0;w.sl=[];}
+  if(E.on&&r.ev!==E.P){r.ev=E.P;const w=r.w[E.k];w.lv=0;w.pt=0;w.sl=[];w.xp=0;w.lk=[];w.ms=[];}
   const w=wkS();
   if(r.b.d!==d){r.b.d=d;r.b.n=0;}if(r.b.wk!==w){r.b.wk=w;r.b.n2=0;}if(!r.b.e)r.b.e={};
   if(ON()&&!r.gift){r.gift=1;r.st+=3000;} // test account: something to test with
@@ -82,7 +95,14 @@ function give(n){if(!n)return;S().st+=n;save();}
 function wSum(k){const w=S().w[k],o={atk:0,hp:0,def:0,cdm:0,skd:0,bos:0};(w.sl||[]).forEach((s,i)=>{if(s&&w.lv>=SLOT_AT[i])o[s.k]+=SV[s.k][s.g];});o.lv=w.lv*.5+gB(w.lv);return o;}
 // v16-414 (Marius: "la fiecare trecere de grad pentru armă trebuie să avem big boost"): every new colour (Lv 40/80/120/160/200) a big jump in ATK/HP/DEF
 const GBST=[0,10,15,20,25,30],gB=lv=>GBST.slice(0,Math.min(5,Math.floor(lv/40))+1).reduce((a,b)=>a+b,0);
-function chance(k){const w=S().w[k];if(w.lv>=LVMAX)return 0;return Math.min(100,chB(w.lv)+(w.pt||0));}
+function chance(k){const w=S().w[k];if(w.lv>=LVMAX)return 0;if(!isGU(w.lv))return 100;return Math.min(100,GUC[guG(w.lv)]+(w.pt||0));}
+const tryCost=L=>isGU(L)?guCost(L):cost(L);
+function score(k){const w=S().w[k];let sl=0;(w.sl||[]).forEach((x,i)=>{if(x&&w.lv>=SLOT_AT[i])sl+=SV[x.k][x.g];});return Math.round(w.lv*100+gB(w.lv)*50+sl*20);}
+const fK=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':String(n);
+function msOK(k){const w=S().w[k],sc=score(k);return MS.map((m,i)=>i).filter(i=>!w.ms.includes(i)&&sc>=MS[i].s);}
+function rqv(q){const r=S();return q.k==='ld'?r.k.ld.length:q.k==='at'?r.k.n:q.k==='up'?(r.k.up||0):(r.k.gu||0);}
+function rqOK(){return RQ.map((q,i)=>i).filter(i=>!S().k.q.includes(i)&&rqv(RQ[i])>=RQ[i].n);}
+function dqOK(){const r=S();return per().on&&DQ.some((q,i)=>!r.d.q.includes(i)&&r.d.n>=q.n);}
 function rollG(){let r=Math.random()*100;for(let g=0;g<GW.length;g++){r-=GW[g];if(r<0)return g;}return 0;}
 function rollS(){return {k:SK[Math.floor(Math.random()*SK.length)],g:rollG()};}
 let CUR='A';
@@ -171,30 +191,50 @@ const css=document.createElement('style');css.textContent=`
 .rdSl button small{display:block;font-size:9.5px;color:var(--gc)}.rdSl button.lk{border-color:#333;color:#6c757d}
 .rdMsg{min-height:18px;text-align:center;font-weight:900;font-size:13px;margin-top:6px}
 .rdPk{display:flex;align-items:center;gap:10px;border-radius:12px;background:#171b23;border:1px solid #ffffff1a;padding:8px;margin-top:8px}.rdPk .i{font-size:20px;font-weight:900;flex:1}.rdPk .i small{display:block;font-size:10px;color:#9aa4ae}
+#rdP .rdTb button{font-size:12px}
+.rdXp{position:relative;height:16px;border-radius:8px;background:#2a2f36;overflow:hidden;margin:6px 0;border:1px solid #ffffff22}.rdXp i{display:block;height:100%;background:linear-gradient(#5dffa5,#16b45e);transition:width .15s}.rdXp b{position:absolute;inset:0;text-align:center;font-size:11px;line-height:15px;text-shadow:0 1px 2px #000}
+.rdXp.sm{height:6px;margin:4px 0 0;border:0}
+.rdFs{display:flex;gap:10px;align-items:center}.rdFs .sc{width:86px;flex:none;text-align:center;padding:8px 2px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#5ff3ff55,#0c3a4a 70%);border:2px solid #5ff3ff;box-shadow:0 0 12px #5ff3ff66}
+.rdFs .sc small{display:block;font-size:9px;color:#bff9ff}.rdFs .sc b{display:block;font-size:22px;color:#fff;text-shadow:0 0 8px #5ff3ff}.rdFs .tr{flex:1;min-width:0}
+.rdFs .ms{display:flex;gap:4px;overflow-x:auto;padding:4px 0 2px}.rdFs .ms button{position:relative;flex:none;width:50px;border-radius:9px;border:1.5px solid #ffffff2a;background:#171b23;color:#fff;font:900 12px Game,system-ui;padding:4px 2px;text-align:center}
+.rdFs .ms button b{display:block}.rdFs .ms button small{display:block;font-size:9px;color:#9fe8ff}.rdFs .ms button em{display:block;font-style:normal;font-size:9px;color:#9aa4ae}
+.rdFs .ms button.can{border-color:#ffd54a;box-shadow:0 0 8px #ffd54a88}.rdFs .ms button.got{opacity:.4}.rdFs .ms button.got em::after{content:' ✓';color:#66ff99}
+.rdSl button.lkd{box-shadow:inset 0 0 0 2px #ffd54a}.rdLk{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:8px;background:#0008;font-style:normal;font-size:14px;line-height:26px;text-align:center}.rdLk.on{background:#ffd54a33}
+.rdRs{margin:12px 2px 0;text-align:center;font-size:12px;font-weight:900;color:#ff5252;text-shadow:0 1px 2px #000}
+.rdQ{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff10;font-size:12px;color:#9aa4ae}.rdQ .t{flex:1}.rdQ.on{color:#ffd54a}.rdQ.ok{color:#66ff99;opacity:.7}.rdQ b{font-size:12px;white-space:nowrap}
+.rdPd{display:flex;align-items:flex-end;gap:6px;margin:8px 0 10px}.rdPd>div{flex:1;text-align:center;border-radius:12px;padding:6px 2px;background:linear-gradient(#ffffff14,#0000)}
+.rdPd .p1{border:2px solid #ffd21a;padding-top:4px}.rdPd .p2{border:2px solid #c0d4e0}.rdPd .p3{border:2px solid #cd7f32}
+.rdPd .av{position:relative;width:62px;height:66px;margin:0 auto}.rdPd .p1 .av{width:78px;height:83px}.rdPd .av .f{position:absolute;inset:0;background:center/100% 100% no-repeat;z-index:2}.rdPd .av .p{position:absolute;left:15%;right:15%;top:18%;bottom:27%;border-radius:6px;background:#111 center/cover;z-index:1}
+.rdPd em{display:block;font-style:normal;font-size:18px;font-weight:900;color:#ffd21a;margin-top:-4px}.rdPd .p2 em{color:#c0d4e0}.rdPd .p3 em{color:#cd7f32}
+.rdPd b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdPd small{font-size:9px;color:#9aa4ae}.rdPd span{display:block;font-size:12px;font-weight:900;color:#66ff99}
 #rdX{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(2,3,6,.82);font-family:Game,system-ui,sans-serif;color:#fff}
 #rdX.open{display:flex}#rdXB{position:relative;width:min(92vw,360px);max-height:90vh;overflow:auto;border-radius:16px;border:2px solid #ff5c8a;background:#12151c;padding:16px;will-change:transform}
 #rdXB h3{margin:0 0 8px;font-size:17px;color:#ff8fb0}.rdCmp{display:flex;gap:8px}.rdCmp>div{flex:1;border-radius:10px;border:2px solid var(--gc);padding:8px;text-align:center;font-size:12px}.rdCmp b{display:block;font-size:15px;margin:3px 0}
 `;document.head.appendChild(css);
 const PG=document.createElement('div');PG.id='rdP';PG.innerHTML='<div id="rdW"></div>';document.body.appendChild(PG);
 const PX=document.createElement('div');PX.id='rdX';PX.innerHTML='<div id="rdXB"></div>';document.body.appendChild(PX);
-let TAB='raid',WK='A',MSG='',MOK=1,RK=null,RKT=0,FX=null; // FX: v16-414 weapon upgrade animation {ok,lv,sl,gr}
+let TAB='raid',WK='A',MSG='',MOK=1,RK=null,RKT=0,FX=null,RRF=null,AU=0; // FX: v16-414 weapon upgrade animation {ok,lv,sl,gr}
 // pictures decoded once (rule 28 nov: no flash)
 const PRE=[];function preload(){if(PRE.length)return;Object.keys(IMG).forEach(k=>{const u=im(k);if(!u)return;const i=new Image();i.decoding='async';i.src=u;PRE.push(i);if(i.decode)i.decode().then(()=>{try{if(window.PAGEFX)PAGEFX.ready.add(new URL(u,location.href).href);}catch(e){}}).catch(()=>{});});}
-function open(tab){if(!ON())return;preload();if(tab)TAB=tab;MSG='';S();sendHits();$('rdW').style.setProperty('--bg','url('+im('bg')+')');PG.classList.add('open');render();sfx('open');fetchRank();}
+function open(tab){if(!ON())return;preload();if(tab)TAB=tab;MSG='';const r0=S();if(per().on&&!r0.k.ld.includes(dayN())){r0.k.ld.push(dayN());save();}sendHits();$('rdW').style.setProperty('--bg','url('+im('bg')+')');PG.classList.add('open');render();sfx('open');fetchRank();}
 function closePage(){PG.classList.remove('open');}
 function left(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return (h?h+'h ':'')+m+'m';}
 function wOn(k){const E=per();return E.on&&E.k===k;}   // only the weapon of the boss that is here NOW can be upgraded
-function canUp(k){const w=S().w[k];return wOn(k)&&w.lv<LVMAX&&S().st>=cost(w.lv);}
-function todo(){if(!ON()||!per().on)return false;const r=S();if(r.d.n<TRY)return true;if(DQ.some((q,i)=>!r.d.q.includes(i)&&r.d.n>=q.n))return true;if(chOK().length)return true;return false;}
+function canUp(k){const w=S().w[k];return wOn(k)&&w.lv<LVMAX&&S().st>=tryCost(w.lv);}
+function wDot(k){return canUp(k)||msOK(k).length>0;}
+function rDot(){const r=S();return per().on&&r.d.n<TRY||chOK().length>0;}
+function qDot(){return dqOK()||rqOK().length>0;}
+function todo(){if(!ON())return false;if(rDot()||qDot())return true;return per().on&&(wDot('A')||wDot('B'));}
 function chOK(){const r=S();return r.k.n>0?CT.map((q,i)=>i).filter(i=>!r.k.cl.includes(i)&&(r.k.ch||0)>=CT[i].h):[];}
 function render(){const r=S(),k=curK(),B0=BOSS[k],W=$('rdW');
   const tt=HAS.title?'<i class="rdPH" data-ph="title" style="flex:1;display:flex;justify-content:center"></i>':'<div class="tt">SERVER RAID</div>';
   let h='<div class="rdHd"><button class="rdBk" data-r="back" aria-label="back">↩</button>'+tt+'<div style="width:56px"></div></div>';
   h+='<div class="rdRb"><span>'+SI()+' '+r.st.toLocaleString('en')+'</span><span><span>CHANNEL</span> '+chan()+' · <span>SERVERS</span> '+((chan()-1)*5+1)+'-'+chan()*5+'</span></div>';
-  const wd=canUp('A')||canUp('B');
-  h+='<div class="rdTb">'+[['raid','RAID',todo()],['weapon','WEAPONS',wd],['shop','SHOP',0]].map(([t,n,d])=>'<button data-r="tab" data-t="'+t+'" class="'+(TAB===t?'on':'')+'">'+n+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="rdBd">';
-  if(TAB==='raid')h+=raidTab(r,k,B0);else if(TAB==='weapon')h+=wpnTab(r);else h+=shopTab(r);
-  h+='</div>';W.innerHTML=h;W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});playFx();}
+  const wd=wDot('A')||wDot('B');
+  h+='<div class="rdTb">'+[['raid','RAID',rDot()],['weapon','WEAPONS',wd],['quest','QUESTS',qDot()],['shop','SHOP',0]].map(([t,n,d])=>'<button data-r="tab" data-t="'+t+'" class="'+(TAB===t?'on':'')+'">'+n+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="rdBd">';
+  if(TAB==='raid')h+=raidTab(r,k,B0);else if(TAB==='weapon')h+=wpnTab(r);else if(TAB==='quest')h+=qTab(r);else h+=shopTab(r);
+  h+='</div>';W.innerHTML=h;W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});playFx();
+  if(RRF&&TAB==='weapon'){const bs=W.querySelectorAll('.rdSl>button');RRF.forEach(i=>{if(bs[i])bs[i].classList.add('rdFxS');});}RRF=null;}
 // rule 28 nov (no flash): the big pictures are made ONCE and moved back into the new HTML
 const NODES={};function node(k){const u=im(k);if(!u)return null;if(!NODES[k]){const i=new Image();i.decoding='async';i.src=u;i.alt='';if(k==='title')i.style.cssText='max-height:62px;max-width:100%;object-fit:contain';NODES[k]=i;}return NODES[k];}
 function raidTab(r,k,B0){const L=LAY(),E=per();let h='';
@@ -209,14 +249,17 @@ function raidTab(r,k,B0){const L=LAY(),E=per();let h='';
   else{h+='<button class="rdGo'+(tl>0&&tm.length?'':' off')+'" data-r="fight">'+(tl>0?'<span>ATTACK · 60 s</span> ('+tl+'/'+TRY+')':'<span>NO ATTACKS LEFT · NEW TOMORROW</span>')+(tl>0&&tm.length?'<i class="rdDot"></i>':'')+'</button>';
   h+='<div class="rdBx"><h4><span>TODAY\'S DAMAGE</span><b>'+fd(r.d.dmg)+'</b></h4><p><span>Every attack:</span> '+SI()+' <span>Raid Stones by damage. Tiers by HP bars – they arrive by themselves.</span></p>'+
     DT.map((q,i)=>{const got=r.d.cl.includes(i);return '<div class="rdRow'+(got?' ok':'')+'"><span><b>'+fd(q.b*L)+'</b> ('+q.b+' <span>bars</span>)</span><b>'+SI()+' +'+q.s+(got?' ✓':'')+'</b></div>';}).join('')+'</div>';
-  h+='<div class="rdBx"><h4><span>DAILY MISSIONS</span></h4>'+DQ.map((q,i)=>{const got=r.d.q.includes(i),ok=r.d.n>=q.n;return '<div class="rdRow'+(got?' ok':ok?' on':'')+'"><span>'+q.t+' ('+Math.min(r.d.n,q.n)+'/'+q.n+')</span>'+(got?'<b>✓</b>':ok?'<button class="rdGo g rdSm" data-r="dq" data-i="'+i+'">'+SI()+' +'+q.s+'</button>':'<b>'+SI()+' +'+q.s+'</b>')+'</div>';}).join('')+'</div>';}
+  }
   const ch=r.k.ch||0;
   h+='<div class="rdBx"><h4><span>CHANNEL REWARDS · THIS RAID</span><b>'+ch.toLocaleString('en')+' <span>attacks</span></b></h4><p><span>All players of the 5 servers attack together. Attack at least once in this raid to claim.</span></p>'+
     CT.map((q,i)=>{const got=r.k.cl.includes(i),ok=r.k.n>0&&ch>=q.h;return '<div class="rdRow'+(got?' ok':ok?' on':'')+'"><span><b>'+q.h.toLocaleString('en')+'</b> <span>attacks</span></span>'+(got?'<b>'+SI()+' +'+q.s+' ✓</b>':ok?'<button class="rdGo g rdSm" data-r="ct" data-i="'+i+'">'+SI()+' +'+q.s+'</button>':'<b>'+SI()+' +'+q.s+'</b>')+'</div>';}).join('')+'</div>';
   h+='<div class="rdBx"><h4><span>RANKING · CHANNEL</span> '+chan()+'<b>'+(r.k.rank?'#'+r.k.rank:'–')+'</b></h4><p><span>Total damage of this raid (3 days). Rewards by Mail when it ends.</span></p><button class="rdGo bl" data-r="rank">RANKING</button></div>';
   return h;}
-function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math.floor(w.lv/40))],mx=w.lv>=LVMAX,co=cost(w.lv),ch=chance(k),ok=canUp(k);let h='';
+function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math.floor(w.lv/40))],mx=w.lv>=LVMAX,co=tryCost(w.lv),ch=chance(k),ok=canUp(k);let h='';
   h+='<div class="rdWs">'+['A','B'].map(x=>'<button class="rdGo '+(x===k?'g':'off')+' rdSm" style="height:40px" data-r="wk" data-k="'+x+'">'+BOSS[x].wn+(canUp(x)?'<i class="rdDot"></i>':'')+'</button>').join('')+'</div>';
+  {const sc=score(k),ni=MS.findIndex(m=>sc<m.s),nx=ni<0?null:MS[ni],pv=ni<=0?0:MS[ni-1].s,okm=msOK(k);
+   h+='<div class="rdBx rdFs" style="--wc:'+c+'"><div class="sc"><small>FORGE SCORE</small><b>'+fK(sc)+'</b></div><div class="tr"><div class="rdXp"><i style="width:'+(nx?Math.min(100,(sc-pv)/(nx.s-pv)*100):100)+'%"></i><b>'+(nx?fK(sc)+' / '+fK(nx.s):'MAX')+'</b></div>'+
+     '<div class="ms">'+MS.map((m,i)=>{const got=w.ms.includes(i),can=okm.includes(i);return '<button class="'+(got?'got':can?'can':'')+'" data-r="ms" data-i="'+i+'">'+SI('1em')+'<b>'+m.st+'</b>'+(m.dm?'<small><img class="rdI" src="img/ui/diamond.svg" alt="">'+m.dm+'</small>':'')+'<em>'+fK(m.s)+'</em>'+(can?'<i class="rdDot"></i>':'')+'</button>';}).join('')+'</div></div></div>';}
   h+='<div class="rdBx" style="--wc:'+c+'"><div class="rdWp"><div class="f"><i class="rdPH" data-ph="w'+k+'" style="width:84%;height:84%;display:flex;align-items:center;justify-content:center"></i></div><div class="t"><b>'+B0.wn+'</b><span><span>for</span> '+B0.n+'</span><br><span>Lv</span> <b style="display:inline;font-size:20px;color:'+c+'">'+w.lv+'</b> / '+LVMAX+'</div></div>';
   h+='<div class="rdBar"><i style="width:'+(w.lv/LVMAX*100)+'%"></i></div>';
   h+='<div class="rdSt"><div>ATK<b>+'+(s.lv+s.atk).toFixed(1)+'%</b></div><div>HP<b>+'+(s.lv+s.hp).toFixed(1)+'%</b></div><div>DEF<b>+'+(s.lv+s.def).toFixed(1)+'%</b></div><div>CRIT DMG<b>+'+s.cdm+'%</b></div><div>SKILL DMG<b>+'+s.skd+'%</b></div><div>BOSS DMG<b>+'+s.bos+'%</b></div></div>';
@@ -224,12 +267,25 @@ function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math
   {const g=Math.min(5,Math.floor(w.lv/40));h+='<div class="rdRow" style="color:'+c+'"><span><span>GRADE BONUS</span> · '+GN[g].toUpperCase()+'</span><b>+'+gB(w.lv)+'%</b></div>'+(g<5?'<div class="rdRow" style="color:'+GC[g+1]+'"><span><span>NEXT GRADE</span> · Lv '+(g+1)*40+' · '+GN[g+1].toUpperCase()+'</span><b>+'+GBST[g+1]+'% ATK / HP / DEF</b></div>':'');}
   if(!wOn(k))h+='<div class="rdRow"><span>'+(per().on?'<span>Only during its own raid – now:</span> '+BOSS[curK()].n:'<span>Pause – upgrades open when the raid starts.</span>')+'</span></div><button class="rdGo off">🔒 <span>UPGRADE</span></button>';
   else if(mx)h+='<button class="rdGo off">MAX LEVEL</button>';
-  else{h+='<div class="rdRow on"><span><span>LEVEL UP → Lv</span> '+(w.lv+1)+'</span><b>'+Math.round(ch)+'%</b></div><p><span>Base chance</span> '+Math.round(chB(w.lv))+'%'+(w.pt?' <span>+ '+w.pt+'% from failed tries</span>':'')+'. <span>Every failure: +5% next time. A failed try costs the stones only.</span></p>';
-    h+='<button class="rdGo'+(ok?' g':' off')+'" data-r="up">'+(ok?'<span>UPGRADE</span> · '+SI()+' '+co:'<span>NOT ENOUGH</span> · '+SI()+' '+co+' / '+r.st)+'</button>';}
+  else if(isGU(w.lv)){const g=guG(w.lv)+1,gc=GC[g];
+    h+='<div class="rdRow on" style="color:'+gc+'"><span><span>GRADE UP</span> → Lv '+(w.lv+1)+' · '+GN[g].toUpperCase()+'</span><b>'+Math.round(ch)+'%</b></div><p><span>Base chance</span> '+GUC[g-1]+'%'+(w.pt?' <span>+ '+w.pt+'% from failed tries</span>':'')+'. <span>Every failure: +10% next time. A failed try costs the stones only.</span></p>';
+    h+='<button class="rdGo'+(ok?' g':' off')+'" data-r="up">'+(ok?'<span>GRADE UP</span> · '+SI()+' '+co:'<span>NOT ENOUGH</span> · '+SI()+' '+co+' / '+r.st)+'</button>';}
+  else{const nd=need(w.lv),xp=w.xp||0;
+    h+='<div class="rdRow on"><span><span>LEVEL UP → Lv</span> '+(w.lv+1)+'</span><b><span>SAFE</span> ✓</b></div>';
+    h+='<div class="rdXp"><i style="width:'+(xp/nd*100)+'%"></i><b>'+xp+' / '+nd+'</b></div><p><span>Every UPGRADE fills the bar – no failure. Only the GRADE UP (every 40 levels) is a chance.</span></p>';
+    h+='<div class="rdWs"><button class="rdGo'+(ok?' g':' off')+'" style="flex:2" data-r="up">'+(ok?'<span>UPGRADE</span> · '+SI()+' '+co:'<span>NOT ENOUGH</span> · '+SI()+' '+co+' / '+r.st)+'</button><button class="rdGo '+(AU?'':(ok?'bl':'off'))+'" style="flex:1" data-r="auto2">'+(AU?'STOP':'AUTO')+'</button></div>';}
   h+='<div class="rdMsg" style="color:'+(MOK?'#66ff99':'#ff6b6b')+'">'+MSG+'</div>';
-  h+='<h4 style="margin:10px 0 0;font-size:13px;color:#ff8fb0">STAT SLOTS</h4><div class="rdSl">'+SLOT_AT.map((L,i)=>{const sl=w.sl[i];if(!sl)return '<button class="lk" data-r="slk" data-i="'+i+'">🔒 <span>SLOT</span> '+(i+1)+'<small>Lv '+L+'</small></button>';
-      const act=w.lv>=L;return '<button style="--gc:'+GC[sl.g]+(act?'':';opacity:.45')+'" data-r="sl" data-i="'+i+'"><span>'+ST[sl.k]+'</span> +'+SV[sl.k][sl.g]+'%<small><span>'+GN[sl.g].toUpperCase()+'</span> · '+(act?'<span>TAP TO REPLACE</span>':'🔒 <span>ACTIVE AT Lv</span> '+L)+'</small></button>';}).join('')+'</div></div>';
+  const ra=rrIdx(k),rc=rrCost(k);
+  h+='<h4 style="margin:10px 0 0;font-size:13px;color:#ff8fb0;display:flex;justify-content:space-between;align-items:center"><span>STAT SLOTS</span>'+(wOn(k)&&ra.length?'<button class="rdGo '+(r.st>=rc?'bl':'off')+' rdSm" data-r="rra"><span>REROLL ALL</span> · '+SI()+' '+rc+'</button>':'')+'</h4><div class="rdSl">'+SLOT_AT.map((L,i)=>{const sl=w.sl[i];if(!sl)return '<button class="lk" data-r="slk" data-i="'+i+'">🔒 <span>SLOT</span> '+(i+1)+'<small>Lv '+L+'</small></button>';
+      const act=w.lv>=L,lk=!!w.lk[i];return '<button class="'+(lk?'lkd':'')+'" style="--gc:'+GC[sl.g]+(act?'':';opacity:.45')+'" data-r="sl" data-i="'+i+'"><span>'+ST[sl.k]+'</span> +'+SV[sl.k][sl.g]+'%<small><span>'+GN[sl.g].toUpperCase()+'</span> · '+(act?(lk?'<span>LOCKED</span>':'<span>TAP TO REPLACE</span>'):'🔒 <span>ACTIVE AT Lv</span> '+L)+'</small>'+(act?'<i class="rdLk'+(lk?' on':'')+'" data-r="lk" data-i="'+i+'">'+(lk?'🔒':'🔓')+'</i>':'')+'</button>';}).join('')+'</div>'+
+    (w.sl.some(Boolean)?'<p style="margin-top:6px"><span>Lock the stats you like</span> (🔓 → 🔒, '+SI()+' +'+LKC+' <span>each</span>) – <span>REROLL ALL changes only the others.</span></p>':'')+'</div>';
   h+='<div class="rdBx"><h4><span>CHANCES OF A NEW STAT</span></h4>'+GN.map((n,g)=>'<div class="rdRow" style="color:'+GC[g]+'"><span>'+n.toUpperCase()+'</span><b>'+GW[g]+'%</b></div>').join('')+'<p><span>Every stat has the same chance (1 in 6). The same stat can come twice.</span></p></div>';
+  h+='<p class="rdRs">⚠ <span>Weapon level, stats and FORGE SCORE reset when a new raid starts – only the Raid Stones are kept.</span></p>';
+  return h;}
+function qTab(r){const E=per();let h='';
+  h+='<div class="rdBx"><h4><span>DAILY MISSIONS</span></h4>'+DQ.map((q,i)=>{const got=r.d.q.includes(i),ok=E.on&&r.d.n>=q.n;return '<div class="rdRow'+(got?' ok':ok?' on':'')+'"><span>'+q.t+' ('+Math.min(r.d.n,q.n)+'/'+q.n+')</span>'+(got?'<b>✓</b>':ok?'<button class="rdGo g rdSm" data-r="dq" data-i="'+i+'">'+SI()+' +'+q.s+'</button>':'<b>'+SI()+' +'+q.s+'</b>')+'</div>';}).join('')+'</div>';
+  h+='<div class="rdBx"><h4><span>RAID QUESTS · THIS RAID</span></h4><p><span>Counted over the whole raid (3 days). Claim them before the next raid starts.</span></p>'+RQ.map((q,i)=>{const v=rqv(q),got=r.k.q.includes(i),ok=v>=q.n;
+    return '<div class="rdQ'+(got?' ok':ok?' on':'')+'"><div class="t">'+RQT[q.k].replace('#',q.n)+' ('+Math.min(v,q.n)+'/'+q.n+')<div class="rdXp sm"><i style="width:'+Math.min(100,v/q.n*100)+'%"></i></div></div>'+(got?'<b class="ck">✓</b>':ok?'<button class="rdGo g rdSm" data-r="rq" data-i="'+i+'">'+SI()+' +'+q.s+'</button>':'<b>'+SI()+' +'+q.s+'</b>')+'</div>';}).join('')+'</div>';
   return h;}
 function shopTab(r){let h='<div class="rdBx"><h4><span>RAID STONES</span><b>'+SI()+' '+r.st.toLocaleString('en')+'</b></h4><p><span>One currency for both raid weapons – keep it from one boss to the other.</span></p>';
   h+=SHOPD.map(p=>{const n=p.per==='day'?r.b.n:r.b.n2,lft=p.lim-n;return '<div class="rdPk"><div class="i">'+SI('1.3em')+' '+p.st+'<small>'+lft+' / '+p.lim+' '+(p.per==='day'?'<span>today</span>':'<span>this week</span>')+'</small></div><button class="rdGo '+(lft>0?'g':'off')+' rdSm" style="height:40px" data-r="buyd" data-k="'+p.k+'"><img class="rdI" src="img/ui/diamond.svg" alt=""> '+p.dm.toLocaleString('en')+'</button></div>';}).join('');
@@ -244,12 +300,23 @@ function done(dmg,bk){const r=S(),L=LAY(),bars=dmg/L,st=Math.max(1,Math.min(10,M
   r.d.dmg+=dmg;r.k.dmg+=dmg;r.k.n++;r.st+=st;const nt=[];DT.forEach((q,i)=>{if(!r.d.cl.includes(i)&&r.d.dmg>=q.b*L){r.d.cl.push(i);r.st+=q.s;nt.push(q);}});
   if(dmg>0)r.pend.push({d:dmg,t:now(),b:bk||CUR});save();sendHits();
   return {n:BOSS[bk||CUR].n,html:'<div class="wbRL"><span>'+bars.toFixed(1)+' HP BARS</span> · '+SI()+' <span>+'+st+' Raid Stones</span></div>'+nt.map(q=>'<div class="wbRN">🎁 <b>'+fd(q.b*L)+'</b> · '+SI()+' +'+q.s+'</div>').join('')+'<div class="wbRL"><span>TODAY</span> <b>'+fd(r.d.dmg)+'</b> · <span>'+(TRY-r.d.n)+'/'+TRY+' attacks left</span></div>'};}
-function up(){const k=WK,r=S(),w=r.w[k];if(!canUp(k))return;const c=cost(w.lv),ch=chance(k);r.st-=c;
-  if(Math.random()*100<ch){const g0=Math.floor(w.lv/40);w.lv++;w.pt=0;MOK=1;MSG='✔ Lv '+w.lv;FX={ok:1,lv:w.lv,gr:Math.floor(w.lv/40)>g0&&w.lv<=LVMAX};const si=SLOT_AT.indexOf(w.lv);if(si>=0&&!w.sl[si]){w.sl[si]=rollS();FX.sl=si;MSG+=' · 🔓 <span>NEW STAT SLOT</span>';}sfx('upgrade');}
-  else{w.pt=(w.pt||0)+PITY;MOK=0;FX={ok:0};MSG='✖ <span>Failed</span> · <span>+5% chance next time</span>';sfx('deny');}
-  save();render();}
+function lvUp(w,r){const g0=Math.floor(w.lv/40);w.lv++;w.xp=0;w.pt=0;r.k.up=(r.k.up||0)+1;const gr=Math.floor(w.lv/40)>g0;if(gr)r.k.gu=(r.k.gu||0)+1;
+  MOK=1;MSG='✔ Lv '+w.lv;FX={ok:1,lv:w.lv,gr};const si=SLOT_AT.indexOf(w.lv);if(si>=0&&!w.sl[si]){w.sl[si]=rollS();FX.sl=si;MSG+=' · 🔓 <span>NEW STAT SLOT</span>';}sfx('upgrade');}
+// v16-422 variant C: normal level = safe bar · grade up = % try (+10% after a failure)
+function up(auto){const k=WK,r=S(),w=r.w[k];if(!canUp(k))return false;const L=w.lv;
+  if(isGU(L)){if(auto)return false;r.st-=guCost(L);if(Math.random()*100<chance(k))lvUp(w,r);else{w.pt=(w.pt||0)+GUP;MOK=0;FX={ok:0};MSG='✖ <span>Failed</span> · <span>+10% chance next time</span>';sfx('deny');}}
+  else{r.st-=cost(L);w.xp=(w.xp||0)+1;if(w.xp>=need(L))lvUp(w,r);else{MOK=1;MSG='';sfx('tap');}}
+  if(!auto)save();render();return true;}
+// AUTO: safe levels one after another; stops before a GRADE UP, at a new stat slot, or when the stones run out
+function autoGo(){if(AU){stopA();return;}if(!canUp(WK)||isGU(S().w[WK].lv))return;AU=setInterval(()=>{const w=S().w[WK];
+  if(!PG.classList.contains('open')||TAB!=='weapon'||!canUp(WK)||isGU(w.lv)){stopA();return;}const n0=w.sl.filter(Boolean).length;up(1);if(S().w[WK].sl.filter(Boolean).length>n0)stopA();},170);render();}
+function stopA(noR){if(!AU)return;clearInterval(AU);AU=0;save();if(!noR&&PG.classList.contains('open'))render();}
+function rrIdx(k){const w=S().w[k];return SLOT_AT.map((L,i)=>i).filter(i=>w.sl[i]&&w.lv>=SLOT_AT[i]&&!w.lk[i]);}
+function rrCost(k){const w=S().w[k];return rrIdx(k).length*RRA+SLOT_AT.filter((L,i)=>w.sl[i]&&w.lv>=L&&w.lk[i]).length*LKC;}
+function rrAll(){const k=WK,r=S(),w=r.w[k],ix=rrIdx(k),c=rrCost(k);if(!wOn(k)||!ix.length)return;if(r.st<c){T().toast('Not enough Raid Stones',2000);return;}
+  r.st-=c;ix.forEach(i=>{w.sl[i]=rollS();});RRF=ix;MOK=1;MSG='🎲 <span>REROLL ALL</span> · '+ix.length;save();sfx('upgrade');render();}
 let RP=null;
-function replace(i){const w=S().w[WK],o=w.sl[i];if(!o)return;if(!wOn(WK)||w.lv<SLOT_AT[i]){T().toast('🔓 Unlocks at Lv '+SLOT_AT[i],2000);return;}RP={i,o,n:null};repR();PX.classList.add('open');}
+function replace(i){const w=S().w[WK],o=w.sl[i];if(!o)return;if(w.lk[i]){T().toast('🔒 Unlock this stat first',2000);return;}if(!wOn(WK)||w.lv<SLOT_AT[i]){T().toast('🔓 Unlocks at Lv '+SLOT_AT[i],2000);return;}RP={i,o,n:null};repR();PX.classList.add('open');}
 function repR(){const r=S(),q=RP;if(!q)return;const card=(s,t)=>'<div style="--gc:'+GC[s.g]+'"><small>'+t+'</small><b style="color:'+GC[s.g]+'"><span>'+ST[s.k]+'</span> +'+SV[s.k][s.g]+'%</b><span>'+GN[s.g].toUpperCase()+'</span></div>';
   let h='<h3><span>REPLACE · SLOT</span> '+(q.i+1)+'</h3>';
   if(!q.n)h+='<div class="rdCmp">'+card(q.o,'NOW')+'</div><p style="font-size:11px;color:#9aa4ae">A new random stat and grade (chances on the WEAPONS page). Then you choose which one to keep.</p><button class="rdGo'+(r.st>=RR?' g':' off')+'" data-x="roll"><span>REPLACE</span> '+SI()+' '+RR+'</button><button class="rdGo off" data-x="x">CLOSE</button>';
@@ -263,15 +330,20 @@ function buyD(k){const p=SHOPD.find(x=>x.k===k),r=S();if(!p)return;const n=p.per
   const G=T().G;if((G.dm||0)<p.dm){T().toast('Not enough diamonds',2000);return;}
   G.dm-=p.dm;r.st+=p.st;if(p.per==='day')r.b.n++;else r.b.n2++;save();sfx('reward');render();}
 PG.addEventListener('click',e=>{const el=e.target.closest('[data-r]');if(!el)return;const a=el.dataset.r,r=S();
-  if(a==='back'){closePage();sfx('close');}
-  else if(a==='tab'){TAB=el.dataset.t;MSG='';sfx('tap');render();}
+  if(a==='back'){stopA(1);closePage();sfx('close');}
+  else if(a==='tab'){stopA(1);TAB=el.dataset.t;MSG='';sfx('tap');render();}
   else if(a==='fight')fight();
   else if(a==='auto'){const k=curK();r.tm[k]=autoTeam(k).map(h=>h.id);save();sfx('tap');render();T().toast('AUTO TEAM · the best heroes of the strong classes',2200);}
-  else if(a==='dq'){const i=+el.dataset.i,q=DQ[i];if(!r.d.q.includes(i)&&r.d.n>=q.n){r.d.q.push(i);r.st+=q.s;save();sfx('reward');render();}}
+  else if(a==='dq'){const i=+el.dataset.i,q=DQ[i];if(per().on&&!r.d.q.includes(i)&&r.d.n>=q.n){r.d.q.push(i);r.st+=q.s;save();sfx('reward');render();}}
   else if(a==='ct'){const i=+el.dataset.i;if(chOK().includes(i)){r.k.cl.push(i);r.st+=CT[i].s;save();sfx('reward');render();}}
   else if(a==='rank')rankPop();
-  else if(a==='wk'){WK=el.dataset.k;MSG='';sfx('tap');render();}
-  else if(a==='up')up();
+  else if(a==='wk'){stopA(1);WK=el.dataset.k;MSG='';sfx('tap');render();}
+  else if(a==='up'){stopA(1);up();}
+  else if(a==='auto2')autoGo();
+  else if(a==='rra'){stopA(1);rrAll();}
+  else if(a==='lk'){const i=+el.dataset.i,w=r.w[WK];if(!wOn(WK)){T().toast('Pause – upgrades open when the raid starts.',2000);return;}w.lk[i]=!w.lk[i];save();sfx('tap');render();}
+  else if(a==='ms'){const i=+el.dataset.i,w=r.w[WK];if(msOK(WK).includes(i)){w.ms.push(i);r.st+=MS[i].st;if(MS[i].dm)T().G.dm=(T().G.dm||0)+MS[i].dm;save();sfx('reward');render();}else if(!w.ms.includes(i))T().toast('FORGE SCORE '+fK(MS[i].s),1800);}
+  else if(a==='rq'){const i=+el.dataset.i;if(rqOK().includes(i)){r.k.q.push(i);r.st+=RQ[i].s;save();sfx('reward');render();}}
   else if(a==='sl')replace(+el.dataset.i);
   else if(a==='slk')T().toast('🔓 Unlocks at Lv '+SLOT_AT[+el.dataset.i],2000);
   else if(a==='buyd')buyD(el.dataset.k);
@@ -289,7 +361,9 @@ async function rankPop(){const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.char
   let h='<h3><span>RANKING · CHANNEL</span> '+chan()+'</h3>';
   if(!x||!x.ok)h+='<p style="font-size:12px;color:#9aa4ae">📶 The ranking needs an internet connection.</p>';
   else{h+='<div class="rdRow on"><span><b><span>YOU</span> '+(x.rank?'#'+x.rank:'–')+'</b> '+esc(x.name||'')+'</span><b>'+fd(x.dmg||0)+'</b></div>';
-    h+=(x.top||[]).length?x.top.map((p,i)=>'<div class="rdRow" style="color:'+(i===0?'#ffd21a':i<3?'#ff9100':i<10?'#cfd8dc':'#7b858f')+'"><span><b>#'+(i+1)+'</b> '+esc(p.name)+' <small>S'+p.srv+'</small></span><b>'+fd(p.dmg)+'</b></div>').join(''):'<p>Nobody has attacked yet this week – be the first!</p>';}
+    const tp=x.top||[],av=(window.ONLINE&&ONLINE.avf)||null;
+    if(tp.length)h+='<div class="rdPd">'+[1,0,2].map(i=>{const p=tp[i];if(!p)return '<div class="e"></div>';return '<div class="p'+(i+1)+'"><div class="av">'+(av?av(p.icon,p.frame):'')+'</div><em>'+(i+1)+'</em><b>'+esc(p.name)+'</b><small>S'+p.srv+'</small><span>'+fd(p.dmg)+'</span></div>';}).join('')+'</div>';
+    h+=tp.length?tp.map((p,i)=>'<div class="rdRow" style="color:'+(i===0?'#ffd21a':i<3?'#ff9100':i<10?'#cfd8dc':'#7b858f')+'"><span><b>#'+(i+1)+'</b> '+esc(p.name)+' <small>S'+p.srv+'</small></span><b>'+fd(p.dmg)+'</b></div>').join(''):'<p>Nobody has attacked yet this week – be the first!</p>';}
   h+='<h4 style="font-size:12px;color:#ff8fb0;margin:10px 0 4px">RAID REWARDS · BY MAIL WHEN IT ENDS</h4>'+RW.map(q=>'<div class="rdRow on"><span><b>'+(q[0]===q[1]?'#'+q[0]:'#'+q[0]+' – '+q[1])+'</b></span><b><img class="rdI" src="img/ui/diamond.svg" alt=""> '+q[2].dm+' · <img class="rdI" src="img/ticket.webp" alt=""> '+q[2].tk+' · <img class="rdI" src="img/gticket.webp" alt=""> '+q[2].gt+'</b></div>').join('');
   h+='<button class="rdGo off" data-x="x">CLOSE</button>';$('rdXB').innerHTML=h;RP={i:-1,o:null,n:null};}
 // ---------------------------------------------------------------- API
