@@ -34,15 +34,16 @@ const NEW=[['Copper Clipper','sedan30',['#b87333','#f0dcc0']],['Mint Marauder','
 NEW.forEach(([n,k,c],j)=>CARS.push({id:'x'+j,n,gr:j<6?3:j<14?4:j<21?5:6,k,c,price:Math.round(80e6*Math.pow(1.42,j)/1e6)*1e6,rep:Math.min(30,18+Math.floor(j/2)),
   r:{dm:.3+j*.05,es:.4+j*.04,gp:.4+j*.04,tk:.012*Math.pow(1.1,12+j)*(1+2*j/23),gt:.012*Math.pow(1.1,12+j)*(1+2*j/23),ct:.012*Math.pow(1.1,12+j)*(1+2*j/23)}   /* v16-131 (Marius: big at the end): last car = 1 Recruit + 1 Gear + 1 Crew ticket per hour */}));
 CARS.forEach((c,i)=>c.b=Math.round(.15*Math.pow(1.12,i)*100)/100);   // battle bonus % per car: car 1 +0.15% … car 12 +0.5% … car 24 +2% … car 36 +8% (all 36 ≈ +72%)
-// v16-420 (Marius 29 nov: "nu trebuie atâtea cărți… să nu depășim 20 de cărți zilnic din toate mașinile"): ALL 36 cars together give max 20 tickets
-// a day (Recruit + Gear + Crew together; before ~630!). Same shape (expensive cars give more), everything scaled by TK_K. Diamonds / Essence / Gear Parts unchanged.
-const TK_DAY=20,TK_K=TK_DAY/(24*CARS.reduce((a,c)=>a+(c.r.tk||0)+(c.r.gt||0)+(c.r.ct||0),0));
-CARS.forEach(c=>{for(const k of ['tk','gt','ct'])if(c.r[k])c.r[k]*=TK_K;});
+// v16-422 (Marius 29 nov: "toate mașinile cumpărate… să nu depășim 20 de cărți DE FIECARE… cu mașina de la Grand Prix 30 pe zi maxim de fiecare"):
+// ALL 36 cars together give max 20 Recruit + 20 Gear + 20 Crew tickets a day (before ~210 of each). Same shape (expensive cars give more), each
+// ticket type scaled on its own. The Legend Car adds 10 of each → 30. Diamonds / Essence / Gear Parts unchanged.
+const TK_DAY=20;
+for(const k of ['tk','gt','ct']){const K=TK_DAY/(24*CARS.reduce((a,c)=>a+(c.r[k]||0),0));CARS.forEach(c=>{if(c.r[k])c.r[k]*=K;});}
 const BY={};CARS.forEach(c=>BY[c.id]=c);
 // v16-419 (Marius 29 nov: "doar top 1… să primească idle rewards cele mai mari față de celelalte"): the LEGEND CAR of the Grand Prix CHAMPION (#1 of the
 // server, title gpc from the server). Not sold by the dealer, never sold back, does not count in N / 36. The BIGGEST idle rewards of the collection
-// (best dealer car: 4 💎/h; all 36 dealer cars together: 20 tickets a day) – no battle bonus (Grand Prix rule: nothing gives battle power). G.gpc = 1 once the server said so.
-const LEGC={id:'lgnd',n:'Legend Car',gr:6,k:'eternal',c:['#ffd700','#6a1b9a'],price:1e18,rep:0,leg:1,b:0,r:{dm:8,es:2,gp:2,tk:.5,gt:.5,ct:.5}};BY.lgnd=LEGC;   // v16-420: tickets .5/h each (Marius) = 36 a day – more than all 36 dealer cars together (20)
+// (best dealer car: 4 💎/h; all 36 dealer cars together: 20 tickets of each a day) – no battle bonus (Grand Prix rule: nothing gives battle power). G.gpc = 1 once the server said so.
+const LEGC={id:'lgnd',n:'Legend Car',gr:6,k:'eternal',c:['#ffd700','#6a1b9a'],price:1e18,rep:0,leg:1,b:0,r:{dm:8,es:2,gp:2,tk:10/24,gt:10/24,ct:10/24}};BY.lgnd=LEGC;   // v16-422: 10 tickets of each a day → with all 36 cars: 30 of each (Marius)
 const hasLeg=()=>{const G=T()&&T().G;if(!G)return false;try{if(!G.gpc&&window.ONLINE&&ONLINE.unl&&ONLINE.unl().includes('gpc')){G.gpc=1;T().save();}}catch(e){}return !!G.gpc;};
 const OPEN_COST=150e3,OPEN_REP=6,SPOTS=6,SPOT_COST=[0,0,500e3,1.5e6,5e6,15e6],FULL_BONUS=.10,SELL_BACK=.5;
 // spot centres on b_collection.webp (560×1033): 2 columns × 3 rows, cars face the middle aisle
