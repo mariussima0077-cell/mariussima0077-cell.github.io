@@ -55,6 +55,7 @@ HEROES = {
 HEROES['m5_7'] = ('volta', {'idle': 412, 'run': 390, 'attack': 437, 'skill': 405, 'hitko': 393, 'win': 434, 'fx': 330})   # v16-328 DOC VOLTA (new Mythic SUPPORT). REF = frame 1 hair-top → feet (drone excluded); attack = every 2nd frame of attack16a/b
 HEROES['m5_9'] = ('anvil', {'idle': 442, 'run': 389, 'attack': 412, 'skill': 370, 'hitko': 344, 'win': 398, 'fx': 300})   # ANVIL, THE CRASH TESTER (Mythic TANK, test account). REF = frame 1 head-top → feet; skill = frame 8; attack = frames 1,3,5,8 of 16a + 10,12,14,16 of 16b (16b rescaled ×1.099 to match 16a, orig in _orig)
 HEROES['m5_10'] = ('kilowatt', {'idle': 441, 'run': 405, 'attack': 444, 'skill': 412, 'hitko': 429, 'win': 435, 'fx': 300})   # v16-4xx KILOWATT, THE STORM BRAWLER (Mythic close-combat MAGE, class Elec, test account). REF = frame 1 hair-top → feet; skill = frame 8; attack = frames 1,3,5,8 of 16a + 10,12,14,16 of 16b
+HEROES['m5_11'] = ('ronin', {'idle': 435, 'run': 371, 'attack': 390, 'skill': 404, 'hitko': 404, 'win': 400, 'fx': 300})   # 29 nov RONIN, THE EXHAUST BLADE (Mythic WARRIOR, class Tuning, test account). REF = frame 1 hair-top → feet; attack sheet 1774x887 (8 frames)
 HEROES['m5_8'] = ('shade', {'idle': 349, 'run': 356, 'attack': 345, 'skill': 345, 'hitko': 385, 'win': 385, 'fx': 345})   # SHADE, THE GHOST RIDER
 HID = sys.argv[1] if len(sys.argv) > 1 else 'm5_0'
 SRC = 'img/sheets/%s/%s_%%s.webp' % (HEROES[HID][0], HID)
@@ -139,6 +140,7 @@ EXT = {'m4_0': {('fx', 3): 'fade', ('fx', 4): 'fade', ('fx', 5): 'fade', ('skill
        'm5_7': {(n, i): 'fadeS' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for i in range(8)},   # v16-328 Doc Volta: no smears (muzzle flash / KO body touch the cell edge)
        'm5_9': {(n, i): 'fadeS' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for i in range(8)},
        'm5_10': {(n, i): 'fadeS' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for i in range(8)},
+       'm5_11': {(n, i): 'fadeS' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for i in range(8)},
        'm5_8': {(n, i): 'fadeS' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for i in range(8)},
        'm5_6': {(n, i): 'fade' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for i in range(8)},   # v16-244 Chroma: paint / staff touch the cell edges → soft fade everywhere (no smears)
        'm5_1': {('fx', 4): 'fade', ('fx', 5): 'fade', ('fx', 6): 'fade', ('fx', 7): 'fade', ('skill', 3): 'fade',
