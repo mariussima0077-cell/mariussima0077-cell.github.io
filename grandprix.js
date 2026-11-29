@@ -433,7 +433,9 @@ function close(){if(el)el.classList.remove('open');closePop();try{const d=docume
 function entry(){if(T0()===Infinity||now()>=T1()+7*DAY)return '';return '<div class="gpEntry" onclick="GPX.open()"><img src="img/gp/logo.webp" alt="TORQUE GRAND PRIX">'+(live()?'<span>'+(canClaim()?'🎁 ':'')+'LIVE · '+(OPENEND()?'NO LIMIT':left(T1()-now()))+'</span>':'')+(canClaim()?'<i class="rdd" style="right:8px;top:8px;width:16px;height:16px"></i>':'')+'</div>';}
 function hook(){if(!window.EVT||EVT.__gp)return false;const o=EVT.q;EVT.q=function(k,n){try{o.apply(EVT,arguments);}catch(e){}try{q(k,n);}catch(e){}};
   const od=EVT.dot;EVT.dot=function(){try{od.apply(EVT,arguments);}catch(e){}dot();};EVT.__gp=1;return true;}
-function boot(){if(!T()||!T().G||!window.EVT){setTimeout(boot,600);return;}build();hook();if(live())S();dot();
+function boot(){if(!T()||!T().G||!window.EVT){setTimeout(boot,600);return;}build();
+  // v16-418 no-flash rule: the champion pictures are decoded once in advance
+  ['img/gp/lcar.webp','img/gp/ped.webp','img/gp/trophy.webp','img/fr15.webp'].forEach(u=>{const im=new Image();im.src=u;(boot.pre=boot.pre||[]).push(im);if(im.decode)im.decode().then(()=>{try{if(window.PAGEFX)PAGEFX.ready.add(new URL(u,location.href).href);}catch(e){}}).catch(()=>{});});hook();if(live())S();dot();
   setInterval(()=>{if(live()&&T()&&T().G){S();dot();}},20000);setInterval(()=>{if(live()&&T()&&T().G){sendSc();finChk();}},300000);}
 window.GPX={open,close,entry,statue,lcar,champ:CH,entryFx,rainLive,rainGo,isChamp:ISCH,todo:()=>{try{return canClaim();}catch(e){return false;}},state:()=>S(),live,q,grant,pat,get T0(){return T0();},get T1(){return T1();}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
