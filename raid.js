@@ -33,8 +33,8 @@ const BOSS={
 const curK=()=>per().k;   // boss of the running raid, or of the next one during the pause
 // pictures – Marius' images replace the placeholders (IMG.has = picture exists)
 const IMG={card:'img/raid/m_raid.webp',stone:'img/raid/stone.webp',bg:'img/raid/raid_bg.webp',arena:'img/raid/raid_arena.webp',
-  bossA:'img/raid/boss_A.webp',bossB:'img/raid/boss_B.webp',wA:'img/raid/wpn_A.webp',wB:'img/raid/wpn_B.webp',title:'img/raid/title.webp',score:'img/raid/score.webp',ms0:'img/ci7/day.webp',ms1:'img/ci7/now.webp',ms2:'img/ci7/d7.webp'};
-const HAS={card:1,stone:1,bg:1,arena:1,bossA:1,bossB:1,wA:1,wB:1,title:1,score:1,ms0:1,ms1:1,ms2:1}; // v16-425: FORGE SCORE emblem (Marius' picture) // v16-409: Marius' pictures (tools/raid_cut.py) – battle bosses still the chapter-boss drawings until the animation sheets
+  bossA:'img/raid/boss_A.webp',bossB:'img/raid/boss_B.webp',wA:'img/raid/wpn_A.webp',wB:'img/raid/wpn_B.webp',title:'img/raid/title.webp',score:'img/raid/score.webp',ms0:'img/ci7/day.webp',ms1:'img/ci7/now.webp',ms2:'img/ci7/d7.webp',win:'img/ui5/win.webp',r1:'img/ui5/r1.webp',r2:'img/ui5/r2.webp',r3:'img/ui5/r3.webp',r4:'img/ui5/r4.webp',r5:'img/ui5/r5.webp'};
+const HAS={card:1,stone:1,bg:1,arena:1,bossA:1,bossB:1,wA:1,wB:1,title:1,score:1,ms0:1,ms1:1,ms2:1,win:1,r1:1,r2:1,r3:1,r4:1,r5:1}; // v16-425: FORGE SCORE emblem (Marius' picture) // v16-409: Marius' pictures (tools/raid_cut.py) – battle bosses still the chapter-boss drawings until the animation sheets
 const FB={bg:'img/forge/forge_bg.webp',arena:'img/wb/wb_arena.webp',bossA:'',bossB:'',wA:'img/forge/tool_m5_3.webp',wB:'img/forge/tool_m5_5.webp',title:''};
 const im=k=>HAS[k]?IMG[k]:(FB[k]||'');
 // ---------------------------------------------------------------- numbers
@@ -65,7 +65,7 @@ const RQT={ld:'Visit the raid: # days',at:'Attack the raid boss: # times',up:'We
 const DT=[{b:3,s:3},{b:6,s:3},{b:10,s:4},{b:15,s:5},{b:22,s:5},{b:30,s:6},{b:40,s:7},{b:55,s:8}];    // today's damage (HP bars) → stones
 const DQ=[{n:1,s:2,t:'Attack the raid boss once'},{n:3,s:5,t:'Use all 3 attacks today'}];
 const CT=[{h:20,s:10},{h:60,s:15},{h:150,s:20},{h:300,s:30},{h:600,s:40},{h:1000,s:60}];                // channel attacks this week → stones
-const RW=[[1,1,{dm:2000,tk:20,gt:10}],[2,3,{dm:1300,tk:12,gt:6}],[4,10,{dm:800,tk:8,gt:4}],[11,50,{dm:400,tk:4,gt:2}],[51,100,{dm:200,tk:2,gt:1}]]; // weekly, same table in server/online.js (RD_RW)
+const RW=[[1,1,{dm:4000,tk:30,gt:15,rs:250}],[2,3,{dm:2500,tk:20,gt:10,rs:180}],[4,10,{dm:1500,tk:12,gt:6,rs:120}],[11,50,{dm:800,tk:6,gt:3,rs:80}],[51,100,{dm:400,tk:3,gt:2,rs:50}]]; // v16-427 better + Raid Stones (rs) // weekly, same table in server/online.js (RD_RW)
 const SHOPD=[{k:'d1',st:30,dm:300,lim:3,per:'day'},{k:'d2',st:120,dm:1000,lim:3,per:'week'}];
 const SHOPE=[{k:'e1',st:150,price:'€4.99'},{k:'e2',st:350,price:'€9.99'},{k:'e3',st:800,price:'€19.99'}];      // max 3× each – needs Play products (SOON)
 // ---------------------------------------------------------------- save
@@ -203,14 +203,16 @@ const css=document.createElement('style');css.textContent=`
 .rdSl button.lkd{box-shadow:inset 0 0 0 2px #ffd54a}.rdLk{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:8px;background:#0008;font-style:normal;font-size:14px;line-height:26px;text-align:center}.rdLk.on{background:#ffd54a33}
 .rdRs{margin:12px 2px 0;text-align:center;font-size:12px;font-weight:900;color:#ff5252;text-shadow:0 1px 2px #000}
 .rdQ{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff10;font-size:12px;color:#9aa4ae}.rdQ .t{flex:1}.rdQ.on{color:#ffd54a}.rdQ.ok{color:#66ff99;opacity:.7}.rdQ b{font-size:12px;white-space:nowrap}
-.rdPd{display:flex;align-items:flex-end;gap:6px;margin:8px 0 10px}.rdPd>div{flex:1;text-align:center;border-radius:12px;padding:6px 2px;background:linear-gradient(#ffffff14,#0000)}
-.rdPd .p1{border:2px solid #ffd21a;padding-top:4px}.rdPd .p2{border:2px solid #c0d4e0}.rdPd .p3{border:2px solid #cd7f32}
+.rdPd{display:flex;align-items:flex-end;gap:4px;margin:4px 0 8px}.rdPd>div{flex:1;min-width:0;text-align:center;padding:4px 2px 6px;background:radial-gradient(ellipse at 50% 100%,var(--pc,#fff3) 0,transparent 70%)}
+.rdPd .p1{--pc:#ffd21a55}.rdPd .p2{--pc:#c0d4e044;padding-bottom:0}.rdPd .p3{--pc:#cd7f3244;padding-bottom:0}
 .rdPd .av{position:relative;width:62px;height:66px;margin:0 auto}.rdPd .p1 .av{width:78px;height:83px}.rdPd .av .f{position:absolute;inset:0;background:center/100% 100% no-repeat;z-index:2}.rdPd .av .p{position:absolute;left:15%;right:15%;top:18%;bottom:27%;border-radius:6px;background:#111 center/cover;z-index:1}
 .rdPd em{display:block;font-style:normal;font-size:18px;font-weight:900;color:#ffd21a;margin-top:-4px}.rdPd .p2 em{color:#c0d4e0}.rdPd .p3 em{color:#cd7f32}
 .rdPd b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdPd small{font-size:9px;color:#9aa4ae}.rdPd span{display:block;font-size:12px;font-weight:900;color:#66ff99}
 #rdX{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(2,3,6,.82);font-family:Game,system-ui,sans-serif;color:#fff}
 #rdX.open{display:flex}#rdXB{position:relative;width:min(92vw,360px);max-height:90vh;overflow:auto;border-radius:16px;border:2px solid #ff5c8a;background:#12151c;padding:16px;will-change:transform}
-#rdXB h3{margin:0 0 8px;font-size:17px;color:#ff8fb0}.rdCmp{display:flex;gap:8px}.rdCmp>div{flex:1;border-radius:10px;border:2px solid var(--gc);padding:8px;text-align:center;font-size:12px}.rdCmp b{display:block;font-size:15px;margin:3px 0}
+#rdXB h3{margin:0 0 8px;font-size:17px;color:#ff8fb0}
+#rdXB.winSk{--k:calc(min(100vw - 16px,430px)/948);width:calc(var(--k)*948);max-width:none;max-height:none;padding:0;background:none;border-radius:0;border-style:solid;border-color:transparent;border-width:calc(var(--k)*185) calc(var(--k)*50) calc(var(--k)*95);border-image:url(img/ui5/win.webp) 185 50 95 fill stretch;overflow:visible;filter:drop-shadow(0 12px 30px #000);box-sizing:border-box}
+#rdXB.winSk .rdGo{margin-top:10px}#rdXB.winSk .rdCmp{margin:4px 0 6px}#rdXB .wR .wV img,#rdXB .wR em img{height:1.3em}#rdXB .wR .wV{white-space:nowrap;font-size:.95em}#rdXB .wR.rdRw .wV{font-size:.82em}#rdXB .wR.rdRw .wV img{height:1.25em}.rdCmp{display:flex;gap:8px}.rdCmp>div{flex:1;border-radius:10px;border:2px solid var(--gc);padding:8px;text-align:center;font-size:12px}.rdCmp b{display:block;font-size:15px;margin:3px 0}
 `;document.head.appendChild(css);
 const PG=document.createElement('div');PG.id='rdP';PG.innerHTML='<div id="rdW"></div>';document.body.appendChild(PG);
 const PX=document.createElement('div');PX.id='rdX';PX.innerHTML='<div id="rdXB"></div>';document.body.appendChild(PX);
@@ -318,11 +320,14 @@ function rrAll(){const k=WK,r=S(),w=r.w[k],ix=rrIdx(k),c=rrCost(k);if(!wOn(k)||!
   r.st-=c;ix.forEach(i=>{w.sl[i]=rollS();});RRF=ix;MOK=1;MSG='🎲 <span>REROLL ALL</span> · '+ix.length;save();sfx('upgrade');render();}
 let RP=null;
 function replace(i){const w=S().w[WK],o=w.sl[i];if(!o)return;if(w.lk[i]){T().toast('🔒 Unlock this stat first',2000);return;}if(!wOn(WK)||w.lv<SLOT_AT[i]){T().toast('🔓 Unlocks at Lv '+SLOT_AT[i],2000);return;}RP={i,o,n:null};repR();PX.classList.add('open');}
+// v16-427 (Marius: „la pagini de genul nu poți face nimic?”): the raid windows use the game's own window skin (img/ui5/win.webp, .winSk) + row plates (.wR g0-g6)
+function win(t,html,noX){const b=$('rdXB');b.className='winSk';b.innerHTML='<div class="wT">'+t+'</div>'+(noX?'':'<button class="wX" data-x="x" aria-label="close"></button>')+'<div class="wIn">'+html+'</div>';const i=b.querySelector('.wIn');if(i)i.scrollTop=0;}
+const row=(g,a,v)=>'<div class="wR g'+g+'"><span>'+a+'</span>'+(v!=null?'<b class="wV">'+v+'</b>':'')+'</div>';
 function repR(){const r=S(),q=RP;if(!q)return;const card=(s,t)=>'<div style="--gc:'+GC[s.g]+'"><small>'+t+'</small><b style="color:'+GC[s.g]+'"><span>'+ST[s.k]+'</span> +'+SV[s.k][s.g]+'%</b><span>'+GN[s.g].toUpperCase()+'</span></div>';
-  let h='<h3><span>REPLACE · SLOT</span> '+(q.i+1)+'</h3>';
-  if(!q.n)h+='<div class="rdCmp">'+card(q.o,'NOW')+'</div><p style="font-size:11px;color:#9aa4ae">A new random stat and grade (chances on the WEAPONS page). Then you choose which one to keep.</p><button class="rdGo'+(r.st>=RR?' g':' off')+'" data-x="roll"><span>REPLACE</span> '+SI()+' '+RR+'</button><button class="rdGo off" data-x="x">CLOSE</button>';
+  let h='';
+  if(!q.n)h+='<div class="rdCmp">'+card(q.o,'NOW')+'</div><div class="wP">A new random stat and grade (chances on the WEAPONS page). Then you choose which one to keep.</div><button class="rdGo'+(r.st>=RR?' g':' off')+'" data-x="roll"><span>REPLACE</span> '+SI()+' '+RR+'</button>';
   else h+='<div class="rdCmp">'+card(q.o,'OLD')+card(q.n,'NEW')+'</div><div class="rdWs"><button class="rdGo bl" data-x="old">KEEP OLD</button><button class="rdGo g" data-x="new">TAKE NEW</button></div>';
-  $('rdXB').innerHTML=h;}
+  win('<span>REPLACE · SLOT</span> '+(q.i+1),h,!!q.n);}
 PX.addEventListener('click',e=>{if(e.target===PX&&!(RP&&RP.n)){PX.classList.remove('open');RP=null;render();return;}const el=e.target.closest('[data-x]');if(!el||!RP)return;const a=el.dataset.x,r=S();
   if(a==='x'){PX.classList.remove('open');RP=null;render();}
   else if(a==='roll'){if(r.st<RR){T().toast('Not enough Raid Stones',2000);return;}r.st-=RR;RP.n=rollS();save();sfx('upgrade');repR();}
@@ -358,15 +363,15 @@ async function sendHits(){const r=S();if(!r.pend.length||!window.ONLINE||!ONLINE
 async function fetchRank(){if(!window.ONLINE||!ONLINE.call)return null;if(RK&&now()-RKT<30e3)return RK;
   try{const x=await ONLINE.call('rdrank',{});if(x&&x.ok){RK=x;RKT=now();const r=S();r.k.rank=x.rank||0;r.k.ch=x.ch||0;save();if(PG.classList.contains('open')&&TAB==='raid')render();}return x;}catch(e){return null;}}
 async function rankPop(){const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-  $('rdXB').innerHTML='<h3>RANKING</h3><p>Loading…</p>';PX.classList.add('open');RP=null;await sendHits();RK=null;const x=await fetchRank();
-  let h='<h3><span>RANKING · CHANNEL</span> '+chan()+'</h3>';
-  if(!x||!x.ok)h+='<p style="font-size:12px;color:#9aa4ae">📶 The ranking needs an internet connection.</p>';
-  else{h+='<div class="rdRow on"><span><b><span>YOU</span> '+(x.rank?'#'+x.rank:'–')+'</b> '+esc(x.name||'')+'</span><b>'+fd(x.dmg||0)+'</b></div>';
-    const tp=x.top||[],av=(window.ONLINE&&ONLINE.avf)||null;
+  win('RANKING','<div class="wP">Loading…</div>');PX.classList.add('open');RP=null;await sendHits();RK=null;const x=await fetchRank();
+  let h='<div class="wS"><span>CHANNEL</span> '+chan()+' · <span>SERVERS</span> '+((chan()-1)*5+1)+'-'+chan()*5+'</div>';
+  if(!x||!x.ok)h+='<div class="wP">📶 The ranking needs an internet connection.</div>';
+  else{const tp=x.top||[],av=(window.ONLINE&&ONLINE.avf)||null;
     if(tp.length)h+='<div class="rdPd">'+[1,0,2].map(i=>{const p=tp[i];if(!p)return '<div class="e"></div>';return '<div class="p'+(i+1)+'"><div class="av">'+(av?av(p.icon,p.frame):'')+'</div><em>'+(i+1)+'</em><b>'+esc(p.name)+'</b><small>S'+p.srv+'</small><span>'+fd(p.dmg)+'</span></div>';}).join('')+'</div>';
-    h+=tp.length?tp.map((p,i)=>'<div class="rdRow" style="color:'+(i===0?'#ffd21a':i<3?'#ff9100':i<10?'#cfd8dc':'#7b858f')+'"><span><b>#'+(i+1)+'</b> '+esc(p.name)+' <small>S'+p.srv+'</small></span><b>'+fd(p.dmg)+'</b></div>').join(''):'<p>Nobody has attacked yet this week – be the first!</p>';}
-  h+='<h4 style="font-size:12px;color:#ff8fb0;margin:10px 0 4px">RAID REWARDS · BY MAIL WHEN IT ENDS</h4>'+RW.map(q=>'<div class="rdRow on"><span><b>'+(q[0]===q[1]?'#'+q[0]:'#'+q[0]+' – '+q[1])+'</b></span><b><img class="rdI" src="img/ui/diamond.svg" alt=""> '+q[2].dm+' · <img class="rdI" src="img/ticket.webp" alt=""> '+q[2].tk+' · <img class="rdI" src="img/gticket.webp" alt=""> '+q[2].gt+'</b></div>').join('');
-  h+='<button class="rdGo off" data-x="x">CLOSE</button>';$('rdXB').innerHTML=h;RP={i:-1,o:null,n:null};}
+    h+=row(4,'<b><span>YOU</span> '+(x.rank?'#'+x.rank:'–')+'</b> '+esc(x.name||''),fd(x.dmg||0));
+    h+=tp.length?tp.map((p,i)=>row(i===0?5:i<3?4:i<10?3:i<50?2:1,'<b>#'+(i+1)+'</b> '+esc(p.name)+' <em>S'+p.srv+'</em>',fd(p.dmg))).join(''):'<div class="wP">Nobody has attacked yet this week – be the first!</div>';}
+  h+='<div class="wS" style="margin-top:10px">RAID REWARDS · BY MAIL WHEN IT ENDS</div>'+RW.map((q,i)=>row(5-i+' rdRw','<b>'+(q[0]===q[1]?'#'+q[0]:'#'+q[0]+' – '+q[1])+'</b>','<img src="img/ui/diamond.svg" alt=""> '+q[2].dm+' <img src="img/ticket.webp" alt=""> '+q[2].tk+' <img src="img/gticket.webp" alt=""> '+q[2].gt+' <img src="'+im('stone')+'" alt=""> '+q[2].rs)).join('');
+  win('RANKING',h);RP={i:-1,o:null,n:null};}
 // ---------------------------------------------------------------- API
 function sub(){if(!ON())return '';if(!per().on)return 'PAUSE';const r=S();return 'ATTACKS '+(TRY-r.d.n)+'/'+TRY;}
 window.RAID={on:ON,open,todo,sub,give,mult,critK,taken,drawW,done,S,boss:k=>BOSS[k||curK()],cur:curK,arena:()=>HAS.arena?IMG.arena:FB.arena,

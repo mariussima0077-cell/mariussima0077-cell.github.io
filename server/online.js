@@ -50,7 +50,7 @@ const evIdx = t => Math.floor((t - EV_E0) / EV_DUR), evKind = (tr, i) => EV_TRK[
 const WB_RW = [[1,1,{dm:1500,tk:15,gt:10}],[2,3,{dm:1000,tk:10,gt:6}],[4,10,{dm:600,tk:6,gt:4}],[11,50,{dm:300,tk:3,gt:2}],[51,100,{dm:150,tk:2,gt:1}]];
 const WB_DAY = 6;        // max hits per UTC day (3 keys per local day → up to 6 in one UTC day around midnight)
 const WB_CAP = 60;
-const RD_RW = [[1,1,{dm:2000,tk:20,gt:10}],[2,3,{dm:1300,tk:12,gt:6}],[4,10,{dm:800,tk:8,gt:4}],[11,50,{dm:400,tk:4,gt:2}],[51,100,{dm:200,tk:2,gt:1}]]; // v16-408 SERVER RAID weekly (same table in raid.js RW)
+const RD_RW = [[1,1,{dm:4000,tk:30,gt:15,rs:250}],[2,3,{dm:2500,tk:20,gt:10,rs:180}],[4,10,{dm:1500,tk:12,gt:6,rs:120}],[11,50,{dm:800,tk:6,gt:3,rs:80}],[51,100,{dm:400,tk:3,gt:2,rs:50}]]; // v16-427 (Marius: „rewards mai bune… și pietre de raid”) SERVER RAID per raid, rs = Raid Stones (same table in raid.js RW)
 const RD_DAY = 6, RD_CAP = 200;   // max hits per UTC day · one hit ≤ RD_CAP × team power (×2 classes + raid weapon)
 const chOf = srv => Math.ceil((srv || 1) / 5);
 // v16-410 (Marius 28 nov): a raid boss stays 3 days, then 3 days pause (UTC days) – period P: even = raid, odd = pause · key 'p<P>' = one raid
