@@ -18,7 +18,7 @@ const HI=id=>'img/hero/'+(/^m\d_\d+$/.test(id||'')?id:'m0_0')+'.webp';
 const gradeOf=id=>{const m=/^[mdg](\d)_/.exec(id||'');return m?+m[1]:0;};
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return h>=24?Math.floor(h/24)+'d '+h%24+'h':h?h+'h '+String(m).padStart(2,'0')+'m':m+'m '+String(s).padStart(2,'0')+'s';};
 // v16-88: CV = this game version (number). The server refuses older versions (MIN_CV in server/online.js) → window 'UPDATE REQUIRED'.
-const CV=416;window.TE_CV=CV;
+const CV=417;window.TE_CV=CV;
 // v16-261 (Marius, 23 nov 2026: „server de rezervă în caz de orice”): if the online server cannot be reached 3 times in a row,
 // a small pill at the top says so (no internet / server maintenance) – the game keeps working offline, the progress stays on the phone and syncs later.
 let NETF=0;function netPill(on){let d=document.getElementById('netPill');
@@ -56,7 +56,7 @@ const tt=k=>{const x=TT[k]||TT.rook;return `<i class="tt ${x[0]}">${GPB[k]?`<img
 const nmc=p=>p&&p.nc?`<span class="gpN gpN${p.nc|0}">${esc(p.name)}</span>`:esc(p&&p.name);
 (function(){try{const st=document.createElement('style');st.textContent='.gpN1{background:linear-gradient(90deg,#fff3a8,#ffbf1a,#fff8d0,#ffbf1a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gpNs 2.4s linear infinite;font-weight:900}.gpN2{color:#dfe7ef!important;text-shadow:0 0 6px #b8c7d6;font-weight:900}.gpN3{color:#c99bff!important;text-shadow:0 0 6px #8a4dff;font-weight:900}@keyframes gpNs{to{background-position:-250% 0}}';document.head.appendChild(st);}catch(e){}})();
 const FR=[[0,'Common','Free'],[1,'Uncommon','Reputation 5'],[2,'Rare','VIP 3'],[3,'Epic','Arena GOLD or Arena Shop'],[4,'Legendary','VIP 7 or Arena DIAMOND'],[5,'Mythic','Arena LEGEND or a Cup win'],[7,'Founder','Founder Pass (Shop)'],[8,'VIP 10','Reach VIP 10'],
- [9,'Rail Baron','Win 50 train attacks in Rail Wars'],[10,'Tower Climber','Reach floor 300 in Torque Tower'],[11,'Boss Hunter','Claim the last World Boss reward of a day'],[12,'Dungeon Master','Reach floor 50 in all 4 Dungeons'],[13,'Collector','Own all 12 classic cars'],[14,'Awakened','Awaken a Mythic hero']];   // v16-174: 6 new frames (Marius' pictures, img/fr9-14)   // v16-122: 8 = VIP 10 frame (Marius' picture, img/fr8)
+ [9,'Rail Baron','Win 50 train attacks in Rail Wars'],[10,'Tower Climber','Reach floor 300 in Torque Tower'],[11,'Boss Hunter','Claim the last World Boss reward of a day'],[12,'Dungeon Master','Reach floor 50 in all 4 Dungeons'],[13,'Collector','Own all 12 classic cars'],[14,'Awakened','Awaken a Mythic hero'],[15,'Grand Prix','Grand Prix TOP 3 (one-time event)']];   // v16-174: 6 new frames (Marius' pictures, img/fr9-14)   // v16-122: 8 = VIP 10 frame (Marius' picture, img/fr8)
 //   // v16-122: 7 = FOUNDER (img/fr7 – 6 is the Ascended gear frame)
 const LG=[['BRONZE','#ffd8b0','#d0864a','#5a2a08','#e07a3a'],['SILVER','#ffffff','#b8c4d2','#4a5462','#7fd0ff'],['GOLD','#fffbe6','#ffc23a','#6a3a00','#ff3b3b'],['PLATINUM','#e8fffb','#5fe0c8','#0a4a44','#3fa7ff'],['DIAMOND','#e8f4ff','#5aa8ff','#0a2a6a','#c35cff'],['LEGEND','#fff1d0','#ff5a3c','#5a0a0a','#ffd54a']];
 let bid=0;
@@ -69,11 +69,11 @@ const GRN=['Common','Uncommon','Rare','Epic','Legendary','Mythic'],GRC=['#b8c2cf
 const hName=id=>{const t=T(),h=t&&t.HB&&t.HB[id];return h&&h.n?h.n:'';};
 const fcard=(id,s,w=60)=>{const g=Math.max(0,Math.min(5,gradeOf(id))),r=FIN5[g],p=FPL5[g];
   return `<div class="hfc" style="width:${w}px"><div style="position:relative;width:100%;aspect-ratio:220/236"><img src="img/fr${g}.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><img src="${HI(id)}" alt="" style="position:absolute;left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%;object-fit:cover;border-radius:5%">${s?`<span style="position:absolute;left:20%;right:20%;top:${p[0]}%;height:${p[1]}%;display:flex;align-items:center;justify-content:center;font:900 10px Game,system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000">+${s}</span>`:''}</div><small style="display:block;font:800 9px/1.15 Game,system-ui;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(hName(id))}</small><small style="display:block;font:800 8px Game,system-ui;color:${GRC[g]}">${GRN[g].toUpperCase()}</small></div>`;};
-const avf=(id,f)=>`<div class="f" style="background-image:url(img/fr${(f|0)>=7&&(f|0)<=14?f|0:Math.max(0,Math.min(5,f|0))}.webp)"></div><div class="p${(f|0)>=7&&(f|0)<=14?' p'+(f|0):''}" style="background-image:url(${HI(id)})"></div>`;
+const avf=(id,f)=>`<div class="f" style="background-image:url(img/fr${(f|0)>=7&&(f|0)<=15?f|0:Math.max(0,Math.min(5,f|0))}.webp)"></div><div class="p${(f|0)>=7&&(f|0)<=15?' p'+(f|0):''}" style="background-image:url(${HI(id)})"></div>`;
 // v16-186: the chosen frame everywhere (Marius 22 nov: "am pus cadrul, nu îl văd nicăieri") – profile header, ranking, chat, Arena ranking, Cup
-const FWIN={7:[17.5,17.5,23.5,28.5],8:[21.6,21.6,27.6,31.6],9:[21,21.3,28.3,29.7],10:[22,22.3,27,31.3],11:[19,19.3,29.7,27],12:[20,20.3,28.3,30.7],13:[19.7,20,28,29.7],14:[21,22,33.3,30]};
+const FWIN={7:[17.5,17.5,23.5,28.5],8:[21.6,21.6,27.6,31.6],9:[21,21.3,28.3,29.7],10:[22,22.3,27,31.3],11:[19,19.3,29.7,27],12:[20,20.3,28.3,30.7],13:[19.7,20,28,29.7],14:[21,22,33.3,30],15:[17.5,17.5,26,19.5]};
 const fav=(id,f)=>`<div class="av fav">${avf(id,f)}</div>`;
-const hdrAv=(id,f)=>{f=f|0;if(!f)return `<div class="pa">${avf(id,0)}</div>`;const fi=f>=7&&f<=14?f:Math.max(0,Math.min(5,f)),o=FWIN[fi]||[15,15,18,27],w=100-o[0]-o[1],h=100-o[2]-o[3],F=88*100/w,H=fi>=7?F:F*235/220,L=48-F*(o[0]+w/2)/100,Tp=50-H*(o[2]+h/2)/100;
+const hdrAv=(id,f)=>{f=f|0;if(!f)return `<div class="pa">${avf(id,0)}</div>`;const fi=f>=7&&f<=15?f:Math.max(0,Math.min(5,f)),o=FWIN[fi]||[15,15,18,27],w=100-o[0]-o[1],h=100-o[2]-o[3],F=88*100/w,H=fi>=7?F:F*235/220,L=48-F*(o[0]+w/2)/100,Tp=50-H*(o[2]+h/2)/100;
   return `<div class="pa paf"><img class="hf" src="img/fr${fi}.webp" alt="" style="left:${L.toFixed(2)}%;top:${Tp.toFixed(2)}%;width:${F.toFixed(2)}%;height:${H.toFixed(2)}%"><div class="hp" style="left:${(L+F*o[0]/100).toFixed(2)}%;top:${(Tp+H*o[2]/100).toFixed(2)}%;width:${(F*w/100).toFixed(2)}%;height:${(H*h/100).toFixed(2)}%;background-image:url(${HI(id)})"></div></div>`;};
 const stLab=b=>C()&&C().sLabel?C().sLabel(b):String(b);
 const ICON={trophy:'<svg viewBox="0 0 64 64"><use href="#olTrophy"/></svg>',chat:'<svg viewBox="0 0 64 64"><use href="#olChat"/></svg>',arena:'<svg viewBox="0 0 64 64"><use href="#olSwords"/></svg>',cup:'<svg viewBox="0 0 64 64"><use href="#olCup"/></svg>',user:'<svg viewBox="0 0 64 64"><use href="#olUser"/></svg>'};
@@ -140,7 +140,7 @@ const css=`
 @keyframes olPl{50%{opacity:.25;transform:scale(.7)}}
 #onl .o-sub{white-space:nowrap;letter-spacing:0;display:flex;justify-content:space-between;align-items:center;padding:0 12px 2px;font:700 10px Game,system-ui;color:#8fa0b4}
 #onl .av{position:relative;flex:none}
-#onl .av .p{position:absolute;left:15%;right:15%;top:18%;bottom:27%;border-radius:6px;background:#111 center/cover;z-index:1}.av .p.p7{left:17.5%;right:17.5%;top:23.5%;bottom:28.5%}.av .p.p8{left:21.6%;right:21.6%;top:27.6%;bottom:31.6%;border-radius:9%}.av .p.p9{left:21%;right:21.3%;top:28.3%;bottom:29.7%;border-radius:9%}.av .p.p10{left:22%;right:22.3%;top:27%;bottom:31.3%;border-radius:9%}.av .p.p11{left:19%;right:19.3%;top:29.7%;bottom:27%;border-radius:9%}.av .p.p12{left:20%;right:20.3%;top:28.3%;bottom:30.7%;border-radius:9%}.av .p.p13{left:19.7%;right:20%;top:28%;bottom:29.7%;border-radius:9%}.av .p.p14{left:21%;right:22%;top:33.3%;bottom:30%;border-radius:9%}
+#onl .av .p{position:absolute;left:15%;right:15%;top:18%;bottom:27%;border-radius:6px;background:#111 center/cover;z-index:1}.av .p.p7{left:17.5%;right:17.5%;top:23.5%;bottom:28.5%}.av .p.p8{left:21.6%;right:21.6%;top:27.6%;bottom:31.6%;border-radius:9%}.av .p.p9{left:21%;right:21.3%;top:28.3%;bottom:29.7%;border-radius:9%}.av .p.p10{left:22%;right:22.3%;top:27%;bottom:31.3%;border-radius:9%}.av .p.p11{left:19%;right:19.3%;top:29.7%;bottom:27%;border-radius:9%}.av .p.p12{left:20%;right:20.3%;top:28.3%;bottom:30.7%;border-radius:9%}.av .p.p13{left:19.7%;right:20%;top:28%;bottom:29.7%;border-radius:9%}.av .p.p14{left:21%;right:22%;top:33.3%;bottom:30%;border-radius:9%}.p15{left:17.5%;right:17.5%;top:26%;bottom:19.5%;border-radius:9%}
 #onl .av .f{position:absolute;inset:0;background:center/100% 100% no-repeat}
 #onl .fav{width:46px;height:49px}#onl .m .fav{width:40px;height:43px}#onl .mt .sd div.cf .fav{width:15%;height:auto;aspect-ratio:220/235}#onl .fav .p{border-radius:4px}
 #onl .ring{position:relative;flex:none;border-radius:11px;background:#111 center/cover;box-shadow:0 0 0 2px var(--c,#555),0 0 8px var(--c,#0000)}
@@ -468,7 +468,7 @@ async function sync(){
   let team=[];try{team=c.arenaTeam();}catch(e){}
   const G=t.G,lv=Object.values(G.lv||{}).reduce((a,b)=>a+b,0)+Object.values(G.lx||{}).reduce((a,b)=>a+b,0);
   const r=await call('sync',{srv:window.CLOUD?CLOUD.srv():1,lang:LANG,s:{best:G.cp?G.cp.best:0,vip:vipLv(G),rep:G.rep||0,lv},team,unl:unlocksLocal(),pids:window.SEC&&SEC.pids?SEC.pids():undefined,icon:LS('te_icon')||undefined,annId});
-  if(r.ok){ME=r.me;hudAv();inboxN=r.inbox;chatSrvLast=r.chatLast;arenaTk=r.arenaTk;if(r.gp0)LS('te_gp0_'+(window.CLOUD?CLOUD.srv():1),String(r.gp0));if(r.gp1)LS('te_gp1_'+(window.CLOUD?CLOUD.srv():1),String(r.gp1));if(r.pat&&window.GPX&&GPX.pat)GPX.pat(r.pat);if(r.ann)annGot(r.ann);dots();if(open_)hdr();}
+  if(r.ok){ME=r.me;hudAv();inboxN=r.inbox;chatSrvLast=r.chatLast;arenaTk=r.arenaTk;if(r.gp0)LS('te_gp0_'+(window.CLOUD?CLOUD.srv():1),String(r.gp0));if(r.gp1)LS('te_gp1_'+(window.CLOUD?CLOUD.srv():1),String(r.gp1));if(r.pat&&window.GPX&&GPX.pat)GPX.pat(r.pat);if(r.ann)annGot(r.ann);if(r.gpch)LS('te_gpch_'+(window.CLOUD?CLOUD.srv():1),JSON.stringify(r.gpch));dots();if(open_)hdr();}
   return r;}
 let arenaTk=0;
 function dots(){const ch=chatSrvLast>chatLast;const a=$('chDot');if(a)a.classList.toggle('on',ch||inboxN>0);$('olChDot').classList.toggle('on',ch);
@@ -581,7 +581,7 @@ async function loadArena(){const B=$('olArB');if(LS('te_aleg')==='1'){LS('te_ale
   const r=await call('arena',{});if(r.banned){B.innerHTML='<div class="empty">🚫 Your account is blocked.</div>';return;}
   if(!r.ok){B.innerHTML=`<div class="empty">📶 Could not reach the Arena.</div>`;return;}
   arData=r;arenaTk=r.tk;dots();const t=r.tier;
-  B.innerHTML=`<div class="ahero ah3"><div class="badge">${badge(t.lg,t.div||'★')}</div><div class="t"><b>${t.name}</b><small>🏅 ${r.pts} points · rank #${r.rank} · ${r.w}W / ${r.l}L</small><div class="o-bar"><i style="width:0"></i></div><small>${t.next?`${t.next-r.pts} pts to the next division`:'Top league!'} · season ${r.season} ends in <span id="olSeason">${dur(r.end-Date.now())}</span></small></div></div>
+  B.innerHTML=`<div class="ahero ah3"><div class="badge">${badge(t.lg,t.div||'★')}</div><div class="t"><b>${t.name}</b><small>🏅 ${r.pts} points · rank #${r.rank} · ${r.w}W / ${r.l}L</small><div class="o-bar"><i style="width:0"></i></div><small>${t.next?`${t.next-r.pts} pts to the next division`:'Top league!'} · season ${r.season} ends in <span id="olSeason">${dur(r.end-Date.now())}</span></small></div></div>${window.GPX&&GPX.champ()?`<div style="margin:8px 0">${GPX.statue()}</div>`:''}
    <div class="tk"><span>⚔️ Arena fights <b id="olTk">${r.tk}</b> / ${r.tkMax} <span id="olTkN"></span></span><span>🎁 daily reward 22:00</span></div>
    <div id="olOpps">${r.opp.map((o,i)=>`<div class="opp" style="animation-delay:${.1+i*.08}s" ${o.uid?`data-uid="${o.uid}"`:''}><div class="bd">${badge(o.tier.lg)}</div><div class="tm">${o.team.slice(0,6).map(h=>ring(h.id)).join('')}</div><div class="o-nm"><b>${flag(o.cc)} ${esc(o.name)} ${o.bot?'<span class="ai">AI</span>':''}</b><small>🏅 ${o.pts} · ${PWh} ${fmtN(o.pow)}</small></div><button class="fight f3 ${r.tk>0?'':'off'}" data-fight="${esc(o.key)}"><small>+${win(r.pts,o.pts)} pts</small></button></div>`).join('')}</div>
    <div class="btns"><div class="shine" data-a="def">🛡️ MY TEAM</div><div class="shine" data-a="ref">🔄 NEW RIVALS</div></div>
@@ -690,12 +690,12 @@ $('olCupB').addEventListener('click',async e=>{const b=e.target.closest('[data-r
 function myHeroes(){const t=T();if(!t)return [];const G=t.G,o=[];for(const id in G.h.own){const h=t.HB[id];if(h&&h.cat==='m'&&!h.soon)o.push(h);}o.sort((a,b)=>b.gr-a.gr||(G.h.own[b.id].s||0)-(G.h.own[a.id].s||0));return o;}
 function renderProf(){const B=$('olPrB');if(!ME){B.innerHTML='<div class="empty">Loading…</div>';return;}
   const u=new Set(ME.unl||[]),G=T().G,vip=vipLv(G),rep=G.rep||0;
-  const fOk=f=>f===0||(f===1&&(rep>=5||u.has('f1')))||(f===2&&vip>=3)||(f===3&&(u.has('glad')||u.has('agf')))||(f===4&&(vip>=7||u.has('dia')))||(f===5&&(u.has('leg')||u.has('cup')))||(f===7&&(u.has('fdr')||!!(T().PK&&T().PK.fdr)))||(f===8&&vip>=10)||[[9,'raid'],[10,'tw3'],[11,'bhunt'],[12,'dgm'],[13,'call'],[14,'awk']].some(x=>x[0]===f&&u.has(x[1]));
+  const fOk=f=>f===0||(f===1&&(rep>=5||u.has('f1')))||(f===2&&vip>=3)||(f===3&&(u.has('glad')||u.has('agf')))||(f===4&&(vip>=7||u.has('dia')))||(f===5&&(u.has('leg')||u.has('cup')))||(f===7&&(u.has('fdr')||!!(T().PK&&T().PK.fdr)))||(f===8&&vip>=10)||[[9,'raid'],[10,'tw3'],[11,'bhunt'],[12,'dgm'],[13,'call'],[14,'awk']].some(x=>x[0]===f&&u.has(x[1]))||(f===15&&(u.has('gpc')||u.has('gpp')));
   const tOk=k=>k==='rook'||u.has(k);
   const H=myHeroes();
   $('olPrH').innerHTML=`${hdrAv(ME.icon,ME.frame)}<div class="pnm"><b>${esc(ME.name)}</b><button class="edit" data-a="name">✏️</button></div><div class="ptt">${tt(ME.title)}</div><div class="pid">${flag(ME.cc)} · ID ${ME.uid} · S${window.CLOUD?CLOUD.srv():1}</div><div class="pvip">${vip?vipB(vip)+' <b>VIP '+vip+'</b>':''}<button class="hvB" data-a="hv">${ME.hv?'🙈 VIP HIDDEN':'👁 VIP VISIBLE'}</button><small>${ME.hv?'Others do not see your VIP level':'Tap to hide your VIP level from others'}</small></div>
     <div class="pst s1">CAMPAIGN<b>⚔️ ${stLab(ME.best)}</b></div><div class="pst s2">TEAM POWER<b>${PWh} ${fmtN(ME.pow)}</b></div><div class="pst s3">GARAGE · CUP<b>🏗️ ${ME.lv} · 🏆 ${ME.cupw||0}</b></div>`;
-  B.innerHTML=`   ${/^Mechanic\d+$/.test(ME.name)?`<div class="btns" style="margin-bottom:10px"><div class="shine" data-a="name">✏️ CHOOSE YOUR PLAYER NAME (FREE)</div></div>`:''}
+  B.innerHTML=`   ${gpPrize(ME)}${u.has('gpc')?'<div class="btns" style="margin:8px 0"><div class="shine" data-a="rain">💎 DIAMOND RAIN · 1× A DAY</div></div>':''}${/^Mechanic\d+$/.test(ME.name)?`<div class="btns" style="margin-bottom:10px"><div class="shine" data-a="name">✏️ CHOOSE YOUR PLAYER NAME (FREE)</div></div>`:''}
    <h3>ICON · YOUR HEROES</h3><div class="grid" id="olIc">${H.map(h=>ring(h.id,h.id===ME.icon?'sel':'').replace('<div ','<div data-ic="'+h.id+'" ')).join('')||'<small style="color:#8fa0b4">Summon heroes to use them as your icon.</small>'}</div>
    <h3>FRAME</h3><div class="frames">${FR.map(f=>`<div class="${f[0]===ME.frame?'sel':''} ${fOk(f[0])?'':'o-lock'}" data-fr="${f[0]}"><div class="av">${avf(ME.icon,f[0])}</div><small>${f[1]}<br>${fOk(f[0])?(f[0]===ME.frame?'✅ in use':'tap to use'):'🔒 '+f[2]}</small></div>`).join('')}</div>
    <h3>TITLE</h3><div class="tlist">${TORD.map(k=>`<div class="${k===ME.title?'sel':''} ${tOk(k)?'':'o-lock'}" data-tt="${k}">${tt(k)}<span>${TT[k][2]}</span><b>${tOk(k)?(k===ME.title?'✅':''):'🔒'}</b></div>`).join('')}</div>
@@ -710,6 +710,7 @@ async function setProf(set,paid){const r=await call('prof',{set,paid});
 $('olPrH').addEventListener('click',e=>{if(e.target.closest('[data-a="name"]'))nameModal();if(e.target.closest('[data-a="hv"]'))setProf({hv:ME.hv?0:1});});
 $('olPrB').addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]');if(a&&a.dataset.a==='name'){nameModal();return;}
+  if(a&&a.dataset.a==='rain'){if(window.GPX)GPX.rainGo();return;}   // v16-416 Grand Prix Champion
   if(a&&a.dataset.a==='mutes'){mutes.clear();LS('te_mutes','[]');toast('🔈 All players unmuted');renderProf();return;}
   if(e.target.closest('[data-help]')){helpForm();return;}
   if(e.target.closest('[data-stg]')){if(window.TE_SETTINGS)window.TE_SETTINGS.open();return;} // v16-380: graphics, language and sound moved to the ⚙ SETTINGS page
@@ -734,8 +735,10 @@ function nameModal(){const free=!(ME&&ME.chg>0);
 function imgReady(d){const bx=d.querySelector('.box');if(!bx)return;d.style.visibility='hidden';bx.style.animation='none';
   const im=[...d.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0);
   Promise.race([Promise.all(im),new Promise(r=>setTimeout(r,700))]).then(()=>{d.style.visibility='';bx.style.animation='';});}
+// v16-416 Grand Prix prizes on the profile: TROPHY #1 (champion) + LEGEND CAR “1 of 1” with his name (TOP 1-3) – nc 1 gold / 2 silver
+const gpPrize=p=>{const n=p&&p.nc|0;if(!n||n>2||!window.GPX)return '';return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0 2px">${n===1?'<img src="img/gp/trophy.webp" alt="" style="height:58px;filter:drop-shadow(0 0 8px #ffd54a)">':''}${GPX.lcar(p.name)}</div><small style="display:block;color:#ffd54a;font:800 10px Game,system-ui">${n===1?'🏆 GRAND PRIX CHAMPION · TROPHY #1':'🏁 GRAND PRIX PODIUM'}</small>`;};
 async function viewProfile(uid){const r=await call('view',{uid});if(!r.ok){toast('⚠️ Could not load the profile');return;}const p=r.p;
-  const d=modal(`<div class="av" style="width:110px;height:118px;margin:0 auto">${avf(p.icon,p.frame)}</div><h4 style="margin:4px 0">${flag(p.cc)} ${onD(p)}${nmc(p)}</h4><div>${tt(p.title)}</div>
+  const d=modal(`<div class="av" style="width:110px;height:118px;margin:0 auto">${avf(p.icon,p.frame)}</div><h4 style="margin:4px 0">${flag(p.cc)} ${onD(p)}${nmc(p)}</h4><div>${tt(p.title)}</div>${gpPrize(p)}
    <div class="stats" style="margin-top:10px;text-align:left"><div>Campaign<b>⚔️ ${stLab(p.best)}</b></div><div>Team power<b>${PWh} ${fmtN(p.pow)}</b></div><div>Arena<b>${p.arena?p.arena.tier.name:'—'}</b></div><div>VIP · Cup wins<b>${p.vip<0?'🙈':p.vip} · 🏆 ${p.cupw}</b></div></div>
    <h3>BATTLE TEAM</h3><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${(p.team||[]).map((h,i)=>`<div data-m="h${i}" class="pkTap">${fcard(h.id,h.s,52)}</div>`).join('')||'<small style="color:#8fa0b4">No battle team yet</small>'}</div>${(p.team||[]).length?'<small class="pkHint">Tap a hero to see the gear</small>':''}
    <div class="ok"><button class="btn" data-m="ok">CLOSE</button></div>`,b=>{if(b[0]==='h'){const h=(p.team||[])[+b.slice(1)];if(h)peekHero(h,p);return false;}return true;});imgReady(d);}
@@ -1040,7 +1043,10 @@ let annId=+LS('te_ann')||0,annQ=[],annBusy=0;
 function annGot(list){if(!Array.isArray(list)||!list.length)return;const first=!annId;for(const a of list){if(a.id<=annId)continue;annId=a.id;if(!first)annQ.push(a);}LS('te_ann',String(annId));annNext();}
 async function annPoll(){if(document.visibilityState!=='visible'||!PID())return;const r=await call('ann',{since:annId});if(r&&r.ok)annGot(r.list);}
 setInterval(annPoll,90e3);setTimeout(annPoll,20e3);
-function annNext(){if(annBusy||!annQ.length)return;const a=annQ.shift(),k=a.k||{};annBusy=1;
+function annNext(){if(annBusy||!annQ.length)return;const a=annQ.shift(),k=a.k||{};
+  // v16-416 GRAND PRIX CHAMPION: Royal Entrance + Diamond Rain (grandprix.js)
+  if(k.kind==='entry'||k.kind==='rain'){if(window.GPX){annBusy=1;try{if(k.kind==='entry'){if(!(ME&&a.uid===ME.uid))GPX.entryFx(k.n);}else GPX.rainLive(a);}catch(e){}setTimeout(()=>{annBusy=0;annNext();},k.kind==='rain'?8000:3800);}else annNext();return;}
+  annBusy=1;
   let el=$('annB');if(!el){el=document.createElement('div');el.id='annB';document.body.appendChild(el);el.onclick=()=>{el.classList.remove('on');};}
   const hero=k.kind==='hero',ids=hero?(k.ids||[]):[],items=hero?[]:(k.items||[]);
   const pics=hero?ids.slice(0,3).map(id=>`<div class="aP" style="background-image:url(${HI(id)})"></div>`).join(''):items.slice(0,3).map(x=>{let u='';try{u=C().gs.icon(x.s,6);}catch(e){}return `<div class="aP g"><img src="${u}" alt=""></div>`;}).join('');
@@ -1078,5 +1084,5 @@ function hudInfo(){const n=document.getElementById('hudNm'),v=document.getElemen
   const fitT=e=>{e.style.fontSize='';for(let i=0;i<3;i++){const w=e.clientWidth,sw=e.scrollWidth;if(!(w>0&&sw>w))break;e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*w/sw*.95)+'px';}};
   requestAnimationFrame(()=>{fitT(n);fitT(t);});if(document.fonts)document.fonts.ready.then(()=>{fitT(n);fitT(t);});[600,2000,5000].forEach(ms=>setTimeout(()=>{fitT(n);fitT(t);},ms));}
 {const e=document.getElementById('hudAv');if(e){hudAv();const prof=()=>openHub('olProf',{solo:true});e.onclick=prof;const ed=()=>{prof();let k=0;const iv=setInterval(()=>{if(ME){clearInterval(iv);nameModal();}else if(++k>24)clearInterval(iv);},250);};['hudNm','hudEd'].forEach(id=>{const x=document.getElementById(id);if(x)x.onclick=ed;});{const x=document.getElementById('hudTt');if(x)x.onclick=prof;}const v=document.getElementById('hudVip');if(v)v.onclick=()=>{if(typeof openPanel==='function')openPanel('vip');else prof();};}}
-window.ONLINE={hud:hudInfo,help:helpOpen,discord:()=>{if(!open_)openHub('olProf');dcForm();},gcode:()=>{if(!open_)openHub('olProf');gcForm();},brag,arTk:()=>arenaTk,name:()=>ME&&ME.name,open:openHub,close:()=>closeHub(1),sync,play:playFight,call,view:viewProfile};
+window.ONLINE={unl:()=>(ME&&ME.unl)||[],hud:hudInfo,help:helpOpen,discord:()=>{if(!open_)openHub('olProf');dcForm();},gcode:()=>{if(!open_)openHub('olProf');gcForm();},brag,arTk:()=>arenaTk,name:()=>ME&&ME.name,open:openHub,close:()=>closeHub(1),sync,play:playFight,call,view:viewProfile};
 })();

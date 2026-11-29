@@ -52,7 +52,7 @@ try{document.documentElement.lang=L;}catch(e){}
 })();
 window.TE_LANG_LOAD=function(D){
   var NUM=/\d[\d.,]*/g,CACHE=new Map(),MISS=window.__MISS=new Set();
-  function look(c){var r=D[c];if(r!=null)return r;var n=c.match(NUM);if(n){var t=c.replace(NUM,'#');r=D[t];if(r!=null){var i=0;return r.replace(/#/g,function(){var v=n[i++];return v==null?'':v;});}}return null;}
+  function look(c){var r=D[c];if(r!=null)return r;var n=c.match(NUM);if(n){var t=c.replace(NUM,'#');r=D[t];if(r!=null){var i=0,lit=c.indexOf('#')>=0;/* v16-416: a real '#' before a number ("#1", "#4-10") is "##" in the key → keep the '#' (before: "or 12 · argent 34-10") */return r.replace(lit?/##|#/g:/#/g,function(h){var v=n[i++];v=v==null?'':v;return h.length>1?'#'+v:v;});}}return null;}
   var SEPS=['  ·  ',' · ',' – ',' → '];
   function core(c,d){var r=look(c);if(r!=null)return r;if(d>3)return null;
     var pm=c.match(/^([^A-Za-z0-9]+)([\s\S]+)$/);if(pm){r=core(pm[2],d+1);if(r!=null)return pm[1]+r;}

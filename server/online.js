@@ -309,12 +309,20 @@ async function brag(env, p, b) {
   await db.prepare('INSERT INTO chat(srv,ch,uid,t,txt,lang,sys,tr) VALUES(?,?,?,?,?,?,2,?)').bind(p.srv, 'w', p.uid, now, txt, 'en', JSON.stringify({k})).run();
   return {ok:true};
 }
+// v16-416 GRAND PRIX CHAMPION prizes (Marius 29 nov: "refă ce trebuie") – the #1 of the server (gpx.fin=1):
+// golden statue in Arena & Battle Hub (gpch in sync) · Royal Entrance (banner for the whole server when he logs in) · Diamond Rain 1×/day
+const RAIN_DM = 30, RAIN_MAX = 100, ENTRY_GAP = 30 * 60e3;
+async function gpChamp(env, srv) { const t0 = gpT0(srv); if (!t0 || Date.now() < t0 + GP_FINAL) return undefined;
+  const r = await env.DB.prepare('SELECT p.uid, p.name, p.icon, p.frame FROM gpx g JOIN prof p ON p.uid=g.uid WHERE g.srv=? AND g.fin=1 LIMIT 1').bind(srv).first();
+  return r ? {uid:r.uid, name:r.name, icon:r.icon, frame:r.frame | 0} : undefined; }
+async function annAdd(env, p, txt, k) { k.n = p.name; k.icon = p.icon; k.frame = p.frame | 0; k.cc = p.cc;
+  await env.DB.prepare('INSERT INTO chat(srv,ch,uid,t,txt,lang,sys,tr) VALUES(?,?,?,?,?,?,2,?)').bind(p.srv, 'w', p.uid, Date.now(), txt, 'en', JSON.stringify({k})).run(); }
 async function annList(env, srv, since) {   // the last big announcements of this server (max 30 min old)
   const rows = (await env.DB.prepare('SELECT id, uid, t, txt, tr FROM chat WHERE srv=? AND sys=2 AND hid=0 AND id>? AND t>? ORDER BY id DESC LIMIT 5').bind(srv, since | 0, Date.now() - 30 * 60e3).all()).results;
   return rows.reverse().map(r => { let k = {}; try { k = JSON.parse(r.tr || '{}').k || {}; } catch (e) {} return {id:r.id, uid:r.uid, t:r.t, txt:r.txt, k}; });
 }
 // frames: 0 free · 1 Rep 5 · 2 VIP 3 · 3 Arena GOLD · 4 VIP 7 or Arena DIAMOND · 5 Arena LEGEND or a Cup win
-function frameOk(p, f) { const u = unlocks(p); return f === 0 || (f === 1 && (p.rep >= 5 || u.has('f1'))) || (f === 2 && p.vip >= 3) || (f === 3 && (u.has('glad') || u.has('agf'))) || (f === 4 && (p.vip >= 7 || u.has('dia'))) || (f === 5 && (u.has('leg') || u.has('cup'))) || (f === 7 && u.has('fdr')) || (f === 8 && (p.vip | 0) >= 10) || (f === 9 && u.has('raid')) || (f === 10 && u.has('tw3')) || (f === 11 && u.has('bhunt')) || (f === 12 && u.has('dgm')) || (f === 13 && u.has('call')) || (f === 14 && u.has('awk')); }   // v16-122: 8 = VIP 10 frame   // v16-122: 7 = FOUNDER (Founder Pass)
+function frameOk(p, f) { const u = unlocks(p); return f === 0 || (f === 1 && (p.rep >= 5 || u.has('f1'))) || (f === 2 && p.vip >= 3) || (f === 3 && (u.has('glad') || u.has('agf'))) || (f === 4 && (p.vip >= 7 || u.has('dia'))) || (f === 5 && (u.has('leg') || u.has('cup'))) || (f === 7 && u.has('fdr')) || (f === 8 && (p.vip | 0) >= 10) || (f === 9 && u.has('raid')) || (f === 10 && u.has('tw3')) || (f === 11 && u.has('bhunt')) || (f === 12 && u.has('dgm')) || (f === 13 && u.has('call')) || (f === 14 && u.has('awk')) || (f === 15 && (u.has('gpc') || u.has('gpp'))); }   // v16-416: 15 = GRAND PRIX frame (TOP 1-3)   // v16-122: 8 = VIP 10 frame   // v16-122: 7 = FOUNDER (Founder Pass)
 const NEWT = ['sky','awk','bhunt','dgm','trny','raid','hard','coll','lucky','twr','gty','daily'];   // v16-174: 12 new titles (claimed by the game, like wr/boss/speed)
 const TITLES = ['rook','wr','boss','gear','speed','chat','glad','leg','cup','king','fdr','vip5','vip10','rail','awl','gpc','gpp','gpf', ...NEWT];   // v16-228: + GP CHAMPION / GP PODIUM / GP FINISHER (Grand Prix Top 10)   // v16-212: + ARENA WARLORD (Arena Shop)   // v16-122: + FOUNDER (was missing here) + VIP STAR / VIP LEGEND
 function titleOk(p, k) { return k === 'rook' || unlocks(p).has(k); }
@@ -812,6 +820,7 @@ export async function online(op, b, env) {
       : (((await db.prepare("SELECT MAX(expiry) e FROM purchases WHERE sku='rail_pass_monthly' AND state='ok' AND pid IN (" + ids.map(() => '?').join(',') + ")").bind(...ids).first()) || {}).e || 0);
     const cunl = cl.filter(k => ['wr','boss','gear','speed','f1','tw3','call', ...NEWT].includes(k) || (k === 'fdr' && fdr)).join(',');
     const icon = String(b.icon || (team[0] && team[0].id) || 'm0_0').replace(/[^a-z0-9_]/g, '').slice(0, 12), dk = dayKey(now);
+    let prevT = -1;
     if (!p) {
       await db.prepare(`INSERT INTO prof(pid,srv,name,nlow,icon,cc,lang,vip,rep,best,bday,bd0,pow,lv,team,t,created,cunl) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
         .bind(b.pid, srv, '#tmp' + b.pid.slice(0, 12), '#tmp' + b.pid.slice(0, 12), icon, ccOf(lang), langOf(lang), vip, rep, best, dk, best, pw, lv, JSON.stringify(team), now, now, cunl).run();
@@ -819,10 +828,12 @@ export async function online(op, b, env) {
       await db.prepare('UPDATE prof SET name=?, nlow=? WHERE uid=?').bind(nm, nm.toLowerCase(), p.uid).run(); p.name = nm;
     } else {
       const bd0 = p.bday === dk ? p.bd0 : p.best;
+      prevT = p.t | 0;   // v16-416 Royal Entrance
       await db.prepare('UPDATE prof SET srv=?, cc=COALESCE(NULLIF(?,\'\'),cc), lang=?, vip=?, rep=?, best=?, bday=?, bd0=?, pow=?, lv=?, team=?, t=?, cunl=? WHERE uid=?')
         .bind(srv, ccOf(lang), langOf(lang), vip, rep, best, dk, bd0, pw, lv, JSON.stringify(team), now, cunl, p.uid).run();
       p = await profOf(env, b.pid);
     }
+    if (prevT >= 0 && now - prevT > ENTRY_GAP && unlocks(p).has('gpc') && !(await isShadow(env, b.pid))) await annAdd(env, p, `👑 GRAND PRIX CHAMPION ${p.name} entered the server! 👑`, {kind:'entry'});   // v16-416
     if ((+p.rp || 0) !== rpx) { await db.prepare('UPDATE prof SET rp=? WHERE uid=?').bind(rpx, p.uid).run(); p.rp = rpx; }   // v16-155
     if (team.length) await db.prepare('INSERT OR IGNORE INTO arena(uid,srv,season,pts,w,l,tk,tkt,opp,peak,t) VALUES(?,?,?,?,0,0,?,?,?,?,0)').bind(p.uid, p.srv, seasonOf(now), START_PTS, ARENA_TK, now, '[]', START_PTS).run();
     await giftDm(env, b.pid, p.uid);   // v16-162
@@ -830,7 +841,7 @@ export async function online(op, b, env) {
     const last = await db.prepare('SELECT MAX(id) id FROM chat WHERE srv=? AND ch=? AND hid=0 AND sys<>2').bind(p.srv, 'w').first();
     const ar = await db.prepare('SELECT tk, tkt, season FROM arena WHERE uid=?').bind(p.uid).first();
     const atk = ar ? (ar.season !== seasonOf(now) ? ATK(p) : Math.min(ATK(p), ar.tk + Math.floor((now - ar.tkt) / TK_EVERY))) : ATK(p);
-    return {ok:true, me:pub(p, {chg:p.chg, unl:[...unlocks(p)], named:!p.name.startsWith('Mechanic'), vip:p.vip | 0, hv:p.hv | 0}), inbox, chatLast:last && last.id || 0, arenaTk:atk, time:now, gp0:gpT0(p.srv) || undefined, gp1:gpT0(p.srv) ? await gpEnd(env, p.srv) : undefined, pat:await patList(env, p.srv), ann:await annList(env, p.srv, b.annId)};
+    return {ok:true, me:pub(p, {chg:p.chg, unl:[...unlocks(p)], named:!p.name.startsWith('Mechanic'), vip:p.vip | 0, hv:p.hv | 0}), inbox, chatLast:last && last.id || 0, arenaTk:atk, time:now, gp0:gpT0(p.srv) || undefined, gp1:gpT0(p.srv) ? await gpEnd(env, p.srv) : undefined, pat:await patList(env, p.srv), ann:await annList(env, p.srv, b.annId), gpch:await gpChamp(env, p.srv)};
   }
   if (!p) return {err:'no_profile'};
   if (op === 'prof') {
@@ -851,6 +862,22 @@ export async function online(op, b, env) {
     p = await profOf(env, b.pid); return {ok:true, me:pub(p, {chg:p.chg, unl:[...unlocks(p)], vip:p.vip | 0, hv:p.hv | 0})};
   }
   if (op === 'brag') return brag(env, p, b);
+  if (op === 'rain') {   // v16-416 DIAMOND RAIN – only the GP CHAMPION, 1× a day (UTC day)
+    if (!p) return {err:'noprof'}; if (!unlocks(p).has('gpc')) return {err:'locked'}; if (await isBanned(env, b.pid)) return {banned:1};
+    const d0 = now - now % DAY, last = await db.prepare("SELECT MAX(t) t FROM chat WHERE uid=? AND sys=2 AND tr LIKE '%\"kind\":\"rain\"%'").bind(p.uid).first();
+    if (last && last.t >= d0) return {ok:true, done:1, next:d0 + DAY};
+    await annAdd(env, p, `💎 ${p.name} made it rain DIAMONDS! Catch ${RAIN_DM} 💎 – first ${RAIN_MAX} players! 💎`, {kind:'rain', dm:RAIN_DM});
+    await sysMsg(env, p.srv, `💎 DIAMOND RAIN from the Grand Prix Champion ${p.name}! Tap the banner to catch ${RAIN_DM} 💎 (first ${RAIN_MAX} players, 30 min).`);
+    return {ok:true, next:d0 + DAY}; }
+  if (op === 'rainget') {   // catch a Diamond Rain: same server, max 30 min, once per player, first RAIN_MAX players → Mail
+    if (!p) return {err:'noprof'}; if (await isBanned(env, b.pid)) return {banned:1}; const id = b.id | 0;
+    const r = await db.prepare('SELECT uid, t, tr, srv FROM chat WHERE id=? AND sys=2 AND hid=0').bind(id).first(); let k = {}; try { k = JSON.parse(r && r.tr || '{}').k || {}; } catch (e) {}
+    if (!r || k.kind !== 'rain' || r.srv !== p.srv || now - r.t > 30 * 60e3) return {err:'over'};
+    if (await db.prepare("SELECT 1 FROM events WHERE pid=? AND kind='rain' AND detail=?").bind(p.pid, String(id)).first()) return {ok:true, got:1};
+    if ((await db.prepare("SELECT COUNT(*) n FROM events WHERE kind='rain' AND detail=?").bind(String(id)).first()).n >= RAIN_MAX) return {ok:true, gone:1};
+    await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(p.pid, now, 'rain', String(id)).run();
+    await mail(env, p.uid, '💎', 'Diamond Rain', `A gift from the Grand Prix Champion ${k.n || ''}!`, {dm:RAIN_DM});
+    return {ok:true, dm:RAIN_DM}; }
   if (op === 'ann') return {ok:true, list:await annList(env, p.srv, b.since)};
   if (op === 'rank') {
     if (now - botSeen > 6e5) { botSeen = now; try { await botTick(env); } catch (e) { console.log('botTick', e && e.message); } }

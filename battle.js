@@ -4046,11 +4046,13 @@ function hubRender(){const T=TE(),G=T.G;tallBox('hubBox');const TD=hubTodo();
     class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),dyno:window.TDYNO&&TDYNO.sub?TDYNO.sub():'',raid:window.RAID&&RAID.sub?RAID.sub():'',
     boss:wbOK()?WBOSS[wbCur()].n+' · KEYS '+wbKeys()+'/'+wbKMax():'🔒 STAGE '+sLabel(WB_UNLOCK-1),
     dg:dgOK()?'KEYS '+DG_K.reduce((a,k)=>a+dgDay(k),0)+'/'+DG_K.length*dgMax()+((t=>t?' +'+t:'')(DG_K.reduce((a,k)=>a+dgBon(k),0))):'🔒 STAGE '+sLabel(DG_UNLOCK)};
-  const top=285,avail=1536+HX-(HX>0?250:20)-top,n=HUBM.length,ex=()=>1, // v16-415: every tab the same height
+  const chS=HX>320&&window.GPX&&GPX.champ&&GPX.champ()?320:0, // v16-416: GRAND PRIX CHAMPION golden statue at the bottom (only when the phone has the extra height)
+    top=285,avail=1536+HX-(HX>0?250:20)-top-chS,n=HUBM.length,ex=()=>1, // v16-415: every tab the same height
     hh=Math.max(118,Math.min(190,(avail-(n-1)*30)/HUBM.reduce((a,m)=>a+ex(m),0))),ths=HUBM.map(m=>m.full?Math.min(HUB_W/m.ar,hh*ex(m)):hh*ex(m)),sum=ths.reduce((a,b)=>a+b,0),
     gap=Math.max(10,Math.min(70,(avail-sum)/(n-1)));let y=top+Math.max(0,(avail-sum-(n-1)*gap)*.4);
   HUBM.forEach((m,i)=>{const th=ths[i],lock=((m.k==='arena'||m.k==='cup')&&!arOK())||(m.k==='tower'&&!twOK())||(m.k==='class'&&!ctOK())||(m.k==='boss'&&!wbOK())||(m.k==='dg'&&!dgOK())||(m.k==='forge'&&!fgOK()),bw=m.full?Math.min(HUB_W,th*m.ar):HUB_W;
     h+='<div class="hubM'+(lock?' lk':'')+'" data-hb="'+m.k+'" style="'+gbx((1024-bw)/2,y,bw,th)+'--hi:'+i+';--hd:'+(i%2?1:-1)+'">'+(m.full?'<img src="'+m.full+'" alt="">':hubTab(m,th))+'<i class="hubSh"></i>'+(st[m.k]?'<b class="hubS">'+st[m.k]+'</b>':'')+(TD[m.k]&&!lock?'<i class="rdx hubX'+(m.k==='dg'?' ex':'')+'"></i>':'')+'</div>';y+=th+gap;});
+  if(chS)h+='<div class="hubCh" style="position:absolute;z-index:3;'+gbx(40,1536+HX-250-chS+10,944,chS-20)+'display:flex;align-items:center"><div style="width:100%">'+GPX.statue()+'</div></div>';
   const hb=$('hubBox');hb.innerHTML=h;hb.classList.toggle('lofx',!!(window.GFX&&GFX.low));}
 // v16-415: the tabs slide in one after the other (left / right) when the page opens – only on open, not on a resize
 function hubIn(){const hb=$('hubBox');if(!hb)return;hb.classList.remove('hin');void hb.offsetWidth;hb.classList.add('hin');clearTimeout(hubIn.t);hubIn.t=setTimeout(()=>hb.classList.remove('hin'),1400);}
