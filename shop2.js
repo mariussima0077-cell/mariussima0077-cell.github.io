@@ -22,6 +22,22 @@ const PACKS = [
   {k:'p6', n:'LEGEND PACK',  cls:'st5', price:'€49.99', val:12, tk:450, gt:270, ct:180,  key:12, nw:1, bnr:'legend'},
   {k:'p7', n:'TITAN PACK',   cls:'st6', price:'€99.99', val:13, tk:1000, gt:600, ct:400, key:25, nw:1, bnr:'titan'},
 ];
+// v16-430 (Marius 29 nov 2026): GEAR OFFERS – a 2nd chain of one-time packs, only gear (up to 99.99 €). r = grade (3 Epic · 4 Legendary · 5 Mythic · 6 Ascended),
+// pc = pieces (the player picks the SET when opening; for 2/3 pieces also the slots), gt = Gear tickets right away, ch = campaign chapter needed (NORMAL).
+// Hidden for players until the 6 products exist in Play Console (GEARP → true); the owner's TEST MODE always sees them.
+const GPACK = [
+  {k:'g1', n:'EPIC GEAR KIT',      cls:'st2', price:'€1.99',  val:10, r:3, pc:6, gt:10,  ch:2},
+  {k:'g2', n:'LEGENDARY HALF SET', cls:'st3', price:'€4.99',  val:10, r:4, pc:3, gt:25,  ch:4},
+  {k:'g3', n:'LEGENDARY FULL SET', cls:'st5', price:'€9.99',  val:11, r:4, pc:6, gt:45,  ch:6},
+  {k:'g4', n:'MYTHIC FULL SET',    cls:'st6', price:'€19.99', val:12, r:5, pc:6, gt:80,  ch:10},
+  {k:'g5', n:'ASCENDED DUO',       cls:'st4', price:'€49.99', val:13, r:6, pc:2, gt:200, ch:15, sr:1},
+  {k:'g6', n:'ASCENDED FULL SET',  cls:'st4', price:'€99.99', val:14, r:6, pc:6, gt:450, ch:20, sr:1},
+];
+const GEARP = () => false;   // → true after gear_epic … gear_asc_full are active in Play Console
+const GRN = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Ascended'], GRC = ['#b0bec5','#7CFC9A','#4aa3ff','#b46cff','#ffb300','#ff3b3b','#2ef3ff'];
+const gVis = () => GEARP() || (window.SEC && SEC.TEST_MODE);
+const gOpen = k => !!(S().go && S().go[k]);                    // pieces already taken
+const gTodo = () => gVis() ? GPACK.filter(p=>PK()[p.k] && !gOpen(p.k)).length : 0;
 const PACKSV = () => PACKS.filter(p=>!p.nw||NEWP());   // the packs the player can see
 const DIAMONDS = [
   {k:'d1', dm:300,   price:'€1.99',  ic:'ui3/v_dm'},
@@ -81,6 +97,7 @@ function give(r, why){
 }
 // called after a successful payment (and by SEC.restore for purchases found again)
 function grant(k, quiet){
+  const gp=GPACK.find(x=>x.k===k); if(gp){ PK()[k]=true; t_save(); give({gt:gp.gt}, quiet?'Restored '+gp.n:gp.n); if(!quiet && !gOpen(k)){ tab='tp'; gpick={k, set:'', sl:[]}; render(); } return; }
   const p=PACKS.find(x=>x.k===k); if(p){ PK()[k]=true; t_save(); give(p, quiet?'Restored '+p.n:p.n); return; }
   const d=DIAMONDS.find(x=>x.k===k); if(d){ const s=S(), m=dmX(k); s.fx[k]=(s.fx[k]|0)+1; give({dm:d.dm*m}, m>1?'Diamonds ×'+m+(m===3?' (first time)':' (second time)'):'Diamonds'); return; }   // v16-279 (Marius): 1st ×3 · 2nd ×2 · then normal (each pack on its own)
   if(k==='fn'||k==='fh'){ PK()[k]=true; t_save(); if(!quiet) T().toast('🏁 '+FUND[k].n+' unlocked! Claim your rewards.',4000); render(); return; }
@@ -130,6 +147,64 @@ function claimFund(k, i){
 }
 const fundReady = k => PK()[k] ? FUND[k].ms.filter((m,i)=>!S()[k].includes(i)&&chDone(FUND[k].hard)>=(i+1)*FSTEP).length : 0;
 
+
+// ---------------- v16-430: GEAR OFFERS ----------------
+let gpick=null;   // {k, set, sl:[slots], res:[items after opening]}
+const CAMP = () => window.CAMPAIGN;
+const gIcon = (set,sl,r) => { try{ return CAMP().setIcon(set||undefined, sl, r); }catch(e){ return 'img/gticket.webp'; } };
+const gSlots = () => { try{ return CAMP().gearSlots(); }catch(e){ return ['tool','helm','vest','glove','boots','chip'].map(k=>({k,n:k})); } };
+const gSets = () => { try{ return CAMP().sets(); }catch(e){ return []; } };
+function gearHtml(t){
+  const pk=PK(), ch=chDone(0)+1, L=GPACK.filter(p=>!(pk[p.k]&&gOpen(p.k)));
+  if(!L.length) return '<div class="sec">GEAR OFFERS · ONE TIME ONLY</div><div class="note">✓ You bought all gear offers – thank you!</div>';
+  const nxt=GPACK.findIndex(p=>!pk[p.k]);
+  let h='<div class="sec">GEAR OFFERS · ONE TIME ONLY</div><div class="chain">'+GPACK.map((p,i)=>'<i class="'+(pk[p.k]||i===nxt?'on':'')+'"></i>').join('')+'</div>';
+  L.forEach(p=>{ const i=GPACK.indexOf(p), own=!!pk[p.k], prevOk=i===0||pk[GPACK[i-1].k], chOk=ch>=p.ch, lk=!own&&(!prevOk||!chOk), sl=gSlots();
+    const why=!prevOk?'🔒 Opens after the '+GPACK[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):!chOk?'🔒 Opens at campaign chapter '+p.ch+' (you: chapter '+ch+')':'';
+    h+='<div class="card gk '+p.cls+(lk?' locked':'')+'"><div class="gkH"><h3>'+p.n+'</h3><span class="gkG" style="color:'+GRC[p.r]+'">'+GRN[p.r].toUpperCase()+(p.sr?' ★'+p.sr:'')+' · '+p.pc+(p.pc===6?' PIECES · FULL SET':' PIECES')+'</span></div>'+
+      '<div class="sub">'+(own?'Bought! Open it and choose your set.':why||(p.pc===6?'A full set of the class you choose (6 pieces). ':'You choose the set and the '+p.pc+' slots. ')+'The set stats roll when you open it.')+'</div><div class="items">'+
+      sl.slice(0,p.pc).map(o=>'<div class="it" style="box-shadow:inset 0 0 0 2px '+GRC[p.r]+',0 0 8px '+GRC[p.r]+'88"><img src="'+gIcon('',o.k,p.r)+'" alt=""><span class="lbl">'+(p.pc===6?o.n:'?')+'</span></div>').join('')+
+      (own?'':item('img/gticket.webp','×'+p.gt))+
+      '</div><div class="foot"><span class="val"><b>×'+p.val+'</b>VALUE</span>'+(own?'<button class="buy own" data-g="open" data-v="'+p.k+'">OPEN 🎁</button>':lk?'<button class="buy lock">🔒 '+P(p.k,p.price)+'</button>':'<button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button>')+'</div></div>'; });
+  return h;
+}
+function pickHtml(){
+  const g=gpick, p=GPACK.find(x=>x.k===g.k); if(!p) return '';
+  let h='<div class="gmod"><div class="gbox">';
+  if(g.res){
+    h+='<h3 style="color:'+GRC[p.r]+'">'+GRN[p.r].toUpperCase()+' GEAR!</h3><div class="gsub">'+g.res.length+' pieces are in your gear bag.</div><div class="gres">'+
+      g.res.map((it,n)=>'<div class="gr" style="animation-delay:'+(n*.15)+'s;box-shadow:inset 0 0 0 2px '+GRC[it.r]+',0 0 12px '+GRC[it.r]+'99"><img src="'+it.ic+'" alt=""><b style="color:'+GRC[it.r]+'">'+it.n+'</b><small>SET STAT<br>'+it.sn+' +'+it.pct+'%</small></div>').join('')+
+      '</div><div class="gbt"><button class="buy" data-g="equip">EQUIP</button><button class="buy dm" data-g="x">CLOSE</button></div>';
+  } else {
+    const SL=gSlots(), need=p.pc<6, ok=g.set&&(!need||g.sl.length===p.pc);
+    h+='<h3>'+p.n+'</h3><div class="gsub">1 · Choose your SET (the set bonus works on heroes of its class)</div><div class="gsets">'+
+      gSets().map(o=>'<button data-g="set" data-v="'+o.k+'" class="'+(g.set===o.k?'on':'')+'" style="--sc:'+o.c+'"><img src="'+(CAMP()&&CAMP().setBadge?CAMP().setBadge(o.k):'')+'" alt=""><b>'+o.n+'</b><small>'+o.cls+'</small></button>').join('')+'</div>';
+    if(need) h+='<div class="gsub">2 · Choose '+p.pc+' slots ('+g.sl.length+' / '+p.pc+')</div><div class="gslots">'+
+      SL.map(o=>'<button data-g="slot" data-v="'+o.k+'" class="'+(g.sl.includes(o.k)?'on':'')+'"><img src="'+gIcon(g.set,o.k,p.r)+'" alt=""><small>'+o.n+'</small></button>').join('')+'</div>';
+    h+='<div class="gbt"><button class="buy'+(ok?'':' lock')+'" data-g="ok">OPEN 🎁</button><button class="buy dm" data-g="x">LATER</button></div>';
+  }
+  return h+'</div></div>';
+}
+function gClick(a, v){
+  const t=T();
+  if(a==='open'){ if(PK()[v] && !gOpen(v)){ gpick={k:v, set:'', sl:[]}; render(); } return; }
+  if(!gpick) return; const p=GPACK.find(x=>x.k===gpick.k);
+  if(a==='x'){ gpick=null; render(); return; }
+  if(a==='equip'){ gpick=null; close(); try{ CAMP().heroes(); }catch(e){} return; }
+  if(a==='set'){ gpick.set=v; render(); return; }
+  if(a==='slot'){ const i=gpick.sl.indexOf(v); if(i>=0) gpick.sl.splice(i,1); else if(gpick.sl.length<p.pc) gpick.sl.push(v); render(); return; }
+  if(a==='ok'){
+    if(!gpick.set){ t.toast('Choose a set first.',2000); return; }
+    const slots=p.pc===6?gSlots().map(o=>o.k):gpick.sl;
+    if(slots.length!==p.pc){ t.toast('Choose '+p.pc+' slots.',2000); return; }
+    if(!PK()[p.k]||gOpen(p.k)) { gpick=null; render(); return; }
+    const s=S(); s.go=s.go||{}; s.go[p.k]=1; t.save();            // mark first – a pack can never be opened twice
+    let res=[]; try{ res=CAMP().giftGear(gpick.set, slots, p.r, p.sr||0); }catch(e){ s.go[p.k]=0; t.save(); t.toast('✖ Try again',2000); return; }
+    if(window.SEC && SEC.rebase) SEC.rebase(); try{ CAMP().gRefresh(); }catch(e){}
+    gpick.res=res; render(); return; }
+}
+// pre-decode the set badges once (no flash when the picker opens – Marius 28 nov)
+setTimeout(()=>{ try{ gSets().forEach(o=>{ const im=new Image(); im.src=CAMP().setBadge(o.k); if(im.decode) im.decode().catch(()=>{}); }); }catch(e){} }, 6000);
 // ---------------- page ----------------
 const IMG = p => 'img/'+p+'.webp';
 const cssDoc = '#s2{position:fixed;inset:0;z-index:20;display:none;background:linear-gradient(180deg,#1e2a38 0,#111922 30%,#0b1118 100%);overflow-y:auto;-webkit-overflow-scrolling:touch}#s2.open{display:block}#s2 .s2f{max-width:520px;margin:0 auto;padding:0 12px 40px}';
@@ -232,6 +307,22 @@ button{font-family:inherit;cursor:pointer}
 #s2 .fc .fb{left:13.5%;right:11%;bottom:6.3%;height:10.5%;display:flex;align-items:center;justify-content:space-between;gap:6px}
 #s2 .fc .fb .tot{margin:0;font-size:10.5px;line-height:1.3}#s2 .fc .fb .tot small{display:block;color:#cfe3f5;font:700 10px Game,system-ui}
 #s2 .fc .fb .val b{font-size:16px}#s2 .fc .fb .buy{flex:none;min-width:0;padding:8px 12px;font-size:15px}
+#s2 .gk .gkH{display:flex;flex-direction:column;gap:2px;margin-bottom:2px}#s2 .gk .gkG{font:900 11px Game,system-ui;letter-spacing:.5px}
+#s2 .gmod{position:fixed;inset:0;z-index:5;background:rgba(3,6,10,.82);display:flex;align-items:center;justify-content:center;padding:14px;will-change:transform}
+#s2 .gbox{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border-radius:18px;padding:14px 12px;background:linear-gradient(#1e2a38,#0b1118);box-shadow:0 0 0 1.5px #0a0f15,0 0 0 3px #ffcf5a,0 10px 30px #000}
+#s2 .gbox h3{margin:0 0 4px;text-align:center;font:900 20px Game,system-ui;color:#fff;text-shadow:0 2px 0 #000}
+#s2 .gsub{font:800 12px Game,system-ui;color:#ffe08a;margin:10px 2px 6px}
+#s2 .gsets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#s2 .gsets button,#s2 .gslots button{border:0;border-radius:12px;padding:6px 2px;background:linear-gradient(#2a3644,#141c26);box-shadow:0 0 0 1.5px #0a0f15,0 0 0 2.5px #3d4a5e;color:#e8ecf2;display:flex;flex-direction:column;align-items:center;gap:2px}
+#s2 .gsets button img{width:34px;height:34px;object-fit:contain}#s2 .gsets button b{font:900 11px Game,system-ui}#s2 .gsets button small,#s2 .gslots button small{font-size:9.5px;color:#9fb0c0}
+#s2 .gsets button.on{box-shadow:0 0 0 1.5px #0a0f15,0 0 0 3px var(--sc,#ffcf5a),0 0 12px var(--sc,#ffcf5a)}
+#s2 .gslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#s2 .gslots button img{width:100%;max-width:44px;aspect-ratio:1;border-radius:8px}
+#s2 .gslots button.on{box-shadow:0 0 0 1.5px #0a0f15,0 0 0 3px #7CFC9A,0 0 10px #7CFC9A}
+#s2 .gbt{display:flex;gap:10px;justify-content:center;margin-top:14px}
+#s2 .gres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+#s2 .gr{border-radius:12px;background:rgba(0,0,0,.4);padding:6px 3px;text-align:center;opacity:0;animation:s2g .45s ease-out forwards}
+#s2 .gr img{width:60px;height:60px;border-radius:10px}#s2 .gr b{display:block;font:900 10.5px Game,system-ui;line-height:1.15;margin:3px 0 2px}#s2 .gr small{display:block;font-size:9.5px;color:#9fd3ff}
+@keyframes s2g{0%{opacity:0;transform:scale(.4) rotate(-8deg)}70%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:none}}
 `;
 const css = css0.replace(/#s2 /g,'').replace(/padding-bottom:40px;/,'');
 const st=document.createElement('style'); st.textContent=cssDoc; document.head.appendChild(st);
@@ -249,7 +340,7 @@ function render(){
   let h='<div class="w"><button class="x" data-a="close">✕</button><div class="hd"><img src="img/ui2/shop_h.webp" alt=""></div>';
   h+='<div class="bar"><span class="cur">'+IC.dm+(G.dm||0).toLocaleString('en')+'</span><span class="cur">'+IC.tk+G.h.tk+'</span><span class="cur">'+IC.gt+((G.gear&&G.gear.tk)||0)+'</span><span class="cur"><img src="'+IMG('ui3/v_crown')+'" alt="">'+(tr?PASS[tr].n.split(' ')[0]:'VIP')+'</span></div>';
   const fr=fundReady('fn')+fundReady('fh');
-  h+='<div class="tabs">'+[['tp','ui3/sp_chest','PACKS'],['td','ui3/sp_dm','DIAMONDS'],['tv','ui3/sp_vip','VIP PASS'],['tf','ui3/v_gift','FUNDS']].map(([k,i,n])=>'<button data-t="'+k+'" class="'+(tab===k?'on':'')+'"><img src="'+IMG(i)+'" alt="">'+n+(k==='tf'&&fr?'<i>'+fr+'</i>':'')+'</button>').join('')+'</div><div class="pg">';
+  h+='<div class="tabs">'+[['tp','ui3/sp_chest','PACKS'],['td','ui3/sp_dm','DIAMONDS'],['tv','ui3/sp_vip','VIP PASS'],['tf','ui3/v_gift','FUNDS']].map(([k,i,n])=>'<button data-t="'+k+'" class="'+(tab===k?'on':'')+'"><img src="'+IMG(i)+'" alt="">'+n+(k==='tf'&&fr?'<i>'+fr+'</i>':'')+(k==='tp'&&gTodo()?'<i>'+gTodo()+'</i>':'')+'</button>').join('')+'</div><div class="pg">';
   if(tab==='tp'){
     const PV=PACKSV(), nxt=PV.findIndex(p=>!pk[p.k]);
     if(nxt>=0){
@@ -260,6 +351,7 @@ function render(){
           (p.dm?item(IMG('ui3/v_dm'),p.dm.toLocaleString('en')):'')+item('img/ticket.webp','×'+p.tk)+(p.gt?item('img/gticket.webp','×'+p.gt):'')+(p.ct?item('img/cticket.webp','×'+p.ct):'')+(p.money?item(IMG('ui3/v_coins'),t.fmt(p.money)):'')+(p.pk?item('img/ui12/pk_tank.webp','×'+p.pk.r+' each')+item('img/ui12/pk_bk.webp','×'+p.pk.bk):'')+(p.key?item('img/ui2/i_key.webp','×'+p.key+' each'):'')+
           '</div><div class="foot"><span class="val"><b>×'+p.val+'</b>VALUE</span>'+(lk?'<button class="buy lock">🔒 '+P(p.k,p.price)+'</button>':'<button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button>')+'</div></div>'; });
     } else h+='<div class="note">✓ You bought all special offers – thank you!</div>';
+    if(gVis()) h+=gearHtml(t);
     // v16-282 (Marius 24 nov): VIP Truck, VIP Crew Boost and Battle Speed ×3 are no longer sold – players who bought them keep them (OWNED)
     // v16-290 (Marius 24 nov): NO forever packs for sale any more (Founder too) – only passes, funds, diamonds and one-time packs. Owners still see what they have (OWNED ✓).
     const fvOwn=['fdr','car','vip','spd2'].filter(k=>pk[k]);
@@ -319,7 +411,7 @@ function render(){
           return '<div class="'+(dn?'dn':cl?'cl':rd?'rd':'no')+'"'+(cl?' data-c="'+k+':'+i+'"':'')+'><span>'+CH+((i+1)*FSTEP)+'</span><b>'+m.dm+IC.dm+'</b><small>+'+m.tk+IC.tk+(m.gt?' +'+m.gt+IC.gt:'')+'</small></div>'; }).join('')+
         '</div><div class="fb"><div class="tot">Total: '+tot.dm.toLocaleString('en')+' '+DMh+'<small>+ '+tot.tk+' Recruit'+(tot.gt?' + '+tot.gt+' Gear':'')+' · progress: '+CH+done+'</small></div>'+(own?'<button class="buy own">OWNED ✓</button>':'<button class="buy" data-b="'+k+'">'+P(k,F.price)+'</button>')+'</div></div>'; }
   }
-  h+='</div></div>';
+  h+='</div>'+(gpick?pickHtml():'')+'</div>';
   root.innerHTML='<style>'+css+'</style>'+h; el.scrollTop=sc;
   if(tab==='tp'){ if(!foot.firstChild){ foot.innerHTML='<div id="s2cloud"></div><div style="opacity:.7;font:11.5px Game,system-ui;color:#9fd3ff;margin:10px 0;line-height:1.4"><span data-a="pid">Player ID: '+SEC.PID.slice(0,8)+'</span> · '+(SEC.TEST_ACC?'<a href="#" data-a="taccoff" style="color:#ffd54a">↩ Back to my account</a> · ':'')+'<a href="privacy.html" target="_blank" style="color:#ffd54a">Privacy policy</a> · <a href="#" data-a="tut" style="color:#ffd54a">Replay tutorial</a></div>'; if(window.CLOUD) CLOUD.mount(document.getElementById('s2cloud')); } foot.style.display=''; }
   else foot.style.display='none';
@@ -336,6 +428,7 @@ const onClick=e=>{
     return; }
   if(tb){ tab=tb.dataset.t; conf=''; render(); el.scrollTop=0; return; }
   if(c){ const [k,i]=c.dataset.c.split(':'); claimFund(k,+i); return; }
+  const gq=e.target.closest('[data-g]'); if(gq){ gClick(gq.dataset.g, gq.dataset.v); return; }
   if(b){ const k=b.dataset.b; if(k==='car'||k==='vip'||k==='spd2'||k==='fdr'){ buyForever(k); return; } buy(k); }
 };
 root.addEventListener('click',onClick); foot.addEventListener('click',e=>{ if(e.target.closest('[data-a]')) onClick(e); });
