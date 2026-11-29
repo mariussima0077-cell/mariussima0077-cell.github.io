@@ -55,8 +55,9 @@ const FINAL_BONUS={dm:1500,tk:15,key:10};
 const FINAL2={dm:3000,tk:25,gt:15,key:15};   // v16-228 tier 100
 const rdOf=i=>{const r=RD[(i-1)%10];return i>MID?mul(r,1.5):r;};   // tiers 51-99 = ×1.5
 // shop: [id, name, icon, cost, weekly limit, reward]
-const SH=[['tk','Hero Ticket','img/ticket.webp',600,20,{tk:1}],['gt','Gear Ticket','img/gticket.webp',500,20,{gt:1}],['ct','Crew Ticket','img/cticket.webp',400,20,{ct:1}],
- ['key','Dungeon Key','img/ui2/i_key.webp',500,10,{key:1}],['ess','Essence ×3','img/ui9/essence.webp',800,5,{essU:3}],['bk','Builder Kit ×3','img/ui9/gparts.webp',700,5,{bkU:3}]];
+// v16-415 (Marius 29 nov): tickets ×10 for the SAME price · Essence / Builder Kit show the real amount (was "×3" = 3 hours of idle, nobody understood)
+const SH=[['tk','Hero Ticket ×10','img/ticket.webp',600,20,{tk:10}],['gt','Gear Ticket ×10','img/gticket.webp',500,20,{gt:10}],['ct','Crew Ticket ×10','img/cticket.webp',400,20,{ct:10}],
+ ['key','Dungeon Key','img/ui2/i_key.webp',500,10,{key:1}],['ess','Essence','img/ui9/essence.webp',800,5,{essU:3}],['bk','Builder Kit','img/ui9/gparts.webp',700,5,{bkU:3}]];
 const CHEST={dm:300,tk:5,key:2};
 // server goal (sum of everybody's Road points on your server) → a gift for ALL
 const GOAL=[[150e3,{dm:200}],[400e3,{tk:10}],[800e3,{key:5}],[1.4e6,{dm:300}],[2.2e6,{dm:500,tk:10}]];
@@ -178,7 +179,8 @@ function pick(){const t=T(),s=S();if(s.rf.includes(MID)||tierOf()<MID)return;pop
 function takeMyth(id){const t=T(),s=S();if(s.rf.includes(MID)||tierOf()<MID||!MYTH.includes(id))return;s.rf.push(MID);s.my=id;t.gain(id);give(FINAL_BONUS);try{t.heroRefresh();}catch(e){}closePop();
   t.toast('🏆 '+(t.HB[id]?t.HB[id].n:'Mythic')+' joined your team! + '+rwTxt(FINAL_BONUS),3600);render();dot();}
 function buy(id){if(!live())return;const s=S(),x=SH.find(z=>z[0]===id);if(!x)return;const n=s.sh.n[id]||0;if(n>=x[4])return T().toast('Weekly limit reached',1600);if(s.tok<x[3])return T().toast('Not enough GP Tokens',1600);
-  s.tok-=x[3];s.sh.n[id]=n+1;give(x[5]);T().toast('🛒 '+x[1]+' · '+rwTxt(x[5]),1800);render();}
+  s.tok-=x[3];s.sh.n[id]=n+1;give(x[5]);render();
+  if(window.TE_WIN)window.TE_WIN('<div class="wpI"><img src="'+x[2]+'" alt=""><b>'+rwTxt(x[5]).replace(/<img[^>]*>\s*/g,'+')+'</b></div>',x[1].replace(/ ×\d+$/,''));else T().toast('🛒 '+x[1]+' · '+rwTxt(x[5]),1800);}
 function chest(){if(!live())return;const s=S();if(s.ch===wkN())return;s.ch=wkN();give(CHEST);T().toast('🎁 Pit-Stop Chest: '+rwTxt(CHEST),2400);render();dot();}
 // ---------------------------------------------------------------- online (ranking, server goal, first finishers)
 let RK=null,sendT=0,sentPts=-1;
@@ -380,7 +382,7 @@ function render(){if(!el||!el.classList.contains('open'))return;try{dpFix();}cat
       '<div class="gpNote" style="margin-bottom:0">Every player’s Road points on your server add up. Each step unlocks a gift for <b>ALL players</b>.</div></div>';
     h+='<div class="gpSec">👑 PATRONS</div><div class="gpNote">Every player who buys a <b>Grand Prix Pack</b> becomes a <b>Patron</b> – the whole server is told in the chat and <b>everybody</b> gets a gift: Silver '+rwTxt(PGIFT.gp1)+' · Gold '+rwTxt(PGIFT.gp2)+' · Platinum '+rwTxt(PGIFT.gp3)+'.<br><small style="opacity:.8">Max '+rwTxt(PCAP)+' per day from Patron gifts.</small></div>';
     const PL=s.pl||[];h+=PL.length?'<div class="gpPl">'+PL.map(x=>'<div class="gpPr"><img src="img/gp/patron.webp" alt=""><span class="n">'+String(x.n||'Mechanic').replace(/[<>&]/g,'')+'</span><span class="k k'+x.k+'">'+({gp1:'SILVER',gp2:'GOLD',gp3:'PLATINUM'}[x.k]||'')+'</span></div>').join('')+'</div>':'<div class="gpNote" style="text-align:center">No Patron yet on this server – be the first! '+(PREM()?'':'<button class="gpBtn g" data-g="pack" style="margin-top:6px">SEE THE PACKS</button>')+'</div>';}
-  else if(tab==='sh'){h+='<div class="gpScore"><div class="a">GRAND PRIX SHOP</div><div class="b">'+TOKI+' '+t.nf(s.tok)+'</div></div><div class="gpShop">'+SH.map(x=>{const n=s.sh.n[x[0]]||0;return '<div class="gpIt"><img src="'+x[2]+'"><div class="n">'+x[1]+'</div><div class="l">'+n+' / '+x[4]+' this week</div><button class="gpBtn'+(n>=x[4]||s.tok<x[3]?' x':'')+'" data-g="buy" data-id="'+x[0]+'">'+TOKI+' '+x[3]+'</button></div>';}).join('')+'</div><div class="gpNote">Spend the '+TOKI+' GP Tokens you get from missions. Limits reset every week.</div>'+(now()<T1()&&PREM()<6?pkBlock():'');
+  else if(tab==='sh'){h+='<div class="gpScore"><div class="a">GRAND PRIX SHOP</div><div class="b">'+TOKI+' '+t.nf(s.tok)+'</div></div><div class="gpShop">'+SH.map(x=>{const n=s.sh.n[x[0]]||0;return '<div class="gpIt"><img src="'+x[2]+'"><div class="n">'+x[1]+(x[5].essU||x[5].bkU?' <b style="color:#ffe082">+'+t.nf(x[5].essU?real(x[5]).ess:real(x[5]).pk.bk)+'</b>':'')+'</div><div class="l">'+n+' / '+x[4]+' this week</div><button class="gpBtn'+(n>=x[4]||s.tok<x[3]?' x':'')+'" data-g="buy" data-id="'+x[0]+'">'+TOKI+' '+x[3]+'</button></div>';}).join('')+'</div><div class="gpNote">Spend the '+TOKI+' GP Tokens you get from missions. Limits reset every week.</div>'+(now()<T1()&&PREM()<6?pkBlock():'');
     }
   h+='</div></div>';sc.innerHTML=h;sc.scrollTop=y;
   if(tab==='rd'){const r=document.getElementById('gpTr');if(r){if(!render.rdS||x0==null){render.rdS=1;r.scrollLeft=Math.max(0,(Math.min(tr,TIERS-1)-2)*92);}else r.scrollLeft=x0;}}} // v16-243 (Marius): after a claim the Road stays where it was (no jump back to tier 1)

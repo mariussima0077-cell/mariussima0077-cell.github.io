@@ -4014,15 +4014,20 @@ function rootOn(){if(!root.classList.contains('open')){root.classList.add('open'
 // taller tab = the banner cut in 3: left title block + right frame end at the same scale, the middle art cropped around cx (no stretching).
 const HUBM=[
  {k:'camp',im:'m_camp',sh:160,cx:600},{k:'arena',im:'m_arena',sh:143,cx:670},{k:'tower',im:'m_tower',sh:144,cx:600},
- {k:'class',im:'m_class',sh:143,cx:735},{k:'cup',im:'m_cup',sh:144,cx:690},{k:'boss',full:'img/wb/m_boss.webp',ar:1100/250},{k:'dg',full:'img/dg/m_dg.webp',ar:1100/255}];
+ {k:'class',im:'m_class',sh:143,cx:735},{k:'cup',im:'m_cup',sh:144,cx:690},{k:'boss',im:'m_bossw',sh:143,cx:650,L:280,R:16},{k:'dg',im:'m_dgw',sh:143,cx:670,L:250,R:16}];
+// v16-415 (Marius 29 nov: "all the same size + small animations"): WORLD BOSS / DUNGEONS / SERVER RAID / DYNO GARAGE were taller pictures shown whole
+// (narrower than the others) → img/ui7/m_*w.webp = the same picture rebuilt as a wide tab (title block kept whole, art widened, frame tiled;
+// script /tools/widebn.py idea) and cut in 3 like the others (L / R = title block and frame end in px of the 1100×143 picture)
 HUBM.push({k:'forge',im:'m_forge',sh:143,cx:560});
-if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'raid',full:'img/raid/m_raid.webp',ar:1100/250}); // v16-408 SERVER RAID – only the owner's test account until the Grand Release
-if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'dyno',full:'img/dyno/m_dyno.webp',ar:1100/198}); // v16-398 (Marius 28 nov): DYNO GARAGE – only the owner's test account until the Grand Release // v16-392: THE FORGE for everybody (Marius 27 nov), opens at chapter 5 (stage 121)
+if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'raid',im:'m_raidw',sh:143,cx:470,L:16,R:269}); // v16-408 SERVER RAID – only the owner's test account until the Grand Release
+if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'dyno',im:'m_dynow',sh:143,cx:790,L:444,R:20}); // v16-398 (Marius 28 nov): DYNO GARAGE – only the owner's test account until the Grand Release // v16-392: THE FORGE for everybody (Marius 27 nov), opens at chapter 5 (stage 121)
 const FG_UNLOCK=120,fgOK=()=>TE().G.cp.best>=FG_UNLOCK||!!(window.SEC&&SEC.TEST_ACC); // v16-60: WORLD BOSS in place of COMING SOON (Marius' banner, shown whole)
 const HUB_L=395,HUB_R=46,HUB_W=1012;
-function hubTab(m,hh){const f=hh/m.sh,u='url(img/ui7/'+m.im+'.webp)',L=HUB_L*f,R=HUB_R*f,M=HUB_W-L-R,full=1100*f,
-    SM=(1100-HUB_L-HUB_R)*f,st=M>SM,mf=st?M/(1100-HUB_L-HUB_R):f, // v16-414: small tabs (10 cards) – the art between title and frame end is narrower than the gap → stretch it a little (before: empty strip + a 2nd frame end)
-    px=st?-HUB_L*mf:Math.min(-HUB_L*f,Math.max(M-(1100-HUB_R)*f,M/2-m.cx*f)); // background x of the middle part: src cx in its centre, never past the title or the frame end
+// v16-415 (no-flash rule): the tab pictures are decoded once in advance
+const HUBPRE=[];setTimeout(()=>{HUBM.forEach(m=>{const u=m.full||'img/ui7/'+m.im+'.webp',im=new Image();im.decoding='async';im.src=u;HUBPRE.push(im);if(im.decode)im.decode().then(()=>{try{if(window.PAGEFX)window.PAGEFX.ready.add(new URL(u,location.href).href);}catch(e){}}).catch(()=>{});});},3000);
+function hubTab(m,hh){const f=hh/m.sh,u='url(img/ui7/'+m.im+'.webp)',L0=m.L||HUB_L,R0=m.R||HUB_R,L=L0*f,R=R0*f,M=HUB_W-L-R,full=1100*f,
+    SM=(1100-L0-R0)*f,st=M>SM,mf=st?M/(1100-L0-R0):f, // v16-414: small tabs (10 cards) – the art between title and frame end is narrower than the gap → stretch it a little (before: empty strip + a 2nd frame end)
+    px=st?-L0*mf:Math.min(-L0*f,Math.max(M-(1100-R0)*f,M/2-m.cx*f)); // background x of the middle part: src cx in its centre, never past the title or the frame end
   return '<i class="hubP" style="left:0;width:'+GSU(L+1)+';background:'+u+' 0 0/'+GSU(full)+' 100% no-repeat"></i>'+
     '<i class="hubP" style="left:'+GSU(L)+';width:'+GSU(M+1)+';background:'+u+' '+GSU(px)+' 0/'+GSU(1100*mf)+' 100% no-repeat"></i>'+
     '<i class="hubP" style="right:0;width:'+GSU(R)+';background:'+u+' 100% 0/'+GSU(full)+' 100% no-repeat"></i>';}
@@ -4041,13 +4046,15 @@ function hubRender(){const T=TE(),G=T.G;tallBox('hubBox');const TD=hubTodo();
     class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),dyno:window.TDYNO&&TDYNO.sub?TDYNO.sub():'',raid:window.RAID&&RAID.sub?RAID.sub():'',
     boss:wbOK()?WBOSS[wbCur()].n+' · KEYS '+wbKeys()+'/'+wbKMax():'🔒 STAGE '+sLabel(WB_UNLOCK-1),
     dg:dgOK()?'KEYS '+DG_K.reduce((a,k)=>a+dgDay(k),0)+'/'+DG_K.length*dgMax()+((t=>t?' +'+t:'')(DG_K.reduce((a,k)=>a+dgBon(k),0))):'🔒 STAGE '+sLabel(DG_UNLOCK)};
-  const top=285,avail=1536+HX-(HX>0?250:20)-top,n=HUBM.length,ex=m=>m.full?1.3:m.k==='camp'?1.08:1,
+  const top=285,avail=1536+HX-(HX>0?250:20)-top,n=HUBM.length,ex=()=>1, // v16-415: every tab the same height
     hh=Math.max(118,Math.min(190,(avail-(n-1)*30)/HUBM.reduce((a,m)=>a+ex(m),0))),ths=HUBM.map(m=>m.full?Math.min(HUB_W/m.ar,hh*ex(m)):hh*ex(m)),sum=ths.reduce((a,b)=>a+b,0),
     gap=Math.max(10,Math.min(70,(avail-sum)/(n-1)));let y=top+Math.max(0,(avail-sum-(n-1)*gap)*.4);
   HUBM.forEach((m,i)=>{const th=ths[i],lock=((m.k==='arena'||m.k==='cup')&&!arOK())||(m.k==='tower'&&!twOK())||(m.k==='class'&&!ctOK())||(m.k==='boss'&&!wbOK())||(m.k==='dg'&&!dgOK())||(m.k==='forge'&&!fgOK()),bw=m.full?Math.min(HUB_W,th*m.ar):HUB_W;
-    h+='<div class="hubM'+(lock?' lk':'')+'" data-hb="'+m.k+'" style="'+gbx((1024-bw)/2,y,bw,th)+'">'+(m.full?'<img src="'+m.full+'" alt="">':hubTab(m,th))+(st[m.k]?'<b class="hubS">'+st[m.k]+'</b>':'')+(TD[m.k]&&!lock?'<i class="rdx hubX'+(m.k==='dg'?' ex':'')+'"></i>':'')+'</div>';y+=th+gap;});
-  $('hubBox').innerHTML=h;}
-function hubOpen(){HM=0;rootOn();HUBS.from=0;hubEl.classList.add('open');hubRender();}
+    h+='<div class="hubM'+(lock?' lk':'')+'" data-hb="'+m.k+'" style="'+gbx((1024-bw)/2,y,bw,th)+'--hi:'+i+';--hd:'+(i%2?1:-1)+'">'+(m.full?'<img src="'+m.full+'" alt="">':hubTab(m,th))+'<i class="hubSh"></i>'+(st[m.k]?'<b class="hubS">'+st[m.k]+'</b>':'')+(TD[m.k]&&!lock?'<i class="rdx hubX'+(m.k==='dg'?' ex':'')+'"></i>':'')+'</div>';y+=th+gap;});
+  const hb=$('hubBox');hb.innerHTML=h;hb.classList.toggle('lofx',!!(window.GFX&&GFX.low));}
+// v16-415: the tabs slide in one after the other (left / right) when the page opens – only on open, not on a resize
+function hubIn(){const hb=$('hubBox');if(!hb)return;hb.classList.remove('hin');void hb.offsetWidth;hb.classList.add('hin');clearTimeout(hubIn.t);hubIn.t=setTimeout(()=>hb.classList.remove('hin'),1400);}
+function hubOpen(){HM=0;rootOn();HUBS.from=0;hubEl.classList.add('open');hubRender();hubIn();}
 function hubClose(){hubEl.classList.remove('open');close();}
 function hubGo(k){if(k==='back'){hubClose();return;}
   if(k==='dyno'){if(window.TDYNO)TDYNO.open();return;}
@@ -4068,7 +4075,7 @@ function hubGo(k){if(k==='back'){hubClose();return;}
   if(k==='arena'||k==='cup'){close();HUBS.from=0;if(window.ONLINE)ONLINE.open(k==='arena'?'olArena':'olCupS',{solo:1,hub:1});}}
 hubEl.addEventListener('click',e=>{const el=e.target.closest('[data-hb]');if(el)hubGo(el.dataset.hb);});
 // back from a mode that was opened from the hub → the hub again
-function backToHub(){if(HUBS.from){HUBS.from=0;hubEl.classList.add('open');hubRender();return true;}return false;}
+function backToHub(){if(HUBS.from){HUBS.from=0;hubEl.classList.add('open');hubRender();hubIn();return true;}return false;}
 
 // ---- CLASS TOWERS: one tower per class (Bruiser · Racer · Scanner · Medic · Sprayer · Shocker), 100 floors each,
 // only heroes of that class (+ Legend heroes) may fight. Each tower is open on 2 days a week, Sunday all are open.
@@ -4191,6 +4198,11 @@ const hubCss=document.createElement('style');hubCss.textContent=`
 #hubBox,#ctBox{position:relative;--u:.35px;overflow:hidden;border-radius:calc(var(--u)*18);background:#0a1322}#hubBox>*,#ctBox>*{position:absolute}#hubBox.tall,#ctBox.tall{border-radius:0}.hbF{-webkit-mask-image:linear-gradient(transparent,#000 calc(var(--u)*90));mask-image:linear-gradient(transparent,#000 calc(var(--u)*90))}
 .hubBk{min-width:0;padding:0;border-radius:50%;font-size:calc(var(--u)*46);z-index:2}
 .hubX{position:absolute;right:calc(var(--u)*14)!important;top:calc(var(--u)*8)!important;width:calc(var(--u)*64)!important;height:calc(var(--u)*64)!important;min-width:0!important}.hubX:not(.ex){width:calc(var(--u)*40)!important;height:calc(var(--u)*40)!important;right:calc(var(--u)*24)!important;top:calc(var(--u)*18)!important}.hubM{position:absolute;cursor:pointer;filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*10) #000c);transition:transform .12s}.hubM:active{transform:scale(.97)}
+#hubBox{will-change:transform}.hubSh{position:absolute;inset:4% 1%;overflow:hidden;border-radius:calc(var(--u)*14);pointer-events:none}.hubSh:before{content:'';position:absolute;top:-10%;bottom:-10%;left:0;width:22%;background:linear-gradient(100deg,#fff0,#fff5 50%,#fff0);transform:translateX(-150%) skewX(-18deg);will-change:transform;animation:hubShine 6s ease-in-out infinite;animation-delay:calc(var(--hi)*.45s + 1s)}
+@keyframes hubShine{0%{transform:translateX(-150%) skewX(-18deg)}16%,100%{transform:translateX(560%) skewX(-18deg)}}
+.hubS{transform-origin:100% 50%;animation:hubPill 2.6s ease-in-out infinite;animation-delay:calc(var(--hi)*.2s)}.hubM[data-hb=raid] .hubS{transform-origin:0 50%}@keyframes hubPill{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#hubBox.hin .hubM{animation:hubIn .5s cubic-bezier(.2,1.25,.4,1) both;animation-delay:calc(var(--hi)*.05s)}@keyframes hubIn{0%{transform:translateX(calc(var(--hd)*60%));opacity:0}100%{transform:none;opacity:1}}
+.hubM.lk .hubSh,#hubBox.lofx .hubSh{display:none}#hubBox.lofx .hubS{animation:none}@media (prefers-reduced-motion:reduce){.hubSh,#hubBox.hin .hubM,.hubS{animation:none!important}}
 .hubM>img{width:100%;height:100%;display:block}.hubM.lk>img{filter:grayscale(.8) brightness(.7)}.hubP{position:absolute;top:0;height:100%;display:block}.hubM.lk>.hubP{filter:grayscale(.8) brightness(.7)}
 .hubS{position:absolute;right:calc(var(--u)*50);bottom:calc(var(--u)*20);max-width:calc(var(--u)*560);overflow:hidden;text-overflow:ellipsis;font:900 italic calc(var(--u)*30) Game,system-ui;color:#ffe082;background:#000c;padding:calc(var(--u)*3) calc(var(--u)*16);border-radius:calc(var(--u)*20);box-shadow:0 0 0 calc(var(--u)*2) #e0aa2588;text-shadow:0 2px 0 #000;white-space:nowrap}
 .hubM[data-hb=camp] .hubS{bottom:calc(var(--u)*22)}.hubM[data-hb=raid] .hubS{right:auto;left:calc(var(--u)*40)}.hubM[data-hb=raid] .hubX{right:auto!important;left:calc(var(--u)*24)!important}
@@ -4239,7 +4251,7 @@ function mini(X,id,an,t,x,y,hgt,face,ph){const d=SPRD[id];if(!sprOK(d))return fa
 
 // v16-45: ARENA (online PvP) – the battle team as numbers for the server (stats incl. gear) + a pose drawer for the arena fight
 function arenaTeam(){const L=curTeamList().filter(Boolean),tb=1+teamRoles(L.filter(h=>!h.crew)).bon;return L.map(h=>{const s=unitStats(h),R=ROLE[roleOf(h)];if(!h.crew&&tb>1){s.hp=Math.round(s.hp*tb);s.atk*=tb;} // v16-136: TEAM ROLES bonus also in the Arena
-  return {id:h.id,n:h.n,gr:h.gr||0,s:stars(h),role:roleOf(h),hp:s.hp,atk:Math.round(s.atk*10)/10,def:Math.round(s.def*10)/10,as:Math.round(s.as*1000)/1000,crit:Math.round(s.crit*1000)/1000,cdm:Math.round((s.cdm||CRIT_DM)*100)/100,rng:s.rng,eg:1,sd:Math.round((s.sd||1)*100)/100,pw:powS(s,R),lv:h.crew?0:TE().lvOf(h.id),a:h.crew?0:TE().ascOf(h.id),eq:h.crew?[]:heroGear(h.id).map(it=>({s:it.s,r:it.r,lv:it.lv,sr:it.sr||0,set:it.set||''}))};});} // v16-176: level + gear for the opponent profile
+  return {id:h.id,n:h.n,gr:h.gr||0,s:stars(h),role:roleOf(h),hp:s.hp,atk:Math.round(s.atk*10)/10,def:Math.round(s.def*10)/10,as:Math.round(s.as*1000)/1000,crit:Math.round(s.crit*1000)/1000,cdm:Math.round((s.cdm||CRIT_DM)*100)/100,rng:s.rng,eg:1,sd:Math.round((s.sd||1)*100)/100,pw:Math.round(pow(h)*(h.crew?1:tb)),lv:h.crew?0:TE().lvOf(h.id),a:h.crew?0:TE().ascOf(h.id),eq:h.crew?[]:heroGear(h.id).map(it=>({s:it.s,r:it.r,lv:it.lv,sr:it.sr||0,set:it.set||''}))};});} // v16-176: level + gear for the opponent profile
 // v16-176 (Marius): look at ANOTHER player's hero – gear list built from the compact items the server keeps (s, r, lv, sr, set)
 function peekGear(eq){eq=(eq||[]).filter(it=>it&&GS[it.s]&&it.r>=0&&it.r<=6);const by={};eq.forEach(it=>by[it.s]=it);
   return '<div class="pkG">'+GSLOT.map(sl=>{const it=by[sl.k];if(!it)return '<div class="pkI off"><div class="pkE">'+sl.n+'</div></div>';const st=GSTAT[sl.st],x={...it,id:0,lv:Math.max(1,it.lv|0)};

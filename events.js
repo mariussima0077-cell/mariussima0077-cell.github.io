@@ -96,8 +96,8 @@ function spin(){const st=S().B,w=st.w,CR=st.k==='cash';if(spinning)return;if(CR)
   const n=SW.length,seg=360/n,target=360*6+(360-k*seg);const a0=ang%360,t0=performance.now(),D=3600;spinning=1;
   const cv=document.getElementById('evWh');
   const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);ang=a0+(target-a0)*e;drawWheel(cv);if(p<1)requestAnimationFrame(step);else{spinning=0;if(CR){cwGive(SW[k],kd,w);return;}if(KR){const z=SW[k],L=z[0]==='all'?['vault','mine','forge','lab']:[z[0]==='any'?kd:z[0]];L.forEach(d=>{if(window.DGK)DGK.add(d,z[1]);});w.won+=z[1]*L.length;T().save();
-      T().toast('🔑 KEY ROULETTE: '+(z[0]==='all'?'+'+z[1]+' key'+(z[1]>1?'s':'')+' in EVERY dungeon':'+'+z[1]+' '+DGN[L[0]]+' key'+(z[1]>1?'s':''))+'! (bonus keys, they stack)',3400);render();return;}
-    const v=WHEEL[k][0];T().G.dm=(T().G.dm||0)+v;w.won+=v;dmL=T().G.dm;T().save();T().toast('🎡 LUCKY WHEEL: '+DM()+' +'+v+'!',3000);render();}};
+      render();winPop(L.map(d=>'<div class="wpI"><img src="img/dg/k_'+d+'.webp" alt=""><b>×'+z[1]+'</b>'+(L.length>1?'':'<span>'+DGN[d]+'</span>')+'</div>').join(''),L.length>1?'<span>+'+z[1]+'</span> <span>key in EVERY dungeon</span>':'<span>'+DGN[L[0]]+'</span> <span>key</span> ×'+z[1]);return;}
+    const v=WHEEL[k][0];T().G.dm=(T().G.dm||0)+v;w.won+=v;dmL=T().G.dm;T().save();render();winPop('<div class="wpI wpT">'+DM()+' +'+T().nf(v)+'</div>','');}};
   T().save();requestAnimationFrame(step);}
 // v16-100: Marius' wheel picture – wheel.webp = frame (ring, bulbs, hub), wheel_disc.webp = the 8 slices (turns), wheel_pin.webp = pointer
 // v16-129: Cash Roulette prize
@@ -107,7 +107,12 @@ function cwGive(z,kd,w){const t=T(),U=t.PART_U?t.PART_U():1,a=[];
   else if(z[0]==='key'){if(window.DGK)DGK.add(kd,1);a.push('🔑 +1 '+DGN[kd]+' key');}
   else if(z[0]==='kall'){['vault','mine','forge','lab'].forEach(d=>{if(window.DGK)DGK.add(d,1);});a.push('🔑 +1 key in EVERY dungeon');}
   else if(z[0]==='jack'){['tank','warrior','ranger','mage','support'].forEach(q=>t.pkAdd(q,Math.round(z[1]*U)));t.pkAdd('bk',Math.round(z[1]*3.25*U));a.push('JACKPOT! '+t.PKI('tank')+' +'+t.nf(Math.round(z[1]*U))+' of every part + '+t.PKI('bk')+' +'+t.nf(Math.round(z[1]*3.25*U)));}
-  w.won++;t.save();t.toast('💰 CASH ROULETTE: '+a.join(' '),3600);render();}
+  w.won++;t.save();render();winPop('<div class="wpI wpT">'+a.join('<br>')+'</div>','');}
+// v16-415 (Marius 29 nov): after every spin a big window shows WHAT you won (the "?" mystery key too) – the key pictures are already decoded (KIM)
+function winPop(body,sub){let o=document.getElementById('evWin');if(!o){o=document.createElement('div');o.id='evWin';document.body.appendChild(o);o.addEventListener('click',()=>o.classList.remove('on'));
+    const c=document.createElement('style');c.textContent='#evWin{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#000a;will-change:transform}#evWin.on{display:flex}#evWin .wpB{min-width:240px;max-width:86vw;padding:18px 20px 14px;border-radius:18px;text-align:center;color:#fff;font:900 15px Game,system-ui;background:radial-gradient(circle at 50% 0,#4a2a86,#160b2e 75%);box-shadow:0 0 0 3px #e0aa25,0 0 40px #ffcc4d88;animation:wpIn .45s cubic-bezier(.2,1.6,.4,1)}#evWin h3{margin:0 0 10px;font:900 26px Game,system-ui;color:#ffe082;text-shadow:0 3px 0 #000,0 0 14px #ffb300}#evWin .wpR{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}#evWin .wpI{display:flex;flex-direction:column;align-items:center;gap:2px}#evWin .wpI img{width:72px;height:72px;animation:wpSp 1.6s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffd54f)}#evWin .wpI b{font-size:22px;color:#ffe082;text-shadow:0 2px 0 #000}#evWin .wpI span{font-size:13px;color:#e1d4ff}#evWin .wpT{font-size:17px;line-height:1.6}#evWin .wpT img{width:26px;height:26px;vertical-align:middle}#evWin .wpS{margin-top:8px;color:#e1d4ff;font-size:14px}#evWin .wpX{margin-top:12px;font-size:12px;color:#ffffff99}@keyframes wpIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes wpSp{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}';document.head.appendChild(c);}
+  o.innerHTML='<div class="wpB"><h3>YOU WON!</h3><div class="wpR">'+body+'</div>'+(sub?'<div class="wpS">'+sub+'</div>':'')+'<div class="wpX">Tap to continue</div></div>';o.classList.add('on');try{if(window.TE_SFX)TE_SFX('reward');}catch(e){}}
+window.TE_WIN=winPop; // v16-415: also used by the Grand Prix shop
 const WI={};['wheel','wheel_disc','wheel_pin'].forEach(k=>{const i=new Image();i.onload=()=>{if(!spinning)drawWheel(document.getElementById('evWh'));};i.src='img/ui9/'+k+'.webp';WI[k]=i;});
 const DMG=new Image();DMG.src='img/ui/diamond.svg';
 const CWI={};['tank','warrior','ranger','mage','support','bk'].forEach(k=>{const i=new Image();i.src='img/ui12/pk_'+k+'.webp';CWI[k]=i;});

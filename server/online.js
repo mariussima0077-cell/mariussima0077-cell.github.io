@@ -179,7 +179,10 @@ function cleanTeam(t) {
     rng:num(u.rng, 20, 300), eg:1, sd:num(u.sd || 1, 1, 3),   // v16-299: no Skill charge any more → SKILL DAMAGE (sd)
      pw:Math.round(num(u.pw, 0, 2e9)), lv:num(u.lv, 0, 300) | 0, a:num(u.a, 0, 20) | 0, eq:cleanEq(u.eq)})).filter(u => u.id);
 }
-const teamPow = t => Math.round(t.reduce((a, s) => a + s.hp * .25 + s.atk * 6 * (1 / s.as) + s.def * 4, 0));
+const statPow = s => s.hp * .25 + s.atk * 6 * (1 / s.as) + s.def * 4;   // rough power from the raw stats (anti-hack cap)
+// v16-415 (Marius 29 nov: power in the Arena ≠ power in Battle): show the SAME number as the battle team screen = the hero powers the
+// game sends (crit, attack speed, skills, TEAM ROLES included); a hacked power can never be more than 4× what its stats allow
+const teamPow = t => Math.round(t.reduce((a, s) => a + (s.pw > 0 ? Math.min(s.pw, statPow(s) * 4) : statPow(s)), 0));
 // v16-330 ANTI-HACK (Marius 25 nov: „fii tu hacker”): the team comes from the phone → a hacked game could send a team with impossible stats
 // (Arena / Rail Wars / Cup / World Boss). The server now compares the team power with what the player REALLY reached (battle receipts `rcpt`,
 // normal + HARD): max TEAM_K × the monsters of (best stage + 20). Above = the stats are scaled down to the cap + an event for /admin.
@@ -189,7 +192,7 @@ async function capTeam(env, pid, team, best) {
   let n = -1, h = -1; try { const r = await env.DB.prepare('SELECT MAX(CASE WHEN h=0 THEN si END) n, MAX(CASE WHEN h=1 THEN si END) h FROM rcpt WHERE pid=?').bind(pid).first();
     if (r) { n = r.n == null ? -1 : r.n | 0; h = r.h == null ? -1 : r.h | 0; } } catch (e) { return team; }   // no receipts table → no check
   const L = EP_N.length - 1, ref = Math.max(EP_N[Math.min(L, Math.max(0, n) + 20)], h >= 0 ? EP_H[Math.min(L, h + 20)] : 0, EP_N[Math.min(L, Math.min(best | 0, 60))]);
-  const cap = Math.max(TEAM_MIN, ref * TEAM_K), pw = teamPow(team); if (pw <= cap) return team;
+  const cap = Math.max(TEAM_MIN, ref * TEAM_K), pw = Math.round(team.reduce((a, s) => a + statPow(s), 0)); if (pw <= cap) return team;
   const f = cap / pw;
   try { if (!(await env.DB.prepare("SELECT 1 FROM events WHERE pid=? AND kind='teamcap' AND t>?").bind(pid, Date.now() - DAY).first()))
     await env.DB.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(pid, Date.now(), 'teamcap', `team power ${pw.toLocaleString('en')} > possible ${Math.round(cap).toLocaleString('en')} (stage ${n + 1}${h >= 0 ? ' · HARD ' + (h + 1) : ''}) → cut ×${f.toFixed(3)}`).run(); } catch (e) {}
@@ -356,11 +359,11 @@ export function arenaSim(ta, td, seed) {
 function botTeam(ref, k, R) {
   const pool = ref.length ? ref : [{role:'engine',gr:1,s:0,hp:1500,atk:70,def:30,as:1.15,crit:.08,rng:34,eg:1}];
   return pool.map(u => { const gr = Math.max(0, Math.min(5, u.gr + (R() < .25 ? 1 : R() < .3 ? -1 : 0))), ids = HERO_IDS[gr];
-    return {...u, id:ids[Math.floor(R() * ids.length)], n:'', gr, hp:Math.round(u.hp * k), atk:u.atk * k, def:u.def * (.9 + R() * .2)}; });
+    return {...u, id:ids[Math.floor(R() * ids.length)], n:'', gr, hp:Math.round(u.hp * k), atk:u.atk * k, def:u.def * (.9 + R() * .2), pw:Math.round((u.pw || 0) * k)}; });
 }
 function botOf(key, me) {      // a training rival (marked "AI" in the game) – used while there are not enough real players
   const sd = [...key].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0, R = rng(sd);
-  const k = .72 + R() * .42, team = botTeam(me.team, k, R);
+  const k = .7 + R() * .25, team = botTeam(me.team, k, R);   // v16-415 (Marius 29 nov: "bots, but not strong"): AI rivals 70-95 % of your team (was up to 114 %)
   return {uid:-(sd % 1e6) - 1, bot:1, key, name:BOTN[sd % BOTN.length], icon:team[0] ? team[0].id : 'm0_0', frame:Math.min(5, Math.floor(R() * 3)), title:'rook', cc:'',
     pts:Math.max(800, me.pts + Math.round((R() - .5) * 160)), pow:teamPow(team), team};
 }
@@ -378,9 +381,10 @@ async function arenaRow(env, p) {
 const saveArena = (env, a) => env.DB.prepare('UPDATE arena SET season=?, pts=?, w=?, l=?, tk=?, tkt=?, opp=?, peak=?, t=?, srv=? WHERE uid=?').bind(a.season, a.pts, a.w, a.l, a.tk, a.tkt, a.opp, a.peak, a.t, a.srv, a.uid).run();
 async function findOpp(env, p, a) {
   const db = env.DB, season = a.season, me = {pts:a.pts, team:JSON.parse(p.team || '[]')};
+  // v16-415 (Marius 29 nov): the campaign bots (bot_…) are only offered when they are NOT stronger than you (they were sometimes far too big to attack)
   const rows = (await db.prepare(`SELECT a.uid, a.pts, p.name, p.icon, p.frame, p.title, p.cc, p.pow, p.team FROM arena a JOIN prof p ON p.uid=a.uid LEFT JOIN players pl ON pl.pid=p.pid
-     WHERE a.srv=? AND a.season=? AND a.uid<>? AND p.team IS NOT NULL AND p.team<>'[]' AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>'tst_' AND a.pts BETWEEN ? AND ? ORDER BY RANDOM() LIMIT 12`)
-    .bind(p.srv, season, p.uid, a.pts - 250, a.pts + 300).all()).results;
+     WHERE a.srv=? AND a.season=? AND a.uid<>? AND p.team IS NOT NULL AND p.team<>'[]' AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>'tst_' AND a.pts BETWEEN ? AND ? AND (substr(p.pid,1,4)<>'bot_' OR p.pow<=?) ORDER BY RANDOM() LIMIT 12`)
+    .bind(p.srv, season, p.uid, a.pts - 250, a.pts + 300, Math.max(1, Math.round((p.pow | 0) * .95))).all()).results;
   const hi = rows.filter(r => r.pts > a.pts + 20), mid = rows.filter(r => Math.abs(r.pts - a.pts) <= 60), lo = rows.filter(r => r.pts < a.pts - 20);
   const out = [], used = new Set();
   for (const g of [hi, mid, lo, rows]) { const r = g.find(x => !used.has(x.uid)); if (r && out.length < 3) { used.add(r.uid); out.push({uid:r.uid}); } }
@@ -445,6 +449,8 @@ const RW_SEND = 3, RW_ATK = 5, RW_TRIP = 30 * 60e3, RW_HITS = 2, RW_STEAL = .2, 
 // v16-155 RAIL PASS (Marius 22 nov 2026, 4.99 €/month, rail_pass_monthly): +1 train a day, +2 attacks a day, a robbed train loses only half
 const RP = p => !!p && (+p.rp || 0) > Date.now();
 const rwSendMax = p => RW_SEND + (RP(p) ? 1 : 0), rwAtkMax = p => RW_ATK + (RP(p) ? 2 : 0);
+// v16-415 (Marius 29 nov): after the free trains of the day, max 2 MORE trains bought with diamonds (the game takes the 💎, like the name change)
+const RW_XTRA = 2, RW_XDM = [200, 300];
 async function rwDayRow(env, p, now) { const day = dayKey(now); let d = await env.DB.prepare('SELECT * FROM rwday WHERE uid=?').bind(p.uid).first();
   if (!d) { await env.DB.prepare('INSERT INTO rwday(uid,day,s,a) VALUES(?,?,0,0)').bind(p.uid, day).run(); d = {uid:p.uid, day, s:0, a:0}; }
   else if (d.day !== day) { await env.DB.prepare('UPDATE rwday SET day=?, s=0, a=0 WHERE uid=?').bind(day, p.uid).run(); d = {uid:p.uid, day, s:0, a:0}; }
@@ -456,7 +462,7 @@ async function rwView(env, p, now) {
   const targets = (await db.prepare(`SELECT t.id,t.g,t.tok,t.lost,t.cars,t.t1,t.hits,p.uid,p.name,p.icon,p.frame,p.cc,p.pow,p.title FROM rwtrain t JOIN prof p ON p.uid=t.uid LEFT JOIN players pl ON pl.pid=p.pid
     WHERE t.srv=? AND t.uid<>? AND t.done=0 AND t.t1>? AND t.hits<? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>'tst_'
     AND NOT EXISTS(SELECT 1 FROM rwhit h WHERE h.tid=t.id AND h.uid=?) ORDER BY RANDOM() LIMIT 8`).bind(p.srv, p.uid, now + 60e3, RW_HITS, p.uid).all()).results;
-  return {ok:true, now, sends:Math.max(0, rwSendMax(p) - d.s), atks:Math.max(0, rwAtkMax(p) - d.a), sendMax:rwSendMax(p), atkMax:rwAtkMax(p), rp:RP(p) ? +p.rp : 0, trip:RW_TRIP, steal:RW_STEAL, hitMax:RW_HITS,
+  return {ok:true, now, sends:Math.max(0, rwSendMax(p) - d.s), atks:Math.max(0, rwAtkMax(p) - d.a), sendMax:rwSendMax(p), xleft:Math.max(0, RW_XTRA - Math.max(0, d.s - rwSendMax(p))), xmax:RW_XTRA, xdm:RW_XDM, atkMax:rwAtkMax(p), rp:RP(p) ? +p.rp : 0, trip:RW_TRIP, steal:RW_STEAL, hitMax:RW_HITS,
     mine, hits, targets:targets.map(t => ({id:t.id, g:t.g, left:t.tok - t.lost, cars:t.cars, t1:t.t1, hits:t.hits, who:pub(t)}))};
 }
 async function railWars(env, p, op, b) {
@@ -469,8 +475,9 @@ async function railWars(env, p, op, b) {
     let down = 0; if (g === 5 && !isTst(p.pid) && (await db.prepare('SELECT COUNT(*) n FROM rwtrain WHERE uid=? AND g=5 AND t0>?').bind(p.uid, now - DAY).first()).n >= RW_MYTH) {
       g = 4; down = 1; try { await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(p.pid, now, 'rwcap', 'Rail Wars: more than ' + RW_MYTH + ' MYTHIC trains in 24 h → sent as LEGENDARY').run(); } catch (e) {} }
     const tmax = Math.ceil(RW_TOK_B[g] * cars / 4 * 1.3) + 1; if (tok > tmax) { if (!isTst(p.pid) && !down) try { await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(p.pid, now, 'rwcap', `Rail Wars: ${tok} coins asked, max ${tmax} (grade ${g}, ${cars} cars)`).run(); } catch (e) {} tok = tmax; }
-    const d = await rwDayRow(env, p, now); if (d.s >= rwSendMax(p)) return {err:'no_sends'};
-    if ((await db.prepare('SELECT COUNT(*) n FROM rwtrain WHERE uid=? AND done=0 AND t1>?').bind(p.uid, now).first()).n >= rwSendMax(p)) return {err:'no_sends'};
+    const d = await rwDayRow(env, p, now), paid = !!b.dm; if (d.s >= rwSendMax(p) + (paid ? RW_XTRA : 0)) return {err:'no_sends'};
+    if (!paid && d.s >= rwSendMax(p)) return {err:'no_sends'};
+    if ((await db.prepare('SELECT COUNT(*) n FROM rwtrain WHERE uid=? AND done=0 AND t1>?').bind(p.uid, now).first()).n >= rwSendMax(p) + RW_XTRA) return {err:'no_sends'};
     await db.prepare('UPDATE rwday SET s=s+1 WHERE uid=?').bind(p.uid).run();
     await db.prepare('INSERT INTO rwtrain(uid,srv,g,tok,cars,t0,t1) VALUES(?,?,?,?,?,?,?)').bind(p.uid, p.srv, g, tok, cars, now, now + RW_TRIP).run();
     return rwView(env, p, now);
@@ -887,7 +894,7 @@ export async function online(op, b, env) {
   if (op === 'stbuy') {   // v16-169: Street Shop purchase log (shown on the player card in /admin, kind 'stshop'); max 60 a day
     const k = String(b.k || '').replace(/[^a-z0-9_]/gi, '').slice(0, 12), pr = b.p | 0, left = b.left | 0; if (!k) return {err:'bad'};
     if ((await db.prepare("SELECT COUNT(*) n FROM events WHERE pid=? AND kind='stshop' AND t>?").bind(b.pid, now - DAY).first()).n >= 60) return {ok:true};
-    await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(b.pid, now, 'stshop', `Street Shop: ${k} −${pr} (left ${left})`).run(); return {ok:true}; }
+    await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(b.pid, now, 'stshop', `Street Shop: ${k}${(b.n | 0) > 1 ? ' ×' + (b.n | 0) : ''} −${pr} (left ${left})`).run(); return {ok:true}; }
   if (op === 'rw' || op === 'rwsend' || op === 'rwatk' || op === 'rwclaim') { if (await isBanned(env, b.pid)) return {banned:1}; return railWars(env, p, op, b); }   // v16-146
   if (op === 'atop') {
     const season = seasonOf(now);

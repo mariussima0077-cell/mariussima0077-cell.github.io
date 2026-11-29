@@ -59,7 +59,7 @@ const css=`#st{position:fixed;inset:0;z-index:59;display:none;flex-direction:col
 #st .rwr .mini{width:74px;flex:none}#st .rwr .who{flex:1;min-width:0;font-size:14px;line-height:1.15}#st .rwr .who small{display:block;font:700 11px Game,system-ui;color:#b0bec5}
 #st .rwr .who .gn{color:var(--gc)}#st .rwr button{width:92px;flex:none}
 #st .hl{font:700 12px Game,system-ui;color:#cfd8dc;padding:5px 8px;border-bottom:1px solid #ffffff14}#st .hl b{color:#ff8a80}#st .hl b.ok{color:#a5d6a7}
-#st .stCf{position:absolute;inset:0;z-index:5;background:#05070ccc;display:flex;align-items:center;justify-content:center;padding:20px}#st .stCf .box{width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 14px;border-radius:16px;background:linear-gradient(#1a2c3a,#0f1922);box-shadow:inset 0 0 0 2px #e0a82e,0 8px 20px #000a;color:#fff;text-align:center}#st .stCf .ic img{height:54px}#st .stCf b{font-size:16px}#st .stCf span{font-size:13px;color:#cfd8e3}#st .stCf .bt{display:flex;gap:10px;width:100%;margin-top:8px}#st .stCf .bt button{flex:1;padding:10px 4px;border:0;border-radius:999px;font:900 13px Game,system-ui;background:#2b3a52;color:#fff}#st .stCf .bt button.g{background:linear-gradient(#ffd54a,#ff9800);color:#1a1200}#st .stSh{display:grid;grid-template-columns:1fr 1fr;gap:8px}#st .stI{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:14px;background:linear-gradient(#1a2c3af0,#0f1922f0);box-shadow:inset 0 0 0 1.5px #3a5d72,0 4px 8px #0007}
+#st .stCf{position:absolute;inset:0;z-index:5;background:#05070ccc;display:flex;align-items:center;justify-content:center;padding:20px}#st .stCf .box{width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 14px;border-radius:16px;background:linear-gradient(#1a2c3a,#0f1922);box-shadow:inset 0 0 0 2px #e0a82e,0 8px 20px #000a;color:#fff;text-align:center}#st .stCf .ic img{height:54px}#st .stCf b{font-size:16px}#st .stCf span{font-size:13px;color:#cfd8e3}#st .stCf .stQ{display:flex;align-items:center;gap:5px;margin:4px 0}#st .stCf .stQ button{min-width:34px;padding:7px 6px;border:0;border-radius:10px;font:900 13px Game,system-ui;background:#2b3a52;color:#fff}#st .stCf .stQ button:active{transform:scale(.92)}#st .stCf .stQ b{min-width:46px;text-align:center;font:900 18px Game,system-ui;color:#ffe082}#st .stCf .bt{display:flex;gap:10px;width:100%;margin-top:8px}#st .stCf .bt button{flex:1;padding:10px 4px;border:0;border-radius:999px;font:900 13px Game,system-ui;background:#2b3a52;color:#fff}#st .stCf .bt button.g{background:linear-gradient(#ffd54a,#ff9800);color:#1a1200}#st .stSh{display:grid;grid-template-columns:1fr 1fr;gap:8px}#st .stI{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:14px;background:linear-gradient(#1a2c3af0,#0f1922f0);box-shadow:inset 0 0 0 1.5px #3a5d72,0 4px 8px #0007}
 #st .stI .ic .tki{height:50px;filter:drop-shadow(0 3px 3px #000)}#st .stI .nm{font-size:14px;text-align:center;line-height:1.1}#st .stI button{width:100%;max-width:130px}#st .stI button .tki{height:1.25em}
 #st .off{text-align:center;padding:16px;color:#ffcc80;font-size:15px}
 #st .rpAd{position:relative;margin:0 0 6px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #ffd36b,0 6px 14px #000a}#st .rpAd img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;object-position:60% 55%}
@@ -87,9 +87,13 @@ function refresh(){if(rfBusy)return;const s=T().RWS(),mx=RFM();if(s.rf>=mx)retur
   const tick=()=>{if(k>=STEPS){card.classList.remove('rfSpin');end();return;}k++;const g=k===STEPS?g1:(g0+k)%N;
     if(img&&!RP())img.src='img/rw/loco'+g+'.webp';if(gr)gr.textContent=GN(g);card.style.setProperty('--gc',GC(g));setTimeout(tick,40+k*k*1.1);};
   tick();}
+// v16-415 (Marius 29 nov): 3 free trains a day (4 with the Rail Pass), then max 2 more for diamonds
+const XP=()=>D&&D.ok&&D.sends<=0&&D.xleft>0?(D.xdm||[200,300])[(D.xmax||2)-D.xleft]||300:0;
 async function send(){const s=T().RWS(),cap=T().rCap();if(s.n<cap)return T().toast('🚆 The train is not full yet ('+s.n+' / '+cap+' cars)',2200);
-  if(D&&D.ok&&D.sends<=0)return T().toast('🚆 No trains left today ('+SMX()+' a day)',2200);if(busy)return;busy=true;
-  await O().sync();const r=await O().call('rwsend',{g:s.g,tok:T().rwTok(s.g,s.n),cars:s.n});busy=false;
+  const xp=XP(),G=T().G;if(D&&D.ok&&D.sends<=0&&!xp)return T().toast('🚆 No trains left today ('+SMX()+' a day)',2200);if(busy)return;
+  if(xp&&(G.dm||0)<xp)return T().toast('💎 You need '+xp+' Diamonds',2200);
+  busy=true;await O().sync();const r=await O().call('rwsend',xp?{g:s.g,tok:T().rwTok(s.g,s.n),cars:s.n,dm:1}:{g:s.g,tok:T().rwTok(s.g,s.n),cars:s.n});busy=false;
+  if(r&&r.ok&&xp){G.dm=(G.dm||0)-xp;T().save();}
   if(!r||!r.ok)return T().toast({no_sends:'🚆 No trains left today ('+SMX()+' a day)',offline:'📶 Rail Wars needs internet',network:'📶 No connection',update:'⬆️ Update the game first'}[r&&r.err]||'⚠️ Could not send the train',2600);
   T().rwSend();D=r;T().toast('🚆 '+GN(r.mine[r.mine.length-1].g)+' train sent! Back in 30 min – keep it safe!',2600);render();}
 async function attack(id){if(busy)return;if(D&&D.atks<=0)return T().toast('⚔️ No attacks left today ('+AMX()+' a day)',2200);busy=true;await O().sync();const r=await O().call('rwatk',{id});busy=false;
@@ -100,15 +104,21 @@ async function attack(id){if(busy)return;if(D&&D.atks<=0)return T().toast('⚔�
   r.onEnd=()=>{open();load(true);};el.classList.remove('open');O().play(r,false);}
 // v16-169 (Marius 22 nov, Alex 700→200): the Street Shop asks YES / NO before it spends, keeps the last 20 purchases
 // (shown under the shop) and tells the server (event 'stshop' on the player card in /admin).
+// v16-415 (Marius 29 nov): buy SEVERAL at once – the YES / NO window asks HOW MANY (− / + / MAX), one tap buys them all
+function buyMax(k){const s=S(),it=SHOP.find(x=>x[0]===k);return it?Math.max(0,Math.min(Math.floor(s.tok/it[1]),tLeft(s,k),999)):0;}
 function buy(k){const s=S(),it=SHOP.find(x=>x[0]===k);if(!it)return;if(tLeft(s,k)<=0)return T().toast('Max '+TMAX+' a day for '+itName(k)+' · come back tomorrow',2200);if(s.tok<it[1])return T().toast(TI()+' Not enough Street Tokens ('+T().nf(it[1])+')',2200);
-  if(!el||el.querySelector('.stCf'))return;const c=document.createElement('div');c.className='stCf';
-  c.innerHTML='<div class="box"><div class="ic">'+itIcon(k)+'</div><b>Buy '+(N10[k]?'':'1 ')+itName(k)+'?</b>'+(k==='eb'?'<span>An item: USE it later = 2 hours of idle Essence for your stage at that moment (now '+T().ESI+' '+T().nf(ebN())+')</span>':'')+'<span>for '+TI()+' '+T().nf(it[1])+' Street Tokens</span><div class="bt"><button data-c="0">NO</button><button class="g" data-c="1">YES, BUY</button></div></div>';
-  c.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(!b&&e.target!==c)return;c.remove();if(b&&b.dataset.c==='1')buyNow(k);});el.appendChild(c);}
-function buyNow(k){const s=S(),it=SHOP.find(x=>x[0]===k);if(!it||s.tok<it[1]||tLeft(s,k)<=0)return;if(N10[k]){const t=tDay(s);t[k]=(t[k]||0)+1;}
-  s.tok-=it[1];if(k[0]==='k'){if(window.DGK)DGK.add(k.slice(2),1);}else if(k==='eb')s.eb=(s.eb||0)+1;else if(N10[k])T().giveRw({[N10[k]]:10});else if(k==='ess')T().giveRw({ess:essN()});else T().giveRw({[k]:1});
-  (s.log=s.log||[]).unshift([Date.now(),k,it[1],s.tok]);s.log=s.log.slice(0,20);
-  T().save();T().toast(itIcon(k)+' '+(N10[k]?'+':'+1 ')+itName(k)+(k==='eb'?' · in YOUR ITEMS – use it when you want':''),2400);render();
-  try{if(O())O().call('stbuy',{k,p:it[1],left:s.tok});}catch(e){}}
+  if(!el||el.querySelector('.stCf'))return;const c=document.createElement('div');c.className='stCf';const mx=buyMax(k);let n=1;
+  const draw=()=>{c.innerHTML='<div class="box"><div class="ic">'+itIcon(k)+'</div><b>Buy '+itName(k)+'</b>'+(k==='eb'?'<span>An item: USE it later = 2 hours of idle Essence for your stage at that moment (now '+T().ESI+' '+T().nf(ebN())+')</span>':'')+
+    (mx>1?'<div class="stQ"><button data-q="-10">−10</button><button data-q="-1">−</button><b>×'+n+'</b><button data-q="1">+</button><button data-q="10">+10</button><button data-q="max">MAX</button></div>':'')+
+    '<span>for '+TI()+' '+T().nf(it[1]*n)+' Street Tokens</span><div class="bt"><button data-c="0">NO</button><button class="g" data-c="1"><span>YES, BUY</span> ×'+n+'</button></div></div>';};
+  draw();c.addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('[data-q]');if(q){const v=q.dataset.q;n=v==='max'?mx:Math.max(1,Math.min(mx,n+(+v)));draw();return;}
+    const b=e.target.closest('[data-c]');if(!b&&e.target!==c)return;c.remove();if(b&&b.dataset.c==='1')buyNow(k,n);});el.appendChild(c);}
+function buyNow(k,n){const s=S(),it=SHOP.find(x=>x[0]===k);if(!it)return;n=Math.max(1,Math.min(n||1,buyMax(k)));if(!n||s.tok<it[1])return;
+  if(N10[k]){const t=tDay(s);t[k]=(t[k]||0)+n;}
+  s.tok-=it[1]*n;if(k[0]==='k'){if(window.DGK)DGK.add(k.slice(2),n);}else if(k==='eb')s.eb=(s.eb||0)+n;else if(N10[k])T().giveRw({[N10[k]]:10*n});else if(k==='ess')T().giveRw({ess:essN()*n});else T().giveRw({[k]:n});
+  (s.log=s.log||[]).unshift([Date.now(),k,it[1]*n,s.tok,n]);s.log=s.log.slice(0,20);
+  T().save();T().toast(itIcon(k)+' +'+(N10[k]?10*n:n)+' '+itName(k)+(k==='eb'?' · in YOUR ITEMS – use it when you want':''),2400);render();
+  try{if(O())O().call('stbuy',{k,p:it[1]*n,n,left:s.tok});}catch(e){}}
 function useEb(){const s=S();if(!(s.eb>0))return;const n=ebN();s.eb--;T().giveRw({ess:n});(s.log=s.log||[]).unshift([Date.now(),'use_eb',0,s.tok]);s.log=s.log.slice(0,20);T().save();T().toast(T().ESI+' +'+T().nf(n)+' Essence (2h idle)',2400);render();}
 function itemsH(st){if(!(st.eb>0))return '';return '<div class="stS">YOUR ITEMS</div><div class="stSh"><div class="stI"><div class="ic">'+itIcon('eb')+'</div><div class="nm">2h Idle Essence ×'+st.eb+'<br><small>now '+T().ESI+' '+T().nf(ebN())+'</small></div><button class="g" data-s="useeb">USE</button></div></div>';}
 function logH(st){if(!st.log||!st.log.length)return '';const d=t=>new Date(t).toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
