@@ -2063,7 +2063,7 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;
   if(tgt.defB>0)a*=.8;if(tgt.hero&&tgt.tl&&tgt.shield>0&&tgt.h&&tgt.h.id==='m5_9')a*=1-TV(tgt); // CRUMPLE ZONE talent (Anvil)if(src.weak>0)a*=.7;
   if(src.hero&&src.br==='ranger'&&!tgt.hero&&(tgt.boss||tgt.wbB))a*=1+RB_BOSS; // v16-349 ranger role
   if(tgt.wbB&&src.hero&&src.role===B.tw.weak)a*=1.3; // v16-60 WORLD BOSS: the weak class deals +30%
-  if(B.tw&&B.tw.rd&&window.RAID){if(tgt.wbB&&src.hero){const k=RAID.mult(src.role,o.skill||mult>1.15);if(!k){if(!B.sim&&B.t-(src.imT||-9)>1.2){src.imT=B.t;try{num(tgt.x+rnd(-30,30)*S,headY(tgt)+40*S,'IMMUNE','#b0bec5',0);}catch(e){}}return 0;}a*=k;}else if(tgt.hero&&!src.hero)a*=RAID.taken();} // v16-408 SERVER RAID: ×2 strong classes · immune classes deal 0 · raid weapon stats
+  if(B.tw&&B.tw.rd&&window.RAID){if(tgt.wbB&&src.hero){const k=RAID.mult(src.h?clsOf(src.h):src.role,o.skill||mult>1.15);if(!k){if(!B.sim&&B.t-(src.imT||-9)>1.2){src.imT=B.t;try{num(tgt.x+rnd(-30,30)*S,headY(tgt)+40*S,'IMMUNE','#b0bec5',0);}catch(e){}}return 0;}a*=k;}else if(tgt.hero&&!src.hero)a*=RAID.taken();} // v16-408 SERVER RAID: ×2 strong classes · immune classes deal 0 · raid weapon stats
   let ss=0;if(src.tl&&src.hero&&src.h&&src.h.id==='m5_8'&&!tgt.hero&&tgt.hp<tgt.max*.3)a*=1+TV(src); // EXECUTION talent (Shade)
   if(src.hero&&src.sstep&&!o.skill){ss=1;src.sstep=0;if(!B.sim)talTxt(src,'SHADOW STEP');}
   const crit=o.crit||ss||(src.hero&&tgt.vlock>0)||(!o.noCrit&&Math.random()<Math.min(src.hero?CRIT_CAP:1,src.crit+(src.critB>0?.15:0)));if(crit)a*=src.cdm||CRIT_DM;if(crit&&B.tw&&B.tw.rd&&tgt.wbB&&src.hero&&window.RAID)a*=RAID.critK();
@@ -4021,9 +4021,10 @@ if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'dyno',full:'img/dyno/m_dyno.webp',ar:1
 const FG_UNLOCK=120,fgOK=()=>TE().G.cp.best>=FG_UNLOCK||!!(window.SEC&&SEC.TEST_ACC); // v16-60: WORLD BOSS in place of COMING SOON (Marius' banner, shown whole)
 const HUB_L=395,HUB_R=46,HUB_W=1012;
 function hubTab(m,hh){const f=hh/m.sh,u='url(img/ui7/'+m.im+'.webp)',L=HUB_L*f,R=HUB_R*f,M=HUB_W-L-R,full=1100*f,
-    px=Math.min(-HUB_L*f,Math.max(M-(1100-HUB_R)*f,M/2-m.cx*f)); // background x of the middle part: src cx in its centre, never past the title or the frame end
+    SM=(1100-HUB_L-HUB_R)*f,st=M>SM,mf=st?M/(1100-HUB_L-HUB_R):f, // v16-414: small tabs (10 cards) – the art between title and frame end is narrower than the gap → stretch it a little (before: empty strip + a 2nd frame end)
+    px=st?-HUB_L*mf:Math.min(-HUB_L*f,Math.max(M-(1100-HUB_R)*f,M/2-m.cx*f)); // background x of the middle part: src cx in its centre, never past the title or the frame end
   return '<i class="hubP" style="left:0;width:'+GSU(L+1)+';background:'+u+' 0 0/'+GSU(full)+' 100% no-repeat"></i>'+
-    '<i class="hubP" style="left:'+GSU(L)+';width:'+GSU(M+1)+';background:'+u+' '+GSU(px)+' 0/'+GSU(full)+' 100% no-repeat"></i>'+
+    '<i class="hubP" style="left:'+GSU(L)+';width:'+GSU(M+1)+';background:'+u+' '+GSU(px)+' 0/'+GSU(1100*mf)+' 100% no-repeat"></i>'+
     '<i class="hubP" style="right:0;width:'+GSU(R)+';background:'+u+' 100% 0/'+GSU(full)+' 100% no-repeat"></i>';}
 // v16-224 (Marius): RED ❗ wherever there is something to do – battle modes with free tries / rewards waiting
 function hubTodo(){const o={};try{
@@ -4031,12 +4032,13 @@ function hubTodo(){const o={};try{
   if(dgOK())o.dg=DG_K.some(k=>dgDay(k)>0);
   if(window.TFORGE&&TFORGE.on())o.forge=TFORGE.todo();
   if(window.TDYNO&&TDYNO.on())o.dyno=TDYNO.todo();
+  if(window.RAID&&RAID.on())o.raid=RAID.todo();
   if(arOK())o.arena=!!(window.ONLINE&&ONLINE.arTk&&ONLINE.arTk()>0);
  }catch(e){}return o;}
 function hubRender(){const T=TE(),G=T.G;tallBox('hubBox');const TD=hubTodo();
   let h=tallBg()+'<button class="cpB hubBk" data-hb="back" style="'+gbx(18,18,96,96)+'">↩</button>';
   const st={camp:'STAGE '+sLabel(Math.min(G.cp.best,NST-1)),arena:arOK()?'PvP · ONLINE':'🔒 STAGE '+sLabel(AR_UNLOCK),tower:twOK()?'FLOOR '+Math.min(TW_N,twG().b+1)+' / '+TW_N:'🔒 STAGE '+sLabel(TW_UNLOCK),
-    class:ctOK()?'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · '):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),dyno:window.TDYNO&&TDYNO.sub?TDYNO.sub():'',
+    class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),dyno:window.TDYNO&&TDYNO.sub?TDYNO.sub():'',raid:window.RAID&&RAID.sub?RAID.sub():'',
     boss:wbOK()?WBOSS[wbCur()].n+' · KEYS '+wbKeys()+'/'+wbKMax():'🔒 STAGE '+sLabel(WB_UNLOCK-1),
     dg:dgOK()?'KEYS '+DG_K.reduce((a,k)=>a+dgDay(k),0)+'/'+DG_K.length*dgMax()+((t=>t?' +'+t:'')(DG_K.reduce((a,k)=>a+dgBon(k),0))):'🔒 STAGE '+sLabel(DG_UNLOCK)};
   const top=285,avail=1536+HX-(HX>0?250:20)-top,n=HUBM.length,ex=m=>m.full?1.3:m.k==='camp'?1.08:1,
@@ -4190,8 +4192,8 @@ const hubCss=document.createElement('style');hubCss.textContent=`
 .hubBk{min-width:0;padding:0;border-radius:50%;font-size:calc(var(--u)*46);z-index:2}
 .hubX{position:absolute;right:calc(var(--u)*14)!important;top:calc(var(--u)*8)!important;width:calc(var(--u)*64)!important;height:calc(var(--u)*64)!important;min-width:0!important}.hubX:not(.ex){width:calc(var(--u)*40)!important;height:calc(var(--u)*40)!important;right:calc(var(--u)*24)!important;top:calc(var(--u)*18)!important}.hubM{position:absolute;cursor:pointer;filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*10) #000c);transition:transform .12s}.hubM:active{transform:scale(.97)}
 .hubM>img{width:100%;height:100%;display:block}.hubM.lk>img{filter:grayscale(.8) brightness(.7)}.hubP{position:absolute;top:0;height:100%;display:block}.hubM.lk>.hubP{filter:grayscale(.8) brightness(.7)}
-.hubS{position:absolute;right:calc(var(--u)*50);bottom:calc(var(--u)*20);font:900 italic calc(var(--u)*30) Game,system-ui;color:#ffe082;background:#000c;padding:calc(var(--u)*3) calc(var(--u)*16);border-radius:calc(var(--u)*20);box-shadow:0 0 0 calc(var(--u)*2) #e0aa2588;text-shadow:0 2px 0 #000;white-space:nowrap}
-.hubM[data-hb=camp] .hubS{bottom:calc(var(--u)*22)}
+.hubS{position:absolute;right:calc(var(--u)*50);bottom:calc(var(--u)*20);max-width:calc(var(--u)*560);overflow:hidden;text-overflow:ellipsis;font:900 italic calc(var(--u)*30) Game,system-ui;color:#ffe082;background:#000c;padding:calc(var(--u)*3) calc(var(--u)*16);border-radius:calc(var(--u)*20);box-shadow:0 0 0 calc(var(--u)*2) #e0aa2588;text-shadow:0 2px 0 #000;white-space:nowrap}
+.hubM[data-hb=camp] .hubS{bottom:calc(var(--u)*22)}.hubM[data-hb=raid] .hubS{right:auto;left:calc(var(--u)*40)}.hubM[data-hb=raid] .hubX{right:auto!important;left:calc(var(--u)*24)!important}
 .ctDay img,.ctBt>img,.ctRec>img,.ctTi>img,.ctC>img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .ctDay{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ctDay b,.ctDay small{position:relative;font:900 italic calc(var(--u)*36) Game,system-ui;color:#ffd54a;text-shadow:0 calc(var(--u)*3) 0 #000}.ctDay small{font-size:calc(var(--u)*24);color:#fff}
 .ctC{cursor:pointer;filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*10) #000c);transition:transform .12s}.ctC:active{transform:scale(.96)}
@@ -4423,7 +4425,7 @@ function rdFinish(win,retreat){const dmg=Math.round(B.wbD||0),r=window.RAID?RAID
   $('cpResBox').classList.remove('rsSk');$('cpResBox').classList.add('wbSk');$('cpResBox').innerHTML=html;$('cpRes').classList.add('open');bsBtn();$('cpResBox').scrollTop=0;clearInterval(ANX.id);
   $('cpResBox').onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;$('cpRes').classList.remove('open');$('cpResBox').classList.remove('wbSk');$('bt').classList.remove('open');showMap();close();if(window.RAID)RAID.open();};}
 // best heroes of some classes (Server Raid AUTO TEAM)
-function rdBest(cls){return myMechs().filter(h=>cls.includes(roleOf(h))).slice(0,TMAX).map(h=>({id:h.id,n:h.n,gr:h.gr||0,role:roleOf(h),pw:pow(h)}));}
+function rdBest(cls){return myMechs().filter(h=>cls.includes(clsOf(h))).sort((a,b)=>pow(b)-pow(a)).slice(0,TMAX).map(h=>({id:h.id,n:h.n,gr:h.gr||0,role:clsOf(h),pw:pow(h)}));} // v16-414: Mythic heroes too (class from MYTH_CLS), the strongest first
 function wbFinish(win,retreat){const T=TE(),w=wbG(),dmg=Math.round(B.wbD||0),before=w.dmg;
   w.dmg+=dmg;const nb=dmg>w.best;w.best=Math.max(w.best,dmg);w.wd+=dmg;w.wbest=Math.max(w.wbest||0,dmg);if(dmg>0)w.pend.push({d:dmg,t:Date.now()});T.save();wbSend();
   const nt=WB_TIER.filter(q=>before<q.b*w.L&&w.dmg>=q.b*w.L).length;
@@ -4772,7 +4774,7 @@ window.CAMPAIGN={heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gp
 // v16-280: VIP set box – 6 pieces of one class set, grade r, into the bag (not equipped)
 CAMPAIGN.sets=()=>SETK.map(k=>({k,n:SETS[k].n,c:SETCOL[k],cls:({engine:'Engine',tuning:'Tuning',inspect:'Inspection',service:'Service',paint:'Body & Paint',elec:'Electronics'})[k]||k}));
 CAMPAIGN.giftSet=(set,r)=>{const g=GR();const L=GSLOT.map(sl=>newItem(sl.k,r,set));L.forEach(it=>g.inv.push(it));TE().save();return L;};
-CAMPAIGN.rdGo=rdGo;CAMPAIGN.rdLayer=ids=>Math.max(500,Math.round(teamPower((ids||[]).map(heroOf).filter(Boolean))*WB_LK));CAMPAIGN.rdBest=rdBest;CAMPAIGN.wbLayer=()=>wbLayer();CAMPAIGN.portraitURL=h=>portraitURL(h);CAMPAIGN.teamIds=()=>teamHeroes().map(h=>h.id);
+CAMPAIGN.rdGo=rdGo;CAMPAIGN.rdLayer=ids=>Math.max(500,Math.round(teamPower((ids||[]).map(heroOf).filter(Boolean))*WB_LK));CAMPAIGN.rdBest=rdBest;CAMPAIGN.clsOf=h=>clsOf(h);CAMPAIGN.wbLayer=()=>wbLayer();CAMPAIGN.portraitURL=h=>portraitURL(h);CAMPAIGN.teamIds=()=>teamHeroes().map(h=>h.id);
 CAMPAIGN.ascOne=()=>{const g=GR();const it=newItem(GSLOT[Math.floor(Math.random()*6)].k,6);g.inv.push(it);TE().save();return it;};   // v16-192: Grand Prix Gold/Platinum – 1 Ascended piece
 if(window.SEC&&SEC.TEST_MODE)window.__PW={sv:L=>salvPkGive(L),ap:(h,t)=>autoPlan(h,t),pa:id=>{if(id)gsel=id;const h=gHero();popAuto();const p=document.querySelector(".cpPop.open,#cpPop,.pop.open");return (h?h.n:"nohero")+" | "+((document.getElementById("cpPopBox")||{}).textContent.slice(0,500))+" | "+[...document.querySelectorAll("[class*=pop],[id*=op]")].filter(e=>e.offsetParent).map(e=>e.id||e.className).slice(0,8).join(",");},own:it=>ownerOf(it),ref:aeRefill,ep:enemyPower,tw:twPower,ct:ctPower,dg:dgPower,tp:()=>teamPower(curTeamList()),pw:h=>pow(h),hm:v=>{HM=v?1:0;},ni:newItem,eqp:equip,GSLOT,GMAXR,rol:h=>roleOf(h),SETS,hof:id=>heroOf(id),gr:GR,EG,EG2,CT_K,DGK:DG_K,NST,twR:twRew,ctR:ctRew,coll:()=>collBon()}; // v16-161: for tools/endgame.py
 if(window.SEC&&SEC.TEST_MODE)window.__DEV={gearT:()=>({GR,equip,newItem,slvSync,pow,SLV,popItem,renderGear,gpCost,unitStats}),heroPg:id=>{root.classList.add('open');window.__BATTLE_ON=true;openGear();gsel=id;gpgFrom='';renderGear();gPage('hero');},hm:v=>{HM=v?1:0;},getB:()=>B,fin:w=>finish(w),card:i=>{rootOn();showMap();openCard(i);},ctOpen:k=>ctOpen(k),twOpen:()=>twOpen(),popItem:id=>popItem(id),openGSum:()=>{root.classList.add('open');window.__BATTLE_ON=true;openGear();openGSum();},CP:()=>window.CAMPAIGN,startBattle:(si,ids)=>{root.classList.add('open');window.__BATTLE_ON=true;startBattle(si,(ids||bestTeam()).map(heroOf));},get B(){return B;},gr:()=>GR(),newItem,gPage,openGear,sel:id=>{gsel=id;renderGear();gPage('hero');},tower:f=>{root.classList.add('open');window.__BATTLE_ON=true;const F=twFloor(f);startBattle(F.eq,bestTeam().map(heroOf),F);},twFloor:f=>twFloor(f),ctFloor,ct:(k,f)=>{root.classList.add('open');window.__BATTLE_ON=true;const F=ctFloor(k,f);startBattle(F.eq,ctTeam(k).length?ctTeam(k):bestTeam().map(heroOf),F);},wb:()=>{root.classList.add('open');window.__BATTLE_ON=true;const w=wbG();w.n=0;wbGo();},wbG:()=>wbG(),dg:(k,f)=>{root.classList.add('open');window.__BATTLE_ON=true;startBattle(dgEq(f),bestTeam().map(heroOf),dgFloor(k,f));},dgG:()=>dgG(),dgOpen:k=>{const G=TE().G;G.cp.best=Math.max(G.cp.best,DG_UNLOCK);dgOpen(k);},dgPass:()=>dgPassWin(),wbSet:i=>{WBF=i;},wbOpen:()=>{const G=TE().G;G.cp.best=Math.max(G.cp.best,WB_UNLOCK);wbOpen();},towerW:(w,mul)=>{root.classList.add('open');window.__BATTLE_ON=true;const F=twFloor(1);F.w=[w];F.st.w=F.w;F.mod=-1;F.st.n='TEST';F.mul=mul||.2;startBattle(F.eq,bestTeam().map(heroOf),F);},simRun:(si,ids,t)=>{window.__SIM=1;try{return simRun(si,(ids||bestTeam()).map(heroOf),t);}finally{window.__SIM=0;}}};

@@ -79,7 +79,9 @@ const srv=()=>{try{return window.CLOUD&&CLOUD.srv?CLOUD.srv():1;}catch(e){return
 const chan=()=>Math.ceil((srv()||1)/5);
 function give(n){if(!n)return;S().st+=n;save();}
 // ---------------------------------------------------------------- weapon maths
-function wSum(k){const w=S().w[k],o={atk:0,hp:0,def:0,cdm:0,skd:0,bos:0};(w.sl||[]).forEach((s,i)=>{if(s&&w.lv>=SLOT_AT[i])o[s.k]+=SV[s.k][s.g];});o.lv=w.lv*.5;return o;}
+function wSum(k){const w=S().w[k],o={atk:0,hp:0,def:0,cdm:0,skd:0,bos:0};(w.sl||[]).forEach((s,i)=>{if(s&&w.lv>=SLOT_AT[i])o[s.k]+=SV[s.k][s.g];});o.lv=w.lv*.5+gB(w.lv);return o;}
+// v16-414 (Marius: "la fiecare trecere de grad pentru armă trebuie să avem big boost"): every new colour (Lv 40/80/120/160/200) a big jump in ATK/HP/DEF
+const GBST=[0,10,15,20,25,30],gB=lv=>GBST.slice(0,Math.min(5,Math.floor(lv/40))+1).reduce((a,b)=>a+b,0);
 function chance(k){const w=S().w[k];if(w.lv>=LVMAX)return 0;return Math.min(100,chB(w.lv)+(w.pt||0));}
 function rollG(){let r=Math.random()*100;for(let g=0;g<GW.length;g++){r-=GW[g];if(r<0)return g;}return 0;}
 function rollS(){return {k:SK[Math.floor(Math.random()*SK.length)],g:rollG()};}
@@ -90,12 +92,28 @@ function taken(){const s=wSum(CUR);return 1/(1+(s.lv+s.hp+s.def)/100);}
 // weapon picture behind the team (battle canvas)
 const WIM={};function wImg(k){const u=im('w'+k);if(!u)return null;if(!WIM[u]){WIM[u]=new Image();WIM[u].decoding='async';WIM[u].src=u;}return WIM[u];}
 function drawW(g,W,H,t,FY0,FY1){const i=wImg(CUR),w=S().w[CUR];if(!i||!i.complete||!i.naturalWidth)return;
-  const sz=Math.min(W*.4,(FY1-FY0)*.9),x=W*.17,y=FY0-sz*.15+Math.sin(t*1.6)*6,gl=g.createRadialGradient(x,y,4,x,y,sz*.62);
+  const sz=Math.min(W*.15,(FY1-FY0)*.3),x=W*.08,y=FY1+sz*.05+Math.sin(t*1.6)*3,gl=g.createRadialGradient(x,y,2,x,y,sz*.62); // v16-414: small, bottom-left floor, never over the heroes
   const c=GC[Math.min(5,Math.floor(w.lv/40))];gl.addColorStop(0,c+'88');gl.addColorStop(1,c+'00');g.save();g.globalAlpha=.85;g.fillStyle=gl;g.beginPath();g.arc(x,y,sz*.62,0,7);g.fill();
-  g.globalAlpha=.9;const r=i.naturalWidth/i.naturalHeight;g.drawImage(i,x-sz*r/2,y-sz/2,sz*r,sz);g.restore();}
+  g.globalAlpha=.95;const r=i.naturalWidth/i.naturalHeight,dw=Math.min(sz*r,sz*1.3),dh=dw/r;g.drawImage(i,x-dw/2,y-dh/2,dw,dh);
+  g.globalAlpha=1;g.font='900 '+Math.round(sz*.26)+'px Game,system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle=c;const tx='Lv '+w.lv;g.strokeText(tx,x,y+sz*.62);g.fillText(tx,x,y+sz*.62);g.restore();}
+// v16-414 (Marius: "am nevoie de animație când dăm upgrade la arma de la raid boss")
+// success: the weapon jumps + flashes in its grade colour, a ring and sparks burst out, "+1 Lv" flies up, the level number pops;
+// every 40 levels (new colour) a bigger burst + "GRADE UP"; a new stat slot flashes. Failure: the weapon shakes red, "FAILED".
+function playFx(){if(!FX||TAB!=='weapon')return;const f=FX;FX=null;const W=$('rdW'),box=W&&W.querySelector('.rdWp .f');if(!box)return;
+  const c=getComputedStyle(box.closest('.rdBx')).getPropertyValue('--wc')||'#ffd54a';
+  box.classList.remove('rdFxOk','rdFxNo','rdFxGr');void box.offsetWidth;box.classList.add(f.ok?(f.gr?'rdFxGr':'rdFxOk'):'rdFxNo');
+  const L=document.createElement('div');L.className='rdFxL';L.style.setProperty('--fc',f.ok?c:'#ff5252');
+  if(f.ok){const n=f.gr?16:10;let sp='';for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.3,d=(f.gr?70:48)+Math.random()*22;sp+='<i style="--dx:'+Math.round(Math.cos(a)*d)+'px;--dy:'+Math.round(Math.sin(a)*d)+'px;--dl:'+Math.round(Math.random()*90)+'ms"></i>';}
+    L.innerHTML='<b class="rg"></b>'+(f.gr?'<b class="rg r2"></b>':'')+sp+'<em>'+(f.gr?'GRADE UP!':'+1 Lv')+'</em>'+(f.gr?'<em class="b2">+'+GBST[Math.min(5,Math.floor(f.lv/40))]+'% ATK / HP / DEF</em>':'');}
+  else L.innerHTML='<b class="rg"></b><em>FAILED</em>';
+  box.appendChild(L);const lv=W.querySelector('.rdWp .t b[style]');if(lv&&f.ok){lv.classList.add('rdFxN');}
+  if(f.sl!=null){const b=W.querySelectorAll('.rdSl button')[f.sl];if(b)b.classList.add('rdFxS');}
+  setTimeout(()=>{L.remove();box.classList.remove('rdFxOk','rdFxNo','rdFxGr');},f.gr?1700:1300);}
 // ---------------------------------------------------------------- team
 function autoTeam(k){try{return CAMPAIGN.rdBest(BOSS[k].good);}catch(e){return [];}}
-function team(k){const ids=(S().tm[k]||[]).filter(id=>T().G.h.own[id]&&T().HB[id]&&BOSS[k].good.includes(T().HB[id].sp));return ids.length?ids:autoTeam(k).map(h=>h.id);}
+// v16-414 (Marius: "auto team nu se schimbă, nu folosește eroi Mythic"): the raid team is ALWAYS the best 6 of the strong classes right now
+// (Mythic heroes by their class) – new / stronger heroes go in by themselves, nothing saved can keep an old team
+function team(k){return autoTeam(k).map(h=>h.id);}
 // ---------------------------------------------------------------- styles + page
 const css=document.createElement('style');css.textContent=`
 .rdI{height:1.2em;vertical-align:-.28em;margin:0 1px}.rdC{height:26px;width:26px;object-fit:contain;vertical-align:middle}
@@ -128,6 +146,23 @@ const css=document.createElement('style');css.textContent=`
 .rdSm{height:34px;--bh:34px;font-size:12px;width:auto;padding:0 12px;margin:0}
 .rdWs{display:flex;gap:6px}.rdWs button{flex:1}
 .rdWp{display:flex;gap:12px;align-items:center}.rdWp .f{width:96px;height:96px;flex:none;border-radius:16px;border:2px solid var(--wc);box-shadow:0 0 12px var(--wc);background:#0d1016;display:flex;align-items:center;justify-content:center}.rdWp .f img{width:100%;height:100%;object-fit:contain}
+.rdWp .f{position:relative}.rdFxL{position:absolute;inset:0;pointer-events:none;z-index:3}
+.rdFxL .rg{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid var(--fc);box-shadow:0 0 14px var(--fc),inset 0 0 10px var(--fc);opacity:0;animation:rdRg .7s ease-out forwards}
+.rdFxL .rg.r2{animation-delay:.18s;border-width:2px}
+.rdFxL i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--fc);opacity:0;animation:rdSp .75s ease-out var(--dl) forwards}
+.rdFxL em{position:absolute;left:50%;top:10%;font:900 italic 20px Game,system-ui;white-space:nowrap;color:var(--fc);text-shadow:0 2px 0 #000,0 0 8px #000;transform:translateX(-50%);opacity:0;animation:rdTx 1.2s ease-out forwards}
+.rdFxOk{animation:rdPop .55s cubic-bezier(.3,1.6,.5,1)}.rdFxGr{animation:rdPop .8s cubic-bezier(.3,1.8,.5,1)}.rdFxGr .rdFxL em{font-size:22px;color:#fff}.rdFxL em.b2{top:auto;bottom:-14px;font-size:14px;color:var(--fc);animation-duration:1.6s}
+.rdFxOk::after,.rdFxGr::after{content:'';position:absolute;inset:-2px;border-radius:16px;background:radial-gradient(#fff,transparent 70%);opacity:0;animation:rdFl .45s ease-out}
+.rdFxNo{animation:rdSh .45s linear;border-color:#ff5252!important;box-shadow:0 0 14px #ff5252!important}
+.rdFxN{display:inline-block!important;animation:rdNp .5s cubic-bezier(.3,1.8,.5,1)}.rdFxS{animation:rdSl 1.1s ease-out 2}
+@keyframes rdRg{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes rdSp{0%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@keyframes rdTx{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px) scale(1)}}
+@keyframes rdPop{0%{transform:scale(1)}35%{transform:scale(1.2) rotate(-4deg)}100%{transform:scale(1)}}
+@keyframes rdFl{0%{opacity:.9}100%{opacity:0}}
+@keyframes rdSh{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(6px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes rdNp{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:scale(1)}}
+@keyframes rdSl{0%{box-shadow:0 0 0 0 #fff}30%{box-shadow:0 0 18px 4px var(--gc);filter:brightness(1.6)}100%{box-shadow:0 0 0 0 transparent;filter:none}}
 .rdWp .t b{display:block;font-size:16px}.rdWp .t span{font-size:12px;color:#cfd8dc}
 .rdBar{height:8px;border-radius:4px;background:#2a2f36;overflow:hidden;margin:8px 0}.rdBar i{display:block;height:100%;background:var(--wc)}
 .rdSt{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.rdSt div{background:#1b2028;border-radius:8px;padding:5px 2px;text-align:center;font-size:10px;color:#9aa4ae}.rdSt b{display:block;font-size:13px;color:#fff}
@@ -142,7 +177,7 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 const PG=document.createElement('div');PG.id='rdP';PG.innerHTML='<div id="rdW"></div>';document.body.appendChild(PG);
 const PX=document.createElement('div');PX.id='rdX';PX.innerHTML='<div id="rdXB"></div>';document.body.appendChild(PX);
-let TAB='raid',WK='A',MSG='',MOK=1,RK=null,RKT=0;
+let TAB='raid',WK='A',MSG='',MOK=1,RK=null,RKT=0,FX=null; // FX: v16-414 weapon upgrade animation {ok,lv,sl,gr}
 // pictures decoded once (rule 28 nov: no flash)
 const PRE=[];function preload(){if(PRE.length)return;Object.keys(IMG).forEach(k=>{const u=im(k);if(!u)return;const i=new Image();i.decoding='async';i.src=u;PRE.push(i);if(i.decode)i.decode().then(()=>{try{if(window.PAGEFX)PAGEFX.ready.add(new URL(u,location.href).href);}catch(e){}}).catch(()=>{});});}
 function open(tab){if(!ON())return;preload();if(tab)TAB=tab;MSG='';S();sendHits();$('rdW').style.setProperty('--bg','url('+im('bg')+')');PG.classList.add('open');render();sfx('open');fetchRank();}
@@ -159,7 +194,7 @@ function render(){const r=S(),k=curK(),B0=BOSS[k],W=$('rdW');
   const wd=canUp('A')||canUp('B');
   h+='<div class="rdTb">'+[['raid','RAID',todo()],['weapon','WEAPONS',wd],['shop','SHOP',0]].map(([t,n,d])=>'<button data-r="tab" data-t="'+t+'" class="'+(TAB===t?'on':'')+'">'+n+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="rdBd">';
   if(TAB==='raid')h+=raidTab(r,k,B0);else if(TAB==='weapon')h+=wpnTab(r);else h+=shopTab(r);
-  h+='</div>';W.innerHTML=h;W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});}
+  h+='</div>';W.innerHTML=h;W.querySelectorAll('.rdPH').forEach(ph=>{const n=node(ph.dataset.ph);if(n)ph.appendChild(n);});playFx();}
 // rule 28 nov (no flash): the big pictures are made ONCE and moved back into the new HTML
 const NODES={};function node(k){const u=im(k);if(!u)return null;if(!NODES[k]){const i=new Image();i.decoding='async';i.src=u;i.alt='';if(k==='title')i.style.cssText='max-height:62px;max-width:100%;object-fit:contain';NODES[k]=i;}return NODES[k];}
 function raidTab(r,k,B0){const L=LAY(),E=per();let h='';
@@ -186,6 +221,7 @@ function wpnTab(r){const k=WK,B0=BOSS[k],w=r.w[k],s=wSum(k),c=GC[Math.min(5,Math
   h+='<div class="rdBar"><i style="width:'+(w.lv/LVMAX*100)+'%"></i></div>';
   h+='<div class="rdSt"><div>ATK<b>+'+(s.lv+s.atk).toFixed(1)+'%</b></div><div>HP<b>+'+(s.lv+s.hp).toFixed(1)+'%</b></div><div>DEF<b>+'+(s.lv+s.def).toFixed(1)+'%</b></div><div>CRIT DMG<b>+'+s.cdm+'%</b></div><div>SKILL DMG<b>+'+s.skd+'%</b></div><div>BOSS DMG<b>+'+s.bos+'%</b></div></div>';
   h+='<p style="margin-top:6px">'+'<span>Only in the SERVER RAID against this boss. Every level +0.5% ATK / HP / DEF.</span></p>';
+  {const g=Math.min(5,Math.floor(w.lv/40));h+='<div class="rdRow" style="color:'+c+'"><span><span>GRADE BONUS</span> · '+GN[g].toUpperCase()+'</span><b>+'+gB(w.lv)+'%</b></div>'+(g<5?'<div class="rdRow" style="color:'+GC[g+1]+'"><span><span>NEXT GRADE</span> · Lv '+(g+1)*40+' · '+GN[g+1].toUpperCase()+'</span><b>+'+GBST[g+1]+'% ATK / HP / DEF</b></div>':'');}
   if(!wOn(k))h+='<div class="rdRow"><span>'+(per().on?'<span>Only during its own raid – now:</span> '+BOSS[curK()].n:'<span>Pause – upgrades open when the raid starts.</span>')+'</span></div><button class="rdGo off">🔒 <span>UPGRADE</span></button>';
   else if(mx)h+='<button class="rdGo off">MAX LEVEL</button>';
   else{h+='<div class="rdRow on"><span><span>LEVEL UP → Lv</span> '+(w.lv+1)+'</span><b>'+Math.round(ch)+'%</b></div><p><span>Base chance</span> '+Math.round(chB(w.lv))+'%'+(w.pt?' <span>+ '+w.pt+'% from failed tries</span>':'')+'. <span>Every failure: +5% next time. A failed try costs the stones only.</span></p>';
@@ -209,8 +245,8 @@ function done(dmg,bk){const r=S(),L=LAY(),bars=dmg/L,st=Math.max(1,Math.min(10,M
   if(dmg>0)r.pend.push({d:dmg,t:now(),b:bk||CUR});save();sendHits();
   return {n:BOSS[bk||CUR].n,html:'<div class="wbRL"><span>'+bars.toFixed(1)+' HP BARS</span> · '+SI()+' <span>+'+st+' Raid Stones</span></div>'+nt.map(q=>'<div class="wbRN">🎁 <b>'+fd(q.b*L)+'</b> · '+SI()+' +'+q.s+'</div>').join('')+'<div class="wbRL"><span>TODAY</span> <b>'+fd(r.d.dmg)+'</b> · <span>'+(TRY-r.d.n)+'/'+TRY+' attacks left</span></div>'};}
 function up(){const k=WK,r=S(),w=r.w[k];if(!canUp(k))return;const c=cost(w.lv),ch=chance(k);r.st-=c;
-  if(Math.random()*100<ch){w.lv++;w.pt=0;MOK=1;MSG='✔ Lv '+w.lv;const si=SLOT_AT.indexOf(w.lv);if(si>=0&&!w.sl[si]){w.sl[si]=rollS();MSG+=' · 🔓 <span>NEW STAT SLOT</span>';}sfx('upgrade');}
-  else{w.pt=(w.pt||0)+PITY;MOK=0;MSG='✖ <span>Failed</span> · <span>+5% chance next time</span>';sfx('deny');}
+  if(Math.random()*100<ch){const g0=Math.floor(w.lv/40);w.lv++;w.pt=0;MOK=1;MSG='✔ Lv '+w.lv;FX={ok:1,lv:w.lv,gr:Math.floor(w.lv/40)>g0&&w.lv<=LVMAX};const si=SLOT_AT.indexOf(w.lv);if(si>=0&&!w.sl[si]){w.sl[si]=rollS();FX.sl=si;MSG+=' · 🔓 <span>NEW STAT SLOT</span>';}sfx('upgrade');}
+  else{w.pt=(w.pt||0)+PITY;MOK=0;FX={ok:0};MSG='✖ <span>Failed</span> · <span>+5% chance next time</span>';sfx('deny');}
   save();render();}
 let RP=null;
 function replace(i){const w=S().w[WK],o=w.sl[i];if(!o)return;if(!wOn(WK)||w.lv<SLOT_AT[i]){T().toast('🔓 Unlocks at Lv '+SLOT_AT[i],2000);return;}RP={i,o,n:null};repR();PX.classList.add('open');}
@@ -257,6 +293,7 @@ async function rankPop(){const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.char
   h+='<h4 style="font-size:12px;color:#ff8fb0;margin:10px 0 4px">RAID REWARDS · BY MAIL WHEN IT ENDS</h4>'+RW.map(q=>'<div class="rdRow on"><span><b>'+(q[0]===q[1]?'#'+q[0]:'#'+q[0]+' – '+q[1])+'</b></span><b><img class="rdI" src="img/ui/diamond.svg" alt=""> '+q[2].dm+' · <img class="rdI" src="img/ticket.webp" alt=""> '+q[2].tk+' · <img class="rdI" src="img/gticket.webp" alt=""> '+q[2].gt+'</b></div>').join('');
   h+='<button class="rdGo off" data-x="x">CLOSE</button>';$('rdXB').innerHTML=h;RP={i:-1,o:null,n:null};}
 // ---------------------------------------------------------------- API
-window.RAID={on:ON,open,todo,give,mult,critK,taken,drawW,done,S,boss:k=>BOSS[k||curK()],cur:curK,arena:()=>HAS.arena?IMG.arena:FB.arena,
+function sub(){if(!ON())return '';if(!per().on)return 'PAUSE';const r=S();return 'ATTACKS '+(TRY-r.d.n)+'/'+TRY;}
+window.RAID={on:ON,open,todo,sub,give,mult,critK,taken,drawW,done,S,boss:k=>BOSS[k||curK()],cur:curK,arena:()=>HAS.arena?IMG.arena:FB.arena,
   ic:h=>SI(h),setCur:k=>{CUR=k;}};
 })();
