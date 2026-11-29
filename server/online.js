@@ -172,11 +172,22 @@ const ROLES = ['engine','tuning','inspect','service','paint','elec','all','crew'
 const EQ_SL = ['tool', 'helm', 'vest', 'glove', 'boots', 'chip'];   // v16-176: gear shown on the opponent profile
 function cleanEq(e) { if (!Array.isArray(e)) return []; const seen = new Set();
   return e.slice(0, 6).map(i => i && ({s:EQ_SL.includes(i.s) ? i.s : '', r:num(i.r, 0, 6) | 0, lv:num(i.lv, 1, 60) | 0, sr:num(i.sr, 0, 20) | 0, set:String(i.set || '').replace(/[^a-z0-9_]/g, '').slice(0, 12)})).filter(i => i && i.s && !seen.has(i.s) && seen.add(i.s)); }
+// v16-439 BONDS (same rules as battle.js): pairs of different battle roles protect each other – each hero in max 1 bond, max 3
+const BRL = ['tank','warrior','ranger','mage','support'], CLS_BR = {engine:'tank', tuning:'warrior', inspect:'ranger', paint:'mage', elec:'mage', service:'support'};
+const BONDS = [['guard','tank','warrior'],['shelter','tank','mage'],['wind','support','warrior'],['cover','tank','ranger'],['charge','support','mage'],['aim','support','ranger']];
+function bondPairs(roles) { let best = [], bs = -1; const n = roles.length, used = new Array(n).fill(false);
+  const go = (i, cur) => { while (i < n && used[i]) i++; const sc = cur.length * 100 + cur.reduce((a, x) => a + (BONDS.length - x.bi), 0); if (sc > bs) { bs = sc; best = cur.slice(); }
+    if (i >= n || cur.length >= 3) return; used[i] = true;
+    for (let j = i + 1; j < n; j++) { if (used[j]) continue; BONDS.forEach((b, bi) => { let ia = -1, ib = -1; if (roles[i] === b[1] && roles[j] === b[2]) { ia = i; ib = j; } else if (roles[j] === b[1] && roles[i] === b[2]) { ia = j; ib = i; }
+      if (ia < 0) return; used[j] = true; cur.push({k:b[0], bi, ia, ib}); go(i + 1, cur); cur.pop(); used[j] = false; }); }
+    used[i] = false; go(i + 1, cur); };
+  go(0, []); return best; }
 function cleanTeam(t) {
   if (!Array.isArray(t)) return [];
   return t.slice(0, 6).map(u => ({id:String(u.id || '').replace(/[^a-z0-9_]/g, '').slice(0, 12), n:clean(u.n).slice(0, 24), gr:num(u.gr, 0, 5) | 0, s:num(u.s, 0, 50) | 0,
     role:ROLES.includes(u.role) ? u.role : 'crew', hp:num(u.hp, 1, 5e8), atk:num(u.atk, 1, 5e7), def:num(u.def, 0, 5e4), as:num(u.as, .25, 3), crit:num(u.crit, 0, .75), cdm:num(u.cdm || 1.8, 1.8, 4.8),
-    rng:num(u.rng, 20, 300), eg:1, sd:num(u.sd || 1, 1, 3),   // v16-299: no Skill charge any more → SKILL DAMAGE (sd)
+    rng:num(u.rng, 20, 300), eg:1, br:BRL.includes(u.br) ? u.br : '',   // v16-439 BONDS: battle role
+    sd:num(u.sd || 1, 1, 3),   // v16-299: no Skill charge any more → SKILL DAMAGE (sd)
      pw:Math.round(num(u.pw, 0, 2e9)), lv:num(u.lv, 0, 300) | 0, a:num(u.a, 0, 20) | 0, eq:cleanEq(u.eq)})).filter(u => u.id);
 }
 const statPow = s => s.hp * .25 + s.atk * 6 * (1 / s.as) + s.def * 4;   // rough power from the raw stats (anti-hack cap)
@@ -333,27 +344,36 @@ export function arenaSim(ta, td, seed) {
   const R = rng(seed), U = [], log = [];
   const mk = (s, side, i) => ({i:U.length, side, slot:i, ...s, mhp:s.hp, hp:s.hp, en:R() * 30, cd:.3 + R() * s.as, stun:0, mark:0, slow:0, buff:0, shield:0, dead:false});
   ta.forEach((s, i) => U.push(mk(s, 0, i))); td.forEach((s, i) => U.push(mk(s, 1, i)));
+  for (const side of [0, 1]) { const S = U.filter(u => u.side === side);   // v16-439 BONDS on both teams
+    for (const x of bondPairs(S.map(u => u.br || CLS_BR[u.role] || ''))) { const A = S[x.ia], H = S[x.ib]; A.bd = {k:x.k, a:1, m:H}; H.bd = {k:x.k, a:0, m:A}; if (x.k === 'aim') H.shield = Math.round(H.mhp * .15); } }
+  const BK = (u, k, a) => u.bd && u.bd.k === k && u.bd.a === a && !u.bd.m.dead;
+  const hurt = (T, p) => { if (T.dead || p <= 0) return; let l = p; if (T.shield > 0) { const s = Math.min(T.shield, l); T.shield -= s; l -= s; } T.hp -= l; if (T.hp <= 0) { T.hp = 0; T.dead = true; } };
   const alive = side => U.filter(u => !u.dead && u.side === side);
   const melee = u => u.rng < 80;
-  const pick = (u) => { const e = alive(1 - u.side); if (!e.length) return null; const fr = e.filter(melee);
+  const pick = (u) => { const e = alive(1 - u.side); if (!e.length) return null; const tn = e.find(o => o.taunt > 0); if (tn) return tn; const fr = e.filter(melee);
     if (melee(u)) return (fr.length ? fr : e).reduce((a, b) => a.hp < b.hp && R() < .5 ? a : b);
     return R() < .6 ? e.reduce((a, b) => a.hp / a.mhp < b.hp / b.mhp ? a : b) : e[Math.floor(R() * e.length)]; };
-  const dmg = (src, tgt, mult, crit) => { let a = 3.4 * src.atk * mult * (src.buff > 0 ? 1.3 : 1) * (.9 + R() * .2);   // v16-309: ×3.4 (DEF on, like the campaign) → arena fights last ~15-30 s
+  const dmg = (src, tgt, mult, crit) => { if (tgt.inv > 0) return [tgt.i, 0, 0, 0]; let a = 3.4 * src.atk * mult * (src.buff > 0 ? 1.3 : 1) * (.9 + R() * .2);   // v16-309: ×3.4 (DEF on, like the campaign) → arena fights last ~15-30 s
     a *= Math.max(1 - .6, 100 / (100 + tgt.def * 3)); if (tgt.mark > 0) a *= 1.35;   // v16-309 (Marius): DEF + MARK like the campaign (heroes block max 60% = DEF_CAP)
-    const c = crit || R() < Math.min(.6, src.crit); if (c) a *= src.cdm || 1.8;   // v16-294: crit chance max 60%, CRIT DAMAGE separate
-    a = Math.max(1, Math.round(a)); let left = a;   // v16-308: was inside the comment → 'left is not defined' = EVERY arena fight crashed
+    const c = crit || R() < Math.min(.6, src.crit + (BK(src, 'cover', 0) ? .12 : 0)); if (c) a *= src.cdm || 1.8;   // v16-294: crit chance max 60%, CRIT DAMAGE separate
+    a = Math.max(1, Math.round(a)); let left = a; if (BK(tgt, 'shelter', 0)) { const p = Math.round(left * .3); left -= p; hurt(tgt.bd.m, p); }   // v16-439 IRON SHELTER   // v16-308: was inside the comment → 'left is not defined' = EVERY arena fight crashed
     if (tgt.shield > 0) { const s = Math.min(tgt.shield, left); tgt.shield -= s; left -= s; }
-    tgt.hp -= left; tgt.en = Math.min(100, tgt.en + 10); let ko = 0; if (tgt.hp <= 0) { tgt.hp = 0; tgt.dead = true; ko = 1; } return [tgt.i, a, c ? 1 : 0, ko]; };
+    tgt.hp -= left; tgt.en = Math.min(100, tgt.en + 10); let ko = 0;
+    if (tgt.hp <= 0 && !tgt.bw && BK(tgt, 'wind', 0)) { tgt.bw = 1; tgt.hp = Math.round(tgt.mhp * .4); tgt.inv = 1; }   // v16-439 SECOND WIND
+    else if (tgt.hp <= 0) { tgt.hp = 0; tgt.dead = true; ko = 1; }
+    else if (!tgt.bg && tgt.hp < tgt.mhp * .3 && BK(tgt, 'guard', 0)) { tgt.bg = 1; tgt.shield = Math.max(tgt.shield, Math.round(tgt.mhp * .35)); tgt.bd.m.taunt = 3; }   // v16-439 BODYGUARD (once per fight)
+    return [tgt.i, a, c ? 1 : 0, ko]; };
   let t = 0; const T_MAX = 75, DT = .1;
   while (t < T_MAX && alive(0).length && alive(1).length) {
     t = Math.round((t + DT) * 10) / 10;
     for (const u of U) { if (u.dead) continue;
-      for (const k of ['stun','mark','slow','buff']) if (u[k] > 0) u[k] = Math.max(0, u[k] - DT);
+      for (const k of ['stun','mark','slow','buff','taunt','inv']) if (u[k] > 0) u[k] = Math.max(0, u[k] - DT);
+      if (BK(u, 'cover', 1)) { u.bcT = (u.bcT || 0) + DT; if (u.bcT >= 8) { u.bcT = 0; u.taunt = 2; } }   // v16-439 COVER FIRE
       if (u.stun > 0) continue; u.cd -= DT * (u.slow > 0 ? .6 : 1); if (u.cd > 0) continue;
       const e = alive(1 - u.side); if (!e.length) break;
       if (u.en >= 100) {                      // ---------- SKILL (one per role, like the campaign)
-        u.en = 0; u.cd = u.as * 1.2; const ev = {t, a:u.i, k:'sk', r:u.role, h:[]}, oA = u.atk, K = u.sd || 1; u.atk *= K;   // v16-299: SKILL DAMAGE
-        if (u.role === 'service') { const al = alive(u.side); al.forEach(o => { const v = Math.round(o.mhp * .32 * K); o.hp = Math.min(o.mhp, o.hp + v); ev.h.push([o.i, -v, 0, 0]); }); }
+        u.en = 0; u.cd = u.as * 1.2; const ev = {t, a:u.i, k:'sk', r:u.role, h:[]}, oA = u.atk, K = (u.sd || 1) * (BK(u, 'shelter', 0) ? 1.15 : 1); u.atk *= K;   // v16-299: SKILL DAMAGE
+        if (u.role === 'service') { const al = alive(u.side); al.forEach(o => { const v = Math.round(o.mhp * .32 * K); o.hp = Math.min(o.mhp, o.hp + v); if (BK(o, 'charge', 0)) o.en = Math.min(100, o.en + 8); ev.h.push([o.i, -v, 0, 0]); }); }
         else if (u.role === 'engine') { const tg = pick(u); if (tg) { ev.h.push(dmg(u, tg, 2.2)); tg.stun = 1.2; } u.shield = Math.round(u.mhp * .15); }
         else if (u.role === 'tuning') { const tg = pick(u); if (tg) ev.h.push(dmg(u, tg, 2.6, true)); }
         else if (u.role === 'inspect') { e.forEach(o => { ev.h.push(dmg(u, o, 1.2)); o.mark = 7; }); }
@@ -364,7 +384,7 @@ export function arenaSim(ta, td, seed) {
         u.atk = oA; log.push(ev); continue;
       }
       const tg = pick(u); if (!tg) continue;                  // ---------- normal attack
-      u.cd = u.as; u.en = Math.min(100, u.en + 25 * u.eg);
+      u.cd = u.as / (BK(u, 'aim', 0) && u.shield > 0 ? 1.1 : 1); u.en = Math.min(100, u.en + 25 * u.eg);
       const h = dmg(u, tg, 1); log.push({t, a:u.i, k:melee(u) ? 'm' : 'r', h:[h]});
     }
   }
