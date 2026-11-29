@@ -154,7 +154,7 @@ css.textContent=`
 #gMoney{background:#24170f;border:1px solid #ffb30066;border-radius:12px;padding:7px 9px;font-weight:900;color:#ffd54a;font-size:13px;white-space:nowrap}
 #gHeroes{display:flex;gap:7px;overflow-x:auto;padding:6px 10px 8px;touch-action:pan-x}
 .gh{position:relative;flex:0 0 62px;height:80px;border:2px solid;border-radius:12px;overflow:hidden;background:#000;opacity:.6}.gh.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 14px #ffb300}
-.gh>img{width:100%;height:58px;object-fit:cover;display:block}.gh .rr{position:absolute;left:2px;top:2px;width:17px;height:17px;filter:drop-shadow(0 1px 1px #000)}.rTag{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:1px 7px 1px 2px;border-radius:10px;background:#0009;box-shadow:0 0 0 1px var(--rc);color:var(--rc);font:400 11px Lilita,Game,system-ui;letter-spacing:.6px;text-shadow:0 1px 0 #000;width:max-content}.gtR{display:flex;align-items:center;gap:8px;margin-top:6px;padding:4px 6px;background:#0007;border-radius:8px}.gtRi{display:flex;gap:3px;flex:none}.gtRi img{width:26px;height:26px;filter:grayscale(1) brightness(.45);opacity:.7}.gtRi img.on{filter:drop-shadow(0 0 4px #ffd54a99);opacity:1}.gtRt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.gtRt b{font:400 12px Lilita,Game,system-ui;color:#ffe082;letter-spacing:.4px}.gtRt em{font:400 12px Lilita,Game,system-ui;color:#7dff8a;font-style:normal}.gtRt em.no{color:#c9b88a}.gtRt small{font:400 10px Game,system-ui;color:#c9b88a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gh .rb{position:absolute;right:2px;top:2px;width:16px;height:16px}
+.gh>img{width:100%;height:58px;object-fit:cover;display:block}.gh .rr{position:absolute;left:2px;top:2px;width:17px;height:17px;filter:drop-shadow(0 1px 1px #000)}.rTag{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:1px 7px 1px 2px;border-radius:10px;background:#0009;box-shadow:0 0 0 1px var(--rc);color:var(--rc);font:400 11px Lilita,Game,system-ui;letter-spacing:.6px;text-shadow:0 1px 0 #000;width:max-content}.gtR{display:flex;align-items:center;gap:8px;margin-top:6px;padding:4px 6px;background:#0007;border-radius:8px}.gtRi{display:flex;gap:3px;flex:none}.gtBd{margin-top:5px;padding:4px 6px;background:#0007;border-radius:8px;font-size:11px;color:#e8dcc0}.gtBd summary{cursor:pointer;list-style:none;line-height:1.3}.gtBd summary::-webkit-details-marker{display:none}.gtBd summary b{color:#ffd54a;margin-right:4px}.bdR{display:flex;gap:6px;align-items:flex-start;margin-top:5px;opacity:.55;line-height:1.2}.bdR.on{opacity:1}.bdR small{color:#c9b88a}.bdI{display:flex;flex:none;gap:1px}.bdI img{width:18px;height:18px}.bdI img:only-child{width:30px;height:30px}.bdN{display:block;margin-top:4px;color:#c9b88a}.gtRi img{width:26px;height:26px;filter:grayscale(1) brightness(.45);opacity:.7}.gtRi img.on{filter:drop-shadow(0 0 4px #ffd54a99);opacity:1}.gtRt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.gtRt b{font:400 12px Lilita,Game,system-ui;color:#ffe082;letter-spacing:.4px}.gtRt em{font:400 12px Lilita,Game,system-ui;color:#7dff8a;font-style:normal}.gtRt em.no{color:#c9b88a}.gtRt small{font:400 10px Game,system-ui;color:#c9b88a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gh .rb{position:absolute;right:2px;top:2px;width:16px;height:16px}
 .gh i{position:absolute;left:2px;top:2px;font-style:normal;font-size:7px;font-weight:900;background:#ffb300;color:#2a1000;border-radius:4px;padding:1px 3px}
 .gh span{position:absolute;bottom:0;left:0;right:0;font-size:8.5px;font-weight:900;text-align:center;background:#000c;padding:3px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gMain{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 10px}
@@ -685,7 +685,8 @@ function talHit(u,tg){const id=u.h.id,v=TV(u);u.tc=(u.tc||0)+1;
 function voltaHeal(u,f){const L=alive(B.heroes).filter(h=>h.hp<h.max);if(!L.length)return;const h=L.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0],t=u.tl||0;
   heal(h,h.max*f*(1+(t?TV(u):0)));if(t>=2)h.shield=Math.max(h.shield,h.max*.05);if(t>=3&&h!==u)h.en=Math.min(100,(h.en||0)+5);if(!B.sim)B.fx.push({type:'beam',x0:u.x,y0:headY(u)+30,x1:h.x,y1:headY(h)+20,t:0,d:.22,col:'#69f0ae',w:3});}
 function wetOn(m,v){if(!m||m.dead)return;if(!(m.wpt>0)&&!B.sim)num(m.x,headY(m)-6*S,'WET','#ff80ab',0);m.wpt=4;m.wpv=Math.max(m.wpt>0?m.wpv||0:0,v);} // v16-244 Chroma talent WET PAINT
-function talWave(){for(const g of B.heroes)if(!g.dead&&g.h&&g.h.id==='m5_10'){g.shield=Math.max(g.shield,g.max*.15);if(!B.sim)num(g.x,headY(g)-14*S,'STATIC ARMOR','#40c4ff',0);} // KILOWATT kit: battery shield 15% HP every wave
+function talWave(){for(const x of B.bonds||[]){if(x.b.k==='aim'&&!x.H.dead&&!x.A.dead)x.H.shield=Math.max(x.H.shield,x.H.max*.15);if(!B.sim&&B.wave===0&&!x.A.dead&&!x.H.dead){B.fx.push({type:'beam',x0:x.A.x,y0:headY(x.A)+30,x1:x.H.x,y1:headY(x.H)+30,t:0,d:1.4,col:x.b.c,w:3});num((x.A.x+x.H.x)/2,Math.min(headY(x.A),headY(x.H))-10*S,x.b.n,x.b.c,1);}} // v16-439 BONDS: the bond lights up at the start
+ for(const g of B.heroes)if(!g.dead&&g.h&&g.h.id==='m5_10'){g.shield=Math.max(g.shield,g.max*.15);if(!B.sim)num(g.x,headY(g)-14*S,'STATIC ARMOR','#40c4ff',0);} // KILOWATT kit: battery shield 15% HP every wave
  for(const g of B.heroes){if(g.dead||!g.tl||g.h.id!=='m5_3')continue;const sh=g.max*TV(g);for(const h of B.heroes)if(!h.dead)h.shield=Math.max(h.shield,sh);talTxt(g,'IRON WALL');}}
 // v16-304: the on-hit class passives for MYTHIC heroes (WEAK SPOT, STATIC / SHORT CIRCUIT, STICKY PAINT) – same rules as the class heroes
 function mythHit(u,tg,x,y){if(!u.hero||u.role!=='all'||!u.pr||u.pr==='all'||!tg)return;const c=u.pr;
@@ -1237,6 +1238,29 @@ function bRoleOf(h){if(!h||h.crew)return null;return MYTH_ROLE[h.id]||CLS2ROLE[r
 const isRngH=h=>((MYTH_RNG[h.id]&&MYTH_RNG[h.id].rng)||ROLE[roleOf(h)].rng)>=80; // v16-384: Mythic ranged heroes show 'Ranged'
 const RLI=k=>'img/ui12/role_'+k+'.webp';
 const TR_BON=[0,0,0,.05,.10,.15];   // TEAM ROLES: 3 different roles +5% · 4 → +10% · all 5 → +15% (attack + HP)
+// v16-439 BONDS (Marius 29 nov: "a tank with a mage… something considerable so they don't die so fast"): pairs of DIFFERENT roles protect each other.
+// Each hero is in max 1 bond, max 3 bonds per team (6 heroes = 3 pairs). Order = priority when a hero fits several bonds.
+const BONDS=[{k:'guard',a:'tank',b:'warrior',n:'BODYGUARD',c:'#ff8a65',d:'Once per wave, when the warrior drops under 30% HP: shield of 35% HP and the tank taunts for 3s.'},
+ {k:'shelter',a:'tank',b:'mage',n:'IRON SHELTER',c:'#6ec6ff',d:'The tank takes 30% of the damage aimed at the mage. Mage +15% skill damage.'},
+ {k:'wind',a:'support',b:'warrior',n:'SECOND WIND',c:'#69f0ae',d:'Once per battle, when the warrior would fall, he stays up with 40% HP and is immune for 1s.'},
+ {k:'cover',a:'tank',b:'ranger',n:'COVER FIRE',c:'#b6f25a',d:'Every 8s the tank taunts for 2s. Ranger +12% crit chance.'},
+ {k:'charge',a:'support',b:'mage',n:'RECHARGE',c:'#d59bff',d:'Every heal on the mage also gives +8% ultimate energy.'},
+ {k:'aim',a:'support',b:'ranger',n:'STEADY AIM',c:'#5ef0a0',d:'The ranger gets a shield of 15% HP every wave and +10% attack speed while the shield is up.'}];
+// roles[] → [{b:BOND,ia,ib}] (ia = the protector a, ib = b): most bonds first, then the higher-priority bonds
+function bondPairs(roles){let best=[],bs=-1;const n=roles.length,used=new Array(n).fill(false);
+  const go=(i,cur)=>{while(i<n&&used[i])i++;const sc=cur.length*100+cur.reduce((a,x)=>a+(BONDS.length-BONDS.indexOf(x.b)),0);if(sc>bs){bs=sc;best=cur.slice();}if(i>=n||cur.length>=3)return;
+    used[i]=true;for(let j=i+1;j<n;j++){if(used[j])continue;for(const b of BONDS){let ia=-1,ib=-1;if(roles[i]===b.a&&roles[j]===b.b){ia=i;ib=j;}else if(roles[j]===b.a&&roles[i]===b.b){ia=j;ib=i;}if(ia<0)continue;used[j]=true;cur.push({b,ia,ib});go(i+1,cur);cur.pop();used[j]=false;}}
+    used[i]=false;go(i+1,cur);};
+  go(0,[]);return best;}
+const bondsOfTeam=tl=>{const L=tl.filter(h=>h&&!h.crew);return bondPairs(L.map(bRoleOf)).map(x=>({b:x.b,A:L[x.ia],B:L[x.ib]}));};
+const BK=(u,k,side)=>u&&u.bd&&u.bd.k===k&&(!side||u.bd.side===side)&&u.bd.mate&&!u.bd.mate.dead;
+// v16-439 BONDS block on the battle-team page (no new pictures needed: role icons; img/ui9/bond_<k>.webp is used when Marius sends it)
+function bondIc(b){return `<span class="bdI"><img src="img/ui9/bond_${b.k}.webp" onerror="this.parentNode.innerHTML='<img src=&quot;${RLI(b.a)}&quot;><img src=&quot;${RLI(b.b)}&quot;>'"></span>`;}
+function bondsHTML(tl){const L=bondsOfTeam(tl);
+  return `<details class="gtBd"><summary><b>BONDS ${L.length}/3</b> ${L.length?L.map(x=>`<span style="color:${x.b.c}">${x.b.n}</span>`).join(' · '):'<small>pair a TANK or SUPPORT with a WARRIOR, MAGE or RANGER</small>'}</summary>`+
+    BONDS.map(b=>{const on=L.find(x=>x.b===b);return `<div class="bdR${on?' on':''}">${bondIc(b)}<div><b style="color:${b.c}">${b.n}</b> <small>${BROLE[b.a].n} + ${BROLE[b.b].n}${on?' · '+on.A.n+' + '+on.B.n:''}</small><br><span>${b.d}</span></div></div>`;}).join('')+'<small class="bdN">Each hero is in max 1 bond · max 3 bonds.</small></details>';}
+function bondTxt(u,t,c){if(!B.sim)num(u.x,headY(u)-26*S,t,c||'#ffd54a',1);}
+function bondHit(T,p){if(T.dead||p<=0)return;let l=p;if(T.shield>0){const s=Math.min(T.shield,l);T.shield-=s;l-=s;}T.hp-=l;T.bsT=(T.bsT||0)+p;T.flash=1;if(T.hp<=0)kill(T);}
 function teamRoles(tl){const have=new Set(tl.filter(Boolean).map(bRoleOf).filter(Boolean));return {have,n:have.size,bon:TR_BON[have.size]||0};}
 function rTag(h,sz){const k=bRoleOf(h);if(!k)return '';const r=BROLE[k];return `<span class="rTag" style="--rc:${r.c}"><img src="${RLI(k)}" style="width:${sz||'1.35em'};height:${sz||'1.35em'}">${r.n}</span>`;}
 function unitStats(h,ov){const R=ROLE[roleOf(h)],m=h.crew?.85:GMUL[h.gr]*(TE().starK?TE().starK(stars(h),h.gr):1+.2*stars(h))*(TE().heroLvK?TE().heroLvK(h.id):1)/* v16-99: × hero level + ascension */;let b=ZB;if(!h.crew){const its=heroGear(h.id,ov),g1=gearBon(its,h.id),g2=setBon(h,its),g3=collBon();b={};for(const k in g1)b[k]=g1[k]+g2[k]+g3[k];const cc=window.CC&&CC.battleB?CC.battleB():0;if(cc){b.atk+=cc;b.hp+=cc;}const dy=window.TDYNO&&TDYNO.bon?TDYNO.bon(h):null;if(dy)for(const k in dy)b[k]=(b[k]||0)+dy[k];} // v16-129: Classic Collection cars → +ATK & HP for every hero
@@ -1978,6 +2002,7 @@ function startBattle(si,team,tw){
   mbInit(); // v16-235: MINI BOSS + ENRAGE
   B.heroes=team.map((h,i)=>mkHeroUnit(h,i,team.length));B.heroes.forEach(u=>{portraitCv(u.h);if(u.spr){sprLoad(u.spr);warmIm(u.spr.im);warmIm(u.spr.fi);warmIm(u.spr.bi);}});if(!window.__SIM)for(const k in FXIM)warmIm(FXIM[k]);
   formation();B.heroes.forEach(u=>{u.x=u.fx-W*.5;u.d=u.fd;u.st='walk';});
+  B.bonds=window.__NOBOND?[]:bondPairs(B.heroes.map(u=>u.br)).map(x=>{const A=B.heroes[x.ia],H=B.heroes[x.ib];A.bd={k:x.b.k,side:'a',mate:H};H.bd={k:x.b.k,side:'b',mate:A};return {b:x.b,A,H};}); // v16-439 BONDS
   spawnWave();
   $('bt').classList.add('open');window.__BATTLE_ON=true;if(!window.__SIM){let n=0;try{n=+localStorage.getItem('te_bhint')||0;localStorage.setItem('te_bhint',n+1);}catch(e){}}running=true;lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function spawnWave(){const w=B.stage.w[B.wave];
@@ -2068,7 +2093,7 @@ function mbPay(){if(!B.mb)return;try{const T=TE(),G=T.G,e=Math.max(1,Math.round(
 // v16-235 (Marius 23 nov: a 38 M team beat 107 M monsters): hero DEF from gear went up to ~390 → 92% less damage, but DEF counts almost nothing in POWER.
 // Heroes now block at most DEF_CAP of a hit, so POWER shows the real strength again.
 const DEF_CAP=.6;
-function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;
+function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;if(tgt.invT>0)return 0; // v16-439 SECOND WIND: immune 1 s
   if(tgt.hero&&!o.sure&&tgt.h&&tgt.h.id==='m5_8'&&!tgt.stun&&Math.random()<.3){pasTxt(tgt,1,'EVADE');tgt.sstep=1;return 0;} // Shade: 30% evade
   if(tgt.hero&&!o.sure){const dg=pv(tgt,'tuning',1);if(dg&&!tgt.stun&&Math.random()*100<dg){pasTxt(tgt,1,'DODGE');return 0;}}
   let a=src.atk*mult*(src.buff>0?1.3:1)*rnd(.9,1.1);if(src.hero&&src.skK>1&&(o.skill||mult>1.15))a*=src.skK; // v16-99: skill level (+6% skill damage per level)
@@ -2079,13 +2104,15 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;
   if(tgt.hero&&tgt.h&&tgt.h.id==='m5_10'&&!src.hero&&!src.dead&&!o.skill&&!o.shock&&Math.abs(src.x-tgt.x)<90*S)B.fx.push({type:'call',t:0,d:.01,fn:()=>{if(!src.dead&&!tgt.dead){damage(tgt,src,.4,{noCrit:1,shock:1});if(!B.sim)B.fx.push({type:'bolt',x0:tgt.x,y0:headY(tgt)+20,x1:src.x,y1:headY(src)+16,t:0,d:.16,col:'#40c4ff'});}}}); // KILOWATT STATIC ARMOR: 40% shock back to close attackers
   if(tgt.defB>0)a*=.8;if(tgt.hero&&tgt.tl&&tgt.shield>0&&tgt.h&&tgt.h.id==='m5_9')a*=1-TV(tgt); // CRUMPLE ZONE talent (Anvil)if(src.weak>0)a*=.7;
   if(src.hero&&src.br==='ranger'&&!tgt.hero&&(tgt.boss||tgt.wbB))a*=1+RB_BOSS; // v16-349 ranger role
+  if(o.skill&&src.hero&&BK(src,'shelter','b'))a*=1.15; // v16-439 IRON SHELTER: mage +15% skill damage
   if(tgt.wbB&&src.hero&&src.role===B.tw.weak)a*=1.3; // v16-60 WORLD BOSS: the weak class deals +30%
   if(B.tw&&B.tw.rd&&window.RAID){if(tgt.wbB&&src.hero){const k=RAID.mult(src.h?clsOf(src.h):src.role,o.skill||mult>1.15);if(!k){if(!B.sim&&B.t-(src.imT||-9)>1.2){src.imT=B.t;try{num(tgt.x+rnd(-30,30)*S,headY(tgt)+40*S,'IMMUNE','#b0bec5',0);}catch(e){}}return 0;}a*=k;}else if(tgt.hero&&!src.hero)a*=RAID.taken();} // v16-408 SERVER RAID: ×2 strong classes · immune classes deal 0 · raid weapon stats
   let ss=0;if(src.tl&&src.hero&&src.h&&src.h.id==='m5_8'&&!tgt.hero&&tgt.hp<tgt.max*.3)a*=1+TV(src); // EXECUTION talent (Shade)
   if(src.hero&&src.sstep&&!o.skill){ss=1;src.sstep=0;if(!B.sim)talTxt(src,'SHADOW STEP');}
-  const crit=o.crit||ss||(src.hero&&tgt.vlock>0)||(!o.noCrit&&Math.random()<Math.min(src.hero?CRIT_CAP:1,src.crit+(src.critB>0?.15:0)));if(crit)a*=src.cdm||CRIT_DM;if(crit&&B.tw&&B.tw.rd&&tgt.wbB&&src.hero&&window.RAID)a*=RAID.critK();
+  const crit=o.crit||ss||(src.hero&&tgt.vlock>0)||(!o.noCrit&&Math.random()<Math.min(src.hero?CRIT_CAP:1,src.crit+(src.critB>0?.15:0)+(src.hero&&BK(src,'cover','b')?.12:0)));if(crit)a*=src.cdm||CRIT_DM;if(crit&&B.tw&&B.tw.rd&&tgt.wbB&&src.hero&&window.RAID)a*=RAID.critK();
   if(!o.skill&&!B.sim&&src.h&&HITFX[src.h.id]&&!tgt.hero&&B.t-(src.hfxT||-9)>.2){src.hfxT=B.t;const H=HITFX[src.h.id];atl8(H.k,tgt,0,{d:.32,f0:crit?H.c:H.n0,n:4,hm:crit?.95:.7,min:60,mid:1});}
   a=Math.max(1,Math.round(a));let left=a;
+  if(tgt.hero&&!src.hero&&BK(tgt,'shelter','b')){const p=Math.round(left*.3);left-=p;bondHit(tgt.bd.mate,p);} // v16-439 IRON SHELTER: the tank takes 30% for the mage
   if(tgt.shield>0){const s=Math.min(tgt.shield,left);tgt.shield-=s;left-=s;}
   tgt.hp-=left;tgt.flash=1;tgt.hurt=1;if(src.hero&&!tgt.hero)src.bsD=(src.bsD||0)+a;if(tgt.hero)tgt.bsT=(tgt.bsT||0)+a; // v16-350 battle stats
   if(src.hero&&src.br==='warrior'&&!tgt.hero&&!src.dead&&src.hp<src.max){const lh=Math.min(src.max-src.hp,a*RB_LS[src.h.gr||0]/100);src.hp+=lh;src.bsH=(src.bsH||0)+lh;} // v16-349 warrior role: lifesteal
@@ -2099,11 +2126,13 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;
   if(tgt.hero&&!(tgt.enLock>0))tgt.en=Math.min(100,tgt.en+a/tgt.max*55*tgt.eg);
   if(src.hero&&!(src.enLock>0))src.en=Math.min(100,src.en+(o.skill?0:11*src.eg)); // v16-98: no charge for 3 s after an ultimate
   if(tgt.hp<=0&&tgt.hero&&tgt.tl&&tgt.h.id==='m5_2'&&!tgt.phx){tgt.phx=1;tgt.hp=Math.round(tgt.max*TV(tgt));tgt.st='idle';talTxt(tgt,'REBIRTH FLAME!');if(!B.sim)B.fx.push({type:'ring',x:tgt.x,y:fy(tgt.d),t:0,d:.6,r:70*S,col:'#ff5252',ground:1});}
+  else if(tgt.hp<=0&&tgt.hero&&!tgt.bwU&&BK(tgt,'wind','b')){tgt.bwU=1;tgt.hp=Math.round(tgt.max*.4);tgt.invT=1;tgt.st='idle';bondTxt(tgt,'SECOND WIND!','#69f0ae');} // v16-439
   else if(tgt.hp<=0){kill(tgt);const ad=pv(src,'tuning',0);if(ad&&!tgt.hero){src.aspdK=Math.max(src.aspd>0?(src.aspdK||0):0,ad/100);src.aspd=Math.max(src.aspd,4);pasTxt(src,0);}}
-  else if(tgt.hero){const ls=pv(tgt,'engine',1);if(ls&&!tgt.ls&&tgt.hp<tgt.max*.35){tgt.ls=1;tgt.shield=Math.max(tgt.shield,tgt.max*ls/100);tgt.taunt=Math.max(tgt.taunt,3);pasTxt(tgt,1,'LAST STAND!');}
+  else if(tgt.hero){if(tgt.hp<tgt.max*.3&&tgt.bgW!==B.wave&&BK(tgt,'guard','b')){tgt.bgW=B.wave;tgt.shield=Math.max(tgt.shield,tgt.max*.35);const T=tgt.bd.mate;T.taunt=Math.max(T.taunt,3);bondTxt(tgt,'BODYGUARD!','#ff8a65');} // v16-439
+    const ls=pv(tgt,'engine',1);if(ls&&!tgt.ls&&tgt.hp<tgt.max*.35){tgt.ls=1;tgt.shield=Math.max(tgt.shield,tgt.max*ls/100);tgt.taunt=Math.max(tgt.taunt,3);pasTxt(tgt,1,'LAST STAND!');}
     if(tgt.hp<tgt.max*.3)for(const h of B.heroes){const ek=pv(h,'service',1);if(ek&&!h.dead&&h.ekCd<=0){h.ekCd=15;B.hsrc=h;heal(tgt,tgt.max*ek/100*(h.br==='support'?RB_SUP:1));B.hsrc=null;pasTxt(h,1);if(!B.sim)B.fx.push({type:'plus',u:tgt,t:0,d:.7});break;}}}
   return a;}
-function heal(u,amt){if(B.hk>1&&u.hero)amt*=B.hk;if(u.dead||(B.mod==='noheal'&&u.hero))return;const a=Math.round(Math.min(amt,u.max-u.hp));u.hp+=a;if(a>0&&u.hero){const s=B.hsrc&&B.hsrc.hero?B.hsrc:null;if(s)s.bsH=(s.bsH||0)+a;}if(a>0){num(u.x,headY(u),'+'+a,'#69f0ae');if(!B.sim&&u.hero)sfx('heal');}}
+function heal(u,amt){if(B.hk>1&&u.hero)amt*=B.hk;if(u.dead||(B.mod==='noheal'&&u.hero))return;const a=Math.round(Math.min(amt,u.max-u.hp));u.hp+=a;if(a>0&&u.hero&&BK(u,'charge','b')&&B.t-(u.bcgT||-9)>.5){u.bcgT=B.t;u.en=Math.min(100,(u.en||0)+8);} /* v16-439 RECHARGE */if(a>0&&u.hero){const s=B.hsrc&&B.hsrc.hero?B.hsrc:null;if(s)s.bsH=(s.bsH||0)+a;}if(a>0){num(u.x,headY(u),'+'+a,'#69f0ae');if(!B.sim&&u.hero)sfx('heal');}}
 function kill(u){if(!u.hero&&!B.sim)try{chunks(u);}catch(e){}u.hp=0;u.dead=true;u.deadT=0;u.st='dead';u.act=null;u.sP=null;u.sT=null;
   const [x,y]=sxy(u);
   if(u.hero){B.deaths++;smoke(x,y-20,6);num(x,headY(u)-10,'K.O.','#ff5252',1);if(!B.sim)sfx('ko');}
@@ -2475,7 +2504,8 @@ function unitUpdate(u,dt,foes,friends){
   u.stun=Math.max(0,u.stun-dt);u.slow=Math.max(0,u.slow-dt);u.mark=Math.max(0,u.mark-dt);
   if(!u.hero){u.ice=Math.max(0,u.ice-dt);if(u.mcrown>0)u.mcrown-=dt;if(u.abrk>0)u.abrk-=dt;if(u.gstun>0)u.gstun-=dt;if(u.nmark>0)u.nmark-=dt;if(u.vlock>0)u.vlock-=dt;if(u.cpaint>0)u.cpaint-=dt;if(u.shaunt>0)u.shaunt-=dt;if(u.adaze>0)u.adaze-=dt;if(u.kshort>0)u.kshort-=dt;u.weak=Math.max(0,u.weak-dt);if(u.wpt>0)u.wpt-=dt;u.tw=Math.max(0,u.tw-dt);if(u.burn>0){u.burn-=dt;u.burnT+=dt;if(Math.random()<.35)part({x:u.x+rnd(-10,10)*S,y:headY(u)+rnd(14,40)*dsc(u.d),vx:rnd(-10,10),vy:rnd(-50,-20),life:.4,r:rnd(3,6)*S,col:Math.random()<.5?'rgba(255,145,0,.8)':'rgba(255,61,0,.7)',type:'flame'});
     if(u.burnT>=.5){u.burnT=0;if(u.burnSrc)damage(u.burnSrc,u,.22,{noCrit:1,skill:1});if(u.dead)return;}}}
-  if(u.hero){u.buff=Math.max(0,u.buff-dt);u.aspd=Math.max(0,u.aspd-dt);u.defB=Math.max(0,u.defB-dt);u.critB=Math.max(0,u.critB-dt);u.taunt=Math.max(0,u.taunt-dt);if(u.nmk>0)u.nmk-=dt;if(u.shield>0)u.shield=Math.max(0,u.shield-u.max*.04*dt);
+  if(u.hero){if(u.invT>0)u.invT-=dt;if(B.phase==='fight'&&BK(u,'cover','a')){u.bcT=(u.bcT||0)+dt;if(u.bcT>=8){u.bcT=0;u.taunt=Math.max(u.taunt,2);bondTxt(u,'COVER FIRE','#b6f25a');}} // v16-439
+    u.buff=Math.max(0,u.buff-dt);u.aspd=Math.max(0,u.aspd-dt);u.defB=Math.max(0,u.defB-dt);u.critB=Math.max(0,u.critB-dt);u.taunt=Math.max(0,u.taunt-dt);if(u.nmk>0)u.nmk-=dt;if(u.shield>0)u.shield=Math.max(0,u.shield-u.max*.04*dt);
     if(u.hot>0){u.hot-=dt;u.hotT=(u.hotT||0)+dt;if(u.hotT>=1){u.hotT=0;const hs=B.hsrc;B.hsrc=u.hotS;heal(u,u.hotA);B.hsrc=hs;}}
     if(u.pn){u.ekCd=Math.max(0,u.ekCd-dt);
       const fc=pv(u,'service',0);if(fc){u.fcT=Math.min(6,u.fcT+dt);if(u.fcT>=6){const w=alive(B.heroes).filter(h=>h.hp<h.max*.97).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w){u.fcT=0;B.hsrc=u;heal(w,w.max*fc/100*(u.br==='support'?RB_SUP:1));B.hsrc=null;if(!B.sim)B.fx.push({type:'plus',u:w,t:0,d:.7});}}}
@@ -2518,7 +2548,7 @@ function unitUpdate(u,dt,foes,friends){
   const spot=u.hero&&u.rng<80*S?meleeSpot(u,tg,range):null;
   if(u.st==='atk'){const prev=u.ap;u.ap+=dt/(u.hero?.42/(u.aspd>0?1+u.aspdK:1):Math.min(.6,u.as*.45));
     if(prev<.55&&u.ap>=.55)doHit(u,tg);
-    if(u.ap>=1){u.st='idle';u.ap=0;u.cd=u.as/(u.aspd>0?1+u.aspdK:1)/(u.tl&&u.h.id==='m5_1'&&B.phase==='fight'&&B.phT<6?1+TV(u):1)/(u.wpt>0?1-(u.wpv||0):1);}return;}
+    if(u.ap>=1){u.st='idle';u.ap=0;u.cd=u.as/(u.aspd>0?1+u.aspdK:1)/(u.tl&&u.h.id==='m5_1'&&B.phase==='fight'&&B.phT<6?1+TV(u):1)/(u.wpt>0?1-(u.wpv||0):1)/(BK(u,'aim','b')&&u.shield>0?1.1:1);}return;}
   u.cd-=dt;
   // spider pounce
   if(u.pounce&&dd<140*S&&dd>u.rng*1.5){u.pounce=0;u.act=null;B.fx.push({type:'dust',x:u.x,y:fy(u.d)});u.x=tg.x-u.face*(bw(u)+bw(tg));u.d=tg.d;damage(u,tg,1.5);shake(4);sparks(tg.x,headY(tg)+20,8);return;}
@@ -3531,7 +3561,7 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   const tl=team.map(heroOf),tp=teamPower(tl),si=Math.max(0,Math.min(NST-1,tsi==null?CPX().best:tsi)),ep=enemyPower(si),col=tp>=ep*1.15?'#66bb6a':tp>=ep*.85?'#ffb300':'#ff5252';
   renderPeds(tl);
   $m('gTeam').innerHTML=`<div class="gtH">⚔️ BATTLE TEAM <span style="color:#c9b88a;font-size:10px;letter-spacing:0">for ALL battles</span><button data-g="best">${IMGI(glyphURL('bolt','#2a1000'))} AUTO BEST</button></div>
-    <div class="gtP"><span>${IMGI(glyphURL('swords','#ffd54a'),'1em','-.12em')} ${pwF(tp)} <small>team power</small></span><span style="color:${col}">${tp>=ep*1.15?'EASY':tp>=ep*.85?'EVEN':'HARD'} <small>vs stage ${sLabel(si)} · ${pwF(ep)}</small></span></div>`+(()=>{const R=teamRoles(tl),miss=Object.keys(BROLE).filter(k=>!R.have.has(k));return `<div class="gtR"><div class="gtRi">${Object.keys(BROLE).map(k=>`<img src="${RLI(k)}" class="${R.have.has(k)?'on':''}" alt="${BROLE[k].n}">`).join('')}</div><div class="gtRt"><b>TEAM ROLES ${R.n}/5 · <span style="color:${R.bon?'#66ff99':'#c9b88a'}">${R.bon?'+'+Math.round(R.bon*100)+'% ATK &amp; HP':'no bonus'}</span></b><small>${miss.length?'missing: '+miss.map(k=>BROLE[k].n).join(', ')+' · 3 roles +5% · 4 +10% · 5 +15%':'all 5 roles – max bonus!'}</small></div></div>`;})();
+    <div class="gtP"><span>${IMGI(glyphURL('swords','#ffd54a'),'1em','-.12em')} ${pwF(tp)} <small>team power</small></span><span style="color:${col}">${tp>=ep*1.15?'EASY':tp>=ep*.85?'EVEN':'HARD'} <small>vs stage ${sLabel(si)} · ${pwF(ep)}</small></span></div>`+(()=>{const R=teamRoles(tl),miss=Object.keys(BROLE).filter(k=>!R.have.has(k));return `<div class="gtR"><div class="gtRi">${Object.keys(BROLE).map(k=>`<img src="${RLI(k)}" class="${R.have.has(k)?'on':''}" alt="${BROLE[k].n}">`).join('')}</div><div class="gtRt"><b>TEAM ROLES ${R.n}/5 · <span style="color:${R.bon?'#66ff99':'#c9b88a'}">${R.bon?'+'+Math.round(R.bon*100)+'% ATK &amp; HP':'no bonus'}</span></b><small>${miss.length?'missing: '+miss.map(k=>BROLE[k].n).join(', ')+' · 3 roles +5% · 4 +10% · 5 +15%':'all 5 roles – max bonus!'}</small></div></div>`;})()+bondsHTML(tl);
   $m('gBagS').textContent=g.inv.length+'/'+GINV_();{const e=$('gBagS');if(e)e.style.color=g.inv.length>=GINV_()?'#ff6b6b':'';}
   {const C=collInfo();$m('gColS').textContent=C.reduce((a,c)=>a+c.n,0)+' / '+C.reduce((a,c)=>a+c.tot,0);}
   $m('gCnt').textContent=L.length+' heroes';
