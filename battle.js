@@ -1009,8 +1009,9 @@ const gpCost0=it=>Math.max(1,Math.round(upCost(it)/10)); // v16-99 cost per piec
 // The cost no longer depends on the grade of the piece (else: upgrade with a Common, then swap in a Mythic) – it grows with the level, ×2 (never lost now)
 const slotCost0=lv=>Math.max(1,2*Math.round(150*Math.pow(1+(lv-1)/10,1.6)*Math.pow(1.4,Math.min(lv,10)-1)*Math.pow(1.08,Math.max(0,lv-10))/10));
 const slotCost=lv=>Math.max(1,Math.round(slotCost0(lv)*1.5)); // v16-406 (Marius 28 nov: „level up mai greu la echipamente”) ×1.5 – old levels are refunded at the old price (g.s15)
-// v16-420 (Marius 29 nov: „ceri mai multe resurse pentru enhance”): new levels cost ×2 (ENH_C), +51 … +100 keep climbing (+4% a level on top) – levels bought before are refunded at their old price (g.s18)
-const ENH_C=2,slotCostN=lv=>{const b=Math.min(lv,50);return Math.max(1,Math.round(slotCost(b)*ENH_C*Math.pow((1+(lv-1)/10)/(1+(b-1)/10),1.6)*Math.pow(1.04,lv-b)));};
+// v16-423 (Marius 29 nov: „sunt prea mari”): new levels cost ×1.25 of the old price (ENH_C, was ×2 in v16-420); +51 … +100 = the +50 price +1% a level
+// (≈ a year for a very active player at the end of the campaign to have the whole team at +100) – levels bought before are refunded at their old price (g.s18)
+const ENH_C=1.25,slotCostN=lv=>Math.max(1,Math.round(slotCost(Math.min(lv,50))*ENH_C*Math.pow(1.01,Math.max(0,lv-50))));
 const gpCost=it=>slotCostN(it.lv||1);
 const SLV=(hid,s)=>{const v=GR().slv;return (v&&v[hid]&&v[hid][s])||1;};
 const eLv=(it,hid)=>!hid?it.lv:SLV(hid,it.s); // v16-420: Ascended takes the slot + too
