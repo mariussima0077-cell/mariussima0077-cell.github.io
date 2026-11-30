@@ -33,7 +33,7 @@ const GPACK = [
   {k:'g5', n:'ASCENDED DUO',       cls:'st4', price:'€49.99', val:13, r:6, pc:2, gt:200, ch:15, sr:1},
   {k:'g6', n:'ASCENDED FULL SET',  cls:'st4', price:'€99.99', val:14, r:6, pc:6, gt:450, ch:20, sr:1},
 ];
-const GEARP = () => false;   // → true after gear_epic … gear_asc_full are active in Play Console
+const GEARP = () => true;    // v16-445: gear_epic … gear_asc_full ACTIVE in Play Console (30 nov 2026)
 const GRN = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Ascended'], GRC = ['#b0bec5','#7CFC9A','#4aa3ff','#b46cff','#ffb300','#ff3b3b','#2ef3ff'];
 const gVis = () => GEARP() || (window.SEC && SEC.TEST_MODE);
 const gOpen = k => !!(S().go && S().go[k]);                    // pieces already taken
