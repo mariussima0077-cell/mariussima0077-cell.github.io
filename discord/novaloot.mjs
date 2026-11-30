@@ -1,0 +1,57 @@
+// Nova Loot – adds a new section (category) for the second game on the same Discord server.
+// Creates role 🚀 Nova Loot + category 🚀 NOVA LOOT with: announcements (read-only), chat, bug reports.
+// Safe to run again: existing items are reused, not duplicated.
+// Usage: BOT_TOKEN=.. GUILD_ID=.. node discord/novaloot.mjs
+const TOKEN = process.env.BOT_TOKEN, GUILD = process.env.GUILD_ID;
+const API = 'https://discord.com/api/v10', H = { Authorization: `Bot ${TOKEN}`, 'Content-Type': 'application/json' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function api(method, path, body) {
+  for (let i = 0; i < 5; i++) {
+    const res = await fetch(API + path, { method, headers: H, body: body ? JSON.stringify(body) : undefined });
+    if (res.status === 429) { const j = await res.json(); await sleep((j.retry_after || 1) * 1000 + 200); continue; }
+    if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${await res.text()}`);
+    await sleep(400);
+    return res.status === 204 ? null : res.json();
+  }
+}
+const norm = s => s.toLowerCase().replace(/\s/g, '');
+const SEND = 1n << 11n, THR = (1n << 35n) | (1n << 36n) | (1n << 38n);
+
+// 1) role (players pick it in Onboarding later)
+const roles = await api('GET', `/guilds/${GUILD}/roles`);
+let role = roles.find(r => norm(r.name) === norm('🚀 Nova Loot'));
+if (!role) { role = await api('POST', `/guilds/${GUILD}/roles`, { name: '🚀 Nova Loot', color: 0x7c4dff, mentionable: true }); console.log('+ role 🚀 Nova Loot'); }
+
+// 2) category at the bottom
+let ch = await api('GET', `/guilds/${GUILD}/channels`);
+let cat = ch.find(c => c.type === 4 && norm(c.name) === norm('🚀 NOVA LOOT'));
+if (!cat) { cat = await api('POST', `/guilds/${GUILD}/channels`, { name: '🚀 NOVA LOOT', type: 4 }); console.log('+ category 🚀 NOVA LOOT'); }
+
+// 3) channels
+const LIST = [
+  { name: '📢┃nova-announcements', topic: 'Nova Loot news and updates 🚀', ro: true },
+  { name: '💬┃nova-chat', topic: 'Talk about Nova Loot – heroes, loot, drones, pets 🌌' },
+  { name: '🐞┃nova-bug-reports', topic: 'Found a bug in Nova Loot? Describe it here (screenshot + what you did).' },
+];
+for (const c of LIST) {
+  if (ch.find(x => x.parent_id === cat.id && norm(x.name) === norm(c.name))) continue;
+  await api('POST', `/guilds/${GUILD}/channels`, {
+    name: c.name, type: 0, parent_id: cat.id, topic: c.topic,
+    permission_overwrites: c.ro ? [{ id: GUILD, type: 0, allow: '0', deny: String(SEND | THR) }] : [],
+  });
+  console.log(`+ ${c.name}`);
+}
+
+// 4) welcome post in announcements (once)
+ch = await api('GET', `/guilds/${GUILD}/channels`);
+const ann = ch.find(x => x.parent_id === cat.id && norm(x.name) === norm(LIST[0].name));
+const old = await api('GET', `/channels/${ann.id}/messages?limit=10`);
+if (!old.some(m => m.author?.bot)) {
+  const m = await api('POST', `/channels/${ann.id}/messages`, {
+    content: '🚀 **Welcome to Nova Loot!**\n\nOur second game – a sci-fi idle RPG with heroes, drones, pets and endless loot – gets its own home here.\nNews and updates will be posted in this channel. Chat in 💬┃nova-chat and report bugs in 🐞┃nova-bug-reports.\n\nStay tuned! 🌌',
+    allowed_mentions: { parse: [] },
+  });
+  await api('PUT', `/channels/${ann.id}/pins/${m.id}`);
+  console.log('Welcome post + pin');
+}
+console.log('DONE ✅');
