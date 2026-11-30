@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;background:#16202a;overflow:hidden;font-family:Ga
 #zoom{position:fixed;right:10px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:5}
 #zoom button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(13,20,27,.82);color:#ffd54a;font-size:24px;font-weight:900;line-height:1;padding:0}
 #toast{position:fixed;left:50%;top:calc(var(--hbw)/5.05 + 16px);transform:translateX(-50%);background:rgba(13,20,27,.94);border:1px solid #ffb30088;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;z-index:30;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;max-width:88vw}
-#loader{position:fixed;inset:0;z-index:10;background:#0b1420;transition:opacity .5s}
+#loader{position:fixed;inset:0;z-index:10;background:#0b1420;transition:opacity .5s;cursor:pointer}
 #loader:has(#updS) #lpanel{visibility:hidden}
 span.numP{display:inline-flex;align-items:flex-end;white-space:nowrap;line-height:1}span.numP i{display:inline-block;background-repeat:no-repeat;flex:none}
 #updS{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(5,10,18,.45);animation:lpIn .35s ease-out}
@@ -5213,6 +5213,13 @@ function drawLoader(t){
   if(!IMG.loading.ok){g.fillStyle='#ffb300';g.font='900 28px Game,system-ui';g.textAlign='center';g.fillText('TORQUE EMPIRE',lW/2,lH/2-20);g.fillStyle='#fff';g.font='700 16px Game,system-ui';g.fillText(lready?'TAP TO PLAY':'Loading... '+Math.floor(lp)+'%',lW/2,lH/2+20);return;}
   let k=Math.max(lW/L.w,lH/L.h);const ox=(lW-L.w*k)/2;let oy=(lH-L.h*k)/2;if(oy<0)oy=Math.max(oy,lH-L.h*k);
   g.drawImage(IMG.loading.el,ox,oy,L.w*k,L.h*k);
+  // v16-455: wide screens (MacBook / PC / phone in landscape) cut the bar + TAP TO PLAY out of the picture → draw them on the screen itself
+  if(oy+(L.txt[1]+28)*k>lH||oy+L.bar[1]*k<0){const w=Math.min(lW*.6,560),h=Math.max(18,Math.min(30,lH*.035)),bx=(lW-w)/2,by=lH-h-Math.max(28,lH*.06),fw=Math.max(h,w*lp/100);
+    g.save();rrG(g,bx-4,by-4,w+8,h+8,(h+8)/2);g.fillStyle='rgba(11,20,32,.85)';g.fill();g.lineWidth=2;g.strokeStyle='#e0a82e';g.stroke();
+    rrG(g,bx,by,fw,h,h/2);g.clip();const gr=g.createLinearGradient(0,by,0,by+h);gr.addColorStop(0,'#ffe066');gr.addColorStop(.5,'#ffa000');gr.addColorStop(1,'#e65100');g.fillStyle=gr;g.fillRect(bx,by,fw,h);g.restore();
+    const msg=lready?(matchMedia('(hover:hover) and (pointer:fine)').matches?'CLICK TO PLAY':'TAP TO PLAY'):'Loading... '+Math.floor(lp)+'%',fs=Math.round(Math.max(22,Math.min(40,lH*.05)));
+    g.textAlign='center';g.textBaseline='bottom';g.lineJoin='round';g.font='900 '+fs+'px Game,system-ui';g.lineWidth=Math.max(5,fs/6);g.strokeStyle='#0b1117';g.strokeText(msg,lW/2,by-10);
+    if(lready){const p=.5+.5*Math.sin(t*5);g.fillStyle='rgb(255,'+Math.round(200+40*p)+','+Math.round(60+90*p)+')';}else g.fillStyle='#fff';g.fillText(msg,lW/2,by-10);return;}
   g.save();g.translate(ox,oy);g.scale(k,k);
   const [bx0,by0,bx1,by1]=L.bar,ix=bx0+7,iy=by0+7,iw=bx1-bx0-14,ih=by1-by0-14,fw=Math.max(ih,iw*lp/100);
   g.save();rrG(g,ix,iy,fw,ih,ih/2);g.clip();
