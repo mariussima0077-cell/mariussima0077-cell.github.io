@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Torque Empire</title>
+<script>/* v16-456: computer / wide window (mouse) → the game opens in a phone-shaped frame (desktop.html); in the frame (?embed=1) or on phones it runs as before */
+(function(){try{if(window.top!==window||/[?&]embed=1/.test(location.search))return;if(window.Capacitor||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(innerWidth>=innerHeight*0.75)location.replace('desktop.html'+location.search+location.hash);}catch(e){}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1019">
 <link rel="icon" href="icons/icon-192.png">
@@ -107,6 +109,7 @@ html,body{margin:0;height:100%;background:#16202a;overflow:hidden;font-family:Ga
 #zoom{position:fixed;right:10px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:5}
 #zoom button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(13,20,27,.82);color:#ffd54a;font-size:24px;font-weight:900;line-height:1;padding:0}
 #toast{position:fixed;left:50%;top:calc(var(--hbw)/5.05 + 16px);transform:translateX(-50%);background:rgba(13,20,27,.94);border:1px solid #ffb30088;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;z-index:30;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;max-width:88vw}
+#rotH{display:none}@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#rotH{display:flex;position:fixed;inset:0;z-index:2147483000;background:#0b1420f2;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:900 22px Game,system-ui;text-align:center}#rotH i{font-style:normal;font-size:56px;animation:rotHa 1.6s ease-in-out infinite}#rotH small{font:700 14px Game,system-ui;color:#c8d2dc}}@keyframes rotHa{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 #loader{position:fixed;inset:0;z-index:10;background:#0b1420;transition:opacity .5s;cursor:pointer}
 #loader:has(#updS) #lpanel{visibility:hidden}
 span.numP{display:inline-flex;align-items:flex-end;white-space:nowrap;line-height:1}span.numP i{display:inline-block;background-repeat:no-repeat;flex:none}
@@ -1109,7 +1112,7 @@ body #side2{top:max(60px,calc(var(--hbw)/5.05 + 16px))}
   <div id="shDesc"></div>
   <div id="shStats"></div>
 </div><button id="shBtn"></button></div>
-<div id="loader"><canvas id="lcv"></canvas><div id="lpanel"></div></div>
+<div id="rotH"><i>📱</i><span>Rotate your phone</span><small>Torque Empire is played in portrait</small></div><div id="loader"><canvas id="lcv"></canvas><div id="lpanel"></div></div>
 <script>
 (()=>{
 "use strict";
