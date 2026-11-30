@@ -583,7 +583,7 @@ const HSK={
  m5_8:{sk:'EXHAUST PHANTOM',skd:'Shade vanishes in black exhaust smoke, appears behind the weakest enemy and strikes with a red X: 380% damage, always critical (120% around), then PHANTOM HAUNT: they are slowed for 3s. Kit: every attack = 3 quick hits, 30% evade, after an evade his next hit is a sure critical (SHADOW STEP).'},
  m5_9:{sk:'AIRBAG SLAM',skd:'Anvil jumps and slams his car-door shield into the ground: the airbag bursts and a crash-test shockwave hits ALL enemies – 150% damage and stun 2s (CRASH DAZED). He taunts ALL enemies for 4s with a shield of 50% HP.'},
  m5_11:{sk:'REDLINE SLASH',skd:'Ronin revs the turbo of his exhaust blade into the red zone and cuts one giant slash of fire through the enemy lines – 230% damage to every enemy and BURN for 4s.'},
- m5_10:{sk:'SHORT CIRCUIT',skd:'Kilowatt slams his clamp fists into the ground: a lightning dome bursts around him – 280% damage to every enemy close to him and stun 1.5s. His STATIC ARMOR is recharged to 30% HP. Kit: close-combat mage – STATIC ARMOR = a battery shield of 15% HP at the start of every wave, enemies that hit him up close get a 40% shock back.'},
+ m5_10:{sk:'SHORT CIRCUIT',skd:'Kilowatt slams his clamp fists into the ground: a lightning dome bursts around him – 280% damage to every enemy close to him, stun 1.5s and he TAUNTS them for 4s. OVERLOAD: all the damage he took since his last ultimate charges the battery – up to +100% damage. His STATIC ARMOR is recharged to 30% HP. Kit: TANK – STATIC ARMOR = a battery shield of 15% HP at the start of every wave, enemies that hit him up close get a 40% shock back.'},
  m5_7:{sk:'PIT STOP',skd:'A racing ambulance drives through the team: heals every hero 25% HP, gives a shield of 15% HP and +20% ultimate energy to the others. Long range healer.'},
  m5_5:{sk:'OVERDRIVE RAILSHOT',skd:'The hawk drone marks the strongest enemy, then a giant railgun beam: 550% damage to it (always critical) and 160% to every enemy in its lane. Then LOCK-ON: every hit on it is critical for 4s. Long range.'}};
 // v16-17: unique skills for Common → Epic, made from what each hero does in his sprite sheet. p = numbers used by the class skill code
@@ -1048,7 +1048,7 @@ const SETCOL={engine:'#ff6d00',tuning:'#00b0ff',inspect:'#2979ff',service:'#00e5
 const SETK=Object.keys(SETS),SET_STATS=['atk','hp','def','crit','aspd','en'],SET_P=[2,3,4,6,8,10,12],SET_SAME=1.5;
 const rollSet=()=>SETK[Math.floor(Math.random()*SETK.length)],rollSS=()=>SET_STATS[Math.floor(Math.random()*SET_STATS.length)];
 // Mythic heroes now belong to the class of their battle role (the mage Torque King → Electrical, Chroma → Paint)
-const MYTH_CLS={m5_0:'elec',m5_1:'tuning',m5_2:'service',m5_3:'engine',m5_4:'inspect',m5_5:'inspect',m5_6:'paint',m5_7:'service',m5_8:'tuning',m5_9:'engine',m5_10:'elec',m5_11:'tuning'};
+const MYTH_CLS={m5_0:'elec',m5_1:'tuning',m5_2:'service',m5_3:'engine',m5_4:'inspect',m5_5:'inspect',m5_6:'paint',m5_7:'service',m5_8:'tuning',m5_9:'engine',m5_10:'engine',m5_11:'tuning'}; // v16-447: KILOWATT = TANK (engine)
 function clsOf(h){if(!h)return 'engine';if(h.crew)return 'crew';const k=h.sp||'all';return k==='all'?(MYTH_CLS[h.id]||'engine'):k;}
 // v16-166 (tester Wazza4ever: "the set buff does not apply on Goliath"; Marius OK): MYTHIC heroes (class Legend) count the Torque King set OR the set of
 // the class that matches their battle ROLE (Goliath tank → Iron Piston, Ignis support → Field Medic, mage → Color Storm / Thunder Coil …) – the one with more pieces
@@ -1228,10 +1228,10 @@ function awkLine(h,short){const T=TE(),s=stars(h)||0;if(!T.isAwk||!T.isAwk(h))re
 function roleOf(h){return h.crew?'crew':(h.sp||'all');}
 // v16-127 (preview): BATTLE ROLES – every class keeps its name (garages, towers, sets) and gets a role tag (Marius' 5 badges img/ui12/role_*.webp)
 const BROLE={tank:{n:'TANK',c:'#6ec6ff'},warrior:{n:'WARRIOR',c:'#ff6e5a'},ranger:{n:'RANGER',c:'#b6f25a'},mage:{n:'MAGE',c:'#d59bff'},support:{n:'SUPPORT',c:'#5ef0a0'}};
-const CLS2ROLE={engine:'tank',tuning:'warrior',inspect:'ranger',paint:'mage',elec:'mage',service:'support'},MYTH_ROLE={m5_0:'mage',m5_1:'warrior',m5_2:'support',m5_3:'tank',m5_4:'ranger',m5_5:'ranger',m5_6:'mage',m5_7:'support',m5_8:'warrior',m5_9:'tank',m5_10:'mage',m5_11:'warrior'};
+const CLS2ROLE={engine:'tank',tuning:'warrior',inspect:'ranger',paint:'mage',elec:'mage',service:'support'},MYTH_ROLE={m5_0:'mage',m5_1:'warrior',m5_2:'support',m5_3:'tank',m5_4:'ranger',m5_5:'ranger',m5_6:'mage',m5_7:'support',m5_8:'warrior',m5_9:'tank',m5_10:'tank',m5_11:'warrior'};
 // v16-141: the two Mythic RANGERS shoot from far away (Legend class is melee): range + a bit less HP / DEF
 // v16-349 (Marius 26 nov): every ROLE must be good at its job – Mythic stats by role (they all shared the 'Legend' template)
-const MYTH_RK={m5_11:{hp:1.2,def:1.2,atk:1.2},m5_10:{hp:1.15,def:1.2,atk:1.25},m5_3:{hp:1.35,def:1.4,atk:.8},m5_9:{hp:1.35,def:1.4,atk:.8},m5_1:{hp:1.05,def:1.05,atk:1.15},m5_8:{hp:.85,def:.85,atk:1.2},m5_2:{def:1.15,atk:.85}};
+const MYTH_RK={m5_11:{hp:1.2,def:1.2,atk:1.2},m5_10:{hp:1.35,def:1.4,atk:.9},m5_3:{hp:1.35,def:1.4,atk:.8},m5_9:{hp:1.35,def:1.4,atk:.8},m5_1:{hp:1.05,def:1.05,atk:1.15},m5_8:{hp:.85,def:.85,atk:1.2},m5_2:{def:1.15,atk:.85}};
 // role bonuses in battle (all grades): warrior lifesteal · ranger +20% vs bosses · mage +20% skill damage · support +20% heals & shields
 const RB_LS=[6,7,8,9,10,12],RB_BOSS=.2,RB_MAGE=1.2,RB_SUP=1.2;
 function roleBonTxt(h){const k=bRoleOf(h);if(!k)return '';return {tank:'TANK · highest HP &amp; DEF – protects the team',warrior:'WARRIOR · heals '+RB_LS[h.gr||0]+'% of the damage he deals',ranger:'RANGER · +20% damage to bosses &amp; mini bosses',mage:'MAGE · +20% skill damage',support:'SUPPORT · +20% heals &amp; shields'}[k];}
@@ -2121,7 +2121,7 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;if(tgt.invT>0
   a=Math.max(1,Math.round(a));let left=a;
   if(tgt.hero&&!src.hero&&BK(tgt,'shelter','b')){const p=Math.round(left*.3);left-=p;bondHit(tgt.bd.mate,p);} // v16-439 IRON SHELTER: the tank takes 30% for the mage
   if(tgt.shield>0){const s=Math.min(tgt.shield,left);tgt.shield-=s;left-=s;}
-  tgt.hp-=left;tgt.flash=1;tgt.hurt=1;if(src.hero&&!tgt.hero)src.bsD=(src.bsD||0)+a;if(tgt.hero)tgt.bsT=(tgt.bsT||0)+a; // v16-350 battle stats
+  tgt.hp-=left;tgt.flash=1;tgt.hurt=1;if(src.hero&&!tgt.hero)src.bsD=(src.bsD||0)+a;if(tgt.hero)tgt.bsT=(tgt.bsT||0)+a;if(tgt.hero&&tgt.h&&tgt.h.id==='m5_10')tgt.kAbs=(tgt.kAbs||0)+a; // v16-447 OVERLOAD (Kilowatt): damage taken charges his ultimate // v16-350 battle stats
   if(src.hero&&src.br==='warrior'&&!tgt.hero&&!src.dead&&src.hp<src.max){const lh=Math.min(src.max-src.hp,a*RB_LS[src.h.gr||0]/100);src.hp+=lh;src.bsH=(src.bsH||0)+lh;} // v16-349 warrior role: lifesteal
   if(!B.sim&&src.hero&&!tgt.hero&&!o.skill&&!LOWRES&&!(src.h&&HITFX[src.h.id])&&B.t-(tgt.elT||-9)>.12){tgt.elT=B.t;const [ex,ey]=sxy(tgt);elHit(src,ex,ey-(tgt.H||40)*.5*dsc(tgt.d));} // v16-322
   if(!B.sim){if(!tgt.hero&&!LOWRES&&B.t-(tgt.dbT||-9)>.14){tgt.dbT=B.t;const [hx,hy]=sxy(tgt);hitBits(hx,hy-(tgt.H||40)*.45*dsc(tgt.d),crit?4:2);}sfx(tgt.hero?'thud':crit?'crit':'hit');} // v16-319
@@ -2433,7 +2433,8 @@ const SKF={
    const R=150*S,near=m=>Math.hypot(m.x-u.x,(m.d-u.d)*(FY1-FY0)*1.25)<R;
    if(!B.sim&&u.spr&&u.spr.fx8)B.fx.push({type:'sheet8',t:-.55,d:1.0,sp:u.spr,x:u.x,dd:u.d});
    castAct(u,.8,()=>{u.post=.6;shake(12);if(!B.sim)B.flash=.15;let n=0;
-     const hit=m=>{damage(u,m,2.8,{skill:1});m.stun=Math.max(m.stun,1.5);mstat(m,'kshort',u,.15);if(!B.sim)atl8('ult_m5_10',m,n*.05,{d:.9,hm:1.8});n++;}; // SHORTED = the 1.5 s stun with his look + icon
+     const ok=1+Math.min(1,(u.kAbs||0)/u.max);u.kAbs=0;u.taunt=Math.max(u.taunt||0,4);if(ok>1.05&&!B.sim)num(u.x,headY(u)-30*S,'OVERLOAD +'+Math.round((ok-1)*100)+'%','#40c4ff',1); // v16-447 OVERLOAD + TAUNT 4s
+     const hit=m=>{damage(u,m,2.8*ok,{skill:1});m.stun=Math.max(m.stun,1.5);mstat(m,'kshort',u,.15);if(!B.sim)atl8('ult_m5_10',m,n*.05,{d:.9,hm:1.8});n++;}; // SHORTED = the 1.5 s stun with his look + icon
      for(const m of alive(B.mons))if(near(m))hit(m);
      if(!n){const m=alive(B.mons).sort((a,b)=>dist(a,u)-dist(b,u))[0];if(m)hit(m);}
      if(!u.dead)u.shield=Math.max(u.shield,u.max*.3);});},
@@ -2552,7 +2553,7 @@ function unitUpdate(u,dt,foes,friends){
     if(monSpecial(u,dt))return;}
   // pick target
   let tg=null;
-  if(!u.hero){const tn=alive(foes).find(h=>h.taunt>0);tg=tn||nearest(u,foes);}else tg=nearest(u,foes);
+  if(!u.hero){const tn=alive(foes).filter(h=>h.taunt>0);tg=tn.length?nearest(u,tn):nearest(u,foes);}else tg=nearest(u,foes); // v16-447: several tanks taunting = each monster goes to the NEAREST one (before: all went to the first)
   if(!tg){u.st=B.phase==='win'?'win':'idle';return;}
   if(!u.hero||u.st!=='atk'||Math.abs(tg.x-u.x)>8*S)u.face=tg.x>=u.x?1:-1;
   let dd=dist(u,tg),range=u.rng+(tg.boss?(tg.b==='titan'?60:20)*S:0);
