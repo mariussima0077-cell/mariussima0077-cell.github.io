@@ -530,7 +530,8 @@ const css3=document.createElement('style');css3.textContent=`
 .gdT{font:700 12px/1.4 Game,system-ui;color:#cfe0f2;text-align:center;margin-top:6px}.gdT b{color:#ffd54a}
 `;document.head.appendChild(css3);
 {const c=document.createElement('style');c.textContent=`/* v16-451 TEST: HEROES page rework – fewer things on each card, compact boxes */
-#cpGear.hv2 .gSumRow2{display:none}
+#cpGear.hv2 .gSumRow,#cpGear.hv2 .gSumRow2,#cpGear.hv2 #gTeam{display:none!important} /* v16-452 (Marius): no SUMMON/BAG/COLLECTION row and no BATTLE TEAM box here – summon page, team screen (AUTO BEST) and Collection have them */
+#cpGear.hv2 #gLink{margin-top:10px!important}
 #cpGear.hv2 #gBody .gSumRow .gsGo.col{aspect-ratio:300/181!important;width:auto!important;margin:0!important;padding:11% 6% 12%!important;background:url(img/ui10/hs_btn_bag.webp) center/100% 100% no-repeat!important;flex-direction:column;gap:0;font:400 11px/1.05 Lilita,Game,system-ui!important;letter-spacing:.3px;color:#fff!important;text-shadow:0 2px 0 #000}
 #cpGear.hv2 #gBody .gSumRow .gsGo.col img{height:20px!important;width:auto;margin:-2px 0 1px!important}#cpGear.hv2 #gBody .gSumRow .gsGo.col span{font-size:10px!important;color:#ffe082!important}
 #cpGear.hv2 #gTeam{padding:7px 8px 7px;margin:8px 10px 4px}
@@ -3602,7 +3603,7 @@ function hsPop(h,k){if(!h||!k)return;const P=pasOf(h),c=pasCls(h);let t,img,ic,d
   else{const TA=TAL[h.id];if(!TA)return;const tl=talLv(h);t=TA.n+' <small style="color:#d08cff">TALENT</small>';img='img/ui9/hs_tal_'+h.id+'.webp';ic='⭐';
     d=TA.v.map((v,i)=>`<div style="margin-top:6px;opacity:${tl>i?1:.55}"><b style="color:${tl>i?'#7dff8a':'#c9b88a'}">${['I','II','III'][i]} · Lv ${TAL_LV[i]}${tl>i?' ✓':' 🔒'}</b><br>${TA.d(v)}</div>`).join('');}
   popW(t,`<div class="hsD"><div class="hsDi"><i>${ic}</i><img src="${img}" alt="" onerror="this.remove()"></div><div>${d}</div></div>`);}
-const gTeam={rl:''},HV2T=()=>!!(window.SEC&&SEC.TEST_ACC); // v16-451 TEST: HEROES page rework only on the test account
+const gTeam={rl:''},HV2T=()=>true; // v16-452 (Marius 30 nov: 'bagi pe live') HEROES page rework for everyone
 function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   $m('gGSB').innerHTML='<b>GEAR SUMMON</b><span><img src="img/gticket.webp" alt="">'+GSD().tk.toLocaleString()+'</span>';
   $m('gMoney').innerHTML=T.ESI+' '+T.nf(G.ess||0)+' &nbsp;'+T.GPI+' '+T.nf(G.gp||0);{const gm=$('gMoney');if(gm&&!gm.dataset.ri){gm.dataset.ri=1;gm.style.pointerEvents='auto';gm.style.cursor='pointer';gm.onclick=()=>popW('RESOURCES',TE().resHtml('ess'));}} // v16-99: Essence (hero levels) + Gear Parts (gear upgrades)
