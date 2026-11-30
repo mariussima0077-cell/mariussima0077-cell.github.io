@@ -1231,7 +1231,7 @@ const BROLE={tank:{n:'TANK',c:'#6ec6ff'},warrior:{n:'WARRIOR',c:'#ff6e5a'},range
 const CLS2ROLE={engine:'tank',tuning:'warrior',inspect:'ranger',paint:'mage',elec:'mage',service:'support'},MYTH_ROLE={m5_0:'mage',m5_1:'warrior',m5_2:'support',m5_3:'tank',m5_4:'ranger',m5_5:'ranger',m5_6:'mage',m5_7:'support',m5_8:'warrior',m5_9:'tank',m5_10:'mage',m5_11:'warrior'};
 // v16-141: the two Mythic RANGERS shoot from far away (Legend class is melee): range + a bit less HP / DEF
 // v16-349 (Marius 26 nov): every ROLE must be good at its job – Mythic stats by role (they all shared the 'Legend' template)
-const MYTH_RK={m5_11:{hp:1.05,def:1.05,atk:1.2},m5_10:{hp:1.15,def:1.2,atk:1.25},m5_3:{hp:1.35,def:1.4,atk:.8},m5_9:{hp:1.35,def:1.4,atk:.8},m5_1:{hp:1.05,def:1.05,atk:1.15},m5_8:{hp:.85,def:.85,atk:1.2},m5_2:{def:1.15,atk:.85}};
+const MYTH_RK={m5_11:{hp:1.2,def:1.2,atk:1.2},m5_10:{hp:1.15,def:1.2,atk:1.25},m5_3:{hp:1.35,def:1.4,atk:.8},m5_9:{hp:1.35,def:1.4,atk:.8},m5_1:{hp:1.05,def:1.05,atk:1.15},m5_8:{hp:.85,def:.85,atk:1.2},m5_2:{def:1.15,atk:.85}};
 // role bonuses in battle (all grades): warrior lifesteal · ranger +20% vs bosses · mage +20% skill damage · support +20% heals & shields
 const RB_LS=[6,7,8,9,10,12],RB_BOSS=.2,RB_MAGE=1.2,RB_SUP=1.2;
 function roleBonTxt(h){const k=bRoleOf(h);if(!k)return '';return {tank:'TANK · highest HP &amp; DEF – protects the team',warrior:'WARRIOR · heals '+RB_LS[h.gr||0]+'% of the damage he deals',ranger:'RANGER · +20% damage to bosses &amp; mini bosses',mage:'MAGE · +20% skill damage',support:'SUPPORT · +20% heals &amp; shields'}[k];}
@@ -1242,6 +1242,7 @@ const RLI=k=>'img/ui12/role_'+k+'.webp';
 const TR_BON=[0,0,0,.05,.10,.15];   // TEAM ROLES: 3 different roles +5% · 4 → +10% · all 5 → +15% (attack + HP)
 // v16-439 BONDS (Marius 29 nov: "a tank with a mage… something considerable so they don't die so fast"): pairs of DIFFERENT roles protect each other.
 // Each hero is in max 1 bond, max 3 bonds per team (6 heroes = 3 pairs). Order = priority when a hero fits several bonds.
+const BONDS_ON=false; // v16-446 (Marius 30 nov: "scoatem tot sistemul" – no more bonds; heroes stay alive by their ROLE: melee = tank / warrior / assassin, mages & supports always ranged)
 const BONDS=[{k:'guard',a:'tank',b:'warrior',n:'BODYGUARD',c:'#ff8a65',d:'Once per wave, when the warrior drops under 30% HP: shield of 35% HP and the tank taunts for 3s.'},
  {k:'shelter',a:'tank',b:'mage',n:'IRON SHELTER',c:'#6ec6ff',d:'The tank takes 30% of the damage aimed at the mage. Mage +15% skill damage.'},
  {k:'wind',a:'support',b:'warrior',n:'SECOND WIND',c:'#69f0ae',d:'Once per battle, when the warrior would fall, he stays up with 40% HP and is immune for 1s.'},
@@ -1258,7 +1259,7 @@ const bondsOfTeam=tl=>{const L=tl.filter(h=>h&&!h.crew);return bondPairs(L.map(b
 const BK=(u,k,side)=>u&&u.bd&&u.bd.k===k&&(!side||u.bd.side===side)&&u.bd.mate&&!u.bd.mate.dead;
 // v16-439 BONDS block on the battle-team page (no new pictures needed: role icons; img/ui9/bond_<k>.webp is used when Marius sends it)
 function bondIc(b){return `<span class="bdI"><img src="img/ui9/bond_${b.k}.webp" onerror="this.parentNode.innerHTML='<img src=&quot;${RLI(b.a)}&quot;><img src=&quot;${RLI(b.b)}&quot;>'"></span>`;}
-function bondsHTML(tl){const L=bondsOfTeam(tl);
+function bondsHTML(tl){if(!BONDS_ON)return '';const L=bondsOfTeam(tl);
   return `<details class="gtBd"${window.__bdOpen?' open':''} ontoggle="window.__bdOpen=this.open"><summary><b>BONDS ${L.length}/3</b> ${L.length?L.map(x=>`<span class="bdS" style="color:${x.b.c}"><img src="img/ui9/bond_${x.b.k}.webp" alt="">${x.b.n}</span>`).join(' · '):'<small>pair a TANK or SUPPORT with a WARRIOR, MAGE or RANGER</small>'}</summary>`+
     BONDS.map(b=>{const on=L.find(x=>x.b===b);return `<div class="bdR${on?' on':''}">${bondIc(b)}<div><b style="color:${b.c}">${b.n}</b> <small>${BROLE[b.a].n} + ${BROLE[b.b].n}${on?' · '+on.A.n+' + '+on.B.n:''}</small><br><span>${b.d}</span></div></div>`;}).join('')+'<small class="bdN">Each hero is in max 1 bond · max 3 bonds.</small></details>';}
 function bondTxt(u,t,c){if(!B.sim)num(u.x,headY(u)-26*S,t,c||'#ffd54a',1);}
@@ -1297,8 +1298,11 @@ const smCurve=h=>{const o0=HM;HM=h;const N=STAGES.length,L=[],o=[];for(let i=0;i
   // v16-297 (Marius 24 nov: 'uniform'): from the end of chapter 17 to 75-30 every chapter is a fixed +15% (power the player SEES, hero level included)
   const EX=i=>TE().expMul?TE().expMul(i):1,a=SM_U0,P0=o[a]*EX(a);for(let i=a+1;i<N;i++)o[i]=P0*Math.pow(SM_UK,(i-a)/SPC)/EX(i);
   HM=o0;return o;};
-const stEase=i=>{const h=HM?1:0;let C=SMC[h];if(!C){C=smCurve(h);if(TE().expMul)SMC[h]=C;}return C[i]/(smX(i)*wPow(i));};
-function enemyPower(i){const s=STAGES[i],k=stageMul(i)*stEase(i);let p=0;s.w.forEach(w=>w.forEach(t=>{const M=MON[t];p+=(M.hp*.25+M.atk*6+M.def*4)*k;}));return Math.round(p/s.w.length*1.05);}
+// v16-446 (Marius 30 nov, stuck at 91-30 with 244B vs '177.9B'): the curve sets the power of ONE wave, so stages with 3 waves (bosses x-30, mini bosses x-15, x-5/x-10…)
+// were ~50% harder than their neighbours (the chapter boss = a 3rd wave alone, 600B HP). Now a 3-wave stage = the same TOTAL as 2 waves, boss ×1.15, mini boss ×1.08.
+const WVK=i=>{const s=STAGES[i],n=s.w.length;return n>2?2/n*(s.boss?1.15:s.mini?1.08:1):1;};
+const stEase=i=>{const h=HM?1:0;let C=SMC[h];if(!C){C=smCurve(h);if(TE().expMul)SMC[h]=C;}return C[i]/(smX(i)*wPow(i))*WVK(i);};
+function enemyPower(i){const s=STAGES[i],k=stageMul(i)*stEase(i);let p=0;s.w.forEach(w=>w.forEach(t=>{const M=MON[t];p+=(M.hp*.25+M.atk*6+M.def*4)*k;}));return Math.round(p/Math.min(2,s.w.length)*1.05);} // v16-446: 3 waves shown as the 2-wave equivalent (total / 2) – the real strength, not the average
 function crewPortrait(k){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
   const bg=g.createRadialGradient(64,48,6,64,64,92);bg.addColorStop(0,'#8d6e63');bg.addColorStop(.6,'#3e2723');bg.addColorStop(1,'#120a06');g.fillStyle=bg;g.fillRect(0,0,128,128);
   g.fillStyle='#ef6c00';g.beginPath();g.ellipse(64,138,56,44,0,0,7);g.fill();g.fillStyle='#263238';g.fillRect(44,100,10,30);g.fillRect(74,100,10,30);
@@ -2005,7 +2009,7 @@ function startBattle(si,team,tw){
   mbInit(); // v16-235: MINI BOSS + ENRAGE
   B.heroes=team.map((h,i)=>mkHeroUnit(h,i,team.length));B.heroes.forEach(u=>{portraitCv(u.h);if(u.spr){sprLoad(u.spr);warmIm(u.spr.im);warmIm(u.spr.fi);warmIm(u.spr.bi);}});if(!window.__SIM)for(const k in FXIM)warmIm(FXIM[k]);
   formation();B.heroes.forEach(u=>{u.x=u.fx-W*.5;u.d=u.fd;u.st='walk';});
-  B.bonds=window.__NOBOND?[]:bondPairs(B.heroes.map(u=>u.br)).map(x=>{const A=B.heroes[x.ia],H=B.heroes[x.ib];A.bd={k:x.b.k,side:'a',mate:H};H.bd={k:x.b.k,side:'b',mate:A};return {b:x.b,A,H};}); // v16-439 BONDS
+  B.bonds=(!BONDS_ON||window.__NOBOND)?[]:bondPairs(B.heroes.map(u=>u.br)).map(x=>{const A=B.heroes[x.ia],H=B.heroes[x.ib];A.bd={k:x.b.k,side:'a',mate:H};H.bd={k:x.b.k,side:'b',mate:A};return {b:x.b,A,H};}); // v16-439 BONDS
   spawnWave();
   $('bt').classList.add('open');window.__BATTLE_ON=true;if(!window.__SIM){let n=0;try{n=+localStorage.getItem('te_bhint')||0;localStorage.setItem('te_bhint',n+1);}catch(e){}}running=true;lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function spawnWave(){const w=B.stage.w[B.wave];

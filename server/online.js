@@ -174,6 +174,7 @@ function cleanEq(e) { if (!Array.isArray(e)) return []; const seen = new Set();
   return e.slice(0, 6).map(i => i && ({s:EQ_SL.includes(i.s) ? i.s : '', r:num(i.r, 0, 6) | 0, lv:num(i.lv, 1, 60) | 0, sr:num(i.sr, 0, 20) | 0, set:String(i.set || '').replace(/[^a-z0-9_]/g, '').slice(0, 12)})).filter(i => i && i.s && !seen.has(i.s) && seen.add(i.s)); }
 // v16-439 BONDS (same rules as battle.js): pairs of different battle roles protect each other – each hero in max 1 bond, max 3
 const BRL = ['tank','warrior','ranger','mage','support'], CLS_BR = {engine:'tank', tuning:'warrior', inspect:'ranger', paint:'mage', elec:'mage', service:'support'};
+const BONDS_ON = false;   // v16-446 (Marius 30 nov): BONDS removed – same as battle.js
 const BONDS = [['guard','tank','warrior'],['shelter','tank','mage'],['wind','support','warrior'],['cover','tank','ranger'],['charge','support','mage'],['aim','support','ranger']];
 function bondPairs(roles) { let best = [], bs = -1; const n = roles.length, used = new Array(n).fill(false);
   const go = (i, cur) => { while (i < n && used[i]) i++; const sc = cur.length * 100 + cur.reduce((a, x) => a + (BONDS.length - x.bi), 0); if (sc > bs) { bs = sc; best = cur.slice(); }
@@ -345,7 +346,7 @@ export function arenaSim(ta, td, seed) {
   const mk = (s, side, i) => ({i:U.length, side, slot:i, ...s, mhp:s.hp, hp:s.hp, en:R() * 30, cd:.3 + R() * s.as, stun:0, mark:0, slow:0, buff:0, shield:0, dead:false});
   ta.forEach((s, i) => U.push(mk(s, 0, i))); td.forEach((s, i) => U.push(mk(s, 1, i)));
   for (const side of [0, 1]) { const S = U.filter(u => u.side === side);   // v16-439 BONDS on both teams
-    for (const x of bondPairs(S.map(u => u.br || CLS_BR[u.role] || ''))) { const A = S[x.ia], H = S[x.ib]; A.bd = {k:x.k, a:1, m:H}; H.bd = {k:x.k, a:0, m:A}; if (x.k === 'aim') H.shield = Math.round(H.mhp * .15); } }
+    if (BONDS_ON) for (const x of bondPairs(S.map(u => u.br || CLS_BR[u.role] || ''))) { const A = S[x.ia], H = S[x.ib]; A.bd = {k:x.k, a:1, m:H}; H.bd = {k:x.k, a:0, m:A}; if (x.k === 'aim') H.shield = Math.round(H.mhp * .15); } }
   const BK = (u, k, a) => u.bd && u.bd.k === k && u.bd.a === a && !u.bd.m.dead;
   const hurt = (T, p) => { if (T.dead || p <= 0) return; let l = p; if (T.shield > 0) { const s = Math.min(T.shield, l); T.shield -= s; l -= s; } T.hp -= l; if (T.hp <= 0) { T.hp = 0; T.dead = true; } };
   const alive = side => U.filter(u => !u.dead && u.side === side);
