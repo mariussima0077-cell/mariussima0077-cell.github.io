@@ -345,13 +345,15 @@ export function arenaSim(ta, td, seed) {
   const R = rng(seed), U = [], log = [];
   const mk = (s, side, i) => ({i:U.length, side, slot:i, ...s, mhp:s.hp, hp:s.hp, en:R() * 30, cd:.3 + R() * s.as, stun:0, mark:0, slow:0, buff:0, shield:0, dead:false});
   ta.forEach((s, i) => U.push(mk(s, 0, i))); td.forEach((s, i) => U.push(mk(s, 1, i)));
+  const ASSN = ['m5_8'], isA = u => ASSN.includes(u.id);   // v16-450: 3 LINES like the campaign – assassins in the middle wait 1.2 s, melee attackers hit the FRONT line (tanks / warriors) first
+  for (const u of U) if (isA(u)) u.cd += 1.2;
   for (const side of [0, 1]) { const S = U.filter(u => u.side === side);   // v16-439 BONDS on both teams
     if (BONDS_ON) for (const x of bondPairs(S.map(u => u.br || CLS_BR[u.role] || ''))) { const A = S[x.ia], H = S[x.ib]; A.bd = {k:x.k, a:1, m:H}; H.bd = {k:x.k, a:0, m:A}; if (x.k === 'aim') H.shield = Math.round(H.mhp * .15); } }
   const BK = (u, k, a) => u.bd && u.bd.k === k && u.bd.a === a && !u.bd.m.dead;
   const hurt = (T, p) => { if (T.dead || p <= 0) return; let l = p; if (T.shield > 0) { const s = Math.min(T.shield, l); T.shield -= s; l -= s; } T.hp -= l; if (T.hp <= 0) { T.hp = 0; T.dead = true; } };
   const alive = side => U.filter(u => !u.dead && u.side === side);
   const melee = u => u.rng < 80;
-  const pick = (u) => { const e = alive(1 - u.side); if (!e.length) return null; const tn = e.filter(o => o.taunt > 0); if (tn.length) return tn[u.slot % tn.length]; /* v16-447: several tanks taunting share the attackers */ const fr = e.filter(melee);
+  const pick = (u) => { const e = alive(1 - u.side); if (!e.length) return null; const tn = e.filter(o => o.taunt > 0); if (tn.length) return tn[u.slot % tn.length]; /* v16-447: several tanks taunting share the attackers */ const fr = e.filter(o => melee(o) && !isA(o));
     if (melee(u)) return (fr.length ? fr : e).reduce((a, b) => a.hp < b.hp && R() < .5 ? a : b);
     return R() < .6 ? e.reduce((a, b) => a.hp / a.mhp < b.hp / b.mhp ? a : b) : e[Math.floor(R() * e.length)]; };
   const dmg = (src, tgt, mult, crit) => { if (tgt.inv > 0) return [tgt.i, 0, 0, 0]; let a = 3.4 * src.atk * mult * (src.buff > 0 ? 1.3 : 1) * (.9 + R() * .2);   // v16-309: ×3.4 (DEF on, like the campaign) → arena fights last ~15-30 s

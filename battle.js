@@ -1990,7 +1990,7 @@ const FORM=[[.36,.22],[.33,.62],[.22,.42],[.14,.14],[.13,.8],[.25,.92],[.05,.48]
 const FORM6=[[.37,.18],[.39,.5],[.37,.82],[.18,.16],[.21,.5],[.18,.84]]; // v16-377 (Marius 27 nov): 6 heroes = 3 front + 3 back (was a Training Room test in v16-372)
 // v16-448 TEST (Marius 30 nov): 3 LINES – front = tanks + warriors, middle = assassins (they wait a moment and hit from a little distance, so the tanks pull the monsters first), back = ranged.
 // Heroes a little smaller. Only the test account for now (F3T) – live after Marius sees it.
-const F3T=()=>!!(window.SEC&&SEC.TEST_ACC),ASSN=new Set(['m5_8']),isAsn=u=>u.hero&&u.h&&ASSN.has(u.h.id)&&F3T(),HSK3=()=>F3T()?.86:1;
+const F3T=()=>true, /* v16-450 (Marius 30 nov: 'bagă pe live') – for everyone */ASSN=new Set(['m5_8']),isAsn=u=>u.hero&&u.h&&ASSN.has(u.h.id)&&F3T(),HSK3=()=>F3T()?.86:1;
 function formation3(){const hs=B.heroes,FR=[],MI=[],BK3=[];const pr=u=>u.br==='tank'?0:u.br==='warrior'?1:2;
   hs.filter(u=>u.rng<80*S&&!isAsn(u)).sort((a,b)=>pr(a)-pr(b)).forEach(u=>(FR.length<3?FR:MI).push(u));hs.filter(isAsn).forEach(u=>MI.push(u));hs.filter(u=>u.rng>=80*S).forEach(u=>BK3.push(u));
   const YS=n=>n===1?[.5]:n===2?[.3,.7]:n===3?[.18,.5,.82]:Array.from({length:n},(_,i)=>.12+.76*i/(n-1));
