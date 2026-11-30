@@ -78,7 +78,7 @@ css.textContent=`
 .slot .n,.pick .n{position:absolute;bottom:0;left:0;right:0;font-size:8.5px;font-weight:900;text-align:center;background:#000c;padding:2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .slot .r,.pick .r{position:absolute;top:2px;left:3px;font-size:9px;font-weight:900;text-shadow:0 1px 0 #000}
 .slot.f{border-style:solid}
-.pool{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.tFl{display:flex;gap:5px;margin-top:6px}.tFb{flex:1;height:34px;border-radius:8px;border:2px solid #6d5a2a;background:#1d2430;color:#ffd54a;font:900 12px Game,system-ui;padding:2px;display:flex;align-items:center;justify-content:center}.tFb img{height:26px;width:26px;object-fit:contain}.tFb.on{border-color:#ffd54a;background:#3a2f12;box-shadow:0 0 8px #ffb30088}.pool{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
 .pick{position:relative;border-radius:10px;border:2px solid #444;overflow:hidden;background:#000;height:84px}
 .pick.on{outline:3px solid #fff;filter:brightness(.55)}
 .pick .rl{position:absolute;top:2px;right:3px;font-size:12px}
@@ -1988,7 +1988,15 @@ function mkMon(t,i,k){const M=MON[t];if(M.sp)msprLoad(M.sp);if(HM&&!B.tw){fxImg(
 
 const FORM=[[.36,.22],[.33,.62],[.22,.42],[.14,.14],[.13,.8],[.25,.92],[.05,.48]]; // v16-292: slots 6-7 only for the tutorial opening fight (7 Mythics)
 const FORM6=[[.37,.18],[.39,.5],[.37,.82],[.18,.16],[.21,.5],[.18,.84]]; // v16-377 (Marius 27 nov): 6 heroes = 3 front + 3 back (was a Training Room test in v16-372)
-function formation(){const hs=B.heroes;const melee=hs.filter(u=>u.rng<80*S),rng=hs.filter(u=>u.rng>=80*S);
+// v16-448 TEST (Marius 30 nov): 3 LINES – front = tanks + warriors, middle = assassins (they wait a moment and hit from a little distance, so the tanks pull the monsters first), back = ranged.
+// Heroes a little smaller. Only the test account for now (F3T) – live after Marius sees it.
+const F3T=()=>!!(window.SEC&&SEC.TEST_ACC),ASSN=new Set(['m5_8']),isAsn=u=>u.hero&&u.h&&ASSN.has(u.h.id)&&F3T(),HSK3=()=>F3T()?.86:1;
+function formation3(){const hs=B.heroes,FR=[],MI=[],BK3=[];const pr=u=>u.br==='tank'?0:u.br==='warrior'?1:2;
+  hs.filter(u=>u.rng<80*S&&!isAsn(u)).sort((a,b)=>pr(a)-pr(b)).forEach(u=>(FR.length<3?FR:MI).push(u));hs.filter(isAsn).forEach(u=>MI.push(u));hs.filter(u=>u.rng>=80*S).forEach(u=>BK3.push(u));
+  const YS=n=>n===1?[.5]:n===2?[.3,.7]:n===3?[.18,.5,.82]:Array.from({length:n},(_,i)=>.12+.76*i/(n-1));
+  [[FR,.40],[MI,.29],[BK3,.17]].forEach(([L,x])=>{const y=YS(L.length);L.forEach((u,i)=>{u.fx=W*x;u.fd=y[i];});});
+  for(const u of hs)if(isAsn(u))u.hold=1.2;}
+function formation(){if(F3T()&&B.heroes.length>=4&&B.heroes.length<=6)return formation3();const hs=B.heroes;const melee=hs.filter(u=>u.rng<80*S),rng=hs.filter(u=>u.rng>=80*S);
   const F=hs.length===6?FORM6:FORM;const order=[...melee,...rng];order.forEach((u,i)=>{u.fx=W*F[i][0];u.fd=F[i][1];});}
 
 // v16-10: a tester's battle never started (FIGHT → back to the stages). If starting fails, retry without the new effects;
@@ -2034,7 +2042,7 @@ function sxy(u){return [u.x,fy(u.d)];}
 function bossHW(u){const M=MON[u.t],d=M.sp&&MSPR[M.sp],k=d?M.h/d.ih:1;return (d?Math.max(d.ax,d.w-d.ax)*k:M.h*.6)*dsc(u.d)*(HM&&B&&!B.tw?1.1:1);}
 function bossK(u){return u.wbB?1:Math.min(1,W*.33/bossHW(u));}
 function bossXM(u){return W-bossHW(u)*bossK(u)-4*S;}
-function headY(u){return fy(u.d)-(u.lift||0)-(u.hero?(u.spr?84:70):(u.H*MON[u.t].sc+(u.fly?42:0))*(u.boss?bossK(u):1.22))*dsc(u.d);}
+function headY(u){return fy(u.d)-(u.lift||0)-(u.hero?(u.spr?84:70)*HSK3():(u.H*MON[u.t].sc+(u.fly?42:0))*(u.boss?bossK(u):1.22))*dsc(u.d);}
 
 function num(x,y,txt,col,big){let n=0;for(const o of B.nums)if(o.t<.3&&Math.abs(o.x-x)<26*S)n++;y-=Math.min(3,n)*15*S; // v16-319: stack instead of overlapping
   B.nums.push({x:x+rnd(-8,8),y,txt,col,t:0,big:big||0});if(B.nums.length>60)B.nums.shift();}
@@ -2558,7 +2566,8 @@ function unitUpdate(u,dt,foes,friends){
   if(!u.hero||u.st!=='atk'||Math.abs(tg.x-u.x)>8*S)u.face=tg.x>=u.x?1:-1;
   let dd=dist(u,tg),range=u.rng+(tg.boss?(tg.b==='titan'?60:20)*S:0);
   if(u.rng<80*S&&!tg.wbB&&!u.wbB)range=Math.max(range,bw(u)+bw(tg)+4*S); // v16-107: melee units stop face to face, not inside each other
-  const spot=u.hero&&u.rng<80*S?meleeSpot(u,tg,range):null;
+  const asn=isAsn(u);if(asn){if(u.hold>0&&B.phase==='fight'){u.hold-=dt;u.st='idle';return;}range=Math.max(range,64*S);} // v16-448 TEST: assassin waits 1.2 s, hits from 64 px
+  const spot=u.hero&&u.rng<80*S&&!asn?meleeSpot(u,tg,range):null;
   if(u.st==='atk'){const prev=u.ap;u.ap+=dt/(u.hero?.42/(u.aspd>0?1+u.aspdK:1):Math.min(.6,u.as*.45));
     if(prev<.55&&u.ap>=.55)doHit(u,tg);
     if(u.ap>=1){u.st='idle';u.ap=0;u.cd=u.as/(u.aspd>0?1+u.aspdK:1)/(u.tl&&u.h.id==='m5_1'&&B.phase==='fight'&&B.phT<6?1+TV(u):1)/(u.wpt>0?1-(u.wpv||0):1)/(BK(u,'aim','b')&&u.shield>0?1.1:1);}return;}
@@ -2625,7 +2634,7 @@ function sep(list){for(let i=0;i<list.length;i++){const a=list[i];if(a.dead||a.a
 
 // v16-107 (Marius: 'heroes ride on the monsters'): half body width in px + heroes and monsters in the same lane can no longer stand
 // inside each other – each one is pushed back to its own side (bosses don't move; the giant titan keeps its own rules).
-function bw(u){if(u.hero)return 26*dsc(u.d);if(u.boss&&!u.wbB)return bossHW(u)*bossK(u)*.5;const M=MON[u.t];return Math.min(70*S,(M?M.h*M.sc:40)*(u.boss?1:1.22)*.38*dsc(u.d));}
+function bw(u){if(u.hero)return 26*dsc(u.d)*HSK3();if(u.boss&&!u.wbB)return bossHW(u)*bossK(u)*.5;const M=MON[u.t];return Math.min(70*S,(M?M.h*M.sc:40)*(u.boss?1:1.22)*.38*dsc(u.d));}
 function sepHM(){const F=FY1-FY0;for(const h of B.heroes){if(h.dead||h.act)continue;for(const m of B.mons){if(m.dead||m.act||m.wbB)continue;
   if(Math.abs(m.d-h.d)*F>40*S)continue;const dx=m.x-h.x,min=(bw(h)+bw(m))*.9,ax=Math.abs(dx);if(ax>=min)continue;
   const dir=dx>0||(dx===0&&h.face>0)?1:-1,o=min-ax;if(m.st==='walk'&&!m.boss)m.x+=dir*o;else{h.x-=dir*o;const up=h.d<.06?1:h.d>.94?-1:h.d>=m.d?1:-1;h.d=clamp(h.d+up*Math.min(o*.35,4*S)/F,.02,.98);}}}} // v16-365: a WALKING monster is stopped at the hero (it walked through heroes / squeezed one inside it); a standing one still never moves // v16-338 (Marius 26 nov: "să nu se mai împingă monștrii cu eroii"): the monster never moves, the hero stops in front of it
@@ -3164,7 +3173,7 @@ function render(){const t=B.real;tintN=0;g.setTransform(DPR,0,0,DPR,0,0);
   B.sx=sx;B.sy=sy;if(sx||sy){g.fillStyle='#000';g.fillRect(0,0,W,H);}g.save();camT();
   drawBG(t);drawTele(t);drawGroundFx();if(ULT2&&!LOWRES){WPASS=1;drawFx(t,1);WPASS=0;}drawFx2(true);
   const all=[...B.heroes,...B.mons].sort((a,b)=>a.d-b.d||(a.dead?-1:1));
-  for(const u of all){u.sx=u.x;u.sy=fy(u.d)-(u.lift||0);u.sc=dsc(u.d)*(u.hero?1:u.boss?bossK(u):1.22);if(u.hero)drawReady(g,u,B.t);drawUnit(g,u,B.t);}
+  for(const u of all){u.sx=u.x;u.sy=fy(u.d)-(u.lift||0);u.sc=dsc(u.d)*(u.hero?HSK3():u.boss?bossK(u):1.22);if(u.hero)drawReady(g,u,B.t);drawUnit(g,u,B.t);}
   for(const u of all)bars(u);
   drawProj(t);drawFx(t);drawParts();drawFx2(false);camT();drawNums();
   g.restore();
@@ -3483,14 +3492,16 @@ function openTeam(si,cx){const T=TE(),G=T.G;tsi=si;TCX=cx||null;cleanGear();tsel
     const card=(h,cls,extra,k)=>`<div class="${cls}" style="border-color:${gcol(h)}" ${k!=null?'data-slot="'+k+'"':'data-id="'+h.id+'"'}><img src="${portraitURL(h)}"><span class="r" style="color:${gcol(h)}">${h.crew?'CREW':SL(h)+' <small style="color:#e2c6ff">Lv'+TE().lvOf(h.id)+'</small>'}</span><img class="rl" src="${roleBadge(clsOf(h))}">${extra||''}<span class="n">${h.n}</span></div>`;
     let sl='';for(let k=0;k<TMAX;k++){const h=list[k];sl+=h?card(h,'slot f','',k):'<div class="slot">+</div>';}
     const ep=tEP(),tp=teamPower(list),col=tp>=ep*1.15?'#66bb6a':tp>=ep*.85?'#ffb300':'#ff5252';
-    $('cpTeamBox').innerHTML=`<button class="stX" data-a="back" aria-label="close">✕</button><h2>${TCX&&TCX.done?'EDIT BATTLE TEAM':'CHOOSE YOUR TEAM'}</h2><div class="sub">${TCX?TCX.t:'STAGE '+sLabel(si)} · max '+TMAX+' · ${TCX&&TCX.done?'tap a mechanic below to add him · tap a team slot to change him':'tap a hero in the team to change him'}</div><div class="cpSec">TEAM</div><div class="slots">${sl}</div>
+    $('cpTeamBox').innerHTML=`<button class="stX" data-a="back" aria-label="close">✕</button><h2>${TCX&&TCX.done?'EDIT BATTLE TEAM':'CHOOSE YOUR TEAM'}</h2><div class="sub">${TCX?TCX.t:'STAGE '+sLabel(si)} · max ${TMAX} · ${TCX&&TCX.done?'tap a mechanic below to add him · tap a team slot to change him':'tap a hero in the team to change him'}</div><div class="cpSec">TEAM</div><div class="slots">${sl}</div>
      <div id="cpPow">${IMGI(glyphURL('swords','#ffd54a'),'1em','-.12em')} ${pwF(tp)} <span style="color:#9a8">vs</span> <span style="color:#ff8a80">${pwF(ep)}</span> <span style="color:${col}">${tp>=ep*1.15?'· EASY':tp>=ep*.85?'· EVEN':'· HARD'}</span>${mbWarn(ep,tp,1)}</div>
      <div class="cpSec" style="display:flex;justify-content:space-between;align-items:center;gap:6px">YOUR MECHANICS <span style="display:flex;gap:6px">${TCX?'':`<button class="cpB sm" data-a="gear">`}${TCX?'':`${IMGI(glyphURL('bag','#ffd54a'))} GEAR</button>`}<button class="cpB sm" data-a="best">${IMGI(glyphURL('bolt','#ffd54a'))} AUTO BEST</button></span></div>
-     <div class="pool">${pool.map(h=>card(h,'pick'+(tsel.includes(h.id)?' on':''))).join('')}</div>
+     ${F3T()?`<div class="tFl">${['all','tank','warrior','ranger','mage','support'].map(k=>`<button class="tFb${(openTeam.flt||'all')===k?' on':''}" data-f="${k}">${k==='all'?'ALL':`<img src="${RLI(k)}" alt="">`}</button>`).join('')}</div>`:''}
+     <div class="pool">${pool.filter(h=>!F3T()||!openTeam.flt||openTeam.flt==='all'||bRoleOf(h)===openTeam.flt).map(h=>card(h,'pick'+(tsel.includes(h.id)?' on':''))).join('')}</div>
      <div class="roles">${Object.entries(ROLE).filter(([k])=>k!=='crew'&&(!TCX||!TCX.cls||k===TCX.cls)).map(([k,r])=>'<div>'+IMGI(roleBadge(k),'1.5em','-.4em')+' <span>'+r.n+'</span> <b>'+r.sk+'</b></div>').join('')}</div>
      <div class="cpRow tmRow">${TCX&&TCX.done?'':'<button class="cpGo alt" data-a="back">BACK</button>'}<button class="cpGo${TCX&&TCX.done?' tm':''}" data-a="go">${TCX&&TCX.done?'✓ DONE':IMGI(glyphURL('swords','#2a1000'),'1em','-.12em')+' FIGHT!'}</button></div>`;};
   render();openTeam.render=render;$('cpTeam').classList.add('open');
-  $('cpTeamBox').onclick=e=>{const el=e.target.closest('[data-id],[data-a],[data-slot]');if(!el)return;const a=el.dataset.a,id=el.dataset.id,sk=el.dataset.slot;
+  $('cpTeamBox').onclick=e=>{const fb=e.target.closest('[data-f]');if(fb){openTeam.flt=fb.dataset.f;render();return;} // v16-448 TEST: role filter
+    const el=e.target.closest('[data-id],[data-a],[data-slot]');if(!el)return;const a=el.dataset.a,id=el.dataset.id,sk=el.dataset.slot;
     if(a==='back'){$('cpTeam').classList.remove('open');const c=TCX;TCX=null;if(c&&c.back)c.back();return;}
     if(a==='best'){popAutoBest();return;}
     if(a==='gear'){openGear(tsel.find(i=>!i.startsWith('crew')));return;}
