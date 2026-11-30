@@ -291,9 +291,9 @@ async function report(b, env) {
   await db.prepare(`INSERT INTO players(pid,first,last,ver,app,money,sold,xp,vip,lv,best,tk,gtk,heroes,stars,mythic,score,banned,reason,flags,bmax,shadow,sig,pw,dk)
     VALUES(?1,?2,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24)
     ON CONFLICT(pid) DO UPDATE SET last=?2,ver=?3,app=?4,money=?5,sold=?6,xp=?7,vip=?8,lv=?9,best=?10,tk=?11,gtk=?12,heroes=?13,stars=?14,mythic=?15,score=?16,banned=?17,reason=COALESCE(?18,reason),flags=?19,bmax=?20,shadow=?21,sig=?22,pw=?23,dk=COALESCE(?24,dk)`)
-    .bind(b.pid, now, b.v | 0, b.app | 0, s.money | 0, s.sold | 0, s.xp | 0, s.vip | 0, s.lv | 0, s.best | 0, s.tk | 0, s.gtk | 0, s.heroes | 0, s.stars | 0, s.mythic | 0, score, banned, why.length && pts ? why.join(' · ') : null, flags, bmax, shadow, [...kinds].join(',') || null, Math.round(pwLast) || 0, dk).run();
+    .bind(b.pid, now, b.v | 0, b.app | 0, (Math.round(+s.money) || 0), s.sold | 0, s.xp | 0, s.vip | 0, s.lv | 0, s.best | 0, s.tk | 0, s.gtk | 0, s.heroes | 0, s.stars | 0, s.mythic | 0, score, banned, why.length && pts ? why.join(' · ') : null, flags, bmax, shadow, [...kinds].join(',') || null, Math.round(pwLast) || 0, dk).run();
   if (b.gv) await db.prepare('UPDATE players SET gv=?, tu=? WHERE pid=?').bind(b.gv | 0, Number.isFinite(+b.tu) ? Math.max(-1, Math.min(999, +b.tu | 0)) : -2, b.pid).run();   // v16-275
-  await db.prepare('INSERT INTO snaps(pid,t,money,lv,tk,vip,best,pw) VALUES(?,?,?,?,?,?,?,?)').bind(b.pid, now, s.money | 0, s.lv | 0, s.tk | 0, s.vip | 0, s.best | 0, Math.round(pwLast) || 0).run();
+  await db.prepare('INSERT INTO snaps(pid,t,money,lv,tk,vip,best,pw) VALUES(?,?,?,?,?,?,?,?)').bind(b.pid, now, (Math.round(+s.money) || 0), s.lv | 0, s.tk | 0, s.vip | 0, s.best | 0, Math.round(pwLast) || 0).run();
   if (pts) await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(b.pid, now, banned ? 'ban' : 'flag', why.join(' · ')).run();
   try { await ensureStats(env); await db.prepare('INSERT OR IGNORE INTO seen(day,pid) VALUES(?,?)').bind(parisDay(now), b.pid).run(); } catch (e) {}   // daily stats: who played on which day
   return {ok:true, serverTime:now, banned:!!banned, pkCheck: pkCheck && !banned, msg: banned ? 'Our anti-cheat system found impossible changes in this game (edited save, money/ticket hack or speed hack).' : undefined};
@@ -791,7 +791,7 @@ async function progHtml(env) {
   const BK = [[1, 1], [2, 5], [6, 10], [11, 20], [21, 30], [31, 40], [41, 50], [51, 75], [76, 100]], ch = p => Math.floor((p.best | 0) / 30) + 1;
   const T = '<table style="width:100%;border-collapse:collapse;font-size:13px">', tr = 'style="border-top:1px solid #ffffff14"';
   const bar = n => `<span style="display:inline-block;height:9px;width:${Math.max(2, Math.round(110 * n / ps.length))}px;background:#ffd54a;border-radius:4px;vertical-align:middle"></span>`;
-  const hn = ps.filter(p => H[p.pid] != null).length, top = [...ps].sort((a, b) => (b.best | 0) - (a.best | 0) || (b.pw | 0) - (a.pw | 0)).slice(0, 20), NM = await pnames(db, top.map(p => p.pid));
+  const hn = ps.filter(p => H[p.pid] != null).length, top = [...ps].sort((a, b) => (b.best | 0) - (a.best | 0) || (+b.pw || 0) - (+a.pw || 0)).slice(0, 20), NM = await pnames(db, top.map(p => p.pid));
   const ago = t => { const m = (now - t) / 6e4; return m < 60 ? Math.round(m) + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; };
   return `<div class=c>Active players (7 days): <b>${ps.length}</b> · playing HARD: <b>${hn}</b> · best stage: <b>${lab(Math.max(...ps.map(p => p.best | 0)))}</b> · strongest team: <b>${fmtN(Math.max(...ps.map(p => p.pw | 0)))}</b></div>
 <div class=c><b>NORMAL – which chapter they are in</b>${T}${BK.map(b => [b, ps.filter(p => ch(p) >= b[0] && ch(p) <= b[1]).length]).filter(x => x[1]).map(([b, n]) => `<tr ${tr}><td>ch. ${b[0] === b[1] ? b[0] : b[0] + '–' + b[1]}</td><td style="text-align:right"><b>${n}</b></td><td>${bar(n)}</td></tr>`).join('')}</table></div>

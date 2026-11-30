@@ -219,7 +219,7 @@ function ccOf(lang) {
 }
 const langOf = l => { const x = String(l || 'en').slice(0, 2).toLowerCase(); return LANGS.includes(x) ? x : 'en'; };
 function pub(p, extra) {
-  return {uid:p.uid, name:p.name, icon:p.icon, frame:p.frame | 0, title:p.title || 'rook', cc:p.cc || '', vip:p.hv ? -1 : p.vip | 0, on:Date.now() - (p.t | 0) < 10 * 60e3 ? 1 : 0, best:p.best | 0, pow:p.pow | 0, lv:p.lv | 0, today:Math.max(0, (p.best | 0) - (p.bday === dayKey(Date.now()) ? p.bd0 | 0 : p.best | 0)), cupw:p.cupw | 0, nc:ncOf(p.unl), ...extra};
+  return {uid:p.uid, name:p.name, icon:p.icon, frame:p.frame | 0, title:p.title || 'rook', cc:p.cc || '', vip:p.hv ? -1 : p.vip | 0, on:Date.now() - (p.t | 0) < 10 * 60e3 ? 1 : 0, best:p.best | 0, pow:Math.round(+p.pow) || 0, lv:p.lv | 0, today:Math.max(0, (p.best | 0) - (p.bday === dayKey(Date.now()) ? p.bd0 | 0 : p.best | 0)), cupw:p.cupw | 0, nc:ncOf(p.unl), ...extra};
 }
 const isTst = pid => String(pid || '').startsWith('tst_');   // v16-91: owner's FULL TEST ACCOUNT (hidden from rankings)
 async function profOf(env, pid) { return pid && typeof pid === 'string' ? env.DB.prepare('SELECT * FROM prof WHERE pid=?').bind(pid.slice(0, 64)).first() : null; }
@@ -422,7 +422,7 @@ async function findOpp(env, p, a) {
   // v16-415 (Marius 29 nov): the campaign bots (bot_…) are only offered when they are NOT stronger than you (they were sometimes far too big to attack)
   const rows = (await db.prepare(`SELECT a.uid, a.pts, p.name, p.icon, p.frame, p.title, p.cc, p.pow, p.team FROM arena a JOIN prof p ON p.uid=a.uid LEFT JOIN players pl ON pl.pid=p.pid
      WHERE a.srv=? AND a.season=? AND a.uid<>? AND p.team IS NOT NULL AND p.team<>'[]' AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>'tst_' AND a.pts BETWEEN ? AND ? AND (substr(p.pid,1,4)<>'bot_' OR p.pow<=?) ORDER BY RANDOM() LIMIT 12`)
-    .bind(p.srv, season, p.uid, a.pts - 250, a.pts + 300, Math.max(1, Math.round((p.pow | 0) * .95))).all()).results;
+    .bind(p.srv, season, p.uid, a.pts - 250, a.pts + 300, Math.max(1, Math.round((+p.pow || 0) * .95))).all()).results;
   const hi = rows.filter(r => r.pts > a.pts + 20), mid = rows.filter(r => Math.abs(r.pts - a.pts) <= 60), lo = rows.filter(r => r.pts < a.pts - 20);
   const out = [], used = new Set();
   for (const g of [hi, mid, lo, rows]) { const r = g.find(x => !used.has(x.uid)); if (r && out.length < 3) { used.add(r.uid); out.push({uid:r.uid}); } }
