@@ -18,7 +18,7 @@ const HI=id=>'img/hero/'+(/^m\d_\d+$/.test(id||'')?id:'m0_0')+'.webp';
 const gradeOf=id=>{const m=/^[mdg](\d)_/.exec(id||'');return m?+m[1]:0;};
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return h>=24?Math.floor(h/24)+'d '+h%24+'h':h?h+'h '+String(m).padStart(2,'0')+'m':m+'m '+String(s).padStart(2,'0')+'s';};
 // v16-88: CV = this game version (number). The server refuses older versions (MIN_CV in server/online.js) → window 'UPDATE REQUIRED'.
-const CV=453;window.TE_CV=CV;
+const CV=454;window.TE_CV=CV;
 // v16-261 (Marius, 23 nov 2026: „server de rezervă în caz de orice”): if the online server cannot be reached 3 times in a row,
 // a small pill at the top says so (no internet / server maintenance) – the game keeps working offline, the progress stays on the phone and syncs later.
 let NETF=0;function netPill(on){let d=document.getElementById('netPill');
@@ -468,13 +468,14 @@ async function sync(){
   let team=[];try{team=c.arenaTeam();}catch(e){}
   const G=t.G,lv=Object.values(G.lv||{}).reduce((a,b)=>a+b,0)+Object.values(G.lx||{}).reduce((a,b)=>a+b,0);
   const r=await call('sync',{srv:window.CLOUD?CLOUD.srv():1,lang:LANG,s:{best:G.cp?G.cp.best:0,vip:vipLv(G),rep:G.rep||0,lv},team,unl:unlocksLocal(),pids:window.SEC&&SEC.pids?SEC.pids():undefined,icon:LS('te_icon')||undefined,annId});
-  if(r.ok){ME=r.me;hudAv();inboxN=r.inbox;chatSrvLast=r.chatLast;arenaTk=r.arenaTk;if(r.gp0)LS('te_gp0_'+(window.CLOUD?CLOUD.srv():1),String(r.gp0));if(r.gp1)LS('te_gp1_'+(window.CLOUD?CLOUD.srv():1),String(r.gp1));if(r.pat&&window.GPX&&GPX.pat)GPX.pat(r.pat);if(r.ann)annGot(r.ann);if(r.gpch)LS('te_gpch_'+(window.CLOUD?CLOUD.srv():1),JSON.stringify(r.gpch));dots();if(open_)hdr();}
+  if(r.ok){ME=r.me;hudAv();inboxN=r.inbox;if(r.inbox>0&&(!srvList||srvList.length!==r.inbox))srvInbox().catch(()=>{});   // v16-454: MAIL shows them
+    chatSrvLast=r.chatLast;arenaTk=r.arenaTk;if(r.gp0)LS('te_gp0_'+(window.CLOUD?CLOUD.srv():1),String(r.gp0));if(r.gp1)LS('te_gp1_'+(window.CLOUD?CLOUD.srv():1),String(r.gp1));if(r.pat&&window.GPX&&GPX.pat)GPX.pat(r.pat);if(r.ann)annGot(r.ann);if(r.gpch)LS('te_gpch_'+(window.CLOUD?CLOUD.srv():1),JSON.stringify(r.gpch));dots();if(open_)hdr();}
   return r;}
 let arenaTk=0;
-function dots(){const ch=chatSrvLast>chatLast;const a=$('chDot');if(a)a.classList.toggle('on',ch||inboxN>0);$('olChDot').classList.toggle('on',ch);
+function dots(){const ch=chatSrvLast>chatLast;const a=$('chDot');if(a)a.classList.toggle('on',ch);$('olChDot').classList.toggle('on',ch);
   const mr=!!(asData&&asData.mile.some(m=>!m.got&&asData.w>=m.n));const ad=$('arDot');if(ad){ad.classList.toggle('on',arenaTk>0||mr);ad.dataset.t=arenaTk>0?String(arenaTk):mr?'GIFT':'';}const ft=document.querySelector('#olArT [data-t=fight]');if(ft){let q=ft.querySelector('.rdt');if(arenaTk>0){if(!q){ft.insertAdjacentHTML('beforeend','<b class="rdt" style="right:-2px;top:-6px"></b>');q=ft.querySelector('.rdt');}q.textContent=arenaTk;}else if(q)q.remove();}$('olArDot').classList.toggle('on',arenaTk>0);const md=$('olAmDot');if(md)md.classList.toggle('on',!!(asData&&asData.mile.some(m=>!m.got&&asData.w>=m.n)));}
 function hdr(){root.querySelectorAll('[data-srv]').forEach(e=>e.textContent='🌍 S'+(window.CLOUD?CLOUD.srv():1));
-  root.querySelectorAll('[data-gift]').forEach(e=>{e.classList.toggle('on',inboxN>0);e.querySelector('i').textContent=inboxN;});}
+  root.querySelectorAll('[data-gift]').forEach(e=>e.classList.remove('on'));}   // v16-454: rewards only in the map MAIL
 setInterval(()=>{if(document.visibilityState==='visible')sync();},5*60e3);
 setTimeout(sync,12000);
 
@@ -752,14 +753,15 @@ function peekHero(h,p){const c=C(),g=Math.max(0,Math.min(5,gradeOf(h.id))),nm=hN
    <h3>GEAR</h3>${old?'<small style="color:#8fa0b4;display:block;text-align:center">This player must open the game with the new version to show the gear.</small>':(c&&c.peekGear?c.peekGear(h.eq):'')}
    <div class="ok"><button class="btn" data-m="ok">BACK</button></div>`,()=>true);pm.classList.add('pkM');imgReady(pm);}
 
-// ------------------------------------------------------------------ INBOX (Arena / Cup rewards)
-async function openInbox(){const r=await call('inbox',{});if(!r.ok){toast('📶 No connection');return;}
-  const kN=w=>w.keys?Object.values(w.keys).reduce((a,v)=>a+(v|0),0):0,rwTxt=w=>[w.dm?DMh+' '+w.dm:'',w.tk?TKh+' '+w.tk+' Recruit':'',w.gt?GTh+' '+w.gt+' Gear':'',w.ct?CTh+' '+w.ct+' Crew':'',w.rs?'💠 '+w.rs+' Raid Stones':'',kN(w)?'🔑 '+kN(w)+' Dungeon keys':'',...Object.entries(w.hc||{}).map(([id,n])=>'🦸 '+n+'× '+((T()&&T().HB&&T().HB[id])?T().HB[id].n:id))].filter(Boolean).join(' · '); // v16-313: + Dungeon keys from admin gifts
-  modal(`<h4>🎁 Rewards</h4>${r.list.length?r.list.map(m=>`<div class="ib"><span class="o-ic">${esc(m.ic)}</span><div><b>${esc(m.title)}</b>${esc(m.body)}${rwTxt(m.rw)?`<br><span class="rw2">${rwTxt(m.rw)}</span>`:''}</div></div>`).join(''):'<p style="text-align:center">Nothing new.</p>'}
-   <div class="ok"><button class="btn gray" data-m="no">CLOSE</button>${r.list.length?'<button class="btn shine" data-m="ok">CLAIM ALL</button>':''}</div>`,
-   async b=>{if(b!=='ok')return true;const tot={};for(const m of r.list){const c=await call('claim',{id:m.id});if(c.ok)for(const k in c.rw){if(k==='keys'||k==='hc'){tot[k]=tot[k]||{};for(const q in c.rw[k])tot[k][q]=(tot[k][q]||0)+(c.rw[k][q]|0);}else tot[k]=(tot[k]||0)+c.rw[k];}}
-     const t=T();if(tot.keys&&window.DGK)for(const q in tot.keys)DGK.add(q,tot.keys[q]);if(t&&t.giveRw){const g=Object.assign({},tot);delete g.keys;t.giveRw(g);t.save();}toast('🎁 '+(rwTxt(tot)||'Claimed'),3500);inboxN=0;hdr();dots();return true;});}
-
+// ------------------------------------------------------------------ INBOX (Arena / Cup rewards, gifts from /admin)
+// v16-454 (Marius 30 nov: „doar în email să apară”): server rewards are shown ONLY in the map MAIL page (index.html) – no 🎁 button here any more.
+const kN=w=>w.keys?Object.values(w.keys).reduce((a,v)=>a+(v|0),0):0,rwTxt=w=>[w.dm?DMh+' '+w.dm:'',w.tk?TKh+' '+w.tk+' Recruit':'',w.gt?GTh+' '+w.gt+' Gear':'',w.ct?CTh+' '+w.ct+' Crew':'',w.rs?'💠 '+w.rs+' Raid Stones':'',kN(w)?'🔑 '+kN(w)+' Dungeon keys':'',w.am?'🏅 '+w.am+' Arena medals':'',...Object.entries(w.hc||{}).map(([id,n])=>'🦸 '+n+'× '+((T()&&T().HB&&T().HB[id])?T().HB[id].n:id))].filter(Boolean).join(' · ');
+let srvList=null;
+async function srvInbox(){if(!ME)return null;const r=await call('inbox',{});if(!r.ok)return null;srvList=r.list;inboxN=r.list.length;return r.list;}
+async function srvClaim(id){const c=await call('claim',{id});if(!c.ok)return null;const rw=c.rw||{},g=Object.assign({},rw),t=T();
+  if(rw.keys&&window.DGK)for(const q in rw.keys)DGK.add(q,rw.keys[q]|0);delete g.keys;delete g.am;if(t&&t.giveRw){t.giveRw(g);t.save();}
+  if(srvList)srvList=srvList.filter(m=>m.id!==id);inboxN=Math.max(0,inboxN-1);dots();return rw;}
+async function openInbox(){try{if(T()&&T().openMail)return T().openMail();}catch(e){}}
 // ------------------------------------------------------------------ modal helper
 function modal(html,cb){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box"><button class="mX" data-mx aria-label="close">✕</button>${html}</div>`;root.appendChild(d);
   d.addEventListener('click',async e=>{if(e.target.closest('[data-mx]')){d.remove();return;}const b=e.target.closest('[data-m]');if(!b){if(e.target===d){d.remove();}return;}const k=await (cb?cb(b.dataset.m):true);if(k!==false)d.remove();});return d;}
@@ -1084,5 +1086,5 @@ function hudInfo(){const n=document.getElementById('hudNm'),v=document.getElemen
   const fitT=e=>{e.style.fontSize='';for(let i=0;i<3;i++){const w=e.clientWidth,sw=e.scrollWidth;if(!(w>0&&sw>w))break;e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*w/sw*.95)+'px';}};
   requestAnimationFrame(()=>{fitT(n);fitT(t);});if(document.fonts)document.fonts.ready.then(()=>{fitT(n);fitT(t);});[600,2000,5000].forEach(ms=>setTimeout(()=>{fitT(n);fitT(t);},ms));}
 {const e=document.getElementById('hudAv');if(e){hudAv();const prof=()=>openHub('olProf',{solo:true});e.onclick=prof;const ed=()=>{prof();let k=0;const iv=setInterval(()=>{if(ME){clearInterval(iv);nameModal();}else if(++k>24)clearInterval(iv);},250);};['hudNm','hudEd'].forEach(id=>{const x=document.getElementById(id);if(x)x.onclick=ed;});{const x=document.getElementById('hudTt');if(x)x.onclick=prof;}const v=document.getElementById('hudVip');if(v)v.onclick=()=>{if(typeof openPanel==='function')openPanel('vip');else prof();};}}
-window.ONLINE={unl:()=>(ME&&ME.unl)||[],hud:hudInfo,help:helpOpen,discord:()=>{if(!open_)openHub('olProf');dcForm();},gcode:()=>{if(!open_)openHub('olProf');gcForm();},brag,arTk:()=>arenaTk,name:()=>ME&&ME.name,open:openHub,close:()=>closeHub(1),sync,play:playFight,call,view:viewProfile,avf};
+window.ONLINE={inbox:srvInbox,claimSrv:srvClaim,inN:()=>inboxN,srvList:()=>srvList,rwTxt,unl:()=>(ME&&ME.unl)||[],hud:hudInfo,help:helpOpen,discord:()=>{if(!open_)openHub('olProf');dcForm();},gcode:()=>{if(!open_)openHub('olProf');gcForm();},brag,arTk:()=>arenaTk,name:()=>ME&&ME.name,open:openHub,close:()=>closeHub(1),sync,play:playFight,call,view:viewProfile,avf};
 })();

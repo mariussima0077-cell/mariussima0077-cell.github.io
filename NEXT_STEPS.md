@@ -399,6 +399,11 @@
 
 > 🗺️ **PLANUL (Marius, 15 nov 2026)**: 1) mai facem update-uri la joc (acum ne axăm pe joc) → 2) apoi trecem pe **Capacitor** (APK normal, update-uri live) → 3) apoi testerii plătiți pentru testul închis (12 × 14 zile) → producție.
 
+## ✅ v16-454 (30 nov 2026) – cadourile din /admin apar DOAR în MAIL
+- Marius: „doar în email să apară” (DemonLord nu găsea cei 100k 💎 – erau în căsuța 🎁 din paginile online).
+- Recompensele de pe server (cadouri din /admin, Arena, Cup…) apar acum în **MAIL** de pe hartă (sus în listă, cu 🎁 CLAIM GIFT). Butonul 🎁 din RANK / Chat / Arena nu mai apare; punctul roșu de pe MAIL le numără.
+- Lipsesc imagini: nimic.
+
 ## ✅ v16-350 (26 nov 2026) – BATTLE STATS după fiecare bătălie
 - Buton „BATTLE STATS” sus-dreapta pe ecranul de rezultat (campanie, Torque Tower, Class Towers, World Boss, Dungeons): pe fiecare erou DAMAGE / TAKEN / HEALED / SHIELDS, % din damage-ul echipei, MVP. AUTO NEXT așteaptă cât e deschis. Câmpuri `bsD/bsT/bsH/bsS` pe unități (atenție: `sT` era deja folosit!).
 - v16-351: și ARENA / RAIL WARS (buton BATTLE STATS pe rezultat, calculat din log-ul serverului, ambele echipe; fără rândul SHIELDS – log-ul nu are scuturi) + TRAINING ROOM (se deschide singur după luptă).
