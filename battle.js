@@ -529,6 +529,32 @@ const css3=document.createElement('style');css3.textContent=`
 .gdC{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:7px}.gdC span{padding:4px 8px;border-radius:999px;background:#04303a;box-shadow:inset 0 0 0 1px #2ef3ff88;font:800 11px Game,system-ui;color:#c9fbff}.gdC span b{color:#fff}
 .gdT{font:700 12px/1.4 Game,system-ui;color:#cfe0f2;text-align:center;margin-top:6px}.gdT b{color:#ffd54a}
 `;document.head.appendChild(css3);
+{const c=document.createElement('style');c.textContent=`/* v16-451 TEST: HEROES page rework – fewer things on each card, compact boxes */
+#cpGear.hv2 .gSumRow2{display:none}
+#cpGear.hv2 #gBody .gSumRow .gsGo.col{aspect-ratio:300/181!important;width:auto!important;margin:0!important;padding:11% 6% 12%!important;background:url(img/ui10/hs_btn_bag.webp) center/100% 100% no-repeat!important;flex-direction:column;gap:0;font:400 11px/1.05 Lilita,Game,system-ui!important;letter-spacing:.3px;color:#fff!important;text-shadow:0 2px 0 #000}
+#cpGear.hv2 #gBody .gSumRow .gsGo.col img{height:20px!important;width:auto;margin:-2px 0 1px!important}#cpGear.hv2 #gBody .gSumRow .gsGo.col span{font-size:10px!important;color:#ffe082!important}
+#cpGear.hv2 #gTeam{padding:7px 8px 7px;margin:8px 10px 4px}
+#cpGear.hv2 #gTeam .gtH{margin:0 2px 4px;font-size:13px}
+#cpGear.hv2 #gTeam .gtP{margin-top:0;font-size:15px}
+#cpGear.hv2 #gTeam .gtR{margin-top:5px;padding:4px 8px;cursor:pointer}
+#cpGear.hv2 #gTeam .gtR .gtRt{flex:1;flex-direction:row;flex-wrap:wrap;column-gap:5px;align-items:baseline}#cpGear.hv2 #gTeam .gtRt b,#cpGear.hv2 #gTeam .gtRt em{white-space:nowrap;font-size:11.5px}#cpGear.hv2 #gTeam .gtRi img{width:24px;height:24px}#cpGear.hv2 #gTeam .gtR u{flex:none;width:18px;height:18px;border-radius:50%;background:#ffffff22;color:#ffe082;font:900 11px/18px Game,system-ui;text-align:center;text-decoration:none}
+#cpGear.hv2 #gLink{margin:0 10px}#cpGear.hv2 .lkBox{padding:6px 10px;cursor:pointer}#cpGear.hv2 .lkC,#cpGear.hv2 .lkT{display:none}
+#cpGear.hv2 .lkH b{font-size:12.5px;white-space:nowrap;flex:none}#cpGear.hv2 .lkH span{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#cpGear.hv2 #gHeroes{gap:8px}
+#cpGear.hv2 #gHeroes .gh>img:first-child{height:100%;position:absolute;inset:0}
+#cpGear.hv2 #gHeroes .gh>img.rr{left:3px;right:auto;top:3px;width:22px!important;height:22px!important}
+#cpGear.hv2 #gHeroes .gh i{left:3px;top:auto;bottom:31px;font:900 8px/15px Game,system-ui;width:15px;height:15px;padding:0;text-align:center;border-radius:50%;box-shadow:0 0 0 1px #2a1000,0 0 5px #ffb300;background:linear-gradient(#fff1a8,#ffb300);color:#2a1000;letter-spacing:.3px;z-index:3}
+#cpGear.hv2 #gHeroes .gh.tm{box-shadow:0 0 0 2px #ffd54a,0 0 12px #ffb30099}
+#cpGear.hv2 #gHeroes .gh.on{box-shadow:0 0 0 2.5px #fff,0 0 16px #ffb300}
+#cpGear.hv2 #gHeroes .gh .lv{left:auto;right:3px;top:3px;bottom:auto;font-size:9px!important;line-height:13px;background:#000b;white-space:nowrap;max-width:none}
+#cpGear.hv2 #gHeroes .gh .lv.lk{color:#7fdcff}#cpGear.hv2 #gHeroes .gh .lv.up{background:#1b5e20f0;color:#b9ffc0}
+#cpGear.hv2 #gHeroes .gh .rdt{top:21px!important;right:3px!important}
+#cpGear.hv2 #gHeroes .gh .st{right:3px;bottom:31px;font-size:9px;line-height:13px;background:#000b;white-space:nowrap}
+#cpGear.hv2 #gHeroes .gh .pw{bottom:14px;font-size:10px;background:none}
+#cpGear.hv2 #gHeroes .gh span{font-size:10px!important;padding:2px 1px 3px;background:none}
+#cpGear.hv2 #gHeroes .gh::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(#0000,#000d 55%,#000);pointer-events:none}
+#cpGear.hv2 #gHeroes .gh>*:not(img:first-child){z-index:2}
+`;document.head.appendChild(c);}
 
 const GTKI0='<img src="img/gticket.webp" style="height:1.2em;vertical-align:-.28em">';
 const root=document.createElement('div');root.id='cp';
@@ -3576,6 +3602,7 @@ function hsPop(h,k){if(!h||!k)return;const P=pasOf(h),c=pasCls(h);let t,img,ic,d
   else{const TA=TAL[h.id];if(!TA)return;const tl=talLv(h);t=TA.n+' <small style="color:#d08cff">TALENT</small>';img='img/ui9/hs_tal_'+h.id+'.webp';ic='⭐';
     d=TA.v.map((v,i)=>`<div style="margin-top:6px;opacity:${tl>i?1:.55}"><b style="color:${tl>i?'#7dff8a':'#c9b88a'}">${['I','II','III'][i]} · Lv ${TAL_LV[i]}${tl>i?' ✓':' 🔒'}</b><br>${TA.d(v)}</div>`).join('');}
   popW(t,`<div class="hsD"><div class="hsDi"><i>${ic}</i><img src="${img}" alt="" onerror="this.remove()"></div><div>${d}</div></div>`);}
+const gTeam={rl:''},HV2T=()=>!!(window.SEC&&SEC.TEST_ACC); // v16-451 TEST: HEROES page rework only on the test account
 function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   $m('gGSB').innerHTML='<b>GEAR SUMMON</b><span><img src="img/gticket.webp" alt="">'+GSD().tk.toLocaleString()+'</span>';
   $m('gMoney').innerHTML=T.ESI+' '+T.nf(G.ess||0)+' &nbsp;'+T.GPI+' '+T.nf(G.gp||0);{const gm=$('gMoney');if(gm&&!gm.dataset.ri){gm.dataset.ri=1;gm.style.pointerEvents='auto';gm.style.cursor='pointer';gm.onclick=()=>popW('RESOURCES',TE().resHtml('ess'));}} // v16-99: Essence (hero levels) + Gear Parts (gear upgrades)
@@ -3586,6 +3613,11 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   renderPeds(tl);
   $m('gTeam').innerHTML=`<div class="gtH">⚔️ BATTLE TEAM <span style="color:#c9b88a;font-size:10px;letter-spacing:0">for ALL battles</span><button data-g="best">${IMGI(glyphURL('bolt','#2a1000'))} AUTO BEST</button></div>
     <div class="gtP"><span>${IMGI(glyphURL('swords','#ffd54a'),'1em','-.12em')} ${pwF(tp)} <small>team power</small></span><span style="color:${col}">${tp>=ep*1.15?'EASY':tp>=ep*.85?'EVEN':'HARD'} <small>vs stage ${sLabel(si)} · ${pwF(ep)}</small></span></div>`+(()=>{const R=teamRoles(tl),miss=Object.keys(BROLE).filter(k=>!R.have.has(k));return `<div class="gtR"><div class="gtRi">${Object.keys(BROLE).map(k=>`<img src="${RLI(k)}" class="${R.have.has(k)?'on':''}" alt="${BROLE[k].n}">`).join('')}</div><div class="gtRt"><b>TEAM ROLES ${R.n}/5 · <span style="color:${R.bon?'#66ff99':'#c9b88a'}">${R.bon?'+'+Math.round(R.bon*100)+'% ATK &amp; HP':'no bonus'}</span></b><small>${miss.length?'missing: '+miss.map(k=>BROLE[k].n).join(', ')+' · 3 roles +5% · 4 +10% · 5 +15%':'all 5 roles – max bonus!'}</small></div></div>`;})()+bondsHTML(tl);
+  if(HV2T()){const R=teamRoles(tl),miss=Object.keys(BROLE).filter(k=>!R.have.has(k)); // v16-451 TEST: compact BATTLE TEAM box (details → tap the roles)
+    $m('gTeam').innerHTML=`<div class="gtH">⚔️ BATTLE TEAM<button data-g="best">${IMGI(glyphURL('bolt','#2a1000'))} AUTO BEST</button></div>
+    <div class="gtP"><span>${IMGI(glyphURL('swords','#ffd54a'),'1em','-.12em')} ${pwF(tp)}</span><span style="color:${col}">${tp>=ep*1.15?'EASY':tp>=ep*.85?'EVEN':'HARD'} <small>vs stage ${sLabel(si)}</small></span></div>
+    <div class="gtR" data-g="rlInfo"><div class="gtRi">${Object.keys(BROLE).map(k=>`<img src="${RLI(k)}" class="${R.have.has(k)?'on':''}" alt="${BROLE[k].n}">`).join('')}</div><div class="gtRt"><b>TEAM ROLES ${R.n}/5</b><em class="${R.bon?'':'no'}">${R.bon?'+'+Math.round(R.bon*100)+'% ATK &amp; HP':'no bonus'}</em></div><u>i</u></div>`+bondsHTML(tl);
+    gTeam.rl=`<div class="pT">TEAM ROLES ${R.n}/5</div><div class="pD">${miss.length?'missing: '+miss.map(k=>BROLE[k].n).join(', ')+' · 3 roles +5% · 4 +10% · 5 +15%':'all 5 roles – max bonus!'}</div>`;}
   $m('gBagS').textContent=g.inv.length+'/'+GINV_();{const e=$('gBagS');if(e)e.style.color=g.inv.length>=GINV_()?'#ff6b6b':'';}
   {const C=collInfo();$m('gColS').textContent=C.reduce((a,c)=>a+c.n,0)+' / '+C.reduce((a,c)=>a+c.tot,0);}
   $m('gCnt').textContent=L.length+' heroes';
@@ -3594,7 +3626,9 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   if(F3T()&&openTeam.flt&&openTeam.flt!=='all')L=L.filter(h=>bRoleOf(h)===openTeam.flt);
   $m('gSort').innerHTML=[['pow','POWER'],['gr','GRADE']].map(([k,n])=>`<b data-sort="${k}" class="${gsort===k?'on':''}">${n}</b>`).join('');
   const fz=T.canFuse?T.canFuse:()=>false;
-  $m('gHeroes').innerHTML=L.length?L.map(m=>{const ng=heroGear(m.id).length;return `<div class="gh${m.id===gsel?' on':''}" data-h="${m.id}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}"><img class="rb" src="${roleBadge(clsOf(m))}">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>TEAM</i>'+RDT(heroWhy(m)):''}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="st">${SL(m)}</em><em class="lv${lvCan(m.id)?' up':''}${T.isLinked&&T.isLinked(m.id)?' lk':''}">${T.isLinked&&T.isLinked(m.id)?'🔗':''}Lv ${T.lvOf(m.id)}${lvCan(m.id)?' ▲':''}</em>${ng?`<em class="gc">⚙${ng}</em>`:''}<b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';
+  const HV2=HV2T();{const cg=$('cpGear');if(cg)cg.classList.toggle('hv2',HV2);if(HV2){const r1=document.querySelector('#gBody .gSumRow'),cb=document.querySelector('#gBody .gsGo.col');if(r1&&cb&&cb.parentNode!==r1)r1.appendChild(cb);}} // v16-451 TEST: HEROES page rework (less clutter)
+  if(HV2){$m('gHeroes').innerHTML=L.length?L.map(m=>{const lk=T.isLinked&&T.isLinked(m.id),lu=lvCan(m.id);return `<div class="gh${m.id===gsel?' on':''}${team.includes(m.id)?' tm':''}" data-h="${m.id}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>'+IMGI(glyphURL('swords','#2a1000'),'10px','-1px')+'</i>':''}${RDT(team.includes(m.id)?heroWhy(m):'')}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="lv${lu?' up':''}${lk?' lk':''}">Lv ${T.lvOf(m.id)}${lu?' ▲':''}</em><em class="st">${SL(m)}</em><b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n.split(',')[0]}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';}
+  else $m('gHeroes').innerHTML=L.length?L.map(m=>{const ng=heroGear(m.id).length;return `<div class="gh${m.id===gsel?' on':''}" data-h="${m.id}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}"><img class="rb" src="${roleBadge(clsOf(m))}">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>TEAM</i>'+RDT(heroWhy(m)):''}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="st">${SL(m)}</em><em class="lv${lvCan(m.id)?' up':''}${T.isLinked&&T.isLinked(m.id)?' lk':''}">${T.isLinked&&T.isLinked(m.id)?'🔗':''}Lv ${T.lvOf(m.id)}${lvCan(m.id)?' ▲':''}</em>${ng?`<em class="gc">⚙${ng}</em>`:''}<b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';
   $m('gHSB').innerHTML='<b>HERO SUMMON</b><span><img src="img/ticket.webp" alt="">'+T.G.h.tk.toLocaleString()+'</span>';
   if(!h){$m('gMain').innerHTML=`<div class="gEmpty">You have no mechanic heroes yet.<br><br>${TKI} Summon your first heroes – they fight and wear gear.</div>`;$m('gStats').innerHTML='';$m('gBtns').innerHTML='';$m('gInfo').innerHTML='';$m('gHName').innerHTML='';renderBag(null);if(gpg==='hero')gPage('');if(gpg==='coll')renderColl();return;}
   const eq=g.eq[h.id]||{};const HSK_=setKeyOf(h,heroGear(h.id));const slotBox=sl=>{const it=itemById(eq[sl.k]),lv=SLV(h.id,sl.k),tr=slvTier(lv);return `<div class="gsl q-${sl.k}" data-s="${sl.k}">${it?itemCard(it,'','',it.set?(it.set===HSK_?'On':'Off'):''):''}${lv>1?`<b class="slvB${tr>=10?' mx':''}" style="--c:${SLV_COL[tr]}">+${lv}</b>`:''}</div>`;}; // v16-280: slot + in the corner, a new colour every +5 // v16-240 (Marius): set piece on the right class glows all the time
@@ -3786,6 +3820,7 @@ $('cpGear').addEventListener('click',e=>{const rf=e.target.closest('[data-rf]');
   if(el.dataset.g==='hprev'||el.dataset.g==='hnext'){gNav(el.dataset.g==='hnext'?1:-1);return;}
   if(gPrev&&el.dataset.g!=='hsum'&&el.dataset.g!=='art'&&!el.dataset.f){T.toast('🔒 You don\'t own this hero yet – get it from HERO SUMMON',2200);return;}
   if(el.dataset.g==='back'){gPage('');$('cpGear').classList.remove('open');if(gRet){const f=gRet;gRet=null;f();return;}if(TWS.ret){TWS.ret=0;twOpen();return;}if(WBS.ret){WBS.ret=0;wbOpen();return;}if(DGS.ret){DGS.ret=0;rootOn();dgEl.classList.add('open');dgRender();return;}if(collHome){collHome=0;close();return;}if($('cpTeam').classList.contains('open')&&openTeam.render)openTeam.render();return;}
+  if(el.dataset.g==='rlInfo'){pop(gTeam.rl||'');return;}
   if(el.dataset.g==='lkInfo'){const K=T.linkInfo();pop(`<div class="pT">🔗 TORQUE LINK</div><div class="pD" style="text-align:left">Your <b>CORE 5</b> = your 5 strongest heroes (by level). Level them up with Essence as usual.<br>• <b>every other hero</b> gets the level + ascension of the weakest Core hero – now <b>Lv ${K.lv} · ASC ${K.a}</b><br>• no limit, no cooldown, no Rebirth needed<br>• want another hero in the Core? open his LEVEL UP → <b>⇄ PUT IN CORE 5</b> (free swap)<br>• Link max = <b>Lv 300 / ASC 14</b>: when all Core 5 reach it, every hero stays Lv 300 for good${K.max?' <b style="color:#9ff0a8">✓ DONE</b>':''}</div><button class="cpGo alt" data-p="x">CLOSE</button>`);return;}
   if(el.dataset.g==='auto'){popAuto();return;}if(el.dataset.g==='none'){popNone();return;}
   if(el.dataset.g==='best'){popAutoBest();return;}
