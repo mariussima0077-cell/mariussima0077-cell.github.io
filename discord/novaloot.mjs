@@ -2,6 +2,8 @@
 // Creates role 🚀 Nova Loot + category 🚀 NOVA LOOT with: announcements (read-only), chat, bug reports.
 // Safe to run again: existing items are reused, not duplicated.
 // Usage: BOT_TOKEN=.. GUILD_ID=.. node discord/novaloot.mjs
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 const TOKEN = process.env.BOT_TOKEN, GUILD = process.env.GUILD_ID;
 const API = 'https://discord.com/api/v10', H = { Authorization: `Bot ${TOKEN}`, 'Content-Type': 'application/json' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -42,16 +44,21 @@ for (const c of LIST) {
   console.log(`+ ${c.name}`);
 }
 
-// 4) welcome post in announcements (once)
+// 4) presentation post (text + screenshots from discord/posts/nova-loot-dev), pinned, once
 ch = await api('GET', `/guilds/${GUILD}/channels`);
 const ann = ch.find(x => x.parent_id === cat.id && norm(x.name) === norm(LIST[0].name));
 const old = await api('GET', `/channels/${ann.id}/messages?limit=10`);
 if (!old.some(m => m.author?.bot)) {
-  const m = await api('POST', `/channels/${ann.id}/messages`, {
-    content: '🚀 **Welcome to Nova Loot!**\n\nOur second game – a sci-fi idle RPG with heroes, drones, pets and endless loot – gets its own home here.\nNews and updates will be posted in this channel. Chat in 💬┃nova-chat and report bugs in 🐞┃nova-bug-reports.\n\nStay tuned! 🌌',
-    allowed_mentions: { parse: [] },
-  });
+  const dir = 'discord/posts/nova-loot-dev';
+  const text = readFileSync(join(dir, 'text.md'), 'utf8').trim().replace('Hey @everyone!', 'Hey everyone!');
+  const pics = readdirSync(dir).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort();
+  const fd = new FormData();
+  fd.append('payload_json', JSON.stringify({ content: text, allowed_mentions: { parse: [] }, attachments: pics.map((f, i) => ({ id: i, filename: f })) }));
+  pics.forEach((f, i) => fd.append(`files[${i}]`, new Blob([readFileSync(join(dir, f))]), f));
+  const r = await fetch(`${API}/channels/${ann.id}/messages`, { method: 'POST', headers: { Authorization: H.Authorization }, body: fd });
+  if (!r.ok) throw new Error(`POST -> ${r.status} ${await r.text()}`);
+  const m = await r.json();
   await api('PUT', `/channels/${ann.id}/pins/${m.id}`);
-  console.log('Welcome post + pin');
+  console.log(`Presentation post (${pics.length} pics) + pin`);
 }
 console.log('DONE ✅');
