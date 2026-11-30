@@ -32,6 +32,7 @@ if (!cat) { cat = await api('POST', `/guilds/${GUILD}/channels`, { name: '🚀 N
 // 3) channels
 const LIST = [
   { name: '📢┃nova-announcements', topic: 'Nova Loot news and updates 🚀', ro: true },
+  { name: '🧪┃nova-play-test', topic: 'Play Nova Loot before release – Android APK + iPhone browser links 🎮', ro: true },
   { name: '💬┃nova-chat', topic: 'Talk about Nova Loot – heroes, loot, drones, pets 🌌' },
   { name: '🐞┃nova-bug-reports', topic: 'Found a bug in Nova Loot? Describe it here (screenshot + what you did).' },
 ];
@@ -44,21 +45,22 @@ for (const c of LIST) {
   console.log(`+ ${c.name}`);
 }
 
-// 4) presentation post (text + screenshots from discord/posts/nova-loot-dev), pinned, once
-ch = await api('GET', `/guilds/${GUILD}/channels`);
-const ann = ch.find(x => x.parent_id === cat.id && norm(x.name) === norm(LIST[0].name));
-const old = await api('GET', `/channels/${ann.id}/messages?limit=10`);
-if (!old.some(m => m.author?.bot)) {
-  const dir = 'discord/posts/nova-loot-dev';
+async function postFolder(chName, dir) {
+  const c = ch.find(x => x.parent_id === cat.id && norm(x.name) === norm(chName));
+  const old = await api('GET', `/channels/${c.id}/messages?limit=10`);
+  if (old.some(m => m.author?.bot)) return;
   const text = readFileSync(join(dir, 'text.md'), 'utf8').trim().replace('Hey @everyone!', 'Hey everyone!');
   const pics = readdirSync(dir).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort();
   const fd = new FormData();
   fd.append('payload_json', JSON.stringify({ content: text, allowed_mentions: { parse: [] }, attachments: pics.map((f, i) => ({ id: i, filename: f })) }));
   pics.forEach((f, i) => fd.append(`files[${i}]`, new Blob([readFileSync(join(dir, f))]), f));
-  const r = await fetch(`${API}/channels/${ann.id}/messages`, { method: 'POST', headers: { Authorization: H.Authorization }, body: fd });
+  const r = await fetch(`${API}/channels/${c.id}/messages`, { method: 'POST', headers: { Authorization: H.Authorization }, body: fd });
   if (!r.ok) throw new Error(`POST -> ${r.status} ${await r.text()}`);
   const m = await r.json();
-  await api('PUT', `/channels/${ann.id}/pins/${m.id}`);
-  console.log(`Presentation post (${pics.length} pics) + pin`);
+  await api('PUT', `/channels/${c.id}/pins/${m.id}`);
+  console.log(`${chName}: post (${pics.length} pics) + pin`);
 }
+ch = await api('GET', `/guilds/${GUILD}/channels`);
+await postFolder(LIST[0].name, 'discord/posts/nova-loot-dev');
+await postFolder('🧪┃nova-play-test', 'discord/nova/test');
 console.log('DONE ✅');
