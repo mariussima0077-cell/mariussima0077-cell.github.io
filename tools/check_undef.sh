@@ -7,4 +7,8 @@ for f in battle.js forge.js online.js events.js grandprix.js street.js shop2.js 
   npx -y eslint@8 --no-eslintrc --env browser,es2022 --parser-options ecmaVersion:2023 --rule '{"no-undef":"error"}' -f unix "$f" 2>/dev/null \
    | grep "no-undef" | grep -v -E "'($KNOWN)' is not defined"
 done
+# v16-448: the Worker files too ("fr is not defined" stopped the Arena fights on the server)
+for f in server/*.js; do
+  npx -y eslint@8 --no-eslintrc --env worker,es2022 --parser-options ecmaVersion:2023 --parser-options sourceType:module --rule '{"no-undef":"error"}' -f unix "$f" 2>/dev/null | grep "no-undef"
+done
 echo "check done"
