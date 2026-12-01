@@ -6,7 +6,7 @@ on:
       action:
         description: "announce = post in #announcements | setup / migrate / community = server admin (already done)"
         type: choice
-        options: [announce, setup, migrate, community, tweaks, betatest, freedm, avatar, novaloot]
+        options: [announce, setup, migrate, community, tweaks, betatest, freedm, avatar, novaloot, eternal]
         default: announce
       kind:
         description: "soon = upcoming update (what it will contain) | live = update is out now"
@@ -52,6 +52,9 @@ jobs:
       - name: Nova Loot section
         if: ${{ inputs.action == 'novaloot' }}
         run: node discord/novaloot.mjs
+      - name: Eternal Ascent section
+        if: ${{ inputs.action == 'eternal' }}
+        run: node discord/eternal.mjs
       - name: Tweaks
         if: ${{ inputs.action == 'tweaks' }}
         run: node discord/tweaks.mjs
