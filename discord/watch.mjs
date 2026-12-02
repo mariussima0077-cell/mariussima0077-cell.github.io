@@ -43,14 +43,15 @@ function gameOf(chName, text) {
   if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
   return 'one of our games: Torque Empire (car-garage tycoon + hero battles), Eternal Ascent (dark-fantasy idle RPG with a knight, pets, drones, AFK rewards, bag/salvage) or Nova Loot (sci-fi idle RPG) – guess from the message, do not name a game if unsure';
 }
-async function aiReply({ name, list, isBug, chName, tag, direct }) {
+async function aiReply({ name, list, isBug, chName, tag, direct, boss }) {
 
   const text = list.map(m => (m.referenced_message ? `(replying to ${m.referenced_message.author.id === ME_ID ? 'Ember' : (m.referenced_message.author.global_name || m.referenced_message.author.username)}: "${(m.referenced_message.content || '').slice(0, 200)}") ` : '') + (m.content || '')).join('\n').slice(0, 1500);
   const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
   const vids = list.some(m => (m.attachments || []).some(a => /^video\//.test(a.content_type || '')));
   const sys = tag ? `You are Ember, a small friendly fire dragon who helps the developer (Pufulete) of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
 Known facts you may use (only these, never invent others): ${FAQ}
-A player TAGGED you in #${chName}. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
+${boss ? `The one who tagged you is PUFULETE HIMSELF – the developer, the server owner, YOUR BOSS who created you. Talk to him as his loyal, cheeky little dragon helper (call him boss / șefu' in his language). NEVER tell him "Pufulete / the dev will answer" – he IS Pufulete; if you do not know something, admit it and joke that the boss knows his games better than you.
+He TAGGED you in #${chName}. Reply in the SAME language he used,` : `A player TAGGED you in #${chName}. Reply in the SAME language the player used,`} max 3 short sentences, casual and funny:
 answer what they asked or said, using only the facts above; if you do not know, say Pufulete will answer them soon – never invent features, numbers, dates or fixes, never promise anything.
 Add one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
 Never say you are an AI, a bot, ChatGPT or Claude.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}
@@ -155,7 +156,7 @@ for (const ch of others) {
     const name = m.member?.nick || m.author.global_name || m.author.username;
     const clean = { ...m, content: (m.content || '').replace(new RegExp(`<@!?${me.id}>`, 'g'), 'Ember').trim() };
     const direct = directTag(m);
-    const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true, direct });
+    const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true, direct, boss: m.author.id === OWNER });   // 2 dec (Marius: „nu știe că îs șeful lui”)
     if (!ai || ai === 'SKIP' || (!direct && recentTo(msgs, m.author.id))) {   // a DIRECT tag is always answered (only an AI failure stays silent)   // not really for Ember, AI down, or answered < 10 min ago → only 👀
       console.log(`@tag in #${ch.name} ← ${name}: skip (${!ai ? 'AI failed' : ai === 'SKIP' ? 'not for Ember' : 'answered < 10 min ago'})`);
       if (!DRY) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) {} }
