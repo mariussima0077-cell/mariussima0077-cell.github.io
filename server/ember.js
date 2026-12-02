@@ -18,7 +18,7 @@ async function oidcOk(tok) {
 export async function ember(b, req, env) {
   if (!(await oidcOk((req.headers.get('authorization') || '').replace(/^Bearer /, '')))) return { err: 'auth' };
   if (!env.AI) return { err: 'no ai' };
-  const sys = String(b.sys || '').slice(0, 3000), user = String(b.user || '').slice(0, 2500);
-  const r = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 220, temperature: 0.8 });
+  const sys = String(b.sys || '').slice(0, 9000), user = String(b.user || '').slice(0, 2500);   // 2 dec: 9000 = room for the game facts (discord/kb.mjs)
+  const r = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 300, temperature: 0.8 });
   return { text: String((r && r.response) || '').trim() };
 }

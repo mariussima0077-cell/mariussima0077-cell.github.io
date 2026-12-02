@@ -22,6 +22,7 @@ const tsOf = id => Number((BigInt(id) >> 22n) + 1420070400000n);   // Discord sn
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 import { SERIOUS_BUG, SERIOUS_IDEA, JOKES } from './ember_lines.mjs';
+import { facts } from './kb.mjs';   // 2 dec: what Ember knows about the 3 games (discord/kb/*.md + Torque Empire NEWS)
 const BUG_J = JOKES.slice(0, 42), IDEA_J = [...JOKES.slice(0, 28), ...JOKES.slice(42)];   // boss + AI jokes everywhere, bug / idea jokes in their channel
 
 
@@ -40,6 +41,7 @@ const QUIET = 10 * 60 * 1000;   // anti-spam: max 1 Ember reply per player per c
 const recentTo = (msgs, uid) => msgs.some(x => x.author.id === ME_ID && tsOf(x.id) > Date.now() - QUIET && (x.mentions || []).some(u => u.id === uid));
 function gameOf(chName, text) {
   if (/ea-|eternal/i.test(chName) || /eternal ascent/i.test(text)) return 'Eternal Ascent (dark-fantasy idle RPG: one knight, pets, drones, dragon ultimate, AFK rewards, bag/salvage/forge)';
+  if (/torque|te-/i.test(chName) || /torque empire/i.test(text)) return 'Torque Empire (car-garage tycoon + hero battles)';
   if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
   return 'one of our games: Torque Empire (car-garage tycoon + hero battles), Eternal Ascent (dark-fantasy idle RPG with a knight, pets, drones, AFK rewards, bag/salvage) or Nova Loot (sci-fi idle RPG) – guess from the message, do not name a game if unsure';
 }
@@ -48,8 +50,11 @@ async function aiReply({ name, list, isBug, chName, tag, direct, boss }) {
   const text = list.map(m => (m.referenced_message ? `(replying to ${m.referenced_message.author.id === ME_ID ? 'Ember' : (m.referenced_message.author.global_name || m.referenced_message.author.username)}: "${(m.referenced_message.content || '').slice(0, 200)}") ` : '') + (m.content || '')).join('\n').slice(0, 1500);
   const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
   const vids = list.some(m => (m.attachments || []).some(a => /^video\//.test(a.content_type || '')));
-  const sys = tag ? `You are Ember, a small friendly fire dragon who helps the developer (Pufulete) of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
-Known facts you may use (only these, never invent others): ${FAQ}
+  const g = gameOf(chName, text), gName = /^Eternal/.test(g) ? 'Eternal Ascent' : /^Nova/.test(g) ? 'Nova Loot' : /^Torque/.test(g) ? 'Torque Empire' : '';
+  const KF = facts(text, gName) || '(nothing found about this)';
+  const sys = tag ? `You are Ember, a small friendly fire dragon who helps the developer (Pufulete) of mobile games on their Discord server. Game: ${g}.
+Known facts you may use (only these, never invent others; they may be about other games too – use only what fits the question; dated update news: if two disagree, the NEWEST date wins):
+${KF}
 ${boss ? `The one who tagged you is PUFULETE HIMSELF – the developer, the server owner, YOUR BOSS who created you. Talk to him as his loyal, cheeky little dragon helper (call him boss / șefu' in his language). NEVER tell him "Pufulete / the dev will answer" – he IS Pufulete; if you do not know something, admit it and joke that the boss knows his games better than you.
 He TAGGED you in #${chName}. Reply in the SAME language he used,` : `A player TAGGED you in #${chName}. Reply in the SAME language the player used,`} max 3 short sentences, casual and funny:
 answer what they asked or said, using only the facts above; if you do not know, say Pufulete will answer them soon – never invent features, numbers, dates or fixes, never promise anything.
@@ -60,6 +65,8 @@ A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in
 1) show you really read it: restate their exact point in your own words (mention the concrete thing: screen, item, number…),
 2) say the dev got it and ${isBug ? 'will look into the bug' : 'will think about the idea'} – NEVER promise it will be done, never give dates, never invent features or fixes,
 3) one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
+Known facts (only these, never invent others): if the thing they ask for or report ALREADY exists in these facts, say so kindly and explain it in one sentence.
+${KF}
 Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, ask ONE short question to understand it better.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}
 FIRST decide if this really needs an answer from you. Answer with exactly the single word SKIP (nothing else) when: it is small talk between players, a reply to another player (not to Ember), only thanks / ok / lol / emojis / a reaction, a joke without a question, spam, or anything not addressed to Ember or the dev${tag ? '' : ' (in this channel: anything that is not a real bug report or a real game suggestion)'}. When in doubt, SKIP.`;
   const utext = `Player "${name}" wrote:\n${text || '(no text, only attachments)'}`;
