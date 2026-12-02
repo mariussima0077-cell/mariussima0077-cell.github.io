@@ -44,7 +44,8 @@ A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in
 2) say the dev got it and ${isBug ? 'will look into the bug' : 'will think about the idea'} – NEVER promise it will be done, never give dates, never invent features or fixes,
 3) one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
 Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, ask ONE short question to understand it better.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}`;
-  const content = [{ type: 'text', text: `Player "${name}" wrote:\n${text || '(no text, only attachments)'}` }, ...imgs.map(url => ({ type: 'image_url', image_url: { url } }))];
+  const utext = `Player "${name}" wrote:\n${text || '(no text, only attachments)'}`;
+  const content = !imgs.length ? utext : [{ type: 'text', text: `Player "${name}" wrote:\n${text || '(no text, only attachments)'}` }, ...imgs.map(url => ({ type: 'image_url', image_url: { url } }))];
   try {
     const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
       headers: { Authorization: `Bearer ${GH}`, 'Content-Type': 'application/json', Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
