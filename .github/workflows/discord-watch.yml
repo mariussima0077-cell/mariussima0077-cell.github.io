@@ -14,6 +14,10 @@ on:
         description: "1 = send a test DM to the server owner"
         required: false
         default: ''
+      loop:
+        description: "1 = start the ~5h50 watch loop now (instead of one check)"
+        required: false
+        default: ''
       test:
         description: "A test message: only prints what Ember would answer (nothing is sent)"
         required: false
@@ -43,6 +47,6 @@ jobs:
           node-version: 20
       - name: Watch loop (~5h50, every 30 s; manual run = once)
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then node discord/watch.mjs; exit 0; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -z "${{ inputs.loop }}" ]; then node discord/watch.mjs; exit 0; fi
           end=$(( $(date +%s) + 350*60 ))
           while [ $(date +%s) -lt $end ]; do node discord/watch.mjs || echo "run failed, retry in 30 s"; sleep 30; done
