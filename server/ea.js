@@ -2,7 +2,7 @@
 // The game lives in the other repo (mariussima0077-cell/eternal-ascent); only its small ranking server is here, in the same
 // Torque Guard worker, with ITS OWN table `ea_rank` – nothing of Torque Empire is read or changed.
 //   POST /api/ea/sub {rid, name, best, pow, cls, lv, v}  – the game sends its progress (at start, after a new best stage, every few minutes)
-//   POST /api/ea/top {by:'stage'|'power', rid}          – top 100 + the player's own row and place (real players + 20 BOTS, see below)
+//   POST /api/ea/top {by:'stage'|'power'|'rune'|'runed', rid}   (rune = best Rune Forge score ever, runed = best today, UTC day)          – top 100 + the player's own row and place (real players + 20 BOTS, see below)
 // rid = random id made once by the game (no account, no personal data). Light checks: sane numbers, max 1 write / 15 s per player,
 // a stage cannot jump more than +300 in one write, power more than ×4 (then the old value is kept and the row is flagged `sus`).
 let ready = false;
@@ -12,6 +12,8 @@ async function ensure(db) {
     cls INTEGER DEFAULT 1, lv INTEGER DEFAULT 1, t INTEGER, first INTEGER, sus INTEGER DEFAULT 0, hid INTEGER DEFAULT 0)`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS ea_rank_best ON ea_rank(best DESC, pow DESC)').run();
   await db.prepare('CREATE INDEX IF NOT EXISTS ea_rank_pow ON ea_rank(pow DESC)').run();
+  // v0.228 RUNE FORGE ranking (Marius: „scor liber cu ranking, fără recompense”): best score ever (rf) + best score today (rfd, rfday = UTC day)
+  for (const c of ['rf INTEGER DEFAULT 0', 'rfd INTEGER DEFAULT 0', 'rfday INTEGER DEFAULT 0']) { try { await db.prepare('ALTER TABLE ea_rank ADD COLUMN ' + c).run(); } catch (e) {} }
   ready = true;
 }
 const int = (x, max) => { x = Math.floor(Number(x) || 0); return x < 0 ? 0 : x > max ? max : x; };
@@ -39,7 +41,8 @@ function botRows(now) {
     const x = sk * 3.2 * Math.log(1 + d / 1.5);
     const wob = .9 + .2 * hashN(name + Math.floor(now / 36e5));   // power changes a little every hour (gear, upgrades)
     out.push({rid: 'bot' + String(i).padStart(10, '0'), name, best: stageOfX(x), pow: Math.round(500 * Math.pow(2.15, x) * wob),
-      cls: Math.min(15, 1 + Math.floor(x / 2.5)), lv: Math.min(600, 1 + Math.round(x * 6.5 + hashN(name) * 3)), first: BOT_T0 + j * 864e5, bot: 1});
+      cls: Math.min(15, 1 + Math.floor(x / 2.5)), lv: Math.min(600, 1 + Math.round(x * 6.5 + hashN(name) * 3)), first: BOT_T0 + j * 864e5, bot: 1,
+      rf: Math.round((2600 + 5200 * hashN(name + 'rf')) * sk), rfd: (now - BOT_T0) / 864e5 - j < 0.15 ? 0 : Math.round((1500 + 5500 * hashN(name + Math.floor(now / 864e5))) * sk * Math.min(1, ((now % 864e5) / 864e5) * 3)), rfday: Math.floor(now / 864e5)});
   });
   return out;
 }
@@ -54,31 +57,36 @@ export async function eaApi(op, b, env) {
     if (now - l < 15000) return {ok:true, skip:1};
     LAST.set(b.rid, now); if (LAST.size > 5000) LAST.clear();
     const name = cleanName(b.name), best = int(b.best, 1e6) || 1, pow = int(b.pow, 1e15), cls = int(b.cls, 99) || 1, lv = int(b.lv, 1e5) || 1;
-    const old = await db.prepare('SELECT best,pow,sus FROM ea_rank WHERE rid=?').bind(b.rid).first();
+    const day = Math.floor(now / 864e5), rf = int(b.rf, 200000), rfd = int(b.rfd, 200000);   // a 60 s round cannot score more than ~200k
+    const old = await db.prepare('SELECT best,pow,sus,rf,rfd,rfday FROM ea_rank WHERE rid=?').bind(b.rid).first();
     let nb = best, np = pow, sus = old ? old.sus : 0;
     if (old) {
       if (best > old.best + 300) { nb = old.best; sus++; }
       if (old.pow > 1000 && pow > old.pow * 4) { np = old.pow; sus++; }
       nb = Math.max(nb, old.best);   // the best stage never goes down
-      await db.prepare('UPDATE ea_rank SET name=?,best=?,pow=?,cls=?,lv=?,t=?,sus=? WHERE rid=?').bind(name, nb, np, cls, lv, now, sus, b.rid).run();
+      const nrf = Math.max(old.rf || 0, rf), nrfd = (old.rfday === day ? Math.max(old.rfd || 0, rfd) : rfd);
+      await db.prepare('UPDATE ea_rank SET name=?,best=?,pow=?,cls=?,lv=?,t=?,sus=?,rf=?,rfd=?,rfday=? WHERE rid=?').bind(name, nb, np, cls, lv, now, sus, nrf, nrfd, day, b.rid).run();
     } else {
       if (best > 400) nb = 1;   // a brand new player cannot start far ahead
-      await db.prepare('INSERT INTO ea_rank(rid,name,best,pow,cls,lv,t,first,sus) VALUES(?,?,?,?,?,?,?,?,0)').bind(b.rid, name, nb, np, cls, lv, now, now).run();
+      await db.prepare('INSERT INTO ea_rank(rid,name,best,pow,cls,lv,t,first,sus,rf,rfd,rfday) VALUES(?,?,?,?,?,?,?,?,0,?,?,?)').bind(b.rid, name, nb, np, cls, lv, now, now, rf, rfd, day).run();
     }
     return {ok:true};
   }
   if (op === 'top') {
-    const by = b.by === 'power' ? 'power' : 'stage', now = Date.now();
-    const key = by === 'power' ? (r => [r.pow, r.best]) : (r => [r.best, r.pow]);
+    const by = ['power', 'rune', 'runed'].includes(b.by) ? b.by : 'stage', now = Date.now(), day = Math.floor(now / 864e5);
+    const rd = r => (r.rfday === day ? r.rfd || 0 : 0);
+    const key = by === 'power' ? (r => [r.pow, r.best]) : by === 'rune' ? (r => [r.rf || 0, r.pow]) : by === 'runed' ? (r => [rd(r), r.rf || 0]) : (r => [r.best, r.pow]);
     const cmp = (x, y) => { const a = key(x), c = key(y); return c[0] - a[0] || c[1] - a[1] || (x.first || 0) - (y.first || 0); };
-    const real = (await db.prepare('SELECT rid,name,best,pow,cls,lv,first FROM ea_rank WHERE hid=0').all()).results || [];
-    const all = real.concat(botRows(now)).sort(cmp);
+    const real = (await db.prepare('SELECT rid,name,best,pow,cls,lv,first,rf,rfd,rfday FROM ea_rank WHERE hid=0').all()).results || [];
+    let all = real.concat(botRows(now));
+    if (by === 'rune') all = all.filter(r => (r.rf || 0) > 0); if (by === 'runed') all = all.filter(r => rd(r) > 0);
+    all.sort(cmp);
     let me = null, place = 0;
     if (okRid(b.rid)) {
-      me = await db.prepare('SELECT rid,name,best,pow,cls,lv,first,hid FROM ea_rank WHERE rid=?').bind(b.rid).first();
+      me = await db.prepare('SELECT rid,name,best,pow,cls,lv,first,hid,rf,rfd,rfday FROM ea_rank WHERE rid=?').bind(b.rid).first();
       if (me && !me.hid) place = all.findIndex(r => r.rid === me.rid) + 1;
     }
-    const pub = r => ({id: r.rid.slice(0, 6), name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, me: !!(me && r.rid === me.rid)});
+    const pub = r => ({id: r.rid.slice(0, 6), name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, rf: r.rf || 0, rfd: rd(r), me: !!(me && r.rid === me.rid)});
     return {ok:true, by, total: all.length, list: all.slice(0, 100).map(pub), me: me ? pub(me) : null, place, t: now};
   }
   return {err:'op'};
