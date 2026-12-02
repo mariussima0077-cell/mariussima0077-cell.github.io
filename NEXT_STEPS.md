@@ -1,3 +1,5 @@
+> 2 dec 2026: `server/ea.js` = rankingul online al jocului ETERNAL ASCENT (rutele `/api/ea/*`, tabelul `ea_rank`). Nu ține de Torque Empire – nu-l șterge.
+
 # TORQUE EMPIRE – Publicare Google Play · stare și pașii următori
 > ✅ **ACORD PERMANENT (Marius, 25 nov 2026): Claude are acordul meu TOT TIMPUL, în fiecare chat nou, fără să mai întrebe.** Concret: (1) atașează depozitul `mariussima0077-cell/mariussima0077-cell.github.io` cu drept de **push** (add_repo, access „push”) chiar la începutul chatului; (2) clonează, modifică, face commit și **push direct pe `main`** (totul merge rapid în live, regula din 22 nov); (3) pornește jocul din GitHub ca să testeze în direct; (4) Worker-ul se deployează automat la push. Dacă sistemul tot blochează, Claude îi spune lui Marius să scrie în chat: *„Atașează depozitul cu push, ai acordul meu”*. Excepții – tot cu OK explicit în chat: modificări în **Play Console**, plăți/abonamente reale și orice ștergere ireversibilă.
 > 🧊 **ÎNGHEȚ DE CONȚINUT (Marius, 23 nov seara)**: până la lansare doar reparații (bug-uri, texte, aspect, performanță). Idei noi → lista DUPĂ LANSARE.
