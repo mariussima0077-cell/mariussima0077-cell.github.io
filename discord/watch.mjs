@@ -47,10 +47,11 @@ Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, as
   const content = [{ type: 'text', text: `Player "${name}" wrote:\n${text || '(no text, only attachments)'}` }, ...imgs.map(url => ({ type: 'image_url', image_url: { url } }))];
   try {
     const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
-      headers: { Authorization: `Bearer ${GH}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { Authorization: `Bearer ${GH}`, 'Content-Type': 'application/json', Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
       body: JSON.stringify({ model: MODEL, temperature: 0.8, max_tokens: 220, messages: [{ role: 'system', content: sys }, { role: 'user', content }] }) });
     if (!r.ok) { console.log('AI:', r.status, (await r.text()).slice(0, 300)); return null; }
-    const out = ((await r.json()).choices?.[0]?.message?.content || '').trim();
+    const raw = await r.text(); let j = null; try { j = JSON.parse(raw) } catch { console.log('AI not JSON:', r.status, raw.slice(0, 200)); return null; }
+    const out = (j.choices?.[0]?.message?.content || '').trim();
     return out && out.length < 1500 && !/\b(AI|ChatGPT|Claude|language model|as a bot)\b/i.test(out) ? out : null;
   } catch (e) { console.log('AI failed:', e.message); return null; }
 }
