@@ -211,7 +211,7 @@ async function capTeam(env, pid, team, best) {
   return team.map(u => ({...u, hp:Math.max(1, Math.round(u.hp * f)), atk:Math.max(1, Math.round(u.atk * f)), def:Math.round(u.def * f), pw:Math.round((u.pw || 0) * f)}));
 }
 const pubTeam = t => (t || []).map(u => ({id:u.id, n:u.n, gr:u.gr, s:u.s, role:u.role, hp:Math.round(u.hp)}));
-const viewTeam = t => (t || []).map(u => ({id:u.id, n:u.n, gr:u.gr, s:u.s, role:u.role, hp:Math.round(u.hp), atk:Math.round(u.atk), def:Math.round(u.def), as:u.as, crit:u.crit, pw:u.pw | 0, lv:u.lv | 0, a:u.a | 0, eq:u.eq || []}));   // v16-176: full hero card on the profile
+const viewTeam = t => (t || []).map(u => ({id:u.id, n:u.n, gr:u.gr, s:u.s, role:u.role, hp:Math.round(u.hp), atk:Math.round(u.atk), def:Math.round(u.def), as:u.as, crit:u.crit, pw:Math.round(+u.pw) || 0, lv:u.lv | 0, a:u.a | 0, eq:u.eq || []}));   // v16-176: full hero card on the profile
 function ccOf(lang) {
   const m = String(lang || '').match(/^([a-z]{2,3})(?:[-_]([A-Za-z]{2}))?/); if (!m) return '';
   if (m[2]) return m[2].toUpperCase();
