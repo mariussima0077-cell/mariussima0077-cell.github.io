@@ -1,3 +1,4 @@
+> 2 dec 2026 (seara): botul Discord „Ember” (`.github/workflows/discord-watch.yml` + `discord/watch.mjs`) – GitHub pornea programul doar la ~2 h, nu la 5 min. Acum o rulare stă trează ~5h50 și verifică #bug-reports / #suggestions la 2 min; pornire programată la fiecare oră (următoarea așteaptă la coadă). RUN WORKFLOW manual = o singură verificare.
 > 2 dec 2026: `server/ea.js` = rankingul online al jocului ETERNAL ASCENT (rutele `/api/ea/*`, tabelul `ea_rank`). Nu ține de Torque Empire – nu-l șterge.
 
 # TORQUE EMPIRE – Publicare Google Play · stare și pașii următori

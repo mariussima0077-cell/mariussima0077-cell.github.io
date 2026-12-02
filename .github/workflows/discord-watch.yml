@@ -1,8 +1,9 @@
 name: Discord watch (Ember)
-# Every ~5 min: new messages in the bug-report / suggestion channels → 👀 + DM to Pufulete + a short reply to the player.
+# One run stays awake ~5h50 and checks every 2 min (GitHub starts schedules only every 1-3 h, 2 dec).
+# Every ~2 min: new messages in the bug-report / suggestion channels → 👀 + DM to Pufulete + a short reply to the player.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '7 * * * *'   # hourly; the next run waits in the queue and starts when the current one ends
   workflow_dispatch:
     inputs:
       dry:
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 360
     env:
       BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
@@ -32,4 +33,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node discord/watch.mjs
+      - name: Watch loop (~5h50, every 2 min; manual run = once)
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then node discord/watch.mjs; exit 0; fi
+          end=$(( $(date +%s) + 350*60 ))
+          while [ $(date +%s) -lt $end ]; do node discord/watch.mjs || echo "run failed, retry in 2 min"; sleep 120; done
