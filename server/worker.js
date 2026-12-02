@@ -5,6 +5,7 @@
 //   • cron every 10 min   – scans all players again over 24 h, bans cheaters, finds shared purchase tokens, cleans old data
 //   • GET  /admin?key=…   – your page (works on the phone): flagged / banned players, unban button
 //   • POST /api/on/*     – v16-45 ONLINE: profiles, live ranking, chat (auto-translated), Arena PvP, Torque Cup (server/online.js)
+//   • POST /api/ea/sub|top – ETERNAL ASCENT (Marius' 3rd game) online ranking: best stage + power (server/ea.js)
 //   • POST /api/xfer/put|get – moving the game from the old Chrome (TWA) version into the new app: the app makes a secret
 //                           key, the Chrome page uploads the save under it, the app downloads it ONCE (kept max 30 min)
 //   • GET  /admin/chat?key=… – chat moderation (delete, mute, reset name)
@@ -14,6 +15,7 @@
 
 import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
+import {eaApi} from './ea.js';   // 2 dec 2026: ETERNAL ASCENT online ranking (own table ea_rank)
 import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml, guardAlert} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
 
 // v16-70: players who got VIP as a gift from Marius (personal Mail in the game) – their VIP jump is not cheating
@@ -144,6 +146,7 @@ export default {
         if (await isWiped(env, b && b.pid)) return json({err:'wiped', wipe:1});
         if (INTEG_OPS.includes(op) && !(await integOk(env, b && b.pid, b && b.sk))) return json({err:'integrity'});   // v16-105: only when INTEGRITY = 'enforce'
         return json(await online(op, b, env)); }
+      if (url.pathname.startsWith('/api/ea/') && req.method === 'POST') return json(await eaApi(url.pathname.slice(8), await req.json(), env));   // Eternal Ascent ranking
       if (url.pathname.startsWith('/api/xfer/') && req.method === 'POST') return json(await xfer(url.pathname.slice(10), await req.json(), env));
       if (url.pathname === '/admin/chat') return env.ADMIN_KEY && url.searchParams.get('key') === env.ADMIN_KEY ? onlineAdmin(url, env) : new Response('no', {status:403});
       if (url.pathname === '/admin') return admin(url, env);
