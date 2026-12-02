@@ -43,7 +43,7 @@ function gameOf(chName, text) {
   if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
   return 'one of our games: Torque Empire (car-garage tycoon + hero battles), Eternal Ascent (dark-fantasy idle RPG with a knight, pets, drones, AFK rewards, bag/salvage) or Nova Loot (sci-fi idle RPG) – guess from the message, do not name a game if unsure';
 }
-async function aiReply({ name, list, isBug, chName, tag }) {
+async function aiReply({ name, list, isBug, chName, tag, direct }) {
 
   const text = list.map(m => (m.referenced_message ? `(replying to ${m.referenced_message.author.id === ME_ID ? 'Ember' : (m.referenced_message.author.global_name || m.referenced_message.author.username)}: "${(m.referenced_message.content || '').slice(0, 200)}") ` : '') + (m.content || '')).join('\n').slice(0, 1500);
   const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
@@ -54,7 +54,7 @@ A player TAGGED you in #${chName}. Reply in the SAME language the player used, m
 answer what they asked or said, using only the facts above; if you do not know, say Pufulete will answer them soon – never invent features, numbers, dates or fixes, never promise anything.
 Add one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
 Never say you are an AI, a bot, ChatGPT or Claude.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}
-FIRST decide if this really needs an answer from you. Answer with exactly the single word SKIP (nothing else) when: it is small talk between players, a reply to another player (not to Ember), only thanks / ok / lol / emojis / a reaction, a joke without a question, spam, or anything not addressed to Ember or the dev${tag ? '' : ' (in this channel: anything that is not a real bug report or a real game suggestion)'}. When in doubt, SKIP.` : `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
+${direct ? 'They tagged you DIRECTLY: always answer (never SKIP), even a simple hello or a test – greet back with a short dragon joke.' : 'FIRST decide if this really needs an answer from you. Answer with exactly the single word SKIP (nothing else) when: it is small talk between players, a reply to another player (not to Ember), only thanks / ok / lol / emojis / a reaction, a joke without a question, or spam. When in doubt, SKIP.'}` : `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
 A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
 1) show you really read it: restate their exact point in your own words (mention the concrete thing: screen, item, number…),
 2) say the dev got it and ${isBug ? 'will look into the bug' : 'will think about the idea'} – NEVER promise it will be done, never give dates, never invent features or fixes,
@@ -89,7 +89,12 @@ if (process.env.HELLO) {   // one-time test: a DM to the owner
   await call('POST', `/channels/${d.id}/messages`, { content: "🐉 Hi boss, Ember here! From now on I check the bug-report and suggestion channels every ~5 minutes. Every new message: I put 👀 on it, I answer the player (with a joke), and I send it to you here. 🔥" });
   console.log('Hello DM sent to', OWNER);
 }
-const chans = (await call('GET', `/guilds/${GUILD}/channels`)).filter(c => c.type === 0 && /bug|suggest/i.test(c.name));
+const allText = (await call('GET', `/guilds/${GUILD}/channels`)).filter(c => c.type === 0);
+const chans = allText.filter(c => /bug|suggest/i.test(c.name));
+// 2 dec (Marius: „i-am dat tag, nu mi-a răspuns”): @tags are handled ONLY by the tag loop below, in EVERY channel (bug / suggestions too, the owner too)
+const myRoles = new Set(((await call('GET', `/guilds/${GUILD}/members/${me.id}`).catch(() => null))?.roles) || []);   // @Torque Bot can also be picked as a role
+const directTag = m => (m.mentions || []).some(u => u.id === me.id) || (m.mention_roles || []).some(r => myRoles.has(r));
+const tagsMe = m => directTag(m) || !!(m.referenced_message && m.referenced_message.author.id === me.id);
 console.log('Watching:', chans.map(c => '#' + c.name).join(', '));
 let dm = null, total = 0, noContent = 0;
 
@@ -98,7 +103,7 @@ for (const ch of chans) {
   try { msgs = await call('GET', `/channels/${ch.id}/messages?limit=50`); } catch (e) { console.log(`skip #${ch.name}: ${e.message}`); continue; }
   const lastBot = msgs.find(m => m.author.id === me.id);
   const cut = Math.max(Date.now() - DAY, lastBot ? tsOf(lastBot.id) : 0);
-  const fresh = msgs.filter(m => !m.author.bot && m.author.id !== OWNER && (m.type === 0 || m.type === 19)
+  const fresh = msgs.filter(m => !m.author.bot && m.author.id !== OWNER && (m.type === 0 || m.type === 19) && !tagsMe(m)
     && tsOf(m.id) > cut && !(m.reactions || []).some(r => r.me && r.emoji.name === '👀')
     && !(m.content && m.content.trim().length < 6 && !(m.attachments || []).length))
     .reverse();                                                     // oldest first
@@ -137,22 +142,22 @@ for (const ch of chans) {
   }
 }
 // ---- @tags to Ember in every other text channel ----
-const others = (await call('GET', `/guilds/${GUILD}/channels`)).filter(c => c.type === 0 && !/bug|suggest/i.test(c.name));
+const others = allText;
 let tags = 0;
-const myRoles = new Set(((await call('GET', `/guilds/${GUILD}/members/${me.id}`).catch(() => null))?.roles) || []);   // @Torque Bot can also be picked as a role
 for (const ch of others) {
   let msgs;
   try { msgs = await call('GET', `/channels/${ch.id}/messages?limit=30`); } catch (e) { continue; }   // no access → skip
   const answered = new Set(msgs.filter(m => m.author.id === me.id && m.message_reference).map(m => m.message_reference.message_id));
   const hits = msgs.filter(m => !m.author.bot && (m.type === 0 || m.type === 19) && tsOf(m.id) > Date.now() - DAY
-    && ((m.mentions || []).some(u => u.id === me.id) || (m.mention_roles || []).some(r => myRoles.has(r)) || (m.referenced_message && m.referenced_message.author.id === me.id))
+    && tagsMe(m)
     && !answered.has(m.id) && !(m.reactions || []).some(r => r.me && r.emoji.name === '👀')).reverse();
   for (const m of hits) {
     const name = m.member?.nick || m.author.global_name || m.author.username;
     const clean = { ...m, content: (m.content || '').replace(new RegExp(`<@!?${me.id}>`, 'g'), 'Ember').trim() };
-    const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true });
-    if (!ai || ai === 'SKIP' || recentTo(msgs, m.author.id)) {   // not really for Ember, AI down, or answered < 10 min ago → only 👀
-      console.log(`@tag in #${ch.name} ← ${name}: skip`);
+    const direct = directTag(m);
+    const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true, direct });
+    if (!ai || ai === 'SKIP' || (!direct && recentTo(msgs, m.author.id))) {   // a DIRECT tag is always answered (only an AI failure stays silent)   // not really for Ember, AI down, or answered < 10 min ago → only 👀
+      console.log(`@tag in #${ch.name} ← ${name}: skip (${!ai ? 'AI failed' : ai === 'SKIP' ? 'not for Ember' : 'answered < 10 min ago'})`);
       if (!DRY) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) {} }
       continue;
     }
