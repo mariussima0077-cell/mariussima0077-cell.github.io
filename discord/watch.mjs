@@ -82,7 +82,7 @@ FIRST decide if this really needs an answer from you. Answer with exactly the si
     if (j.err) { console.log('AI err:', j.err); return null; }
     const out = (j.text || '').trim().replace(/^["“]|["”]$/g, '');
     if (/^\W*SKIP\W*$/i.test(out)) return 'SKIP';
-    return out && out.length < 1500 && !/\b(AI|ChatGPT|Claude|Llama|language model|as a bot)\b/i.test(out) ? out : null;
+    return out && out.length < 1500 && !/\bA\.?I\b/.test(out) && !/\b(ChatGPT|Claude|Llama|language model|as a bot)\b/i.test(out)   /* 2 dec: „AI” only in capitals – „ai” is a normal Romanian word */ ? out : null;
   } catch (e) { console.log('AI failed:', e.message); return null; }
 }
 if (process.env.TEST) {   // workflow_dispatch "test": only print what Ember would answer
