@@ -86,7 +86,7 @@ FIRST decide if this really needs an answer from you. Answer with exactly the si
   } catch (e) { console.log('AI failed:', e.message); return null; }
 }
 if (process.env.TEST) {   // workflow_dispatch "test": only print what Ember would answer
-  console.log(await aiReply({ name: 'Tester', list: [{ content: process.env.TEST, attachments: [] }], isBug: /bug/i.test(process.env.TEST), chName: 'suggestions' }) || '(AI failed → old generic reply)');
+  console.log(await aiReply({ name: 'Tester', list: [{ content: process.env.TEST.replace(/^tag:\s*/i, ''), attachments: [] }], isBug: /bug/i.test(process.env.TEST), chName: /^tag:/i.test(process.env.TEST) ? 'general' : 'suggestions', tag: /^tag:/i.test(process.env.TEST), direct: true }) || '(AI failed → old generic reply)');   // „tag: …” = test as an @tag
   process.exit(0);
 }
 const guild = await call('GET', `/guilds/${GUILD}`);
