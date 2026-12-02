@@ -1,0 +1,31 @@
+name: Discord reply (Torque Bot)
+# Replies automatically when a new/changed discord/replies/<name>/text.md is pushed to main.
+on:
+  push:
+    branches: [main]
+    paths: ['discord/replies/*/text.md']
+  workflow_dispatch:
+    inputs:
+      reply:
+        description: "Folder name in discord/replies"
+        required: true
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Reply
+        env:
+          MANUAL: ${{ inputs.reply }}
+        run: |
+          if [ -n "$MANUAL" ]; then dirs="discord/replies/$MANUAL"; else
+            dirs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'discord/replies/*/text.md' | xargs -r -n1 dirname); fi
+          for d in $dirs; do node discord/reply.mjs "$d"; done
