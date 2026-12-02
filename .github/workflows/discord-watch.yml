@@ -14,6 +14,13 @@ on:
         description: "1 = send a test DM to the server owner"
         required: false
         default: ''
+      test:
+        description: "A test message: only prints what Ember would answer (nothing is sent)"
+        required: false
+        default: ''
+permissions:
+  contents: read
+  models: read
 concurrency:
   group: discord-watch
   cancel-in-progress: false
@@ -26,6 +33,8 @@ jobs:
       GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
       DRY: ${{ inputs.dry }}
       HELLO: ${{ inputs.hello }}
+      TEST: ${{ inputs.test }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:

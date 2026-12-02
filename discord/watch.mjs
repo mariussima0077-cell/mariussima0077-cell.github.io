@@ -24,6 +24,40 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 import { SERIOUS_BUG, SERIOUS_IDEA, JOKES } from './ember_lines.mjs';
 const BUG_J = JOKES.slice(0, 42), IDEA_J = [...JOKES.slice(0, 28), ...JOKES.slice(42)];   // boss + AI jokes everywhere, bug / idea jokes in their channel
 
+
+// 2 dec (Marius: „poate să citească înainte să răspundă?”): Ember reads the message (+ pictures) and answers ON TOPIC,
+// with GitHub Models (free, GITHUB_TOKEN with models:read). If it fails → the old generic line + joke.
+const GH = process.env.GITHUB_TOKEN, MODEL = process.env.EMBER_MODEL || 'openai/gpt-4o-mini';
+function gameOf(chName, text) {
+  if (/ea-|eternal/i.test(chName) || /eternal ascent/i.test(text)) return 'Eternal Ascent (dark-fantasy idle RPG: one knight, pets, drones, dragon ultimate, AFK rewards, bag/salvage/forge)';
+  if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
+  return 'one of our games: Torque Empire (car-garage tycoon + hero battles), Eternal Ascent (dark-fantasy idle RPG with a knight, pets, drones, AFK rewards, bag/salvage) or Nova Loot (sci-fi idle RPG) – guess from the message, do not name a game if unsure';
+}
+async function aiReply({ name, list, isBug, chName }) {
+  if (!GH) return null;
+  const text = list.map(m => m.content || '').join('\n').slice(0, 1500);
+  const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
+  const vids = list.some(m => (m.attachments || []).some(a => /^video\//.test(a.content_type || '')));
+  const sys = `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
+A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
+1) show you really read it: restate their exact point in your own words (mention the concrete thing: screen, item, number…),
+2) say the dev got it and ${isBug ? 'will look into the bug' : 'will think about the idea'} – NEVER promise it will be done, never give dates, never invent features or fixes,
+3) one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
+Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, ask ONE short question to understand it better.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}`;
+  const content = [{ type: 'text', text: `Player "${name}" wrote:\n${text || '(no text, only attachments)'}` }, ...imgs.map(url => ({ type: 'image_url', image_url: { url } }))];
+  try {
+    const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
+      headers: { Authorization: `Bearer ${GH}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ model: MODEL, temperature: 0.8, max_tokens: 220, messages: [{ role: 'system', content: sys }, { role: 'user', content }] }) });
+    if (!r.ok) { console.log('AI:', r.status, (await r.text()).slice(0, 300)); return null; }
+    const out = ((await r.json()).choices?.[0]?.message?.content || '').trim();
+    return out && out.length < 1500 && !/\b(AI|ChatGPT|Claude|language model|as a bot)\b/i.test(out) ? out : null;
+  } catch (e) { console.log('AI failed:', e.message); return null; }
+}
+if (process.env.TEST) {   // workflow_dispatch "test": only print what Ember would answer
+  console.log(await aiReply({ name: 'Tester', list: [{ content: process.env.TEST, attachments: [] }], isBug: /bug/i.test(process.env.TEST), chName: 'suggestions' }) || '(AI failed → old generic reply)');
+  process.exit(0);
+}
 const guild = await call('GET', `/guilds/${GUILD}`);
 const me = await call('GET', '/users/@me');
 const OWNER = guild.owner_id;
@@ -58,15 +92,17 @@ for (const ch of chans) {
       return `> ${(m.content || '*(no text visible)*').replace(/\n/g, '\n> ').slice(0, 700)}${att ? '\n' + att : ''}`;
     }).join('\n');
     const link = `https://discord.com/channels/${GUILD}/${ch.id}/${last.id}`;
-    const note = `${isBug ? '🐞 **Bug report**' : '💡 **Suggestion**'} in <#${ch.id}> from **${name}**:\n${lines}\n🔗 ${link}\n_I answered "${isBug ? 'we are looking into it' : 'we will think about it'}". Send me a screenshot in Claude and we see what we do._`;
-    const reply = `<@${uid}> ${pick(isBug ? SERIOUS_BUG : SERIOUS_IDEA)}\n${pick(isBug ? BUG_J : IDEA_J)}`;
+    const note = `${isBug ? '🐞 **Bug report**' : '💡 **Suggestion**'} in <#${ch.id}> from **${name}**:\n${lines}\n🔗 ${link}\n_Send me a screenshot in Claude and we see what we do._`;
+    const ai = await aiReply({ name, list, isBug, chName: ch.name });
+    const reply = ai ? `<@${uid}> ${ai}` : `<@${uid}> ${pick(isBug ? SERIOUS_BUG : SERIOUS_IDEA)}\n${pick(isBug ? BUG_J : IDEA_J)}`;
     console.log(`#${ch.name} ← ${name} (${list.length} msg)`);
     total++;
     if (DRY) { console.log(note + '\n---\n' + reply + '\n'); continue; }
+    const noteFull = note + `\n🐉 I answered: ${reply.replace(/^<@\d+> /, '').slice(0, 600)}`;
     for (const m of list) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) { console.log('react:', e.message); } }
     try {
       dm = dm || await call('POST', '/users/@me/channels', { recipient_id: OWNER });
-      await call('POST', `/channels/${dm.id}/messages`, { content: note.slice(0, 2000), allowed_mentions: { parse: [] } });
+      await call('POST', `/channels/${dm.id}/messages`, { content: noteFull.slice(0, 2000), allowed_mentions: { parse: [] } });
     } catch (e) { console.log('DM failed:', e.message); }
     await call('POST', `/channels/${ch.id}/messages`, { content: reply, message_reference: { message_id: last.id, fail_if_not_exists: false },
       allowed_mentions: { users: [uid], replied_user: true } });
