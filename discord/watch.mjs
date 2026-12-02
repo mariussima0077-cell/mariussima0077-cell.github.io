@@ -28,17 +28,29 @@ const BUG_J = JOKES.slice(0, 42), IDEA_J = [...JOKES.slice(0, 28), ...JOKES.slic
 // 2 dec (Marius: „poate să citească înainte să răspundă?”): Ember reads the message (+ pictures) and answers ON TOPIC,
 // with Workers AI on our Cloudflare server (/api/ember, the Action proves itself with GitHub OIDC). If it fails → the old generic line + joke.
 
+// 2 dec (Marius: „pune-l pe bot să răspundă și când cineva îi dă tag”): a @tag to Ember (or a reply to Ember) in ANY text channel
+// gets an on-topic answer too. Done marker = Ember's 👀 on the message (or an Ember reply pointing to it).
+const FAQ = [
+  'Eternal Ascent – dragon food = Dragon Embers: every boss (story and dungeons) drops 1-3. Feed the dragon on CHARACTER → dragon skill icon (first round icon) → FEED. Cost = 5 + 2 × dragon level, max level 60, each level +3% dragon fire, new dragon color every 10 levels. A red dot shows when you can feed him (v0.215).',
+  'Eternal Ascent – Android APK and a browser link (also for iPhone) are posted on this Discord; updates arrive inside the game with an UPDATE banner.',
+  'Bugs go to the bug-report channel, ideas to the suggestions channel – the dev reads all of them.',
+].join(' ');
 function gameOf(chName, text) {
   if (/ea-|eternal/i.test(chName) || /eternal ascent/i.test(text)) return 'Eternal Ascent (dark-fantasy idle RPG: one knight, pets, drones, dragon ultimate, AFK rewards, bag/salvage/forge)';
   if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
   return 'one of our games: Torque Empire (car-garage tycoon + hero battles), Eternal Ascent (dark-fantasy idle RPG with a knight, pets, drones, AFK rewards, bag/salvage) or Nova Loot (sci-fi idle RPG) – guess from the message, do not name a game if unsure';
 }
-async function aiReply({ name, list, isBug, chName }) {
+async function aiReply({ name, list, isBug, chName, tag }) {
 
   const text = list.map(m => m.content || '').join('\n').slice(0, 1500);
   const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
   const vids = list.some(m => (m.attachments || []).some(a => /^video\//.test(a.content_type || '')));
-  const sys = `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
+  const sys = tag ? `You are Ember, a small friendly fire dragon who helps the developer (Pufulete) of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
+Known facts you may use (only these, never invent others): ${FAQ}
+A player TAGGED you in #${chName}. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
+answer what they asked or said, using only the facts above; if you do not know, say Pufulete will answer them soon – never invent features, numbers, dates or fixes, never promise anything.
+Add one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
+Never say you are an AI, a bot, ChatGPT or Claude.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}` : `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
 A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
 1) show you really read it: restate their exact point in your own words (mention the concrete thing: screen, item, number…),
 2) say the dev got it and ${isBug ? 'will look into the bug' : 'will think about the idea'} – NEVER promise it will be done, never give dates, never invent features or fixes,
@@ -113,5 +125,29 @@ for (const ch of chans) {
       allowed_mentions: { users: [uid], replied_user: true } });
   }
 }
+// ---- @tags to Ember in every other text channel ----
+const others = (await call('GET', `/guilds/${GUILD}/channels`)).filter(c => c.type === 0 && !/bug|suggest/i.test(c.name));
+let tags = 0;
+const myRoles = new Set(((await call('GET', `/guilds/${GUILD}/members/${me.id}`).catch(() => null))?.roles) || []);   // @Torque Bot can also be picked as a role
+for (const ch of others) {
+  let msgs;
+  try { msgs = await call('GET', `/channels/${ch.id}/messages?limit=30`); } catch (e) { continue; }   // no access → skip
+  const answered = new Set(msgs.filter(m => m.author.id === me.id && m.message_reference).map(m => m.message_reference.message_id));
+  const hits = msgs.filter(m => !m.author.bot && (m.type === 0 || m.type === 19) && tsOf(m.id) > Date.now() - DAY
+    && ((m.mentions || []).some(u => u.id === me.id) || (m.mention_roles || []).some(r => myRoles.has(r)) || (m.referenced_message && m.referenced_message.author.id === me.id))
+    && !answered.has(m.id) && !(m.reactions || []).some(r => r.me && r.emoji.name === '👀')).reverse();
+  for (const m of hits) {
+    const name = m.member?.nick || m.author.global_name || m.author.username;
+    const clean = { ...m, content: (m.content || '').replace(new RegExp(`<@!?${me.id}>`, 'g'), 'Ember').trim() };
+    const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true });
+    const reply = `<@${m.author.id}> ${ai || "Pufulete will answer you soon! 🐉\n" + pick(JOKES)}`;
+    console.log(`@tag in #${ch.name} ← ${name}`); tags++;
+    if (DRY) { console.log(reply + '\n'); continue; }
+    try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) { console.log('react:', e.message); }
+    try { await call('POST', `/channels/${ch.id}/messages`, { content: reply.slice(0, 2000), message_reference: { message_id: m.id, fail_if_not_exists: false },
+      allowed_mentions: { users: [m.author.id], replied_user: true } }); } catch (e) { console.log('tag reply failed:', e.message); }
+  }
+}
+if (tags) console.log(`Tags answered: ${tags} ✅`);
 if (noContent) console.log(`⚠ ${noContent} message(s) without visible text: turn on "MESSAGE CONTENT INTENT" for the bot (Discord Developer Portal → Bot).`);
 console.log(total ? `Done: ${total} new ✅` : 'Nothing new.');
