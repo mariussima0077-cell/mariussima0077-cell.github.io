@@ -20,7 +20,7 @@ on:
         default: ''
 permissions:
   contents: read
-  models: read
+  id-token: write
 concurrency:
   group: discord-watch
   cancel-in-progress: false
@@ -34,7 +34,6 @@ jobs:
       DRY: ${{ inputs.dry }}
       HELLO: ${{ inputs.hello }}
       TEST: ${{ inputs.test }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,10 +41,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: AI debug (test only)
-        if: ${{ inputs.test != '' }}
-        run: |
-          curl -sS -i https://models.github.ai/inference/chat/completions -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Say hi"}]}' | head -c 1200
       - name: Watch loop (~5h50, every 2 min; manual run = once)
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then node discord/watch.mjs; exit 0; fi

@@ -26,15 +26,15 @@ const BUG_J = JOKES.slice(0, 42), IDEA_J = [...JOKES.slice(0, 28), ...JOKES.slic
 
 
 // 2 dec (Marius: „poate să citească înainte să răspundă?”): Ember reads the message (+ pictures) and answers ON TOPIC,
-// with GitHub Models (free, GITHUB_TOKEN with models:read). If it fails → the old generic line + joke.
-const GH = process.env.GITHUB_TOKEN, MODEL = process.env.EMBER_MODEL || 'openai/gpt-4o-mini';
+// with Workers AI on our Cloudflare server (/api/ember, the Action proves itself with GitHub OIDC). If it fails → the old generic line + joke.
+
 function gameOf(chName, text) {
   if (/ea-|eternal/i.test(chName) || /eternal ascent/i.test(text)) return 'Eternal Ascent (dark-fantasy idle RPG: one knight, pets, drones, dragon ultimate, AFK rewards, bag/salvage/forge)';
   if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
   return 'one of our games: Torque Empire (car-garage tycoon + hero battles), Eternal Ascent (dark-fantasy idle RPG with a knight, pets, drones, AFK rewards, bag/salvage) or Nova Loot (sci-fi idle RPG) – guess from the message, do not name a game if unsure';
 }
 async function aiReply({ name, list, isBug, chName }) {
-  if (!GH) return null;
+
   const text = list.map(m => m.content || '').join('\n').slice(0, 1500);
   const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
   const vids = list.some(m => (m.attachments || []).some(a => /^video\//.test(a.content_type || '')));
@@ -45,15 +45,18 @@ A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in
 3) one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
 Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, ask ONE short question to understand it better.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}`;
   const utext = `Player "${name}" wrote:\n${text || '(no text, only attachments)'}`;
-  const content = !imgs.length ? utext : [{ type: 'text', text: `Player "${name}" wrote:\n${text || '(no text, only attachments)'}` }, ...imgs.map(url => ({ type: 'image_url', image_url: { url } }))];
   try {
-    const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
-      headers: { Authorization: `Bearer ${GH}`, 'Content-Type': 'application/json', Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
-      body: JSON.stringify({ model: MODEL, temperature: 0.8, max_tokens: 220, messages: [{ role: 'system', content: sys }, { role: 'user', content }] }) });
-    if (!r.ok) { console.log('AI:', r.status, (await r.text()).slice(0, 300)); return null; }
+    // GitHub proves to our server that this is our Action (OIDC, no secret); the server runs Workers AI
+    const U = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, T = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+    if (!U || !T) { console.log('AI: no OIDC'); return null; }
+    const id = (await (await fetch(U + '&audience=ember', { headers: { Authorization: `Bearer ${T}` } })).json()).value;
+    const r = await fetch('https://torque-guard.torqueempirehelp.workers.dev/api/ember', { method: 'POST',
+      headers: { Authorization: `Bearer ${id}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sys, user: utext + (imgs.length ? `\n(They also attached ${imgs.length} screenshot(s) you cannot see – the dev will look at them.)` : '') }) });
     const raw = await r.text(); let j = null; try { j = JSON.parse(raw) } catch { console.log('AI not JSON:', r.status, raw.slice(0, 200)); return null; }
-    const out = (j.choices?.[0]?.message?.content || '').trim();
-    return out && out.length < 1500 && !/\b(AI|ChatGPT|Claude|language model|as a bot)\b/i.test(out) ? out : null;
+    if (j.err) { console.log('AI err:', j.err); return null; }
+    const out = (j.text || '').trim().replace(/^["“]|["”]$/g, '');
+    return out && out.length < 1500 && !/\b(AI|ChatGPT|Claude|Llama|language model|as a bot)\b/i.test(out) ? out : null;
   } catch (e) { console.log('AI failed:', e.message); return null; }
 }
 if (process.env.TEST) {   // workflow_dispatch "test": only print what Ember would answer

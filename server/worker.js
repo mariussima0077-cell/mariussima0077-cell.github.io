@@ -13,6 +13,7 @@
 //                           is stored – never the e-mail or the name. Table `accounts` is created by itself.
 // Secrets (Settings → Variables): ADMIN_KEY, SAVE_SALT, GOOGLE_SA (service account JSON), PACKAGE_NAME (e.g. com.torqueempire.game)
 
+import { ember } from './ember.js';
 import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
 import {eaApi} from './ea.js';   // 2 dec 2026: ETERNAL ASCENT online ranking (own table ea_rank)
@@ -146,6 +147,7 @@ export default {
         if (await isWiped(env, b && b.pid)) return json({err:'wiped', wipe:1});
         if (INTEG_OPS.includes(op) && !(await integOk(env, b && b.pid, b && b.sk))) return json({err:'integrity'});   // v16-105: only when INTEGRITY = 'enforce'
         return json(await online(op, b, env)); }
+      if (url.pathname === '/api/ember' && req.method === 'POST') return json(await ember(await req.json(), req, env));   // Discord helper Ember (GitHub OIDC)
       if (url.pathname.startsWith('/api/ea/') && req.method === 'POST') return json(await eaApi(url.pathname.slice(8), await req.json(), env));   // Eternal Ascent ranking
       if (url.pathname.startsWith('/api/xfer/') && req.method === 'POST') return json(await xfer(url.pathname.slice(10), await req.json(), env));
       if (url.pathname === '/admin/chat') return env.ADMIN_KEY && url.searchParams.get('key') === env.ADMIN_KEY ? onlineAdmin(url, env) : new Response('no', {status:403});
