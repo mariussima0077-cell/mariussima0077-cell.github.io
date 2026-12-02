@@ -35,6 +35,9 @@ const FAQ = [
   'Eternal Ascent – Android APK and a browser link (also for iPhone) are posted on this Discord; updates arrive inside the game with an UPDATE banner.',
   'Bugs go to the bug-report channel, ideas to the suggestions channel – the dev reads all of them.',
 ].join(' ');
+let ME_ID = '';
+const QUIET = 10 * 60 * 1000;   // anti-spam: max 1 Ember reply per player per channel every 10 min
+const recentTo = (msgs, uid) => msgs.some(x => x.author.id === ME_ID && tsOf(x.id) > Date.now() - QUIET && (x.mentions || []).some(u => u.id === uid));
 function gameOf(chName, text) {
   if (/ea-|eternal/i.test(chName) || /eternal ascent/i.test(text)) return 'Eternal Ascent (dark-fantasy idle RPG: one knight, pets, drones, dragon ultimate, AFK rewards, bag/salvage/forge)';
   if (/nova/i.test(chName) || /nova loot/i.test(text)) return 'Nova Loot (sci-fi idle RPG: hero, drone, pets, skill summon, dungeons)';
@@ -42,7 +45,7 @@ function gameOf(chName, text) {
 }
 async function aiReply({ name, list, isBug, chName, tag }) {
 
-  const text = list.map(m => m.content || '').join('\n').slice(0, 1500);
+  const text = list.map(m => (m.referenced_message ? `(replying to ${m.referenced_message.author.id === ME_ID ? 'Ember' : (m.referenced_message.author.global_name || m.referenced_message.author.username)}: "${(m.referenced_message.content || '').slice(0, 200)}") ` : '') + (m.content || '')).join('\n').slice(0, 1500);
   const imgs = list.flatMap(m => (m.attachments || []).filter(a => /^image\//.test(a.content_type || '')).map(a => a.url)).slice(0, 2);
   const vids = list.some(m => (m.attachments || []).some(a => /^video\//.test(a.content_type || '')));
   const sys = tag ? `You are Ember, a small friendly fire dragon who helps the developer (Pufulete) of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
@@ -50,12 +53,14 @@ Known facts you may use (only these, never invent others): ${FAQ}
 A player TAGGED you in #${chName}. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
 answer what they asked or said, using only the facts above; if you do not know, say Pufulete will answer them soon – never invent features, numbers, dates or fixes, never promise anything.
 Add one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
-Never say you are an AI, a bot, ChatGPT or Claude.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}` : `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
+Never say you are an AI, a bot, ChatGPT or Claude.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}
+FIRST decide if this really needs an answer from you. Answer with exactly the single word SKIP (nothing else) when: it is small talk between players, a reply to another player (not to Ember), only thanks / ok / lol / emojis / a reaction, a joke without a question, spam, or anything not addressed to Ember or the dev${tag ? '' : ' (in this channel: anything that is not a real bug report or a real game suggestion)'}. When in doubt, SKIP.` : `You are Ember, a small friendly fire dragon who helps the developer of mobile games on their Discord server. Game: ${gameOf(chName, text)}.
 A player wrote in the ${isBug ? 'BUG REPORTS' : 'SUGGESTIONS'} channel. Reply in the SAME language the player used, max 3 short sentences, casual and funny:
 1) show you really read it: restate their exact point in your own words (mention the concrete thing: screen, item, number…),
 2) say the dev got it and ${isBug ? 'will look into the bug' : 'will think about the idea'} – NEVER promise it will be done, never give dates, never invent features or fixes,
 3) one light joke tied to what they wrote (dragon / fire puns welcome). 1-2 emojis max. No greeting with their name (they are tagged already).
-Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, ask ONE short question to understand it better.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}`;
+Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, ask ONE short question to understand it better.${vids ? ' They also attached a video you cannot watch – just say the dev will watch it.' : ''}
+FIRST decide if this really needs an answer from you. Answer with exactly the single word SKIP (nothing else) when: it is small talk between players, a reply to another player (not to Ember), only thanks / ok / lol / emojis / a reaction, a joke without a question, spam, or anything not addressed to Ember or the dev${tag ? '' : ' (in this channel: anything that is not a real bug report or a real game suggestion)'}. When in doubt, SKIP.`;
   const utext = `Player "${name}" wrote:\n${text || '(no text, only attachments)'}`;
   try {
     // GitHub proves to our server that this is our Action (OIDC, no secret); the server runs Workers AI
@@ -68,6 +73,7 @@ Never say you are an AI, a bot, ChatGPT or Claude. If the message is unclear, as
     const raw = await r.text(); let j = null; try { j = JSON.parse(raw) } catch { console.log('AI not JSON:', r.status, raw.slice(0, 200)); return null; }
     if (j.err) { console.log('AI err:', j.err); return null; }
     const out = (j.text || '').trim().replace(/^["“]|["”]$/g, '');
+    if (/^\W*SKIP\W*$/i.test(out)) return 'SKIP';
     return out && out.length < 1500 && !/\b(AI|ChatGPT|Claude|Llama|language model|as a bot)\b/i.test(out) ? out : null;
   } catch (e) { console.log('AI failed:', e.message); return null; }
 }
@@ -76,7 +82,7 @@ if (process.env.TEST) {   // workflow_dispatch "test": only print what Ember wou
   process.exit(0);
 }
 const guild = await call('GET', `/guilds/${GUILD}`);
-const me = await call('GET', '/users/@me');
+const me = await call('GET', '/users/@me'); ME_ID = me.id;
 const OWNER = guild.owner_id;
 if (process.env.HELLO) {   // one-time test: a DM to the owner
   const d = await call('POST', '/users/@me/channels', { recipient_id: OWNER });
@@ -111,6 +117,11 @@ for (const ch of chans) {
     const link = `https://discord.com/channels/${GUILD}/${ch.id}/${last.id}`;
     const note = `${isBug ? '🐞 **Bug report**' : '💡 **Suggestion**'} in <#${ch.id}> from **${name}**:\n${lines}\n🔗 ${link}\n_Send me a screenshot in Claude and we see what we do._`;
     const ai = await aiReply({ name, list, isBug, chName: ch.name });
+    if (ai === 'SKIP' || recentTo(msgs, uid)) {   // not for us / already answered this player a few minutes ago → only 👀, no reply, no DM
+      console.log(`#${ch.name} ← ${name}: skip (${ai === 'SKIP' ? 'not for Ember' : 'answered < 10 min ago'})`);
+      if (!DRY) for (const m of list) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) {} }
+      continue;
+    }
     const reply = ai ? `<@${uid}> ${ai}` : `<@${uid}> ${pick(isBug ? SERIOUS_BUG : SERIOUS_IDEA)}\n${pick(isBug ? BUG_J : IDEA_J)}`;
     console.log(`#${ch.name} ← ${name} (${list.length} msg)`);
     total++;
@@ -140,7 +151,12 @@ for (const ch of others) {
     const name = m.member?.nick || m.author.global_name || m.author.username;
     const clean = { ...m, content: (m.content || '').replace(new RegExp(`<@!?${me.id}>`, 'g'), 'Ember').trim() };
     const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true });
-    const reply = `<@${m.author.id}> ${ai || "Pufulete will answer you soon! 🐉\n" + pick(JOKES)}`;
+    if (!ai || ai === 'SKIP' || recentTo(msgs, m.author.id)) {   // not really for Ember, AI down, or answered < 10 min ago → only 👀
+      console.log(`@tag in #${ch.name} ← ${name}: skip`);
+      if (!DRY) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) {} }
+      continue;
+    }
+    const reply = `<@${m.author.id}> ${ai}`;
     console.log(`@tag in #${ch.name} ← ${name}`); tags++;
     if (DRY) { console.log(reply + '\n'); continue; }
     try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) { console.log('react:', e.message); }
