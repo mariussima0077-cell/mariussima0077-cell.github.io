@@ -21,20 +21,8 @@ const DAY = 24 * 3600 * 1000;
 const tsOf = id => Number((BigInt(id) >> 22n) + 1420070400000n);   // Discord snowflake -> time
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-const BUG = [
-  "{user} bug spotted 🐞 I've sent it to Pufulete and we're looking into it. If it turns out to be a feature, I'll pretend I planned it 😏",
-  "{user} thanks! 🐉 Ember is on it and the boss has been notified. Bugs don't live long around a dragon 🔥",
-  "{user} got it 🛠️ Logged and sent to Pufulete. I'd fix it right now, but he says I need permission first 🙄",
-  "{user} report received 📜 Pufulete knows about it. I've also told the bug it has 24 hours to leave peacefully 😤",
-  "{user} thanks for the report! 🔍 We're checking it. Keep them coming… or I might have to shut down your PC 😈 (just kidding… probably 😄)",
-];
-const IDEA = [
-  "{user} nice idea 💡 I've sent it to Pufulete, we'll think about it. I'll argue for it… unless it means more work for me 😅",
-  "{user} noted! 🐉 Ember forwarded it to the boss. Good suggestions get gold, bad ones get… also read 😄",
-  "{user} thanks for the suggestion! We'll discuss it and come back to you. Ember never forgets (literally, I'm an AI) 🤖",
-  "{user} ooh, I like that one 👀 Sent to Pufulete for the final word. He's the boss, I just breathe fire 🔥",
-  "{user} suggestion received ✅ We'll think about it. If it gets added, I'm taking half the credit 😏",
-];
+import { SERIOUS_BUG, SERIOUS_IDEA, JOKES } from './ember_lines.mjs';
+const BUG_J = JOKES.slice(0, 42), IDEA_J = [...JOKES.slice(0, 28), ...JOKES.slice(42)];   // boss + AI jokes everywhere, bug / idea jokes in their channel
 
 const guild = await call('GET', `/guilds/${GUILD}`);
 const me = await call('GET', '/users/@me');
@@ -71,7 +59,7 @@ for (const ch of chans) {
     }).join('\n');
     const link = `https://discord.com/channels/${GUILD}/${ch.id}/${last.id}`;
     const note = `${isBug ? '🐞 **Bug report**' : '💡 **Suggestion**'} in <#${ch.id}> from **${name}**:\n${lines}\n🔗 ${link}\n_I answered "${isBug ? 'we are looking into it' : 'we will think about it'}". Send me a screenshot in Claude and we see what we do._`;
-    const reply = pick(isBug ? BUG : IDEA).replaceAll('{user}', `<@${uid}>`);
+    const reply = `<@${uid}> ${pick(isBug ? SERIOUS_BUG : SERIOUS_IDEA)}\n${pick(isBug ? BUG_J : IDEA_J)}`;
     console.log(`#${ch.name} ← ${name} (${list.length} msg)`);
     total++;
     if (DRY) { console.log(note + '\n---\n' + reply + '\n'); continue; }
