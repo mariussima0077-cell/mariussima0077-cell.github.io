@@ -9,6 +9,10 @@ on:
         description: "1 = only show what it would send"
         required: false
         default: ''
+      hello:
+        description: "1 = send a test DM to the server owner"
+        required: false
+        default: ''
 concurrency:
   group: discord-watch
   cancel-in-progress: false
@@ -20,6 +24,7 @@ jobs:
       BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
       DRY: ${{ inputs.dry }}
+      HELLO: ${{ inputs.hello }}
     steps:
       - uses: actions/checkout@v4
         with:

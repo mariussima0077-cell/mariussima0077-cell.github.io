@@ -39,6 +39,11 @@ const IDEA = [
 const guild = await call('GET', `/guilds/${GUILD}`);
 const me = await call('GET', '/users/@me');
 const OWNER = guild.owner_id;
+if (process.env.HELLO) {   // one-time test: a DM to the owner
+  const d = await call('POST', '/users/@me/channels', { recipient_id: OWNER });
+  await call('POST', `/channels/${d.id}/messages`, { content: "🐉 Hi boss, Ember here! From now on I check the bug-report and suggestion channels every ~5 minutes. Every new message: I put 👀 on it, I answer the player (with a joke), and I send it to you here. 🔥" });
+  console.log('Hello DM sent to', OWNER);
+}
 const chans = (await call('GET', `/guilds/${GUILD}/channels`)).filter(c => c.type === 0 && /bug|suggest/i.test(c.name));
 console.log('Watching:', chans.map(c => '#' + c.name).join(', '));
 let dm = null, total = 0, noContent = 0;
