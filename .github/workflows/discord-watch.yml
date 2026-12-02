@@ -1,0 +1,30 @@
+name: Discord watch (Ember)
+# Every ~5 min: new messages in the bug-report / suggestion channels → 👀 + DM to Pufulete + a short reply to the player.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "1 = only show what it would send"
+        required: false
+        default: ''
+concurrency:
+  group: discord-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+      DRY: ${{ inputs.dry }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: discord
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node discord/watch.mjs
