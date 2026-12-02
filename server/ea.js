@@ -2,7 +2,7 @@
 // The game lives in the other repo (mariussima0077-cell/eternal-ascent); only its small ranking server is here, in the same
 // Torque Guard worker, with ITS OWN table `ea_rank` – nothing of Torque Empire is read or changed.
 //   POST /api/ea/sub {rid, name, best, pow, cls, lv, v}  – the game sends its progress (at start, after a new best stage, every few minutes)
-//   POST /api/ea/top {by:'stage'|'power', rid}          – top 100 + the player's own row and place
+//   POST /api/ea/top {by:'stage'|'power', rid}          – top 100 + the player's own row and place (real players + 20 BOTS, see below)
 // rid = random id made once by the game (no account, no personal data). Light checks: sane numbers, max 1 write / 15 s per player,
 // a stage cannot jump more than +300 in one write, power more than ×4 (then the old value is kept and the row is flagged `sus`).
 let ready = false;
@@ -17,6 +17,32 @@ async function ensure(db) {
 const int = (x, max) => { x = Math.floor(Number(x) || 0); return x < 0 ? 0 : x > max ? max : x; };
 const cleanName = s => String(s || 'Hero').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Hero';
 const okRid = r => typeof r === 'string' && /^[a-z0-9]{12,40}$/i.test(r);
+
+// ---- BOTS (Marius 2 dec: „bagă ceva live, să vedem și ceilalți concurenți”) – 20 heroes that climb by themselves, like free players.
+// Nothing is stored: each bot's stage / power / level come from the time since it „joined” (fixed list below), so they move every minute.
+// Chapter c has min(10c, 50) stages (same as the game). Progress x (in chapters) = skill * 3.2 * ln(1 + days / 1.5).
+const BOT_T0 = Date.UTC(2026, 11, 2, 9);   // 2 dec 2026 10:00 Paris
+const BOTS = [   // [name, skill, joined (days from BOT_T0, negative = before)]
+  ['Draven', 1.35, -2.2], ['Lyra', 1.2, -1.6], ['Grimbold', 1.05, -2.8], ['Seraphine', 1.45, -1.1], ['Kael', .95, -3.4],
+  ['Morwen', 1.1, -0.7], ['Thorne', .85, -2.5], ['Isolde', 1.0, -1.9], ['Bram', .75, -3.0], ['Vesper', 1.25, -0.3],
+  ['Ulric', .9, -1.3], ['Nyx', 1.15, 0.4], ['Rowena', .8, -0.9], ['Fenris', 1.3, 1.2], ['Oswin', .7, -2.0],
+  ['Elara', 1.05, 2.1], ['Gideon', .95, 0.9], ['Sable', 1.4, 3.5], ['Torvald', .85, 1.7], ['Mira', 1.1, 5.0]];
+const chLen = c => Math.min(10 * c, 50);
+function stageOfX(x) { let c = 1, s = 0; x = Math.max(0, Math.min(49.99, x));
+  while (x >= 1) { s += chLen(c); c++; x -= 1; }
+  return s + Math.max(1, Math.round(x * chLen(c))); }
+function hashN(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+function botRows(now) {
+  const out = [];
+  BOTS.forEach(([name, sk, j], i) => {
+    const d = (now - BOT_T0) / 864e5 - j; if (d <= 0) return;   // not joined yet
+    const x = sk * 3.2 * Math.log(1 + d / 1.5);
+    const wob = .9 + .2 * hashN(name + Math.floor(now / 36e5));   // power changes a little every hour (gear, upgrades)
+    out.push({rid: 'bot' + String(i).padStart(10, '0'), name, best: stageOfX(x), pow: Math.round(500 * Math.pow(2.15, x) * wob),
+      cls: Math.min(15, 1 + Math.floor(x / 2.5)), lv: Math.min(600, 1 + Math.round(x * 6.5 + hashN(name) * 3)), first: BOT_T0 + j * 864e5, bot: 1});
+  });
+  return out;
+}
 const LAST = new Map();   // rid → time of the last write (per worker instance)
 
 export async function eaApi(op, b, env) {
@@ -42,22 +68,18 @@ export async function eaApi(op, b, env) {
     return {ok:true};
   }
   if (op === 'top') {
-    const by = b.by === 'power' ? 'power' : 'stage';
-    const ord = by === 'power' ? 'pow DESC, best DESC, first ASC' : 'best DESC, pow DESC, first ASC';
-    const rows = (await db.prepare(`SELECT rid,name,best,pow,cls,lv FROM ea_rank WHERE hid=0 ORDER BY ${ord} LIMIT 100`).all()).results || [];
-    const total = (await db.prepare('SELECT COUNT(*) n FROM ea_rank WHERE hid=0').first()).n;
+    const by = b.by === 'power' ? 'power' : 'stage', now = Date.now();
+    const key = by === 'power' ? (r => [r.pow, r.best]) : (r => [r.best, r.pow]);
+    const cmp = (x, y) => { const a = key(x), c = key(y); return c[0] - a[0] || c[1] - a[1] || (x.first || 0) - (y.first || 0); };
+    const real = (await db.prepare('SELECT rid,name,best,pow,cls,lv,first FROM ea_rank WHERE hid=0').all()).results || [];
+    const all = real.concat(botRows(now)).sort(cmp);
     let me = null, place = 0;
     if (okRid(b.rid)) {
-      me = await db.prepare('SELECT rid,name,best,pow,cls,lv,hid FROM ea_rank WHERE rid=?').bind(b.rid).first();
-      if (me && !me.hid) {
-        const q = by === 'power'
-          ? db.prepare('SELECT COUNT(*) n FROM ea_rank WHERE hid=0 AND (pow>? OR (pow=? AND best>?))').bind(me.pow, me.pow, me.best)
-          : db.prepare('SELECT COUNT(*) n FROM ea_rank WHERE hid=0 AND (best>? OR (best=? AND pow>?))').bind(me.best, me.best, me.pow);
-        place = (await q.first()).n + 1;
-      }
+      me = await db.prepare('SELECT rid,name,best,pow,cls,lv,first,hid FROM ea_rank WHERE rid=?').bind(b.rid).first();
+      if (me && !me.hid) place = all.findIndex(r => r.rid === me.rid) + 1;
     }
     const pub = r => ({id: r.rid.slice(0, 6), name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, me: !!(me && r.rid === me.rid)});
-    return {ok:true, by, total, list: rows.map(pub), me: me ? pub(me) : null, place, t: Date.now()};
+    return {ok:true, by, total: all.length, list: all.slice(0, 100).map(pub), me: me ? pub(me) : null, place, t: now};
   }
   return {err:'op'};
 }
