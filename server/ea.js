@@ -42,7 +42,7 @@ function botRows(now) {
     const wob = .9 + .2 * hashN(name + Math.floor(now / 36e5));   // power changes a little every hour (gear, upgrades)
     out.push({rid: 'bot' + String(i).padStart(10, '0'), name, best: stageOfX(x), pow: Math.round(500 * Math.pow(2.15, x) * wob),
       cls: Math.min(15, 1 + Math.floor(x / 2.5)), lv: Math.min(600, 1 + Math.round(x * 6.5 + hashN(name) * 3)), first: BOT_T0 + j * 864e5, bot: 1,
-      rf: Math.round((2600 + 5200 * hashN(name + 'rf')) * sk), rfd: (now - BOT_T0) / 864e5 - j < 0.15 ? 0 : Math.round((1500 + 5500 * hashN(name + Math.floor(now / 864e5))) * sk * Math.min(1, ((now % 864e5) / 864e5) * 3)), rfday: Math.floor(now / 864e5)});
+      rf: Math.round((1300 + 2600 * hashN(name + 'rf')) * sk), rfd: (now - BOT_T0) / 864e5 - j < 0.15 ? 0 : Math.round((750 + 2750 * hashN(name + Math.floor(now / 864e5))) * sk * Math.min(1, ((now % 864e5) / 864e5) * 3)), rfday: Math.floor(now / 864e5)});
   });
   return out;
 }
