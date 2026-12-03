@@ -2,7 +2,7 @@
 // The game lives in the other repo (mariussima0077-cell/eternal-ascent); only its small ranking server is here, in the same
 // Torque Guard worker, with ITS OWN table `ea_rank` – nothing of Torque Empire is read or changed.
 //   POST /api/ea/sub {rid, name, best, pow, cls, lv, v}  – the game sends its progress (at start, after a new best stage, every few minutes)
-//   POST /api/ea/prof {id}  – v0.233 (Marius 3 dec: „click pe alt jucător să vedem main page-ul lui”): a player's public hero card
+//   POST /api/ea/prof {id}  – v0.235 (Marius 3 dec: „click pe alt jucător să vedem main page-ul lui”): a player's public hero card
 //                          (equipped items, stats, pet / drone / dragon levels). Bots get a card made from their progress.
 //   POST /api/ea/top {by:'stage'|'power'|'rune'|'runed', rid}   (rune = best Rune Forge score ever, runed = best today, UTC day)          – top 100 + the player's own row and place (real players + 20 BOTS, see below)
 // rid = random id made once by the game (no account, no personal data). Light checks: sane numbers, max 1 write / 15 s per player,
@@ -20,7 +20,7 @@ async function ensure(db) {
 }
 const int = (x, max) => { x = Math.floor(Number(x) || 0); return x < 0 ? 0 : x > max ? max : x; };
 const cleanName = s => String(s || 'Hero').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Hero';
-// v0.233: the hero card the game sends (only game data, no personal data): eq = [[slot, grade, chapter, item name, forge +], …],
+// v0.235: the hero card the game sends (only game data, no personal data): eq = [[slot, grade, chapter, item name, forge +], …],
 // st = [hp, atk, def, crit, critDmg, attacks/s], pet = [lv, form], dr = [lv, form], dg = [lv, colour]. Cleaned + max 3000 chars.
 const SLOTS = ['helm', 'armor', 'gloves', 'boots', 'weapon', 'ring', 'amulet', 'cape'];
 const num = (x, max) => { x = Number(x) || 0; return x < 0 ? 0 : x > max ? max : Math.round(x * 1000) / 1000; };
