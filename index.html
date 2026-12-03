@@ -1174,7 +1174,7 @@ const ISC={loading:.8,b_office:.35,b_office0:.35,b_arrivals:.45,b_arrivals0:.45,
 ['rail',.9,'factory',.75,'gas',.65,'wash',.6].forEach((v,i,a)=>{if(i%2===0)[1,2,3,4].forEach(t=>ISC['x_'+v+t]=a[i+1]);});
 let PASS='all'; // 'static' = painted once into the cached map tiles, 'dyn' = drawn every frame
 function DI(o,sx,sy,sw,sh,dx,dy,dw,dh){const k=o.sc||1;X.drawImage(o.el,sx*k,sy*k,sw*k,sh*k,dx,dy,dw,dh);}
-const IMG={};['garage','mech','vip','loading','b_arrivals','b_arrivals0','b_office','b_office0','b_yard','b_arm','b_security','b_security2','b_security3','b_security4','b_ysign',...['paint','elec','inspect','tuning','engine'].flatMap(g=>[2,3,4].map(t=>'g_'+g+t)),'s_paint','s_elec','s_inspect','s_tuning','s_engine','p_parts0','p_parts2','p_parts3','p_parts4','b_collection',...XIDS.flatMap(g=>[1,2,3,4].map(t=>'x_'+g+t)),...[1,2,3,4].map(t=>'x_rail'+t)].forEach(n=>{
+const IMG={};['garage','mech','vip','loading','b_arrivals','b_arrivals0','b_office','b_office0','b_yard','b_arm','b_security','b_security2','b_security3','b_security4','b_ysign',...['paint','elec','inspect','tuning','engine'].flatMap(g=>[2,3,4].map(t=>'g_'+g+t)),'s_paint','s_elec','s_inspect','s_tuning','s_engine','p_parts0','p_parts2','p_parts3','p_parts4','b_collection','b_race',...XIDS.flatMap(g=>[1,2,3,4].map(t=>'x_'+g+t)),...[1,2,3,4].map(t=>'x_rail'+t)].forEach(n=>{
   // v16-120 (memory): an image is loaded only the first time the map asks for it (IMG[n].ok) – before, ALL building levels LV1-4 were
   // decoded at start (~150 MB of canvases on a budget phone) even if the player only has LV1. `st` = requested, `_ok` = ready.
   const E={el:null,_ok:false,bad:false,st:false,sc:1};IMG[n]=E;
@@ -3188,6 +3188,14 @@ function drawHeli(){const h=heli;if(h.st==='base')return;const s=1+h.alt/260;
 function drawRace(){
   const {x0,y0,x1,y1}=TRK;if(!inView(x0,y0-150,x1-x0,y1-y0+160))return;
   const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2-18,ry=(y1-y0)/2-18;
+  // v16-458: race track picture (ChatGPT, 3 dec 2026) instead of the old oval drawn in code
+  if(IMG.b_race&&IMG.b_race.ok){X.drawImage(IMG.b_race.el,x0,y0,x1-x0,y1-y0);
+    X.fillStyle=CURB;X.fillRect(x1,cy-RW-4,VL-RW-x1,RW*2+8);X.fillStyle=ASP;X.fillRect(x1,cy-RW,VL-RW-x1+4,RW*2);
+    X.fillStyle='#e53935';X.fillRect(x1-4,cy-RW,6,RW*2);X.fillStyle='#fff';for(let k=0;k<RW*2;k+=8)X.fillRect(x1-4,cy-RW+k,6,4);
+    X.save();X.translate(cx,y0+70);X.fillStyle='rgba(13,20,27,.88)';rr(-112,-20,224,40,10);X.fill();X.strokeStyle='#ffd600';X.lineWidth=3;X.stroke();
+    X.fillStyle='#ffd600';X.font='900 20px Game,system-ui';X.textAlign='center';X.fillText('COMING SOON',0,7);X.restore();
+    X.fillStyle='#455a64';X.fillRect(176,250,4,26);X.fillRect(236,250,4,26);X.fillStyle='#111';rr(150,200,116,54,6);X.fill();X.fillStyle='#ffd600';rr(153,203,110,48,5);X.fill();
+    X.fillStyle='#111';X.textAlign='center';X.font='900 13px Game,system-ui';X.fillText('RACE TRACK',208,224);X.font='900 11px Game,system-ui';X.fillText('COMING SOON',208,240);return;}
   X.fillStyle='#4e7d34';rr(x0,y0,x1-x0,y1-y0,20);X.fill();
   X.strokeStyle='#6d757c';X.lineWidth=46;X.beginPath();X.ellipse(cx,cy,rx,ry,0,0,7);X.stroke();
   X.strokeStyle='#4a5057';X.lineWidth=40;X.beginPath();X.ellipse(cx,cy,rx,ry,0,0,7);X.stroke();
