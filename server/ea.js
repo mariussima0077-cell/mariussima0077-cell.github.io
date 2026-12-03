@@ -2,6 +2,8 @@
 // The game lives in the other repo (mariussima0077-cell/eternal-ascent); only its small ranking server is here, in the same
 // Torque Guard worker, with ITS OWN table `ea_rank` – nothing of Torque Empire is read or changed.
 //   POST /api/ea/sub {rid, name, best, pow, cls, lv, v}  – the game sends its progress (at start, after a new best stage, every few minutes)
+//   POST /api/ea/prof {id}  – v0.233 (Marius 3 dec: „click pe alt jucător să vedem main page-ul lui”): a player's public hero card
+//                          (equipped items, stats, pet / drone / dragon levels). Bots get a card made from their progress.
 //   POST /api/ea/top {by:'stage'|'power'|'rune'|'runed', rid}   (rune = best Rune Forge score ever, runed = best today, UTC day)          – top 100 + the player's own row and place (real players + 20 BOTS, see below)
 // rid = random id made once by the game (no account, no personal data). Light checks: sane numbers, max 1 write / 15 s per player,
 // a stage cannot jump more than +300 in one write, power more than ×4 (then the old value is kept and the row is flagged `sus`).
@@ -13,11 +15,24 @@ async function ensure(db) {
   await db.prepare('CREATE INDEX IF NOT EXISTS ea_rank_best ON ea_rank(best DESC, pow DESC)').run();
   await db.prepare('CREATE INDEX IF NOT EXISTS ea_rank_pow ON ea_rank(pow DESC)').run();
   // v0.228 RUNE FORGE ranking (Marius: „scor liber cu ranking, fără recompense”): best score ever (rf) + best score today (rfd, rfday = UTC day)
-  for (const c of ['rf INTEGER DEFAULT 0', 'rfd INTEGER DEFAULT 0', 'rfday INTEGER DEFAULT 0']) { try { await db.prepare('ALTER TABLE ea_rank ADD COLUMN ' + c).run(); } catch (e) {} }
+  for (const c of ['rf INTEGER DEFAULT 0', 'rfd INTEGER DEFAULT 0', 'rfday INTEGER DEFAULT 0', 'prof TEXT']) { try { await db.prepare('ALTER TABLE ea_rank ADD COLUMN ' + c).run(); } catch (e) {} }
   ready = true;
 }
 const int = (x, max) => { x = Math.floor(Number(x) || 0); return x < 0 ? 0 : x > max ? max : x; };
 const cleanName = s => String(s || 'Hero').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Hero';
+// v0.233: the hero card the game sends (only game data, no personal data): eq = [[slot, grade, chapter, item name, forge +], …],
+// st = [hp, atk, def, crit, critDmg, attacks/s], pet = [lv, form], dr = [lv, form], dg = [lv, colour]. Cleaned + max 3000 chars.
+const SLOTS = ['helm', 'armor', 'gloves', 'boots', 'weapon', 'ring', 'amulet', 'cape'];
+const num = (x, max) => { x = Number(x) || 0; return x < 0 ? 0 : x > max ? max : Math.round(x * 1000) / 1000; };
+function cleanProf(p) {
+  if (!p || typeof p !== 'object') return null;
+  const o = {};
+  if (Array.isArray(p.eq)) o.eq = p.eq.filter(e => Array.isArray(e) && SLOTS.includes(e[0])).slice(0, 8)
+    .map(e => [e[0], int(e[1], 7), int(e[2], 99), String(e[3] || '').replace(/[<>&"'`\\]/g, '').slice(0, 40), int(e[4], 100)]);
+  if (Array.isArray(p.st)) o.st = p.st.slice(0, 6).map(x => num(x, 1e15));
+  for (const k of ['pet', 'dr', 'dg']) if (Array.isArray(p[k])) o[k] = p[k].slice(0, 2).map(x => int(x, 1e4));
+  const j = JSON.stringify(o); return j.length > 3000 ? null : j;
+}
 const okRid = r => typeof r === 'string' && /^[a-z0-9]{12,40}$/i.test(r);
 
 // ---- BOTS (Marius 2 dec: „bagă ceva live, să vedem și ceilalți concurenți”) – 20 heroes that climb by themselves, like free players.
@@ -58,6 +73,7 @@ export async function eaApi(op, b, env) {
     LAST.set(b.rid, now); if (LAST.size > 5000) LAST.clear();
     const name = cleanName(b.name), best = int(b.best, 1e6) || 1, pow = int(b.pow, 1e15), cls = int(b.cls, 99) || 1, lv = int(b.lv, 1e5) || 1;
     const day = Math.floor(now / 864e5), rf = int(b.rf, 200000), rfd = int(b.rfd, 200000);   // a 60 s round cannot score more than ~200k
+    const prof = cleanProf(b.prof);
     const old = await db.prepare('SELECT best,pow,sus,rf,rfd,rfday FROM ea_rank WHERE rid=?').bind(b.rid).first();
     let nb = best, np = pow, sus = old ? old.sus : 0;
     if (old) {
@@ -65,10 +81,10 @@ export async function eaApi(op, b, env) {
       if (old.pow > 1000 && pow > old.pow * 4) { np = old.pow; sus++; }
       nb = Math.max(nb, old.best);   // the best stage never goes down
       const nrf = Math.max(old.rf || 0, rf), nrfd = (old.rfday === day ? Math.max(old.rfd || 0, rfd) : rfd);
-      await db.prepare('UPDATE ea_rank SET name=?,best=?,pow=?,cls=?,lv=?,t=?,sus=?,rf=?,rfd=?,rfday=? WHERE rid=?').bind(name, nb, np, cls, lv, now, sus, nrf, nrfd, day, b.rid).run();
+      await db.prepare('UPDATE ea_rank SET name=?,best=?,pow=?,cls=?,lv=?,t=?,sus=?,rf=?,rfd=?,rfday=?,prof=COALESCE(?,prof) WHERE rid=?').bind(name, nb, np, cls, lv, now, sus, nrf, nrfd, day, prof, b.rid).run();
     } else {
       if (best > 400) nb = 1;   // a brand new player cannot start far ahead
-      await db.prepare('INSERT INTO ea_rank(rid,name,best,pow,cls,lv,t,first,sus,rf,rfd,rfday) VALUES(?,?,?,?,?,?,?,?,0,?,?,?)').bind(b.rid, name, nb, np, cls, lv, now, now, rf, rfd, day).run();
+      await db.prepare('INSERT INTO ea_rank(rid,name,best,pow,cls,lv,t,first,sus,rf,rfd,rfday,prof) VALUES(?,?,?,?,?,?,?,?,0,?,?,?,?)').bind(b.rid, name, nb, np, cls, lv, now, now, rf, rfd, day, prof).run();
     }
     return {ok:true};
   }
@@ -86,8 +102,33 @@ export async function eaApi(op, b, env) {
       me = await db.prepare('SELECT rid,name,best,pow,cls,lv,first,hid,rf,rfd,rfday FROM ea_rank WHERE rid=?').bind(b.rid).first();
       if (me && !me.hid) place = all.findIndex(r => r.rid === me.rid) + 1;
     }
-    const pub = r => ({id: r.rid.slice(0, 6), name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, rf: r.rf || 0, rfd: rd(r), me: !!(me && r.rid === me.rid)});
+    const pub = r => ({id: r.bot ? r.rid : r.rid.slice(0, 6), name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, rf: r.rf || 0, rfd: rd(r), me: !!(me && r.rid === me.rid)});
     return {ok:true, by, total: all.length, list: all.slice(0, 100).map(pub), me: me ? pub(me) : null, place, t: now};
   }
+  if (op === 'prof') {
+    const id = String(b.id || ''), now = Date.now();
+    if (/^bot\d{10}$/.test(id)) {
+      const r = botRows(now).find(x => x.rid === id); if (!r) return {err:'none'};
+      return {ok:true, p: {name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, ...botProf(r, now)}};
+    }
+    if (!/^[a-z0-9]{6}$/i.test(id)) return {err:'id'};
+    const r = await db.prepare('SELECT name,best,pow,cls,lv,prof FROM ea_rank WHERE substr(rid,1,6)=? AND hid=0 ORDER BY t DESC LIMIT 1').bind(id).first();
+    if (!r) return {err:'none'};
+    let pr = {}; try { pr = JSON.parse(r.prof || '{}') || {}; } catch (e) {}
+    return {ok:true, p: {name: r.name, best: r.best, pow: r.pow, cls: r.cls, lv: r.lv, ...pr, old: !r.prof}};
+  }
   return {err:'op'};
+}
+// a bot's hero card: grades and levels grow with its progress (same seed every time → the card does not jump around)
+const BOT_ITEM = {helm: 'Helm', armor: 'Armor', gloves: 'Gauntlets', boots: 'Greaves', weapon: 'Blade', ring: 'Ring', amulet: 'Amulet', cape: 'Cloak'};
+const BOT_ADJ = ['Ashen', 'Dread', 'Ember', 'Grim', 'Night', 'Storm', 'Blood', 'Iron', 'Void', 'Rune'];
+function botProf(r, now) {
+  let c = 1, s = r.best; while (s > chLen(c)) { s -= chLen(c); c++; }
+  const x = c - 1 + s / chLen(c), h = k => hashN(r.name + k);
+  const eq = SLOTS.map(sl => [sl, Math.min(6, Math.floor(1 + x / 7 + 2.6 * h(sl))), Math.max(1, c - (h(sl + 'c') < .3 ? 1 : 0)),
+    BOT_ADJ[Math.floor(h(sl + 'n') * BOT_ADJ.length)] + ' ' + BOT_ITEM[sl], Math.min(100, 10 * c, Math.round(x * 6 * (.6 + .4 * h(sl + 'f'))))]);
+  const P = r.pow, pl = Math.min(200, Math.round(1 + x * 18 * (.7 + .3 * h('p')))), dl = c > 1 ? Math.min(200, Math.round(x * 15 * (.7 + .3 * h('d')))) : 0;
+  return {eq, st: [Math.round(P * .62), Math.round(P * .052), Math.round(P * .021), Math.min(.6, .1 + .025 * x), 1.6 + .08 * x, Math.round((.87 + .015 * x) * 100) / 100],
+    pet: [pl, Math.min(3, Math.floor(pl / 50))], dr: [dl, Math.min(3, Math.floor(dl / 50))],
+    dg: [Math.min(60, 3 + 2 * c, Math.round(1 + x * 2)), 0]};
 }
