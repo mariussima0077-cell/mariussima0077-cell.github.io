@@ -1411,18 +1411,22 @@ const SPK=.37,SPCELL=192;
 // v16-25: atlases load only when a hero/driver is actually drawn (before: ALL ~95 atlases were decoded at startup ≈ 290 MB of memory)
 for(const id in SPRD)SPRD[id].id=id;
 // v16-107: skill sheets/booms are decoded in the background (off the main thread) at battle start → the first ultimate no longer stutters
-function warmIm(im){if(!im||!im.decode)return;const d=()=>{im.decode().catch(()=>{});};if(im.complete&&im.naturalWidth)d();else im.addEventListener('load',d,{once:true});}
+function warmIm(im,draw){if(!im||!im.decode)return;const d=()=>{im.decode().then(()=>{if(draw&&!running){try{g.drawImage(im,0,0,1,1);}catch(e){}}}).catch(()=>{});}; // test 3 dec: hero sheets drawn once (1 px, battle canvas hidden) → no freeze at the first frame of the fight
+if(im.complete&&im.naturalWidth)d();else im.addEventListener('load',d,{once:true});}
 // v16-324 (Marius 25 nov: "only the ATTACK"): Mythic attacks with 16 frames (his 2 ChatGPT sheets, tools/at16_hero.py) – one row img/hero/at16_<id>.webp; LOW graphics keep the 8 frames of the atlas
 const AT16={m5_10:{cw:155,uw:206.7,ax:94.7,n:16,rows:[[0,189,252.0,246.7]]},m5_9:{cw:172,uw:229.3,ax:116.0,n:16,rows:[[0,188,250.7,245.3]]},m5_8:{cw:338,uw:450.7,ax:232.0,n:16,rows:[[0,206,274.7,269.3]]},m5_0:{cw:310,uw:413.3,ax:210.7,n:16,rows:[[0,214,285.3,273.3]]},m5_1:{cw:277,uw:369.3,ax:188.0,n:16,rows:[[0,174,232.0,225.3]]},m5_2:{cw:303,uw:404.0,ax:242.7,n:16,rows:[[0,233,310.7,305.3]]},m5_3:{cw:287,uw:382.7,ax:224.0,n:16,rows:[[0,285,380.0,346.7]]},m5_4:{cw:175,uw:233.3,ax:104.0,n:16,rows:[[0,202,269.3,265.3]]},m5_5:{cw:233,uw:310.7,ax:164.0,n:16,rows:[[0,211,281.3,276.0]]},m5_6:{cw:175,uw:233.3,ax:90.7,n:16,rows:[[0,189,252.0,248.0]]},m5_7:{"cw":163,"uw":217.3,"ax":114.7,"n":16,"rows":[[0,191,254.7,250.7]]}},AT16I={};
-function at16(id){const m=AT16[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let o=AT16I[id];if(!o){const im=new Image();im.decoding='async';im.src='img/hero/at16_'+id+'.webp';o=AT16I[id]={im,v8:m};}return o.im.complete&&o.im.naturalWidth?o:null;}
+function at16(id){const m=AT16[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let o=AT16I[id];if(!o){const im=new Image();im.decoding='async';im.src='img/hero/at16_'+id+'.webp';warmIm(im,1);o=AT16I[id]={im,v8:m};}return o.im.complete&&o.im.naturalWidth?o:null;}
 // v16-348 (Marius): Shade's EXHAUST PHANTOM in 24 frames (tools/fx24_hero.py m5_8), drawn on the target like the old 8-frame fxs
 const FX24={"m5_8":{"cw":200,"uw":266.7,"ax":133.3,"n":24,"rows":[[0,246,328.0,309.3]]}},FX24I={};
-function fx24Img(id){if(!FX24[id])return null;let i=FX24I[id];if(!i){i=FX24I[id]=new Image();i.decoding='async';i.src='img/hero/fx24_'+id+'.webp';}return i;}
-function sprLoad(d){if(!d.im){if(LEGFX[d.id])atl('lfx_'+d.id);if(MYFX[d.id])MYFX[d.id].forEach(atl);if(FX24[d.id])fx24Img(d.id);if(AT16[d.id])at16(d.id);if(WIDE8[d.id])wideImg(d.id);if(ALLY8[d.id])allyImg(d.id);if(ALLY8[d.id+'r'])allyImg(d.id+'r');if(DROP8[d.id])dropImg(d.id);if(READY8[d.id])readyImg(d.id);d.im=new Image();d.im.decoding='async';d.im.src='img/hero/sp_'+d.id+'.webp';if(d.boom){d.bi=new Image();d.bi.src='img/hero/'+d.boom+'.webp';}if(d.fx8){d.fi=new Image();d.fi.decoding='async';d.fi.src='img/hero/fxs_'+d.id+'.webp';}}return d.im;}
+function fx24Img(id){if(!FX24[id])return null;let i=FX24I[id];if(!i){i=FX24I[id]=new Image();i.decoding='async';i.src='img/hero/fx24_'+id+'.webp';warmIm(i);}return i;}
+function sprLoad(d){if(!d.im){if(LEGFX[d.id])atl('lfx_'+d.id);if(MYFX[d.id])MYFX[d.id].forEach(atl);if(FX24[d.id])fx24Img(d.id);if(AT16[d.id])at16(d.id);if(WIDE8[d.id])wideImg(d.id);if(ALLY8[d.id])allyImg(d.id);if(ALLY8[d.id+'r'])allyImg(d.id+'r');if(DROP8[d.id])dropImg(d.id);if(READY8[d.id])readyImg(d.id);d.im=new Image();d.im.decoding='async';d.im.src='img/hero/sp_'+d.id+'.webp';if(d.boom){d.bi=new Image();d.bi.src='img/hero/'+d.boom+'.webp';}if(d.fx8){d.fi=new Image();d.fi.decoding='async';d.fi.src='img/hero/fxs_'+d.id+'.webp';}warmIm(d.im,1);warmIm(d.bi);warmIm(d.fi);}return d.im;}
 // v16-94: draws frame (r,c) of a sprite at the feet point (0,0), k = screen units per 256-cell unit. v8 = 8 frames per row, each row its own height
 function sprBlit(X,d,r,c,k){const v=d.v8;if(v){const R=v.rows[r];X.drawImage(d.im,c*v.cw,R[0],v.cw,R[1],-v.ax*k,-R[3]*k,v.uw*k,R[2]*k);return;}
   const w=d.w||256,cw=w*SPCELL/256;X.drawImage(d.im,c*cw,r*SPCELL,cw,SPCELL,-d.a[0]*k,-d.a[1]*k,w*k,256*k);}
 // v16-94: frame of an 8-frame hero (rows idle·run·attack·skill·hit/KO·win)
+// Timp pe cadru (test 3 dec 2026, metoda din Eternal Ascent): atacul nu mai trece cadrele în ritm egal –
+// pregătirea stă puțin, lovitura trece repede, poza de impact rămâne o clipă, apoi revenirea. Lovitura (doHit la .55) cade tot pe același cadru.
+function apT(p){if(window.__NOPFT)return p;return p<.25?p*1.2:p<.4?.3+(p-.25)*.4:p<.55?.36+(p-.4)*(.19/.15):p<.68?.55+(p-.55)*(.05/.13):.6+(p-.68)*(.4/.32);}
 function sprFrame8(u,t){const a=u.act;
   if(u.dead)return[4,Math.min(7,4+Math.floor(u.deadT/.13))];
   const v=u.spr.v8;
@@ -1431,7 +1435,7 @@ function sprFrame8(u,t){const a=u.act;
   if(a&&a.k==='cast'){const n=v.ck||8;return[3,Math.min(n-1,Math.floor(a.t/a.dur*n))];}
   if(u.post>0&&v.pk)return[3,v.pk[Math.min(v.pk.length-1,Math.floor((1-u.post/.6)*v.pk.length))]]; // v16-95: frames after the cast (Grigore: dust → shield)
   if(u.land>0)return[3,7];
-  if(u.st==='atk')return[2,Math.min(7,Math.floor(u.ap*8))];
+  if(u.st==='atk')return[2,Math.min(7,Math.floor(apT(u.ap)*8))];
   if(u.stun>0)return[4,2];
   if(u.hurt>.35)return[4,1];
   if(u.st==='walk'||u.st==='run'){const q=u.wph/TAU*8+80;return[1,Math.floor(q)%8,q%1];}
@@ -1474,7 +1478,7 @@ function drawSprHero(g,u,t,d,alpha){const [r,c,fr]=sprFrame(u,t);
   if(u.rcl>0)g.translate(-u.rcl/.18*6,0); // v16-322: recoil of a shot
   const [qx,qy]=sqz(u,t);if(qx!==1||qy!==1)g.scale(qx,qy);
   const A16=u.st==='atk'&&d.v8&&r===2?at16(d.id):null;
-  g.globalAlpha=alpha*GA;if(A16)sprBlit(g,A16,0,Math.min(A16.v8.n-1,Math.floor(u.ap*A16.v8.n)),k);else sprBlit(g,d,r,c,k);
+  g.globalAlpha=alpha*GA;if(A16)sprBlit(g,A16,0,Math.min(A16.v8.n-1,Math.floor(apT(u.ap)*A16.v8.n)),k);else sprBlit(g,d,r,c,k);
   if(d.v8&&fr>.04&&!LOWRES&&!u.dead){g.globalAlpha=alpha*GA*fr;sprBlit(g,d,r,(c+1)%8,k);}
   g.restore();}
 function portraitCv(h){const k='cv'+h.id;if(PIMG[k])return PIMG[k].complete===false||PIMG[k].naturalWidth===0?null:PIMG[k];
@@ -1905,7 +1909,7 @@ Object.assign(MDRAW,{
 const FILT=typeof CanvasRenderingContext2D!=='undefined'&&'filter' in CanvasRenderingContext2D.prototype;
 // v16-345 (Marius: 'monsters sometimes big, sometimes small when they attack'): the old atlases had idle/hurt/death rows 15-25% bigger than walk/attack/skill → per-row scale (tools/mon_rowk.py)
 const MROWK={"cbrute":[0.865,1.0,1.0,1.0,0.85,0.883],"crawler":[0.906,1.0,1.0,1.0,1.0,0.917],"esnake":[0.882,1.0,1.0,1.0,0.888,0.861],"hound":[0.828,1.0,1.0,1.0,0.895,0.844],"jtitan":[0.84,1.0,1.0,1.0,1.0,0.903],"ndragon":[0.768,1.0,1.0,1.0,0.826,0.81],"pimp":[0.834,1.0,1.0,1.0,0.869,0.898],"rat":[0.803,1.0,1.0,1.0,0.862,0.93],"towking":[0.843,1.0,1.0,1.0,0.893,0.795],"wasp":[0.809,1.0,1.0,1.0,0.86,0.825],"gbattery":[0.862,1.0,1.0,1.0,0.892,0.786],"gdrone":[0.874,1.0,1.0,1.0,0.871,0.777],"gcan":[0.926,1.0,1.0,1.0,1.0,0.765],"gmantis":[0.819,1.0,1.0,1.0,0.75,0.844],"gsaw":[0.89,1.0,1.0,1.0,0.862,0.888],"ggolem":[0.876,1.0,1.0,1.0,0.863,0.8],"gtanker":[0.843,1.0,1.0,1.0,0.75,0.815],"gbat":[0.806,1.0,1.0,1.0,0.771,0.75],"ghorn":[0.795,1.0,1.0,1.0,0.761,0.75],"gomega":[0.873,1.0,1.0,1.0,0.802,0.861],"bdozer":[0.774,1.0,1.0,1.0,0.75,0.766],"bhydra":[0.819,1.0,1.0,1.0,0.75,0.841],"bkraken":[0.79,1.0,1.0,1.0,0.75,0.764],"bmixer":[0.903,1.0,1.0,1.0,0.799,0.854]};
-function msprLoad(id){const d=MSPR[id];if(!d.im){d.im=new Image();d.im.decoding='async';d.im.src='img/mon/'+id+'.webp';}return d;}
+function msprLoad(id){const d=MSPR[id];if(!d.im){d.im=new Image();d.im.decoding='async';d.im.src='img/mon/'+id+'.webp';warmIm(d.im);}return d;}
 const msprOK=id=>{const d=msprLoad(id);return d.im.complete&&d.im.naturalWidth>0;};
 function msprFrame(u,t){const a=u.act,id=MON[u.t].sp;
   const L=MSPR[id].L;if(L){const f8=v=>Math.min(7,Math.floor(v*8));
@@ -1941,7 +1945,8 @@ function msprFrame(u,t){const a=u.act,id=MON[u.t].sp;
   return[0,Math.floor(t*7+u.k)%6];}
 // drawn facing right like the other monsters (Marius' pictures face left → mirrored here)
 function drawSprMon(g,u,t,id){const M=MON[u.t],d=msprLoad(id);if(!msprOK(id)){MDRAW[M.dr0](g,u,t);return;}
-  let [r,c]=msprFrame(u,t),D=d;let k=M.h/d.ih;const RK=MROWK[id];if(RK&&r<100&&RK[r])k*=RK[r]; /* v16-345: same body size in every animation row */const hq=u.dead?0:(u.hurt||0)*(u.hurt||0)*(M.big>1.5||u.boss?.5:1);if(r>=100){const x=d.x;if(!x.im){x.im=new Image();x.im.decoding='async';x.im.src='img/mon/'+id+'_x.webp';}if(x.im.complete&&x.im.naturalWidth){D=x;r-=100;}else{r=0;c=0;}}g.save();g.scale(-1,1);if(hq>0){g.translate(-hq*9,0);g.scale(1+.1*hq,1-.1*hq);} /* v16-319: knocked back + squashed when hit */if(id==='wasp')g.translate(0,-12-Math.sin(t*5+u.k)*3);else if(M.fly)g.translate(0,-38-Math.sin(t*5+u.k)*4);
+  let [r,c]=msprFrame(u,t),D=d;let k=M.h/d.ih;const RK=MROWK[id];if(RK&&r<100&&RK[r])k*=RK[r]; /* v16-345: same body size in every animation row */const hq=u.dead?0:(u.hurt||0)*(u.hurt||0)*(M.big>1.5||u.boss?.5:1);if(r>=100){const x=d.x;if(!x.im){x.im=new Image();x.im.decoding='async';x.im.src='img/mon/'+id+'_x.webp';}if(x.im.complete&&x.im.naturalWidth){D=x;r-=100;}else{r=0;c=0;}}g.save();g.scale(-1,1);if(hq>0){g.translate(-hq*9,0);g.scale(1+.1*hq,1-.1*hq);} /* v16-319: knocked back + squashed when hit */if(u.st==='atk'&&!u.dead&&!window.__NOMTEL){const p=u.ap,bg=1/Math.max(1,(M.big||1)*(u.boss?1.3:1)),e=p<.4?Math.sin(p/.4*Math.PI/2):p<.55?1-(p-.4)/.15*2:p<.8?-1+(p-.55)/.25:0; /* test 3 dec: monstrul se trage înapoi (pregătire), apoi se aruncă spre erou */
+  g.translate(-e*7*bg,0);const q=1+(e>0?.05*e:.07*e)*bg;g.scale(1/q,q);}if(id==='wasp')g.translate(0,-12-Math.sin(t*5+u.k)*3);else if(M.fly)g.translate(0,-38-Math.sin(t*5+u.k)*4);
   if(M.hue!=null&&FILT){const fr=tintFr(D,id+(D===d?'':'x'),M,r,c);if(fr){g.drawImage(fr,0,0,D.w,D.h,-D.ax*k,-D.ay*k,D.w*k,D.h*k);g.restore();return;}}
   g.drawImage(D.im,c*D.w,r*D.h,D.w,D.h,-D.ax*k,-D.ay*k,D.w*k,D.h*k);g.restore();}
 // v16-262 (Adi: Torque Tower 'sacadat' from floor ~31): coloured monsters (acts 2+) were re-coloured with canvas filter EVERY frame (~100 ms a frame on a budget phone).
@@ -2083,7 +2088,7 @@ function shake(n){B.shake=Math.max(B.shake,n);}
 let FX2=true; // v16-41: only the new effects (Marius) – the FX NEW / FX OLD switch is gone; safe mode can still turn them off if a battle cannot start
 const FXN=['circle_05','flare_01','spark_05','smoke_04','magic_02','star_07','trace_01','slash_02','twirl_02','scorch_02','fire_01','flame_04','light_02','muzzle_02','circle_03','spark_02','dirt_02','star_04'];
 const FXI={},FXK={};
-function fxImg(n){let i=FXI[n];if(!i){i=FXI[n]=new Image();i.src='img/fx/'+n+'.webp';}return i;}
+function fxImg(n){let i=FXI[n];if(!i){i=FXI[n]=new Image();i.src='img/fx/'+n+'.webp';warmIm(i);}return i;}
 function fxPre(){FXN.forEach(fxImg);}
 function fxTint(n,col){const k=n+col;if(FXK[k])return FXK[k];const im=fxImg(n);if(!im.complete||!im.naturalWidth)return null;
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
@@ -2302,7 +2307,7 @@ function burnOn(m,src){m.burn=4;m.burnSrc=src;}
 // v16-256 (Marius: "keep what I gave you"): when the hero's own effect sheet (fxs) is loaded, the extra code-drawn effects of his skill are skipped
 const FV8=u=>!!(u&&u.spr&&u.spr.fx8&&u.spr.fi&&u.spr.fi.naturalWidth);
 // v16-354: Mythic effect pictures (Marius' own sheets, 4x2 atlases on transparent) – ult impact, status after the ult, status icon, basic hit
-const ATL={};function atl(k){let i=ATL[k];if(!i){i=ATL[k]=new Image();i.decoding='async';i.src='img/fx/'+k+(LOWRES&&k.indexOf('sti_')!==0?'_low':'')+'.webp';}return i;}
+const ATL={};function atl(k){let i=ATL[k];if(!i){i=ATL[k]=new Image();i.decoding='async';i.src='img/fx/'+k+(LOWRES&&k.indexOf('sti_')!==0?'_low':'')+'.webp';warmIm(i);}return i;}
 const MST={mcrown:{k:'st_m5_0',ic:'sti_m5_0',dur:4},abrk:{k:'st_m5_1',ic:'sti_m5_1',dur:5},paura:{k:'st_m5_2',ic:'sti_m5_2',dur:6,hero:1},gstun:{k:'st_m5_3',ic:'sti_m5_3',dur:4,noburn:1},nmark:{k:'st_m5_4',ic:'sti_m5_4',dur:6,noburn:1},vlock:{k:'st_m5_5',ic:'sti_m5_5',dur:4,noburn:1},cpaint:{k:'st_m5_6',ic:'sti_m5_6',dur:5,noburn:1},pshield:{k:'st_m5_7',ic:'sti_m5_7',dur:5,hero:1},shaunt:{k:'st_m5_8',ic:'sti_m5_8',dur:3,noburn:1},adaze:{k:'st_m5_9',ic:'sti_m5_9',dur:2,noburn:1},kshort:{k:'st_m5_10',ic:'sti_m5_10',dur:1.5,noburn:1},rburn:{k:'st_m5_11',ic:'sti_m5_11',dur:4}}; // rburn: Ronin's BURN (look + icon, burns 4 s) // adaze: look + icon of Anvil's stun // shaunt: look + icon of Shade's slow // pshield: look + icon of Doc Volta's shield on the mechanics // cpaint: look + icon of Chroma's 'weak' // vlock: LOCK-ON – every hit on it is critical // nmark: look + icon of Nova's MARKED // gstun: SHIELD STUN – the monster deals −20% damage // paura: PHOENIX AURA on mechanics (look + icon; the −20% is the REBIRTH FLAME team buff) // mcrown: burns +15% damage taken · abrk: ARMOR BREAK −30% DEF, burns
 const MYFX={m5_0:['ult_m5_0','st_m5_0','sti_m5_0'],m5_1:['ult_m5_1','st_m5_1','sti_m5_1','hit_m5_1'],m5_2:['ult_m5_2','st_m5_2','sti_m5_2','hit_m5_2'],m5_3:['ult_m5_3','st_m5_3','sti_m5_3','hit_m5_3'],m5_4:['ult_m5_4','st_m5_4','sti_m5_4','hit_m5_4'],m5_5:['ult_m5_5','st_m5_5','sti_m5_5','hit_m5_5'],m5_6:['ult_m5_6','st_m5_6','sti_m5_6','hit_m5_6'],m5_7:['ult_m5_7','st_m5_7','sti_m5_7','hit_m5_7'],m5_8:['st_m5_8','sti_m5_8','hit_m5_8'],m5_9:['ult_m5_9','st_m5_9','sti_m5_9','hit_m5_9'],m5_10:['ult_m5_10','st_m5_10','sti_m5_10','hit_m5_10'],m5_11:['ult_m5_11','st_m5_11','sti_m5_11','hit_m5_11']};
 const HITFX={m5_1:{k:'hit_m5_1',n0:0,c:4},m5_2:{k:'hit_m5_2',n0:4,c:4},m5_3:{k:'hit_m5_3',n0:0,c:4},m5_4:{k:'hit_m5_4',n0:4,c:4},m5_5:{k:'hit_m5_5',n0:4,c:4},m5_6:{k:'hit_m5_6',n0:4,c:4},m5_7:{k:'hit_m5_7',n0:4,c:4},m5_8:{k:'hit_m5_8',n0:0,c:4},m5_9:{k:'hit_m5_9',n0:0,c:4},m5_10:{k:'hit_m5_10',n0:0,c:4},m5_11:{k:'hit_m5_11',n0:0,c:4}}; // basic hit pictures: n0 = first frame of the normal hit, c = critical
@@ -2318,9 +2323,9 @@ function mstat(m,s,src,delay){if(!m||m.dead)return;const D=MST[s].dur; // v16-36
 function atl8(k,m,delay,o){B.fx.push(Object.assign({type:'atl8',k,t:-(delay||0),d:.9,tgt:m,x:m.x,dd:m.d,f0:0,n:8,hm:1.9},o||{}));}
 const WIDE8={},WIDEI={};
 // v16-wide: WD(u) = his wide sheet is loaded; pushWide = the wide effect, main impact (frame 5) exactly ta s after now, then 1.5 s to fade
-const DROP8={m5_4:'img/fx/drop_m5_4.webp',m5_2:'img/fx/drop_m5_2.webp'},DROPI={};function dropImg(id){if(!DROP8[id])return null;let i=DROPI[id];if(!i){i=DROPI[id]=new Image();i.decoding='async';i.src=DROP8[id];}return i;}
+const DROP8={m5_4:'img/fx/drop_m5_4.webp',m5_2:'img/fx/drop_m5_2.webp'},DROPI={};function dropImg(id){if(!DROP8[id])return null;let i=DROPI[id];if(!i){i=DROPI[id]=new Image();i.decoding='async';i.src=DROP8[id];warmIm(i);}return i;}
 // v16-297 (Marius): Mythic team effects drawn ON every ally (8 frames, 4x2 atlas of 192x256, ground ring 90/512 above the cell bottom), slightly staggered
-const ALLY8={m5_0:'img/fx/ally_m5_0.webp',m5_1:'img/fx/ally_m5_1.webp',m5_2:'img/fx/ally_m5_2.webp',m5_2r:'img/fx/ally_m5_2r.webp'},ALLYI={};function allyImg(id){if(!ALLY8[id])return null;let i=ALLYI[id];if(!i){i=ALLYI[id]=new Image();i.decoding='async';i.src=ALLY8[id];}return i;}
+const ALLY8={m5_0:'img/fx/ally_m5_0.webp',m5_1:'img/fx/ally_m5_1.webp',m5_2:'img/fx/ally_m5_2.webp',m5_2r:'img/fx/ally_m5_2r.webp'},ALLYI={};function allyImg(id){if(!ALLY8[id])return null;let i=ALLYI[id];if(!i){i=ALLYI[id]=new Image();i.decoding='async';i.src=ALLY8[id];warmIm(i);}return i;}
 function allyFx(id,hs,d){return false; /* v16-314 (25 nov, Marius): no more Mythic effects on teammates (BUFF / HEAL / REVIVE) – too many effects on the map; the ultimates stay */const im=allyImg(id);if(!im||!im.naturalWidth)return false;let k=0;for(const h of (hs||alive(B.heroes)))B.fx.push({type:'ally8',t:-(k++)*.06,d:d||1.3,im,u:h});return true;}
 function WD(u){const i=u&&u.h&&wideImg(u.h.id);return !!(i&&i.naturalWidth);}
 // v16-321 (Marius: 'Nova – the arrows don't come from the top and it's too fast'): with his 23-24 frame sheets the picture's impact = the moment of the damage (end of the cast)
@@ -2351,7 +2356,7 @@ function wideGround(f,im,N,cx,gy,w,q,IP,A){if(LOWRES||!f.tint)return;const sc=sk
 function pushWide(u,ta,o){if(!WD(u))return false;if(WTA[u.h.id])ta=WTA[u.h.id];const tb=ULT2?1.0:1.5;B.fx.push(Object.assign({type:'wide8',t:0,tint:ULT2&&!LOWRES&&!B.sim?sceneTint():null,ta:Math.max(.35,ta),tb,d:Math.max(.35,ta)+tb,im:wideImg(u.h.id),u},o||{}));return true;}
 // v16-ready (24 nov, Marius): ULTIMATE READY – looping ground aura (16 frames, 4x4) under a Mythic while his ultimate is charged;
 // during the cast it CHARGES (grows ×1.4, brighter, extra glow) and fades out at the end of the cast
-/* v16-296 (Marius): no ring under the heroes any more – ENRAGE (coloured glow) for everyone instead */ const READY8={},READYI={};function readyImg(id){if(!READY8[id])return null;let i=READYI[id];if(!i){i=READYI[id]=new Image();i.decoding='async';i.src=READY8[id];}return i;}
+/* v16-296 (Marius): no ring under the heroes any more – ENRAGE (coloured glow) for everyone instead */ const READY8={},READYI={};function readyImg(id){if(!READY8[id])return null;let i=READYI[id];if(!i){i=READYI[id]=new Image();i.decoding='async';i.src=READY8[id];warmIm(i);}return i;}
 function drawReady(g,u,t){const id=u.h&&u.h.id,im=id&&READY8[id]&&readyImg(id);if(!im||!im.naturalWidth||u.dead)return;
   const cst=u.act&&u.act.k==='cast',rd=u.en>=100&&!u.act&&B.phase==='fight';if(!cst&&!rd){u.rdA=0;return;}
   u.rdA=Math.min(1,(u.rdA||0)+.08);let al=u.rdA,glow=0;
@@ -2363,7 +2368,7 @@ function drawReady(g,u,t){const id=u.h&&u.h.id,im=id&&READY8[id]&&readyImg(id);i
   if(!cst){const w=88*S*u.sc,h=w*fh/fw,cut=.5;g.globalAlpha=al*.9;g.drawImage(im,sx,sy+fh*cut,fw,fh*(1-cut),u.sx-w/2,u.sy-h*.76+h*cut,w,h*(1-cut));}
   else{const w=88*S*u.sc*(1+.75*glow),h=w*fh/fw,cut=.5*(1-glow);g.globalAlpha=al;g.drawImage(im,sx,sy+fh*cut,fw,fh*(1-cut),u.sx-w/2,u.sy-h*.76+h*cut,w,h*(1-cut));
     g.globalCompositeOperation='lighter';g.globalAlpha=al*glow*(.4+.2*Math.sin(t*30));g.drawImage(im,sx,sy+fh*cut,fw,fh*(1-cut),u.sx-w/2,u.sy-h*.76+h*cut,w,h*(1-cut));}
-  g.restore();}function wideImg(id){if(!WIDE8[id])return null;let i=WIDEI[id];if(!i){i=WIDEI[id]=new Image();i.decoding='async';i.src=LOWRES?WIDE8[id].replace('.webp','_low.webp'):WIDE8[id];}return i;}
+  g.restore();}function wideImg(id){if(!WIDE8[id])return null;let i=WIDEI[id];if(!i){i=WIDEI[id]=new Image();i.decoding='async';i.src=LOWRES?WIDE8[id].replace('.webp','_low.webp'):WIDE8[id];warmIm(i);}return i;}
 // v16-306 (Marius, 25 nov): ultimates with 23-24 frames (his 3 ChatGPT sheets per hero) instead of 8 → N = frames in the picture (600x200 each), WIDEIP = the impact frame in the new sheets
 const WIDEIP={m5_9:8,m5_7:12,m5_0:11,m5_1:11,m5_2:10,m5_3:8,m5_4:11,m5_5:11,m5_6:15};function wN(im){return Math.max(8,Math.round(im.naturalHeight*3/im.naturalWidth));}
 function castAct(u,dur,fire){if(u.hero){const f0=fire,sp=u.br==='support';fire=(...x)=>{const k=B.hk;if(sp)B.hk=Math.max(k||1,RB_SUP);try{return supSh(u,()=>f0(...x));}finally{B.hk=k;}};} /* v16-349 support role: +20% heals & shields */u.act={k:'cast',t:0,dur,fire};u.st='cast';if(!u.hero&&!B.sim)sfx('cast');}
@@ -2848,7 +2853,7 @@ function tiled(c,par,y,h){const LW=B.LW,o=((B.scroll*par)%LW+LW)%LW;g.drawImage(
 const CBG={},CBGC={};
 function cbgKeyS(s){if(!s||s.c==null)return null;if(s.boss)return 'boss_arena';const t=s.c%5;return t===0?(s.z<2?'junkyard':'desert'):['','toxic','frozen','neon','volcano'][t];} // v16-459: Toxic Refinery has its own picture (was 'factory')
 function cbgKey(){return B&&!B.tw?cbgKeyS(B.stage):null;}
-function cbgLoad(k){if(!k)return null;const f=k+(LOWRES&&!HD?'_low':'');if(!CBG[f]){const im=new Image();im.decoding='async';im.src='img/bbg/bg_'+f+'.webp';CBG[f]=im;}return CBG[f];}
+function cbgLoad(k){if(!k)return null;const f=k+(LOWRES&&!HD?'_low':'');if(!CBG[f]){const im=new Image();im.decoding='async';im.src='img/bbg/bg_'+f+'.webp';warmIm(im);CBG[f]=im;}return CBG[f];}
 function cbgImg(){const k=cbgKey(),im=cbgLoad(k);if(!im||(im.complete&&im.naturalWidth))return im;const o=CBG[k]||CBG[k+'_low'];return o&&o.complete&&o.naturalWidth?o:im;} // LOW switched mid-fight → keep the picture already loaded
 // v16-323 (Marius: "la fiecare Battle câteva secunde apare harta veche din cod"): the battle picture is loaded while the player is still on the campaign map,
 // and if it is still not ready when the fight starts, a plain dark screen is shown instead of the old code-drawn background (only if the picture failed → old background)
@@ -3111,13 +3116,17 @@ const FWIN=[[8.5,17.5,83,61.5],[8.5,17.5,83,61.5],[8.5,18,83,61],[15.5,17.5,69,5
 const FPLT=[[81,11],[81,11],[81,11],[73.5,9.5],[74.5,9.5],[74.5,9]]; // bottom plate % (top, height)
 const FSTR=[[62,78],[62,78],[62,78],[60,76],[58,74],[96,108]];
 const FACE={m4_6:0.5,m4_7:0.5,m4_8:0.5,m4_9:0.5,m4_10:0.5,m5_7:0.55,m5_6:0.5,m5_4:0.55,m5_5:0.55,m5_3:0.5,m0_0:0.7,m0_1:0.64,m0_2:0.64,m0_3:0.68,m0_4:0.6,m0_5:0.66,m0_6:0.62,m0_7:0.58,m0_8:0.58,m0_9:0.55,m1_0:0.55,m1_1:0.62,m1_2:0.58,m1_3:0.66,m1_4:0.62,m1_5:0.58,m1_6:0.58,m1_7:0.62,m1_8:0.58,m2_0:0.64,m2_1:0.58,m2_2:0.58,m2_3:0.66,m2_4:0.62,m2_5:0.62,m2_6:0.62,m2_7:0.65,m3_0:0.6,m3_1:0.6,m3_2:0.65,m3_3:0.62,m3_4:0.62,m3_5:0.65,m3_6:0.65,m4_0:0.64,m4_1:0.52,m4_2:0.62,m4_3:0.6,m4_4:0.58,m4_5:0.66,m5_0:0.5,m5_1:0.62,m5_2:0.5}; // v16-40: where the face is in each portrait (0-1 of the width) → card window centred on it
-function drawFCard(u,x,y,cw,ch,ready,t){const h=u.h,i=h.crew?0:Math.min(5,h.gr|0),im=FRM[i];
+function drawFCard0(u,x,y,cw,ch,ready,t,M){const h=u.h,i=h.crew?0:Math.min(5,h.gr|0),im=FRM[i];
   if(!im.complete||!im.naturalWidth)return false;
   const iw=im.naturalWidth,ih=im.naturalHeight;let s=cw/iw;if(ih*s>ch)s=ch/ih;
   const fw=iw*s,fx=x+(cw-fw)/2,ex=ch-ih*s,[a,b]=FSTR[i],mid=(b-a)*s+ex;
   const Y=sy=>sy<=a?y+sy*s:sy>=b?y+sy*s+ex:y+a*s+(sy-a)/(b-a)*mid;
   const F=FWIN[i],wx=fx+F[0]/100*fw,ww=F[2]/100*fw,wy=Y(F[1]/100*ih),wb=Y((F[1]+F[3])/100*ih),wh=wb-wy;
   const GR=TE().GRADES[h.crew?0:h.gr]||TE().GRADES[0];
+  if(M){FCG={wx,wy,ww,wh,wb};if(M===2){const rb=Math.min(18,ww*.34);g.drawImage(roleBadgeCv(u.role),wx+1,wy+1,rb*1.25,rb*1.25);
+    const P=FPLT[i],py=Y((P[0]+P[1]/2)/100*ih),st=h.crew?'CREW':SL(h);
+    g.font='900 '+Math.max(7,Math.min(10,fw/7))+'px Game,system-ui';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(st,fx+fw/2,py+3.5);g.fillStyle=GR.c;g.fillText(st,fx+fw/2,py+3.5);return true;}
+    if(M===3){g.save();g.shadowColor='#ffb300';g.shadowBlur=24;g.drawImage(im,0,0,iw,a,fx,y,fw,a*s);g.drawImage(im,0,a,iw,b-a,fx,y+a*s,fw,mid);g.drawImage(im,0,b,iw,ih-b,fx,y+a*s+mid,fw,(ih-b)*s);g.restore();return true;}}
   // frame: top · stretched strip · bottom (drawn first – its window is opaque · glows when the skill is ready)
   g.save();if(ready){const p=.5+.5*Math.sin(t*8);g.shadowColor='#ffb300';g.shadowBlur=12+p*12;}
   g.drawImage(im,0,0,iw,a,fx,y,fw,a*s);g.drawImage(im,0,a,iw,b-a,fx,y+a*s,fw,mid);g.drawImage(im,0,b,iw,ih-b,fx,y+a*s+mid,fw,(ih-b)*s);
@@ -3133,6 +3142,7 @@ function drawFCard(u,x,y,cw,ch,ready,t){const h=u.h,i=h.crew?0:Math.min(5,h.gr|0
   // name (shrinks to fit) + HP + energy at the bottom of the window
   let fs=Math.min(10,cw/6.6);g.font='900 '+fs+'px Game,system-ui';const tw=g.measureText(h.n).width;if(tw>ww-4){fs*=(ww-4)/tw;g.font='900 '+fs+'px Game,system-ui';}
   g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(h.n,wx+ww/2,wb-17);g.fillStyle='#fff';g.fillText(h.n,wx+ww/2,wb-17);
+  if(M===1){g.restore();return true;}
   const bx=wx+3,bw=ww-6;
   g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-13,bw,5);g.fillStyle='#66bb6a';g.fillRect(bx,wb-13,bw*Math.max(0,u.hp/u.max),5);
   g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-7,bw,5);g.fillStyle=u.en>=100?'#ffd54a':'#ff9800';g.fillRect(bx,wb-7,bw*u.en/100,5);
@@ -3143,6 +3153,36 @@ function drawFCard(u,x,y,cw,ch,ready,t){const h=u.h,i=h.crew?0:Math.min(5,h.gr|0
   const P=FPLT[i],py=Y((P[0]+P[1]/2)/100*ih),st=h.crew?'CREW':SL(h);
   g.font='900 '+Math.max(7,Math.min(10,fw/7))+'px Game,system-ui';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(st,fx+fw/2,py+3.5);g.fillStyle=GR.c;g.fillText(st,fx+fw/2,py+3.5);
   if(ready){g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.42);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.42);}
+  if(u.dead){g.globalAlpha=1;g.font='900 22px Game,system-ui';g.fillText('💀',x+cw/2,wy+wh*.42);}
+  return true;}
+// Card cache (test 3 dec 2026): the hero cards at the bottom barely change, but were fully redrawn every frame
+// (frame 3×, portrait, gradients, name + stars with outline = ~15% of a budget phone's frame). Now the still parts are
+// drawn once into small canvases (pixel-aligned, so they look the same) and only HP / energy / TAP! are drawn each frame.
+let FCG=null;
+function fcLayer(cw,ch,pd,X0,Y0,m,f){const c=document.createElement('canvas'),P=Math.ceil(pd*DPR);c.width=Math.ceil(cw*DPR)+2+2*P;c.height=Math.ceil(ch*DPR)+2+2*P;
+  const x2=c.getContext('2d');x2.setTransform(DPR,0,0,DPR,m.e-(X0-P),m.f-(Y0-P));const g0=g;g=x2;try{f();}finally{g=g0;}c.P=P;return c;}
+function drawFCard(u,x,y,cw,ch,ready,t){const h=u.h,im=FRM[h.crew?0:Math.min(5,h.gr|0)];
+  if(!im.complete||!im.naturalWidth)return false;
+  const m=g.getTransform?g.getTransform():null;
+  if(window.__NOFC||!m||m.b||m.c||Math.abs(m.a-DPR)>1e-6||Math.abs(m.d-DPR)>1e-6)return drawFCard0(u,x,y,cw,ch,ready,t);
+  const pc=portraitCv(h),fo=!document.fonts||document.fonts.check('900 10px Game'),X0=Math.floor(m.e+x*DPR),Y0=Math.floor(m.f+y*DPR);
+  const key=[h.id,h.n,h.crew?'C':SL(h),h.gr,u.role,cw,ch,x,y,DPR,m.e,m.f,!!pc,fo,roleBadgeCv(u.role)===CLSI[u.role]].join('|');
+  let C=u._fc;
+  if(!C||C.key!==key){C=u._fc={key};
+    C.a=fcLayer(cw,ch,0,X0,Y0,m,()=>drawFCard0(u,x,y,cw,ch,false,t,1));C.geo=FCG;
+    C.b=fcLayer(cw,ch,0,X0,Y0,m,()=>drawFCard0(u,x,y,cw,ch,false,t,2));
+    C.gl=null;}
+  if(ready&&!C.gl)C.gl=fcLayer(cw,ch,30,X0,Y0,m,()=>drawFCard0(u,x,y,cw,ch,false,t,3));
+  const G=C.geo,a0=g.globalAlpha;
+  g.save();g.setTransform(1,0,0,1,0,0);
+  if(ready){const p=.5+.5*Math.sin(t*8);g.globalAlpha=a0*(.45+.55*p);g.drawImage(C.gl,X0-C.gl.P,Y0-C.gl.P);g.globalAlpha=a0;}
+  g.drawImage(C.a,X0,Y0);g.restore();
+  const {wx,wy,ww,wh,wb}=G,bx=wx+3,bw=ww-6;
+  g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-13,bw,5);g.fillStyle='#66bb6a';g.fillRect(bx,wb-13,bw*Math.max(0,u.hp/u.max),5);
+  g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-7,bw,5);g.fillStyle=u.en>=100?'#ffd54a':'#ff9800';g.fillRect(bx,wb-7,bw*u.en/100,5);
+  if(ready){g.fillStyle='rgba(255,179,0,'+(.18+.15*Math.sin(t*8))+')';g.fillRect(wx,wy,ww,wh);}
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(C.b,X0,Y0);g.restore();
+  if(ready){g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.42);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.42);}
   if(u.dead){g.globalAlpha=1;g.font='900 22px Game,system-ui';g.fillText('💀',x+cw/2,wy+wh*.42);}
   return true;}
 function drawBanner(t){const b=B.banner;if(!b)return;if(b.img){const im=fxImg(b.img);if(im.complete&&im.naturalWidth){const k=b.t,al=k<.12?k/.12:k>1.05?Math.max(0,(1.3-k)/.25):1,bw=Math.min(W*.98,520*S),bh=bw*im.naturalHeight/im.naturalWidth,sc=k<.18?1.35-.35*(k/.18):1+.03*Math.sin(k*18)*Math.max(0,1-k),y=H*.3; // v16-237: Marius's banner pictures
