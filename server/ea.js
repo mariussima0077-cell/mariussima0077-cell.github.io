@@ -31,6 +31,7 @@ function cleanProf(p) {
     .map(e => [e[0], int(e[1], 7), int(e[2], 99), String(e[3] || '').replace(/[<>&"'`\\]/g, '').slice(0, 40), int(e[4], 100)]);
   if (Array.isArray(p.st)) o.st = p.st.slice(0, 6).map(x => num(x, 1e15));
   for (const k of ['pet', 'dr', 'dg']) if (Array.isArray(p[k])) o[k] = p[k].slice(0, 2).map(x => int(x, 1e4));
+  if (Array.isArray(p.ac)) o.ac = p.ac.slice(0, 2).map(x => int(x, 99));   // EA v0.252: achievements title + avatar frame
   const j = JSON.stringify(o); return j.length > 3000 ? null : j;
 }
 const okRid = r => typeof r === 'string' && /^[a-z0-9]{12,40}$/i.test(r);
