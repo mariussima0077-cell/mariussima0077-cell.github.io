@@ -1,6 +1,6 @@
 // Torque Bot / "Ember" – watches the bug-report and suggestion channels (GitHub Actions, every ~5 min).
-// For every new player message: 👀 reaction, a private message (DM) to the server owner (Pufulete) with the text + link,
-// and one short reply with @tag to the player (a joke included). Stateless: a message is "done" when it has the bot's 👀
+// For every new player message: (no reaction since 3 dec) a private message (DM) to the server owner (Pufulete) with the text + link,
+// and one short reply with @tag to the player (a joke included). Stateless: a message is "done" when it is in the DONE file
 // or is older than the bot's last message in that channel. Only the last 24 h are looked at.
 // Usage: BOT_TOKEN=.. GUILD_ID=.. node discord/watch.mjs   (DRY=1 = only print, send nothing)
 const TOKEN = process.env.BOT_TOKEN, GUILD = process.env.GUILD_ID, DRY = !!process.env.DRY;
@@ -16,7 +16,12 @@ async function call(method, p, body) {
   }
   throw new Error(`${method} ${p} -> rate limited`);
 }
-const EYES = encodeURIComponent('👀');
+// 3 dec (Discord, Sisyphus: „stop with the eyes emoji reaction, it is annoying”): NO more 👀 reactions. "Done" is kept in a small file
+// (survives the 30 s loop of one GitHub run) + the old rules: older than Ember's last message in the channel / already answered.
+import { readFileSync, writeFileSync } from 'node:fs';
+const DONE_F = '/tmp/ember_done.json';
+let DONE = new Set(); try { DONE = new Set(JSON.parse(readFileSync(DONE_F, 'utf8'))); } catch (e) {}
+const markDone = id => { DONE.add(id); try { writeFileSync(DONE_F, JSON.stringify([...DONE].slice(-2000))); } catch (e) {} };
 const DAY = 24 * 3600 * 1000;
 const tsOf = id => Number((BigInt(id) >> 22n) + 1420070400000n);   // Discord snowflake -> time
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -32,7 +37,7 @@ const BUG_J = JOKES.slice(0, 42), IDEA_J = [...JOKES.slice(0, 28), ...JOKES.slic
 // 2 dec (Marius: „pune-l pe bot să răspundă și când cineva îi dă tag”): a @tag to Ember (or a reply to Ember) in ANY text channel
 // gets an on-topic answer too. Done marker = Ember's 👀 on the message (or an Ember reply pointing to it).
 const FAQ = [
-  'Eternal Ascent – dragon food = Dragon Embers: every boss (story and dungeons) drops 1-3. Feed the dragon on CHARACTER → dragon skill icon (first round icon) → FEED. Cost = 5 + 2 × dragon level, max level 60, each level +3% dragon fire, new dragon color every 10 levels. A red dot shows when you can feed him (v0.215).',
+  'Eternal Ascent – dragon food = Dragon Embers: a new boss drops 2-4, replayed bosses max 20 embers a day; the dragon max level = 3 + 2 × chapter reached (v0.232). Feed the dragon on CHARACTER → dragon skill icon (first round icon) → FEED. Cost = 5 + 2 × dragon level, max level 60, each level +3% dragon fire, new dragon color every 10 levels.',
   'Eternal Ascent – Android APK and a browser link (also for iPhone) are posted on this Discord; updates arrive inside the game with an UPDATE banner.',
   'Bugs go to the bug-report channel, ideas to the suggestions channel – the dev reads all of them.',
 ].join(' ');
@@ -112,7 +117,7 @@ for (const ch of chans) {
   const lastBot = msgs.find(m => m.author.id === me.id);
   const cut = Math.max(Date.now() - DAY, lastBot ? tsOf(lastBot.id) : 0);
   const fresh = msgs.filter(m => !m.author.bot && m.author.id !== OWNER && (m.type === 0 || m.type === 19) && !tagsMe(m)
-    && tsOf(m.id) > cut && !(m.reactions || []).some(r => r.me && r.emoji.name === '👀')
+    && tsOf(m.id) > cut && !DONE.has(m.id)
     && !(m.content && m.content.trim().length < 6 && !(m.attachments || []).length))
     .reverse();                                                     // oldest first
   if (!fresh.length) continue;
@@ -132,7 +137,7 @@ for (const ch of chans) {
     const ai = await aiReply({ name, list, isBug, chName: ch.name });
     if (ai === 'SKIP' || recentTo(msgs, uid)) {   // not for us / already answered this player a few minutes ago → only 👀, no reply, no DM
       console.log(`#${ch.name} ← ${name}: skip (${ai === 'SKIP' ? 'not for Ember' : 'answered < 10 min ago'})`);
-      if (!DRY) for (const m of list) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) {} }
+      if (!DRY) for (const m of list) markDone(m.id);
       continue;
     }
     const reply = ai ? `<@${uid}> ${ai}` : `<@${uid}> ${pick(isBug ? SERIOUS_BUG : SERIOUS_IDEA)}\n${pick(isBug ? BUG_J : IDEA_J)}`;
@@ -140,7 +145,7 @@ for (const ch of chans) {
     total++;
     if (DRY) { console.log(note + '\n---\n' + reply + '\n'); continue; }
     const noteFull = note + `\n🐉 I answered: ${reply.replace(/^<@\d+> /, '').slice(0, 600)}`;
-    for (const m of list) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) { console.log('react:', e.message); } }
+    for (const m of list) markDone(m.id);
     try {
       dm = dm || await call('POST', '/users/@me/channels', { recipient_id: OWNER });
       await call('POST', `/channels/${dm.id}/messages`, { content: noteFull.slice(0, 2000), allowed_mentions: { parse: [] } });
@@ -158,7 +163,7 @@ for (const ch of others) {
   const answered = new Set(msgs.filter(m => m.author.id === me.id && m.message_reference).map(m => m.message_reference.message_id));
   const hits = msgs.filter(m => !m.author.bot && (m.type === 0 || m.type === 19) && tsOf(m.id) > Date.now() - DAY
     && tagsMe(m)
-    && !answered.has(m.id) && !(m.reactions || []).some(r => r.me && r.emoji.name === '👀')).reverse();
+    && !answered.has(m.id) && !DONE.has(m.id)).reverse();
   for (const m of hits) {
     const name = m.member?.nick || m.author.global_name || m.author.username;
     const clean = { ...m, content: (m.content || '').replace(new RegExp(`<@!?${me.id}>`, 'g'), 'Ember').trim() };
@@ -166,13 +171,13 @@ for (const ch of others) {
     const ai = await aiReply({ name, list: [clean], isBug: false, chName: ch.name, tag: true, direct, boss: m.author.id === OWNER });   // 2 dec (Marius: „nu știe că îs șeful lui”)
     if (!ai || ai === 'SKIP' || (!direct && recentTo(msgs, m.author.id))) {   // a DIRECT tag is always answered (only an AI failure stays silent)   // not really for Ember, AI down, or answered < 10 min ago → only 👀
       console.log(`@tag in #${ch.name} ← ${name}: skip (${!ai ? 'AI failed' : ai === 'SKIP' ? 'not for Ember' : 'answered < 10 min ago'})`);
-      if (!DRY) { try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) {} }
+      if (!DRY) markDone(m.id);
       continue;
     }
     const reply = `<@${m.author.id}> ${ai}`;
     console.log(`@tag in #${ch.name} ← ${name}`); tags++;
     if (DRY) { console.log(reply + '\n'); continue; }
-    try { await call('PUT', `/channels/${ch.id}/messages/${m.id}/reactions/${EYES}/@me`); } catch (e) { console.log('react:', e.message); }
+    markDone(m.id);
     try { await call('POST', `/channels/${ch.id}/messages`, { content: reply.slice(0, 2000), message_reference: { message_id: m.id, fail_if_not_exists: false },
       allowed_mentions: { users: [m.author.id], replied_user: true } }); } catch (e) { console.log('tag reply failed:', e.message); }
   }

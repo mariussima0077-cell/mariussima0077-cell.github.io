@@ -1,0 +1,21 @@
+name: Discord unreact (remove 👀)
+# 3 dec 2026: removes the bot's old 👀 reactions once (runs when discord/unreact.mjs is pushed, or by hand).
+on:
+  push:
+    branches: [main]
+    paths: ['discord/unreact.mjs']
+  workflow_dispatch:
+jobs:
+  unreact:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: discord
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node discord/unreact.mjs
