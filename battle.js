@@ -2846,7 +2846,7 @@ function tiled(c,par,y,h){const LW=B.LW,o=((B.scroll*par)%LW+LW)%LW;g.drawImage(
 // World 1 Scrapyard: zones 1-2 junkyard, 3-4 desert · 2 Refinery: factory · 3 Frozen · 4 Neon · 5 Volcano · every chapter boss: boss arena.
 // Acts 2-15 get a light colour shift (same idea as bioVariant). Scaled ONCE into a cached canvas (like the tower arena) = cheap on budget phones.
 const CBG={},CBGC={};
-function cbgKeyS(s){if(!s||s.c==null)return null;if(s.boss)return 'boss_arena';const t=s.c%5;return t===0?(s.z<2?'junkyard':'desert'):['','factory','frozen','neon','volcano'][t];}
+function cbgKeyS(s){if(!s||s.c==null)return null;if(s.boss)return 'boss_arena';const t=s.c%5;return t===0?(s.z<2?'junkyard':'desert'):['','toxic','frozen','neon','volcano'][t];} // v16-459: Toxic Refinery has its own picture (was 'factory')
 function cbgKey(){return B&&!B.tw?cbgKeyS(B.stage):null;}
 function cbgLoad(k){if(!k)return null;const f=k+(LOWRES&&!HD?'_low':'');if(!CBG[f]){const im=new Image();im.decoding='async';im.src='img/bbg/bg_'+f+'.webp';CBG[f]=im;}return CBG[f];}
 function cbgImg(){const k=cbgKey(),im=cbgLoad(k);if(!im||(im.complete&&im.naturalWidth))return im;const o=CBG[k]||CBG[k+'_low'];return o&&o.complete&&o.naturalWidth?o:im;} // LOW switched mid-fight → keep the picture already loaded
@@ -2868,6 +2868,9 @@ function drawCBG(im,t){const k=Math.max(W/1024,H/1536)*1.04,ox=(W-1024*k)/2,oy=-
     for(let i=0;i<18;i++){const p=(t*.12+i*.0557)%1,x=W*1.1-p*W*1.3,y=Y(700)+(i*37%9)*(H*.04)+Math.sin(t*2+i)*6;g.fillStyle='rgba(240,200,140,'+(.35*Math.sin(p*Math.PI))+')';ell(g,x,y,10*k*2,1.6);}}
   else if(K==='factory'){sparks(X(300),Y(330),1.1,0);sparks(X(300),Y(330),1.1,.55);puffs(X(390),Y(190),5,.18,'rgba(220,210,230,');puffs(X(745),Y(560),4,.15,'rgba(200,200,220,');
     glow(X(465),Y(430),90*k*2,'rgba(255,140,40,',.18+.1*Math.sin(t*3.1));}
+  else if(K==='toxic'){puffs(X(560),Y(40),5,.12,'rgba(120,255,60,');puffs(X(790),Y(60),5,.1,'rgba(120,255,60,');glow(X(190),Y(500),90*k*2,'rgba(110,255,40,',.2+.1*Math.sin(t*2.4));
+    glow(X(880),Y(670),60*k*2,'rgba(110,255,40,',.16+.08*Math.sin(t*3.1));glow(X(110),Y(1250),70*k*2,'rgba(110,255,40,',.14+.08*Math.sin(t*2.7+1));
+    for(let i=0;i<16;i++){const p=(t*.09*(1+i%3*.3)+i*.173)%1,x=((i*83.7+t*6*(i%2?1:-1))%W+W)%W,y=H*.9-p*H*.7;g.fillStyle='rgba(150,255,80,'+(.7*(1-p))+')';circ(g,x+Math.sin(t*1.6+i)*8,y,1.4+(i%3)*.5);}}
   else if(K==='neon'){const f1=(Math.sin(t*9)>.92||((t*.5)%5)<.15)?.2:.55;glow(X(235),Y(180),95*k*2,'rgba(0,229,255,',f1);glow(X(80),Y(130),70*k*2,'rgba(255,60,220,',.35+.15*Math.sin(t*2.3));
     glow(X(720),Y(320),60*k*2,'rgba(255,60,220,',.3+.15*Math.sin(t*3.7));
     if(!P.rain){g.strokeStyle='rgba(190,215,255,.35)';g.lineWidth=1;g.beginPath();for(let i=0;i<60;i++){const p=(t*1.5*(1+i%4*.15)+i*.0619)%1,x=((i*53.3+t*40)%(W+80)+W+80)%(W+80)-40,y=p*H*1.1-20;g.moveTo(x,y);g.lineTo(x-5,y+15);}g.stroke();}}

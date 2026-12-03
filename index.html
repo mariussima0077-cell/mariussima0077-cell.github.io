@@ -121,7 +121,7 @@ span.numP{display:inline-flex;align-items:flex-end;white-space:nowrap;line-heigh
 #updS .uG i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(#ffe082,#ffb300 55%,#ff8f00);box-shadow:inset 0 2px 0 #fff8;transition:width .3s}
 #updS .uG em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 min(3.4vw,13px) Game,system-ui;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
 #loader.hide{opacity:0;pointer-events:none}
-#lpanel{position:absolute;left:0;right:0;bottom:calc(24% + env(safe-area-inset-bottom));display:none}#lpanel.on{display:block;animation:lpIn .4s ease-out}@keyframes lpIn{from{opacity:0;transform:translateY(12px)}}
+#lpanel{position:absolute;left:0;right:0;bottom:calc(18.5% + env(safe-area-inset-bottom));display:none}#lpanel.on{display:block;animation:lpIn .4s ease-out}@keyframes lpIn{from{opacity:0;transform:translateY(12px)}}
 #lcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pack{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #1f2a35}
 .pack .th{flex:none;width:92px;height:70px;border-radius:12px;background:#1d2935;border:1px solid #ffb30055;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -1179,7 +1179,7 @@ const IMG={};['garage','mech','vip','loading','b_arrivals','b_arrivals0','b_offi
   // decoded at start (~150 MB of canvases on a budget phone) even if the player only has LV1. `st` = requested, `_ok` = ready.
   const E={el:null,_ok:false,bad:false,st:false,sc:1};IMG[n]=E;
   Object.defineProperty(E,'ok',{get(){if(!E.st){E.st=true;if(IBM&&!IBMX[n]){ibmLoad(n,E);return E._ok;}const el=new Image();E.el=el;el.onload=()=>{try{const sc=ISC[n]||1,c=document.createElement('canvas');c.width=Math.round(el.naturalWidth*sc);c.height=Math.round(el.naturalHeight*sc);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(el,0,0,c.width,c.height);E.el=c;E.sc=sc;}catch(e){}E._ok=true;};el.onerror=()=>{E.bad=true;};el.src='img/'+n+'.webp';}return E._ok;},set(v){E._ok=v;}});});
-const IM={"garage":{"w":1000,"h":568,"floor":[0,569,207,340],"door":[211,569,190,27],"floorT":[[243,198,457,538],[467,198,684,538],[696,198,913,538]],"doorT":[[257,540,447,567],[485,540,675,567],[713,540,903,567]]},"mech":{"cw":66,"ch":89,"cols":16,"rows":6,"pad":2,"anims":["idle","walk","work","repair","think","celebrate"]},"vip":{"cw":72,"ch":101,"cols":16,"rows":7,"pad":2,"anims":["idle","walk","work","repair","inspect","think","celebrate"]},"vipcar":{"cw":184,"ch":117,"cols":4,"rows":4,"pad":2,"sizes":[[133,112],[129,106],[180,74],[177,73]]},"loading":{"w":922,"h":1706,"bar":[117,1482,797,1529],"txt":[461,1572],"track":[17,28,41],"panel":[20,31,45]}};
+const IM={"garage":{"w":1000,"h":568,"floor":[0,569,207,340],"door":[211,569,190,27],"floorT":[[243,198,457,538],[467,198,684,538],[696,198,913,538]],"doorT":[[257,540,447,567],[485,540,675,567],[713,540,903,567]]},"mech":{"cw":66,"ch":89,"cols":16,"rows":6,"pad":2,"anims":["idle","walk","work","repair","think","celebrate"]},"vip":{"cw":72,"ch":101,"cols":16,"rows":7,"pad":2,"anims":["idle","walk","work","repair","inspect","think","celebrate"]},"vipcar":{"cw":184,"ch":117,"cols":4,"rows":4,"pad":2,"sizes":[[133,112],[129,106],[180,74],[177,73]]},"loading":{"w":1024,"h":1536,"nobar":1,"bar":[117,1482,797,1529],"txt":[461,1572],"track":[17,28,41],"panel":[20,31,45]}};
 // =================== PACKS (kept forever: every chapter & stage) ===================
 const BM={"arrivals":{"w":1536,"h":1024,"cols":[142,293,447,604,765,921,1079,1238,1398],"rows":[[158,460],[626,914]]},"office":{"w":1672,"h":941,"crop":[15,10,1657,925],"desks":[[262,505,525,748],[597,505,860,748],[932,505,1195,748],[1262,492,1590,724]],"chairs":[[393,540],[728,540],[1063,540],[1412,530]]},"yard":{"crop":[36,318,1052,1218],"arms":[[452,344,628,365],[452,1152,628,1173]],"road":543,"spots":{"xL":355,"xR":730,"y0":480,"y1":1090}},"security":{"crop":[70,165,1146,1145],"rec":[938,228],"chair":[608,758],"door":[608,960],"out":[608,1150],"beacon":[850,622],"mon":[[155,372,438,545],[462,372,760,545],[783,372,1065,545]]}};
 // v14: my new garage pictures LV2 / LV3 / LV4 (one picture per level, 2-3-4 bays, one big door). Cropped below the sign, shown 300 x 165 on the map.
@@ -5222,10 +5222,15 @@ function sizeLoader(){const d=Math.min(2,window.devicePixelRatio||1);lW=innerWid
 function drawLoader(t){
   const L=IM.loading,g=lg;g.fillStyle='#0b1420';g.fillRect(0,0,lW,lH);
   if(!IMG.loading.ok){g.fillStyle='#ffb300';g.font='900 28px Game,system-ui';g.textAlign='center';g.fillText('TORQUE EMPIRE',lW/2,lH/2-20);g.fillStyle='#fff';g.font='700 16px Game,system-ui';g.fillText(lready?'TAP TO PLAY':'Loading... '+Math.floor(lp)+'%',lW/2,lH/2+20);return;}
-  let k=Math.max(lW/L.w,lH/L.h);const ox=(lW-L.w*k)/2;let oy=(lH-L.h*k)/2;if(oy<0)oy=Math.max(oy,lH-L.h*k);
-  g.drawImage(IMG.loading.el,ox,oy,L.w*k,L.h*k);
+  let k=Math.max(lW/L.w,lH/L.h);let ox=(lW-L.w*k)/2;let oy=(lH-L.h*k)/2;if(oy<0)oy=Math.max(oy,lH-L.h*k);
+  if(L.nobar){ // v16-459: new loading picture (5 Mythics, ChatGPT 3 dec) – tall phones show at least 86% of its width, the rest = night sky / garage floor colours
+    k=Math.min(k,lW/(L.w*.86));ox=(lW-L.w*k)/2;oy=Math.min(0,(lH-L.h*k)/2);const ih=L.h*k;
+    const bg=g.createLinearGradient(0,0,0,lH);bg.addColorStop(0,'#04214f');bg.addColorStop(Math.min(.9,Math.max(.1,(oy+ih)/lH)),'#0a142d');bg.addColorStop(1,'#070d1d');g.fillStyle=bg;g.fillRect(0,0,lW,lH);
+    g.drawImage(IMG.loading.el,ox,oy,L.w*k,ih);
+    if(oy+ih<lH){const fy=oy+ih,q=g.createLinearGradient(0,fy-40,0,fy+2);q.addColorStop(0,'rgba(10,20,45,0)');q.addColorStop(1,'#0a142d');g.fillStyle=q;g.fillRect(0,fy-40,lW,42);}}
+  else g.drawImage(IMG.loading.el,ox,oy,L.w*k,L.h*k);
   // v16-455: wide screens (MacBook / PC / phone in landscape) cut the bar + TAP TO PLAY out of the picture → draw them on the screen itself
-  if(oy+(L.txt[1]+28)*k>lH||oy+L.bar[1]*k<0){const w=Math.min(lW*.6,560),h=Math.max(18,Math.min(30,lH*.035)),bx=(lW-w)/2,by=lH-h-Math.max(28,lH*.06),fw=Math.max(h,w*lp/100);
+  if(L.nobar||oy+(L.txt[1]+28)*k>lH||oy+L.bar[1]*k<0){const w=Math.min(lW*.6,560),h=Math.max(18,Math.min(30,lH*.035)),bx=(lW-w)/2,by=lH-h-Math.max(28,lH*.06),fw=Math.max(h,w*lp/100);
     g.save();rrG(g,bx-4,by-4,w+8,h+8,(h+8)/2);g.fillStyle='rgba(11,20,32,.85)';g.fill();g.lineWidth=2;g.strokeStyle='#e0a82e';g.stroke();
     rrG(g,bx,by,fw,h,h/2);g.clip();const gr=g.createLinearGradient(0,by,0,by+h);gr.addColorStop(0,'#ffe066');gr.addColorStop(.5,'#ffa000');gr.addColorStop(1,'#e65100');g.fillStyle=gr;g.fillRect(bx,by,fw,h);g.restore();
     const msg=lready?(matchMedia('(hover:hover) and (pointer:fine)').matches?'CLICK TO PLAY':'TAP TO PLAY'):'Loading... '+Math.floor(lp)+'%',fs=Math.round(Math.max(22,Math.min(40,lH*.05)));
