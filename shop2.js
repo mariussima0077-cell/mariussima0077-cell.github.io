@@ -33,6 +33,21 @@ const GPACK = [
   {k:'g5', n:'ASCENDED DUO',       cls:'st4', price:'€49.99', val:13, r:6, pc:2, gt:200, ch:15, sr:1},
   {k:'g6', n:'ASCENDED FULL SET',  cls:'st4', price:'€99.99', val:14, r:6, pc:6, gt:450, ch:20, sr:1},
 ];
+// v16-462 (Marius 4 dec 2026): LAUNCH OFFERS – one-time packs, ONLY summon tickets (Hero + Gear), max 49.99 €, open for the first 7 DAYS of every account
+// (S().lb = when this save first started the Shop code). ~20-22 tickets per € (the SPECIAL OFFERS chain gives 13-18). Not a chain: all 5 at once.
+// Hidden for players until the 5 products exist in Play Console (LNCHP → true); the owner's TEST MODE always sees them.
+const LPACK = [
+  {k:'l1', n:'FIRST SPARK',    cls:'st0', price:'€0.99',  tk:10,  gt:10,  bnr:'starter', rib:'BEST START'},
+  {k:'l2', n:'HERO RUSH',      cls:'st2', price:'€4.99',  tk:100, gt:0,   bnr:'pro',     note:'100 Hero summons = 1 LEGENDARY hero for sure'},
+  {k:'l3', n:'GEAR RUSH',      cls:'st3', price:'€9.99',  tk:50,  gt:150, bnr:'elite',   note:'150 Gear summons = 1 LEGENDARY piece for sure'},
+  {k:'l4', n:'SUMMONER CRATE', cls:'st4', price:'€19.99', tk:250, gt:150, bnr:'master'},
+  {k:'l5', n:'LAUNCH LEGEND',  cls:'st5', price:'€49.99', tk:650, gt:450, bnr:'legend',  rib:'BEST VALUE', note:'650 Hero summons = 2 MYTHIC heroes for sure'},
+];
+const LNCHP = () => false;   // ← true after launch_spark … launch_legend are ACTIVE in Play Console
+const L_DAYS = 7;
+const lEnd = () => (S().lb||now()) + L_DAYS*DAY;
+const lVis = () => (LNCHP() || (window.SEC && SEC.TEST_MODE)) && now() < lEnd() && LPACK.some(p=>!PK()[p.k]);
+const lLeft = () => { const ms=Math.max(0,lEnd()-now()), d=ms/DAY|0, h=(ms%DAY)/36e5|0, m=(ms%36e5)/6e4|0; return d?d+'d '+h+'h':h+'h '+String(m).padStart(2,'0')+'m'; };
 const GEARP = () => true;    // v16-445: gear_epic … gear_asc_full ACTIVE in Play Console (30 nov 2026)
 const GRN = ['Common','Uncommon','Rare','Epic','Legendary','Mythic','Ascended'], GRC = ['#b0bec5','#7CFC9A','#4aa3ff','#b46cff','#ffb300','#ff3b3b','#2ef3ff'];
 const gVis = () => GEARP() || (window.SEC && SEC.TEST_MODE);
@@ -98,6 +113,7 @@ function give(r, why){
 // called after a successful payment (and by SEC.restore for purchases found again)
 function grant(k, quiet){
   const gp=GPACK.find(x=>x.k===k); if(gp){ PK()[k]=true; t_save(); give({gt:gp.gt}, quiet?'Restored '+gp.n:gp.n); if(!quiet && !gOpen(k)){ tab='tp'; gpick={k, set:'', sl:[]}; render(); } return; }
+  const lp=LPACK.find(x=>x.k===k); if(lp){ PK()[k]=true; t_save(); give({tk:lp.tk, gt:lp.gt}, quiet?'Restored '+lp.n:lp.n); return; }   // v16-462
   const p=PACKS.find(x=>x.k===k); if(p){ PK()[k]=true; t_save(); give(p, quiet?'Restored '+p.n:p.n); return; }
   const d=DIAMONDS.find(x=>x.k===k); if(d){ const s=S(), m=dmX(k); s.fx[k]=(s.fx[k]|0)+1; give({dm:d.dm*m}, m>1?'Diamonds ×'+m+(m===3?' (first time)':' (second time)'):'Diamonds'); return; }   // v16-279 (Marius): 1st ×3 · 2nd ×2 · then normal (each pack on its own)
   if(k==='fn'||k==='fh'){ PK()[k]=true; t_save(); if(!quiet) T().toast('🏁 '+FUND[k].n+' unlocked! Claim your rewards.',4000); render(); return; }
@@ -268,6 +284,7 @@ button{font-family:inherit;cursor:pointer}
 #s2 .fund .top img{width:72px;height:72px;margin:-4px 0 -2px}
 #s2 .bn{position:relative;margin:-12px -12px 8px;line-height:0}#s2 .bn>img{display:block;width:100%}
 #s2 .bn .hp{position:absolute;left:41%;bottom:6%;height:84%;width:auto;filter:drop-shadow(0 2px 4px #000)}
+#s2 .lnT{position:absolute;left:0;top:0;bottom:0;width:46%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;background:linear-gradient(90deg,#0b1220 70%,#0b122000);color:#ffd54a;font:900 17px Game,system-ui;line-height:1.05;text-shadow:0 2px 0 #7a3b00,0 0 8px #000}
 #s2 .card.pk .rib{top:auto;bottom:-2px;right:6px;transform:none;padding:2px 8px;border-radius:8px 8px 0 0;font-size:10px}
 #s2 .bl{list-style:none;margin:8px 0 10px;padding:0;font-size:12.5px;line-height:1.35}
 #s2 .bl li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07)}
@@ -342,6 +359,13 @@ function render(){
   const fr=fundReady('fn')+fundReady('fh');
   h+='<div class="tabs">'+[['tp','ui3/sp_chest','PACKS'],['td','ui3/sp_dm','DIAMONDS'],['tv','ui3/sp_vip','VIP PASS'],['tf','ui3/v_gift','FUNDS']].map(([k,i,n])=>'<button data-t="'+k+'" class="'+(tab===k?'on':'')+'"><img src="'+IMG(i)+'" alt="">'+n+(k==='tf'&&fr?'<i>'+fr+'</i>':'')+(k==='tp'&&gTodo()?'<i>'+gTodo()+'</i>':'')+'</button>').join('')+'</div><div class="pg">';
   if(tab==='tp'){
+    if(lVis()){   // v16-462 LAUNCH OFFERS (first 7 days of the account)
+      h+='<div class="sec">🚀 LAUNCH OFFERS · ENDS IN '+lLeft()+'</div><div class="note">Only in your first '+L_DAYS+' days · buy each one once · summon tickets only</div>';
+      LPACK.forEach(p=>{ if(pk[p.k]) return;
+        h+='<div class="card pk '+p.cls+'"><div class="bn"><img src="'+IMG('shop/pk_'+p.bnr)+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'"><div class="lnT">'+p.n+'</div>'+(p.rib?'<div class="rib">'+p.rib+'</div>':'')+'</div>'+(p.note?'<div class="sub">'+p.note+'</div>':'')+'<div class="items">'+
+          (p.tk?item('img/ticket.webp','×'+p.tk):'')+(p.gt?item('img/gticket.webp','×'+p.gt):'')+
+          '</div><div class="foot"><span class="val"><b>×'+Math.round((p.tk+p.gt)/parseFloat(p.price.slice(1)))+'</b>TICKETS / €</span><button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button></div></div>'; });
+    }
     const PV=PACKSV(), nxt=PV.findIndex(p=>!pk[p.k]);
     if(nxt>=0){
       h+='<div class="sec">SPECIAL OFFERS · ONE TIME ONLY</div><div class="chain">'+PV.map((p,i)=>'<i class="'+(i<=nxt?'on':'')+'"></i>').join('')+'</div>';
@@ -455,6 +479,6 @@ const api = window.SHOP2 = {
   railVis: () => RAILP() || !!(window.SEC && SEC.TEST_MODE), railOn: () => on('rail'),   // v16-155
 };
 // start: first check after the save is loaded, then every minute (new day, new subscription period, Platinum auto-collect)
-function boot(){ if(!T()||!T().G){ setTimeout(boot,500); return; } if(!api.live) return; T().vipRefresh(); setTimeout(passTick,3000); setInterval(()=>{ passTick(); if(el.classList.contains('open')) render(); },60e3); }
+function boot(){ if(!T()||!T().G){ setTimeout(boot,500); return; } if(!api.live) return; try{ const s=S(); if(!s.lb){ s.lb=now(); T().save(); } }catch(e){} T().vipRefresh(); setTimeout(passTick,3000); setInterval(()=>{ passTick(); if(el.classList.contains('open')) render(); },60e3); }
 boot();
 })();

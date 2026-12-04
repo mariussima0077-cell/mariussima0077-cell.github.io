@@ -14,9 +14,10 @@ const SKU = {car:'vip_car', vip:'vip_mechanic', spd2:'battle_speed_x2', sub:'vip
   dia:'vip_pass_diamond', fdr:'founder_pass',
   rail:'rail_pass_monthly',
   gp1:'gp_silver', gp2:'gp_gold', gp3:'gp_plat',
-  g1:'gear_epic', g2:'gear_leg_half', g3:'gear_leg_full', g4:'gear_mythic', g5:'gear_asc_duo', g6:'gear_asc_full'};   // v16-430 (29 nov): GEAR OFFERS – one-time, NOT consumable (to create in Play Console)   // v16-192: Torque Grand Prix packs (one-time, grandprix.js)   // v16-155: Rail Pass (subscription 4.99, Rail Wars)   // v16-122: Diamond Pass (subscription 14.99) · Founder Pass (one-time 4.99)
+  g1:'gear_epic', g2:'gear_leg_half', g3:'gear_leg_full', g4:'gear_mythic', g5:'gear_asc_duo', g6:'gear_asc_full',
+  l1:'launch_spark', l2:'launch_hero', l3:'launch_gear', l4:'launch_crate', l5:'launch_legend'};   // v16-462 LAUNCH OFFERS – one-time, NOT consumable   // v16-430 (29 nov): GEAR OFFERS – one-time, NOT consumable (to create in Play Console)   // v16-192: Torque Grand Prix packs (one-time, grandprix.js)   // v16-155: Rail Pass (subscription 4.99, Rail Wars)   // v16-122: Diamond Pass (subscription 14.99) · Founder Pass (one-time 4.99)
 // v16-122 (Marius): every purchase gives VIP points – price in € × VIP_EUR (index.html, 20 points per €)
-const EURO = {car:5.99, vip:3.99, spd2:2.99, sub:5.99, dg:2.99, plat:9.99, p1:.99, p2:2.99, p3:5.99, p4:9.99, p5:19.99, p6:49.99, p7:99.99, d1:1.99, d2:4.99, d3:9.99, d4:19.99, d5:49.99, d6:99.99, fn:9.99, fh:9.99, dia:14.99, fdr:4.99, rail:4.99, gp1:4.99, gp2:9.99, gp3:19.99, g1:1.99, g2:4.99, g3:9.99, g4:19.99, g5:49.99, g6:99.99};
+const EURO = {car:5.99, vip:3.99, spd2:2.99, sub:5.99, dg:2.99, plat:9.99, p1:.99, p2:2.99, p3:5.99, p4:9.99, p5:19.99, p6:49.99, p7:99.99, d1:1.99, d2:4.99, d3:9.99, d4:19.99, d5:49.99, d6:99.99, fn:9.99, fh:9.99, dia:14.99, fdr:4.99, rail:4.99, gp1:4.99, gp2:9.99, gp3:19.99, g1:1.99, g2:4.99, g3:9.99, g4:19.99, g5:49.99, g6:99.99, l1:.99, l2:4.99, l3:9.99, l4:19.99, l5:49.99};
 function vipBuy(k){ try{ const t=T(); if(!t||!t.addVip||!EURO[k]) return; const n=Math.round(EURO[k]*(t.VIP_EUR||20)); rebase(); t.addVip(n); try{ t.vdpAdd&&t.vdpAdd(EURO[k]); }catch(e){} rebase(); t.toast('👑 +'+n+' VIP points',2500); }catch(e){} }
 const SUBS = k => k==='sub'||k==='plat'||k==='dia'||k==='rail';                    // subscriptions
 const CONS = k => k==='dg'||/^d\d$/.test(k)||/^gp\d$/.test(k);   // v16-194: Grand Prix packs = consumable → can be bought again on every server (grandprix.js keeps gpN_s<server>)                // consumables (can be bought again) // v16-63: dg = DUNGEON PASS, consumable (30 days per purchase, no renewal)
@@ -293,7 +294,7 @@ async function restore(force){   // force (v16-104): check every Play purchase a
           dgUsed(p.purchaseToken); if(window.SHOP2) SHOP2.grant(k); }
         try{ await s.consume(p.purchaseToken); }catch(e){} continue; }
       if(SUBS(k)){ const v=await verify(p.itemId,p.purchaseToken,'subs'); if(v.valid&&v.expiry&&(!t.PK[k]||t.PK[k]<v.expiry)){ if(t.PK[k]&&t.PK[k]>Date.now()-40*864e5&&v.expiry-t.PK[k]>20*864e5) vipBuy(k); t.PK[k]=v.expiry; ch=true; if(window.SHOP2) SHOP2.grant(k,1); } }
-      else if(!t.PK[k] || force){ const had=!!t.PK[k]; const v=await verify(p.itemId,p.purchaseToken,'inapp'); if(v.valid && !had){ t.PK[k]=true; ch=true; if(window.SHOP2&&/^(p\d|g\d|fn|fh)$/.test(k)) SHOP2.grant(k,1); } } }
+      else if(!t.PK[k] || force){ const had=!!t.PK[k]; const v=await verify(p.itemId,p.purchaseToken,'inapp'); if(v.valid && !had){ t.PK[k]=true; ch=true; if(window.SHOP2&&/^(p\d|g\d|l\d|fn|fh)$/.test(k)) SHOP2.grant(k,1); } } }
     if(ch){ t.savePacks(); t.toast('✓ Purchases restored',2500); }
   }catch(e){}
 }

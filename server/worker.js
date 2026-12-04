@@ -120,7 +120,8 @@ export {ensureG};   // v16-104: memory editor (GameGuardian…) · pack used wit
 const PACK_SKU = {car:'vip_car', vip:'vip_mechanic', spd2:'battle_speed_x2', sub:'vip_pass_monthly', plat:'vip_pass_platinum',
   p1:'pack_starter', p2:'pack_rookie', p3:'pack_pro', p4:'pack_elite', p5:'pack_master', p6:'pack_legend', p7:'pack_titan', fn:'fund_normal', fh:'fund_hard',
   dia:'vip_pass_diamond', fdr:'founder_pass', rail:'rail_pass_monthly',
-  g1:'gear_epic', g2:'gear_leg_half', g3:'gear_leg_full', g4:'gear_mythic', g5:'gear_asc_duo', g6:'gear_asc_full'};   // v16-430 (29 nov): GEAR OFFERS   // v16-122 (Grand Prix packs gp1-3 are consumable since v16-194 → not checked here)
+  g1:'gear_epic', g2:'gear_leg_half', g3:'gear_leg_full', g4:'gear_mythic', g5:'gear_asc_duo', g6:'gear_asc_full',
+  l1:'launch_spark', l2:'launch_hero', l3:'launch_gear', l4:'launch_crate', l5:'launch_legend'};   // v16-462 LAUNCH OFFERS   // v16-430 (29 nov): GEAR OFFERS   // v16-122 (Grand Prix packs gp1-3 are consumable since v16-194 → not checked here)
 const json = (o, s=200) => new Response(JSON.stringify(o), {status:s, headers:{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'content-type'}});
 
 // best possible income per second at a total building level (same model as the game, ×40 safety margin)
@@ -756,7 +757,7 @@ async function giftPage(url, env) {
 const TUT_STEPS = ['Welcome', 'Monsters attack', 'Mythic demo fight', 'Open Summon', 'Summon ×10', 'Close Summon', 'Tap Battle', 'Open Campaign', 'Tap stage', 'FIGHT', 'In the battle', 'Back to the map', 'Open Summon (gear)', 'Tap GEAR', 'Gear Summon ×10', 'Epic set on', 'Parking', 'Inspection', 'Sales office', 'Tap Service', 'Upgrade', 'Daily Quests', 'Idle Rewards', 'Final gift'];   // v16-292: new opening (steps before v16-292 had other numbers)
 const tuLabel = v => v === -2 || v == null ? '❔ unknown (left before v16-275)' : v === -1 ? '😶 tutorial never started' : v >= 200 ? '✅ finished' : v >= 100 ? `⏭️ SKIPPED at step ${v - 99} · ${TUT_STEPS[v - 100] || '?'}` : `🚪 QUIT at step ${v + 1} · ${TUT_STEPS[v] || '?'}`;
 const PLAY_EUR = {vip_car:5.99, vip_mechanic:3.99, battle_speed_x2:2.99, vip_pass_monthly:5.99, dungeon_pass_30d:2.99, vip_pass_platinum:9.99, pack_starter:.99, pack_rookie:2.99, pack_pro:5.99, pack_elite:9.99, pack_master:19.99, pack_legend:49.99, pack_titan:99.99,
-  diamonds_300:1.99, diamonds_800:4.99, diamonds_1700:9.99, diamonds_3600:19.99, diamonds_9500:49.99, diamonds_20000:99.99, fund_normal:9.99, fund_hard:9.99, vip_pass_diamond:14.99, founder_pass:4.99, rail_pass_monthly:4.99, gp_silver:4.99, gp_gold:9.99, gp_plat:19.99, gear_epic:1.99, gear_leg_half:4.99, gear_leg_full:9.99, gear_mythic:19.99, gear_asc_duo:49.99, gear_asc_full:99.99};
+  diamonds_300:1.99, diamonds_800:4.99, diamonds_1700:9.99, diamonds_3600:19.99, diamonds_9500:49.99, diamonds_20000:99.99, fund_normal:9.99, fund_hard:9.99, vip_pass_diamond:14.99, founder_pass:4.99, rail_pass_monthly:4.99, gp_silver:4.99, gp_gold:9.99, gp_plat:19.99, gear_epic:1.99, gear_leg_half:4.99, gear_leg_full:9.99, gear_mythic:19.99, gear_asc_duo:49.99, gear_asc_full:99.99, launch_spark:.99, launch_hero:4.99, launch_gear:9.99, launch_crate:19.99, launch_legend:49.99};
 const eur = n => (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
 async function quitHtml(env) {   // players who started in the last 30 days and did not come back for 3+ days: where did they stop?
   const db = env.DB, now = Date.now(), D = 864e5, e = s => String(s ?? '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
