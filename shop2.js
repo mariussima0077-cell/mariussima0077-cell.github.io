@@ -33,7 +33,7 @@ const GPACK = [
   {k:'g5', n:'ASCENDED DUO',       cls:'st4', price:'€49.99', val:13, r:6, pc:2, gt:200, ch:15, sr:1},
   {k:'g6', n:'ASCENDED FULL SET',  cls:'st4', price:'€99.99', val:14, r:6, pc:6, gt:450, ch:20, sr:1},
 ];
-// v16-462 (Marius 4 dec 2026): LAUNCH OFFERS – one-time packs, ONLY summon tickets (Hero + Gear), max 49.99 €, open for the first 7 DAYS of every account
+// v16-464: own banners img/shop/lk_l1…l5 (Marius, ChatGPT). v16-462 (Marius 4 dec 2026): LAUNCH OFFERS – one-time packs, ONLY summon tickets (Hero + Gear), max 49.99 €, open for the first 7 DAYS of every account
 // (S().lb = when this save first started the Shop code). ~20-22 tickets per € (the SPECIAL OFFERS chain gives 13-18). Not a chain: all 5 at once.
 // Hidden for players until the 5 products exist in Play Console (LNCHP → true); the owner's TEST MODE always sees them.
 const LPACK = [
@@ -362,7 +362,7 @@ function render(){
     if(lVis()){   // v16-462 LAUNCH OFFERS (first 7 days of the account)
       h+='<div class="sec">🚀 LAUNCH OFFERS · ENDS IN '+lLeft()+'</div><div class="note">Only in your first '+L_DAYS+' days · buy each one once · summon tickets only</div>';
       LPACK.forEach(p=>{ if(pk[p.k]) return;
-        h+='<div class="card pk '+p.cls+'"><div class="bn"><img src="'+IMG('shop/pk_'+p.bnr)+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'"><div class="lnT">'+p.n+'</div>'+(p.rib?'<div class="rib">'+p.rib+'</div>':'')+'</div>'+(p.note?'<div class="sub">'+p.note+'</div>':'')+'<div class="items">'+
+        h+='<div class="card pk '+p.cls+'"><div class="bn"><img src="'+IMG('shop/lk_'+p.k)+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'">'+(p.rib?'<div class="rib">'+p.rib+'</div>':'')+'</div>'+(p.note?'<div class="sub">'+p.note+'</div>':'')+'<div class="items">'+
           (p.tk?item('img/ticket.webp','×'+p.tk):'')+(p.gt?item('img/gticket.webp','×'+p.gt):'')+
           '</div><div class="foot"><span class="val"><b>×'+Math.round((p.tk+p.gt)/parseFloat(p.price.slice(1)))+'</b>TICKETS / €</span><button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button></div></div>'; });
     }
