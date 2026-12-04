@@ -52,11 +52,15 @@ try{document.documentElement.lang=L;}catch(e){}
 })();
 window.TE_LANG_LOAD=function(D){
   var NUM=/\d[\d.,]*/g,CACHE=new Map(),MISS=window.__MISS=new Set();
-  function look(c){var r=D[c];if(r!=null)return r;var n=c.match(NUM);if(n){var t=c.replace(NUM,'#');r=D[t];if(r!=null){var i=0,lit=c.indexOf('#')>=0;/* v16-416: a real '#' before a number ("#1", "#4-10") is "##" in the key → keep the '#' (before: "or 12 · argent 34-10") */return r.replace(lit?/##|#/g:/#/g,function(h){var v=n[i++];v=v==null?'':v;return h.length>1?'#'+v:v;});}}return null;}
+  /* v16-461: an UPPER-CASE label with no key of its own ("✓ NEW TIRES" on the map) uses the key of the same words in sentence case ("New tires") */
+  function look(c){var r=look0(c);if(r!=null)return r;if(/[A-Z]{2}/.test(c)&&c===c.toUpperCase()){var sc=c.charAt(0)+c.slice(1).toLowerCase();if(sc!==c){r=look0(sc);if(r!=null)return r.toUpperCase();}}return null;}
+  function look0(c){var r=D[c];if(r!=null)return r;var n=c.match(NUM);if(n){var t=c.replace(NUM,'#');r=D[t];if(r!=null){var i=0,lit=c.indexOf('#')>=0;/* v16-416: a real '#' before a number ("#1", "#4-10") is "##" in the key → keep the '#' (before: "or 12 · argent 34-10") */return r.replace(lit?/##|#/g:/#/g,function(h){var v=n[i++];v=v==null?'':v;return h.length>1?'#'+v:v;});}}return null;}
   var SEPS=['  ·  ',' · ',' – ',' → '];
   function core(c,d){var r=look(c);if(r!=null)return r;if(d>3)return null;
     var pm=c.match(/^([^A-Za-z0-9]+)([\s\S]+)$/);if(pm){r=core(pm[2],d+1);if(r!=null)return pm[1]+r;}
     var sm=c.match(/^([\s\S]*?[A-Za-z0-9)%])([^A-Za-z0-9)%]+)$/);if(sm&&sm[2].trim()){r=core(sm[1],d+1);if(r!=null)return r+sm[2];}
+    /* v16-461: "TODAY: SCANNER · MEDIC" – a known label with ':' + a text that also translates */
+    var cm=c.match(/^([^:]{2,24}:)\s+([\s\S]+)$/);if(cm){var ca=look(cm[1]);if(ca!=null){var cb=core(cm[2],d+1);if(cb!=null)return ca+' '+cb;}}
     for(var k=0;k<SEPS.length;k++){var sep=SEPS[k];if(c.indexOf(sep)>=0){var parts=c.split(sep),ok=0;var o=parts.map(function(p){var q=p.trim()?core(p.trim(),d+1):null;if(q!=null){ok++;return p.replace(p.trim(),q);}return p;});if(ok)return o.join(sep);}}
     if(d===0&&DT.test(c)){var any=0,o2=c.replace(TK,function(w){var v=D['@'+w];if(v!=null){any=1;return v;}return w;});if(any){if(D['@cjk']){var sx=D['@cjk'];o2=o2.replace(/(\S+) (\d{1,2}) (\d{1,2}(?:월|月))(?!\d)/g,function(_,w,dd,mm){return mm+' '+dd+sx+'('+w+')';}).replace(/(\d{1,2}(?:월|月)) (\d{1,2}) (\d{4})/g,function(_,mm,dd,yy){return yy+' '+mm+' '+dd+sx;});}var o3=core(o2,1);return o3!=null?o3:o2;}}
     return null;}

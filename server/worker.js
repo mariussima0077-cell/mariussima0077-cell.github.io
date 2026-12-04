@@ -856,6 +856,49 @@ function bcastForm(key) {
 <select name=srv style="${I};flex:1 1 100%"><option value=0>All servers</option><option value=1>Server 1</option><option value=2>Server 2</option><option value=3>Server 3</option></select>
 <button style="padding:8px 14px;border-radius:8px;border:0;background:#ab47bc;color:#fff;font-weight:bold;flex:1 1 100%">PREVIEW →</button><small>Everybody with an online profile gets it in MAIL (you confirm on the next page). Torque Guard counts mail diamonds → nobody is flagged.</small></form></details>`;
 }
+// ------------------------------------------------------------------ v16-461 (4 dec 2026): 🚀 LAUNCH RESET – everything back to 0 before the Grand Release
+// Marius: „trebuie să dăm reset la joc înainte de lansare”. ONE button in /admin (asks twice: type RESET + confirm).
+// Every Player ID the server knows goes into `wipes` → the phone gets {wipe:1} at its next check-in / online call / cloud save
+// (code that exists since v16-215) → local save deleted, NEW GAME, new Player ID. Old cloud saves are deleted and old IDs can never save again.
+// KEPT: purchases (+ purchase_use → Play restore still finds them), Eternal Ascent ranking (ea_rank), support tickets, gift codes (uses → 0),
+// server health, banned players. The owner's test account (tst_…) is never wiped.
+const LAUNCH_DEL = ['accounts','agift','ahist','alerts','arena','bcast','chat','creps','cup','devs','dlink','errs','events','evt','gctry','gcuse','gpat','gpx',
+  'inbox','integ','integsk','kv','ledg','prof','raid','rcpt','rwday','rwhit','rwtrain','seen','serr','snaps','wboss','xfer'];
+async function launchPage(url, env) {
+  const db = env.DB, k = encodeURIComponent(env.ADMIN_KEY), P = url.searchParams, back = `<a href="/admin?key=${k}">← back</a>`;
+  await isWiped(env, 'x'); await db.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)').run();
+  const cnt = async q => { try { return ((await db.prepare(q).first()) || {n:0}).n; } catch (e) { return 0; } };
+  const nP = await cnt("SELECT COUNT(*) n FROM players WHERE pid NOT LIKE 'tst_%'"), nPr = await cnt("SELECT COUNT(*) n FROM prof WHERE pid NOT LIKE 'tst_%'"), nA = await cnt('SELECT COUNT(*) n FROM accounts'), nW = await cnt('SELECT COUNT(*) n FROM wipes');
+  const last = await db.prepare("SELECT v FROM kv WHERE k='launch_done'").first().catch(() => null);
+  if (P.get('ok') !== '1' || P.get('word') !== 'RESET') {
+    const nn = crypto.randomUUID();
+    return PAGE('Launch reset', back + `<div class=c style="border-color:#ff5252"><h2>🚀 LAUNCH RESET – everybody starts from 0</h2>
+<b>${nP.toLocaleString('en')}</b> players · <b>${nPr.toLocaleString('en')}</b> online profiles · <b>${nA.toLocaleString('en')}</b> cloud saves · already wiped before: ${nW}<br><br>
+❌ <b>Deleted:</b> all saves (phone + cloud), rankings, Arena, Cup, World Boss, Grand Prix, Rail Wars, Raid, chat, Mail, events, stats, anti-cheat history, server season counters.<br>
+✅ <b>Kept:</b> purchases (Play restore gives paid one-time packs back), banned players, support tickets, gift codes (can be used again), Eternal Ascent ranking, your test account.<br><br>
+Every phone starts a <b>NEW GAME</b> the next time it opens the game with internet. <b>This cannot be undone</b> (only Cloudflare D1 Time Travel can bring the database back).<br><br>
+⚠️ Before: Claude sets the opening day (SRV_OPEN + cloud.js) and MIN_CV. After: check /admin is empty and open the game once.<br>
+${last ? '<br>🟡 A launch reset was already done: ' + escH(last.v) + '<br>' : ''}
+<form style="margin-top:10px"><input type=hidden name=key value="${escH(env.ADMIN_KEY)}"><input type=hidden name=launch value=1><input type=hidden name=ok value=1><input type=hidden name=nonce value="${nn}">
+Type <b>RESET</b> to confirm: <input name=word autocomplete=off style="padding:8px;border-radius:8px;border:0;font-size:16px;width:120px">
+<button style="padding:10px 16px;border-radius:10px;border:0;background:#ff5252;color:#fff;font-weight:800">🚀 RESET EVERYTHING</button></form></div>`); }
+  const nonce = String(P.get('nonce') || '').slice(0, 64);
+  if (!nonce) return PAGE('Launch reset', back + '<div class=c>Open the page again.</div>');
+  const ins = await db.prepare('INSERT OR IGNORE INTO kv(k,v) VALUES(?,?)').bind('launch_' + nonce, String(Date.now())).run();
+  if (!ins.meta || !ins.meta.changes) return PAGE('Launch reset', back + '<div class=c>✅ Already done (the page was opened again – nothing done twice).</div>');
+  const now = Date.now(), done = [];
+  for (const t of ['players', 'prof', 'accounts', 'snaps', 'ledg', 'rcpt'])
+    try { await db.prepare(`INSERT OR IGNORE INTO wipes(pid,t) SELECT DISTINCT pid, ? FROM ${t} WHERE pid IS NOT NULL AND pid NOT LIKE 'tst_%'`).bind(now).run(); } catch (e) {}
+  const nWipe = await cnt('SELECT COUNT(*) n FROM wipes');
+  for (const t of LAUNCH_DEL) { try { const r = await db.prepare(`DELETE FROM ${t}` + (t === 'prof' || t === 'accounts' || t === 'snaps' ? " WHERE pid IS NULL OR pid NOT LIKE 'tst_%'" : t === 'kv' ? " WHERE k NOT LIKE 'launch%'" : '')).run(); done.push(t + ' ' + ((r.meta && r.meta.changes) || 0)); } catch (e) { done.push(t + ' –'); } }
+  try { const r = await db.prepare("DELETE FROM players WHERE banned=0 AND pid NOT LIKE 'tst_%'").run(); done.push('players ' + ((r.meta && r.meta.changes) || 0)); } catch (e) {}
+  try { await db.prepare('UPDATE gcodes SET used=0').run(); } catch (e) {}
+  const when = new Date(now).toLocaleString('sv-SE', {timeZone:'Europe/Paris'});
+  await db.prepare('INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)').bind('launch_done', when + ' (' + nWipe + ' IDs wiped)').run();
+  try { await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind('admin', now, 'reset', 'LAUNCH RESET – ' + nWipe + ' player IDs wiped').run(); } catch (e) {}
+  WIPES = null;
+  return PAGE('Launch reset', back + `<div class=c style="border-color:#7dff8a"><h2>✅ LAUNCH RESET done (${escH(when)})</h2><b>${nWipe.toLocaleString('en')}</b> old player IDs will start a new game at their next start.<br><small>${done.map(escH).join(' · ')}</small></div>`);
+}
 async function bcastPage(url, env) {
   const db = env.DB, key = env.ADMIN_KEY, k = encodeURIComponent(key), P = url.searchParams, back = `<a href="/admin?key=${k}">← back</a>`;
   await db.prepare('CREATE TABLE IF NOT EXISTS bcast(id INTEGER PRIMARY KEY AUTOINCREMENT, nonce TEXT UNIQUE, t INTEGER, srv INTEGER, title TEXT, body TEXT, rw TEXT, n INTEGER)').run();
@@ -911,6 +954,7 @@ async function admin(url, env) {
     return new Response(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;background:#0b1019;color:#eee;padding:16px}a{color:#9fd3ff}</style><h2>✅ “${e3(nm)}” reset</h2><p>New game at the next start (game open + internet).</p><a href="/admin?key=${k}">← back to admin</a>`, {headers:{'content-type':'text/html;charset=utf-8'}}); }
   if (url.searchParams.has('gcnew') || url.searchParams.has('gcoff')) return gcodeAct(url, env);   // v16-320 gift codes
   if (url.searchParams.has('gift')) return giftPage(url, env);
+  if (url.searchParams.has('launch')) return launchPage(url, env);   // v16-461: 🚀 LAUNCH RESET (asks first)
   if (url.searchParams.has('bc')) return bcastPage(url, env);   // v16-275: 📢 Mail to ALL players (asks first)   // v16-233b: 💎 SEND DIAMONDS (asks first)
   if (url.searchParams.get('p')) return playerCard(url, env, url.searchParams.get('p'));
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().slice(0, 20);   // v16-179: search a player by name
@@ -990,6 +1034,7 @@ ${SEC('bad', '⚠️ Flagged / banned (' + bad.length + ')', `<small>👻 = hidd
 ${SEC('ver', '📦 Game versions (7 days)', noH(verH))}
 ${SEC('integ', '🔒 Play Integrity (' + (ig.g || 0) + ' OK of ' + (ig.n || 0) + ')', `<div class=c>${igr.map(r => `<b>${r.n}</b> × ${esc(r.r === 'app=PLAY_RECOGNIZED dev=MEETS_DEVICE_INTEGRITY lic=LICENSED · old or foreign token' ? '⏳ good phone, last check from before the v16-120 fix (app not opened since)' : r.r)}`).join('<br>') || 'no checks yet'}</div>
 <details class=c><summary>Last 15 checks</summary>${igl.map(r => `<small>${d(r.t)} · ${esc(r.pid).slice(0, 10)}</small> ${r.ok ? '✅' : '❌'} ${esc(r.err || `app=${r.app} dev=${r.dev || 'none'} lic=${r.lic}`)}`).join('<br>')}</details>`)}
+${SEC('launch', '🚀 Launch reset (before the Grand Release)', `<div class=c style="border-color:#ff525288">Everybody starts from 0 – saves, rankings, chat, Mail, events. Purchases are kept. Asks twice before doing anything.<br><a class=b style="background:#ff5252;color:#fff" href="?key=${k}&launch=1">🚀 Open the launch reset page</a></div>`)}
 ${SEC('ev', '📜 Last events', `${ev.map(e => `<div class=c><small>${d(e.t)} · ${esc(e.kind)} · ${NM[e.pid] ? esc(NM[e.pid]) : esc(e.pid).slice(0, 10)}</small><br>${esc(e.detail)}</div>`).join('')}`)}`;
   return new Response(html, {headers:{'content-type':'text/html;charset=utf-8'}});
 }

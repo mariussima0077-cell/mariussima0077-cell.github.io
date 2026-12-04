@@ -3420,7 +3420,7 @@ function xlRows(id,lt,nu){if(nu||!BLD[id])return '';let h='';const x=lvX(id),top
   if(lt>=10||x)h+='<div class="row"><span>⭐ Extra income (LV 11+)</span><b>+'+Math.round(2*x)+'%</b>'+(top&&lt>=10?'<em>+'+Math.round(2*(x+1))+'%</em>':'')+'</div>';
   if(GCLS[id]){const c=GCLS[id],b=GB(lt),b2=GB(Math.min(MAXT,lt+1));h+='<div class="row bbRow"><span>'+'<img class="tki" src="img/ui4/cls_'+c+'.webp" alt=""> '+CLS_N[c]+' heroes in battle</span><b>+'+pctB(b)+'</b>'+(top?'<em>+'+pctB(b2)+'</em>':'')+'</div>';}
   return h;}
-const pctB=v=>(v*100<10?(v*100).toFixed(1):Math.round(v*100))+'%';
+const pctB=v=>(v*100<1?(v*100).toFixed(2):v*100<10?(v*100).toFixed(1):Math.round(v*100))+'%';
 // v16-183 (tester Wazza: "je up les bâtiments et je perds en $/h"): Income now = LIVE measure (last 20 min, goes up/down with
 // the cars). From LV 11 the next level shows its exact gain (+x %) instead of nothing, so nobody thinks an upgrade lowers income.
 function xGain(id){const x=lvX(id);if(ST[id]&&id!=='inspect'){const b=payB(id);return (1+b+.02)/(1+b)-1;}

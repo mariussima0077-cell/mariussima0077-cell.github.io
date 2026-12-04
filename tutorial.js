@@ -30,10 +30,10 @@ const css=document.createElement('style');css.textContent=`
 #tut .bub .tx{font-size:15px;line-height:1.3;font-weight:700}
 #tut .bub .tx b{color:#c62828}
 #tut .bub .bt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;min-height:30px;padding-right:14px}
-#tut .bub .sk{white-space:nowrap;font-size:12px;color:#7a5a20;font-weight:800;text-decoration:underline;padding:6px 4px;background:none;border:0}
-#tut .bub .nx{background:url(img/shop/dlg_next.webp) center/100% 100% no-repeat;border:0;min-width:104px;padding:9px 40px 10px 14px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 0 #7a2e00,0 0 3px #7a2e00;margin:0 -6px -8px 0;white-space:nowrap}
+#tut .bub .sk{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#7a5a20;font-weight:800;text-decoration:underline;padding:6px 4px;background:none;border:0}
+#tut .bub .nx{background:url(img/shop/dlg_next.webp) center/100% 100% no-repeat;border:0;min-width:104px;padding:9px 40px 10px 14px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 0 #7a2e00,0 0 3px #7a2e00;margin:0 -6px -8px 0;white-space:nowrap;flex:0 0 auto}
 #tut .bub .nx:active{transform:translateY(2px) scale(.97)}
-#tut .bub .dots{white-space:nowrap;font-size:10px;color:#9a7a40;font-weight:900;letter-spacing:2px}
+#tut .bub .dots{flex:0 0 auto;white-space:nowrap;font-size:10px;color:#9a7a40;font-weight:900;letter-spacing:2px}
 #tut .gift{display:flex;gap:10px;justify-content:center;margin-top:6px;font-weight:900;font-size:16px}
 `;document.head.appendChild(css);
 
