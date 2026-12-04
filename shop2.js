@@ -43,7 +43,7 @@ const LPACK = [
   {k:'l4', n:'SUMMONER CRATE', cls:'st4', price:'€19.99', tk:250, gt:150, bnr:'master'},
   {k:'l5', n:'LAUNCH LEGEND',  cls:'st5', price:'€49.99', tk:650, gt:450, bnr:'legend',  rib:'BEST VALUE', note:'650 Hero summons = 2 MYTHIC heroes for sure'},
 ];
-const LNCHP = () => false;   // ← true after launch_spark … launch_legend are ACTIVE in Play Console
+const LNCHP = () => true;   // v16-463 (4 dec 2026): launch_spark … launch_legend created + ACTIVE in Play Console (Claude, OK Marius)
 const L_DAYS = 7;
 const lEnd = () => (S().lb||now()) + L_DAYS*DAY;
 const lVis = () => (LNCHP() || (window.SEC && SEC.TEST_MODE)) && now() < lEnd() && LPACK.some(p=>!PK()[p.k]);
