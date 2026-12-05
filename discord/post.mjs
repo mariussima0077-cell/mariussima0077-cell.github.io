@@ -1,6 +1,7 @@
 // Torque Bot – posts a custom announcement (text + pictures) in #announcements.
 // Usage: BOT_TOKEN=.. GUILD_ID=.. node discord/post.mjs discord/posts/<name>
-// Folder: text.md (max 2000 chars) + pictures 1.jpg, 2.jpg ... (sent in name order)
+// Folder: text.md (max 2000 chars) + pictures 1.jpg, 2.jpg ... (sent in name order); videos (.mp4, max 10 MB) too
+// Optional: channel.txt = another channel (e.g. 🌍┃global-chat); {@name} in text.md = tag that member
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
 const TOKEN = process.env.BOT_TOKEN, GUILD = process.env.GUILD_ID, dir = process.argv[2];
@@ -8,15 +9,30 @@ if (!TOKEN || !GUILD || !dir) { console.error('Missing BOT_TOKEN / GUILD_ID / fo
 const API = 'https://discord.com/api/v10', H = { Authorization: `Bot ${TOKEN}` };
 const get = async p => { const r = await fetch(API + p, { headers: H }); if (!r.ok) throw new Error(`GET ${p} -> ${r.status} ${await r.text()}`); return r.json(); };
 const norm = s => s.toLowerCase().replace(/\s/g, '');
-const ch = (await get(`/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm('📢┃announcements'));
-if (!ch) throw new Error('#announcements not found');
-const text = readFileSync(join(dir, 'text.md'), 'utf8').trim();
+// optional channel.txt in the folder (e.g. 🌍┃global-chat); default #announcements
+let want = '📢┃announcements'; try { want = readFileSync(join(dir, 'channel.txt'), 'utf8').trim() || want; } catch {}
+const ch = (await get(`/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm(want) || norm(c.name).endsWith(norm(want)));
+if (!ch) throw new Error(`#${want} not found`);
+let text = readFileSync(join(dir, 'text.md'), 'utf8').trim();
+// {@name} = tag a member: found among the channel's recent messages, else by member search; else plain @name
+const users = [];
+for (const [tag, name] of [...text.matchAll(/\{@([^}]+)\}/g)]) {
+  const low = x => (x || '').toLowerCase(), q = low(name);
+  let id = null;
+  try { const ms = await get(`/channels/${ch.id}/messages?limit=100`);
+    const m = ms.find(x => !x.author.bot && [x.author.username, x.author.global_name, x.member?.nick].some(n => low(n).includes(q))); if (m) id = m.author.id; } catch {}
+  if (!id) { try { const r = await get(`/guilds/${GUILD}/members/search?query=${encodeURIComponent(name)}&limit=5`);
+    const m = r.find(x => [x.user.username, x.user.global_name, x.nick].some(n => low(n).includes(q))) || r[0]; if (m) id = m.user.id; } catch {} }
+  if (id) users.push(id);
+  console.log(`tag ${name} -> ${id || 'not found (plain text)'}`);
+  text = text.replace(tag, id ? `<@${id}>` : `@${name}`);
+}
 if (text.length > 2000) throw new Error(`text.md is ${text.length} chars (max 2000)`);
-const pics = readdirSync(dir).filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f)).sort();
+const pics = readdirSync(dir).filter(f => /\.(jpe?g|png|webp|gif|mp4)$/i.test(f)).sort();
 const fd = new FormData();
 fd.append('payload_json', JSON.stringify({
   content: text,
-  allowed_mentions: { parse: text.includes('@everyone') ? ['everyone'] : [] },
+  allowed_mentions: { parse: text.includes('@everyone') ? ['everyone'] : [], users },
   attachments: pics.map((f, i) => ({ id: i, filename: f })),
 }));
 pics.forEach((f, i) => fd.append(`files[${i}]`, new Blob([readFileSync(join(dir, f))]), basename(f)));
