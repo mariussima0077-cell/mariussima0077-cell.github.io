@@ -22,7 +22,7 @@ button{background:#ffb300;color:#1a1200;border:0;border-radius:24px;padding:12px
 // ⚠️ A backup on ANOTHER address has its own empty local save (players must log in with Google to get their cloud save) –
 // that is why the real fix at launch is our own domain (same address, we can move it from GitHub to Cloudflare in minutes).
 const MAIN='https://mariussima0077-cell.github.io/index.html?src=capapp';
-const BACKUP=[]; // e.g. 'https://torque-empire.pages.dev/index.html?src=capapp'
+const BACKUP=['https://torque-empire.com/index.html?src=capapp']; // our own domain (bought 4 Dec 2026, live from launch day)
 const $=id=>document.getElementById(id);
 function up(u){return fetch(u.split('?')[0]+'?ping='+Date.now(),{mode:'no-cors',cache:'no-store'}).then(()=>true,()=>false);}
 let busy=false,n=0;
