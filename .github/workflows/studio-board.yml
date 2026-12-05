@@ -1,0 +1,29 @@
+name: Studio Board (Torque Bot)
+# 5 Dec 2026: one pinned picture in #announcements with the studio + the 3 games.
+# Redrawn on every push that touches the game data; the bot EDITS the same message (no ping).
+# If nothing changed, it does nothing.
+on:
+  push:
+    branches: [main]
+    paths: ['discord/kb/**', 'discord/studio/**', 'discord/studio-board.mjs', 'sw.js', 'index.html']
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Redraw even if nothing changed (yes/no)"
+        default: "no"
+concurrency: { group: studio-board, cancel-in-progress: false }
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Draw + post / edit the board
+        env:
+          FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
+        run: node discord/studio-board.mjs

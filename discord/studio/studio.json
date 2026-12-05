@@ -1,0 +1,16 @@
+{
+  "_rule": "Studio Board (5 Dec 2026, Marius): pinned picture in #announcements, redrawn by Torque Bot on every push. Games update by themselves (Torque Empire: sw.js + NEWS; Eternal Ascent / Nova Loot: discord/kb/*.md). Change the studio parts here when a studio phase or stage is finished. status = ready | building | planned. Only things players may know, in English.",
+  "studio": [
+    { "name": "Studio Foundation", "what": "rules, game profiles, project memory", "status": "ready" },
+    { "name": "Assets & Audio", "what": "art and sound workshop, licence check", "status": "ready" },
+    { "name": "Animation Studio 2.0", "what": "bone animations at 60 fps, frame-by-frame tests", "status": "building" },
+    { "name": "Engineering & QA", "what": "automatic tests and phone checks before updates", "status": "building" },
+    { "name": "Security & Anti-Cheat", "what": "stronger protection against cheaters", "status": "planned" },
+    { "name": "Events & Publishing", "what": "events, rewards, store releases", "status": "planned" }
+  ],
+  "games": {
+    "torque-empire": { "name": "TORQUE EMPIRE", "tag": "Idle garage tycoon + hero battles", "stage": "Google Play testing + browser", "color": "#ff9a2e" },
+    "eternal-ascent": { "name": "ETERNAL ASCENT", "tag": "Dark-fantasy idle RPG", "stage": "Android APK + browser", "color": "#ff4d6a" },
+    "nova-loot": { "name": "NOVA LOOT", "tag": "Sci-fi idle RPG", "stage": "In development", "color": "#3fd6f5" }
+  }
+}
