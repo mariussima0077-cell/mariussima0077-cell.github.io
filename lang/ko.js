@@ -1764,6 +1764,7 @@ TE_LANG_LOAD({
 "Nothing to salvage": "분해할 것이 없음",
 "Nothing was stolen – thieves steal only while you play.": "도난당한 것은 없습니다 – 도둑은 플레이 중에만 훔칩니다.",
 "Nothing yet.": "아직 없음.",
+"Nova now moves at # fps too: new run and skill animations, a smoother attack and a new electric charge on her bow when she casts her skill.": "Nova도 이제 # fps로 움직여요: 새 달리기·스킬 애니메이션, 더 부드러운 공격, 스킬을 쓸 때 활에 새로운 전기 충전 효과.",
 "Now it's your turn to fight! Tap": "이제 싸울 차례! 탭:",
 "Now:": "현재:",
 "OF": "/",

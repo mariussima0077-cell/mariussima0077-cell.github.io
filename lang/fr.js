@@ -1762,6 +1762,7 @@ TE_LANG_LOAD({
 "Nothing to salvage": "Rien à recycler",
 "Nothing was stolen – thieves steal only while you play.": "Rien n'a été volé – les voleurs ne volent que pendant que tu joues.",
 "Nothing yet.": "Rien pour l'instant.",
+"Nova now moves at # fps too: new run and skill animations, a smoother attack and a new electric charge on her bow when she casts her skill.": "Nova bouge aussi à # fps : nouvelles animations de course et de compétence, une attaque plus fluide et une nouvelle charge électrique sur son arc quand elle lance sa compétence.",
 "Now it's your turn to fight! Tap": "À toi de combattre ! Touche",
 "Now:": "Maintenant :",
 "OF": "SUR",
