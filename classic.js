@@ -286,7 +286,7 @@ setInterval(()=>{if(el.classList.contains('open')){const T0=T();if(T0)document.g
 
 const css=document.createElement('style');css.textContent=`
 /* v16-144: tester screenshot – the map + side buttons showed through the page (no background, text over the map) → own layer + map hidden while open */
-body:has(#ccP.open) #game,body:has(#ccP.open) #side,body:has(#ccP.open) #side2{visibility:hidden}
+body:has(#ccP.open) #game,body:has(#ccP.open) #side,body:has(#ccP.open) #side2,body:has(#ccP.open) #mnBtn{visibility:hidden}
 #ccP{position:fixed;inset:0;z-index:40;display:none;isolation:isolate;transform:translateZ(0);background:linear-gradient(#0000 0,#0000 18%,#0a0c1499 45%,#0a0c14cc),url(img/cc/bg.webp) center top/cover #0a0c14;color:#fff;font-family:Game,system-ui;overflow:hidden}#ccP.open{display:block}
 #ccBox{position:absolute;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .ccHd{position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 0}
