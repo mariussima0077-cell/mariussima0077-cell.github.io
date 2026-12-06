@@ -30,7 +30,8 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-472 |
-| Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
+| Nova (m5_4) | ⏳ #NV1b | ✅ vechi (at16) | ⏳ #NV3 | după #NV3 (#NV4) | | prompturi trimise 6 dec |
+| Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -653,3 +654,61 @@ Ca #GO2: 1-2 gardă de boxer · 3-6 trage brațul din față înapoi la șold, f
 
 ### #KW4 – DOMUL DE FULGERE pe negru (atașate: 1 = `preview/60fps/KW4_ref1_lightning_style.png` = `img/sheets/kilowatt/m5_10_fx.webp` pe negru, 2 = `preview/60fps/KW4_ref2_position_guide.png` din #KW3) – 1024x1024 ✅ `img/sheets/a60/m5_10/KW4_skill_dome_16.png`
 Ca #GO4: 1-4 aproape nimic · 5-7 arcuri mici în jurul pumnilor ridicați · 8-9 arcurile urmează pumnii în jos · 10 SLAM explozie alb-albastră + crăpături · 11 POWER inel pe jos + fulgere + DOMUL mare transparent · 12-13 ține · 14-15 se sparge în bucăți de fulger · 16 doar inelul slab. Domul mai mare decât umbra, transparent, negru #000000, fără personaj.
+
+---
+## NOVA, THE STARFIRE HUNTRESS (m5_4) – referință `preview/60fps/NV60_ref_Nova.png` (din `hd_m5_4`, cadrul 0)
+Atacul vechi (`at16_m5_4`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #NV3). Skill-ul vechi: îngenunchează, trage în sus, `ck:5 pk:[5,6,7]`; ploaia de săgeți (`fxs_m5_4` / `ult_m5_4`) cade pe monștri și rămâne cum e. La integrare: cast = 1-10, eliberarea = 11.
+
+### #NV1b – RUN cu ghid (atașate: 1 = eroina, 2 = `preview/60fps/NV1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+```
+#NV1b – NOVA – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, red-gold-silver colors with small electric-blue accents – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign her: Same young huntress, dark navy-blue hair in one long thick braid with a gold star clip, orange-red goggles on her forehead, red war-paint mark on her cheek, gear earring, red scarf, silver-gold chest armor with a big wheel-rim shoulder pad on the left shoulder, red mechanic suit, chain belt with a gold gear buckle and a hanging wrench, silver-gold arm guards and knee guards, red-gold boots, long red cape with a gold gear pattern, an exhaust-pipe quiver on her back full of spark-plug arrows with small blue electric tips, a big gold-and-black mechanical compound bow with pulley wheels and red springs, same chibi proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: fast RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, the bow held low in her front hand, pointing forward-down.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the cape.
+- The free arm swings opposite to the legs; the braid and the cape flow back and bounce a little with each step. Body bobs a little.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop). The arrows stay in the quiver.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, cape, braid and the whole bow inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no sparks, no glow
+```
+
+### #NV3 – SKILL CAST (STARFIRE RAIN, eliberarea cadrul 11) – 1024x1024 ⏳ trimis 6 dec
+```
+#NV3 – NOVA – SKILL CAST (STARFIRE RAIN), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, red-gold-silver colors with small electric-blue accents – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign her: Same young huntress, dark navy-blue hair in one long thick braid with a gold star clip, orange-red goggles on her forehead, red war-paint mark on her cheek, gear earring, red scarf, silver-gold chest armor with a big wheel-rim shoulder pad on the left shoulder, red mechanic suit, chain belt with a gold gear buckle and a hanging wrench, silver-gold arm guards and knee guards, red-gold boots, long red cape with a gold gear pattern, an exhaust-pipe quiver on her back full of spark-plug arrows with small blue electric tips, a big gold-and-black mechanical compound bow with pulley wheels and red springs, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: she drops to one knee and shoots ONE big arrow straight up into the sky (it will fall as a rain of arrows on the enemies), facing RIGHT, side view.
+Frames:
+1-2: ready stance (same as the reference pose)
+3-4: she pulls THREE spark-plug arrows from the quiver on her back
+5-6: she drops down onto one knee, raises the bow and nocks the arrows, the bow tilted up to the sky
+7-9: she slowly draws the string far back to her cheek, aiming high up (about 60 degrees up), body tense, the cape lifts a little
+10: still at full draw – the tightest moment, eyes narrowed
+11: RELEASE – the arrows have just left the bow (they are already out of the cell), the string snaps forward, the bow recoils, the braid and cape whip back
+12-13: she holds the follow-through pose for a moment, still on one knee, looking up at the sky
+14-15: she stands up smoothly and lowers the bow
+16: back to the stance of frame 1
+Small change from one frame to the next (except 10 → 11, the release).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, cape, braid and the whole bow inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO light, no electric aura, no sparks, no arrow trail, no glow (the effect is a separate sheet); the small blue tips of the arrows stay small
+```
+
+### #NV4 – efectul skill-ului pe negru (încărcarea electrică a arcului + săgeata care pleacă în sus) – se scrie DUPĂ ce vine #NV3 (ghidul de poziție din planșa ei cu `fx_position_guide.py`)
