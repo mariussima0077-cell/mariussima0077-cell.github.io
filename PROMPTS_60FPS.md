@@ -691,7 +691,7 @@ Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark ou
 Use the attached image as the exact character reference. Do NOT redesign her: Same young huntress, dark navy-blue hair in one long thick braid with a gold star clip, orange-red goggles on her forehead, red war-paint mark on her cheek, gear earring, red scarf, silver-gold chest armor with a big wheel-rim shoulder pad on the left shoulder, red mechanic suit, chain belt with a gold gear buckle and a hanging wrench, silver-gold arm guards and knee guards, red-gold boots, long red cape with a gold gear pattern, an exhaust-pipe quiver on her back full of spark-plug arrows with small blue electric tips, a big gold-and-black mechanical compound bow with pulley wheels and red springs, same chibi proportions in every frame.
 
 Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
-Poses: she drops to one knee and shoots ONE big arrow straight up into the sky (it will fall as a rain of arrows on the enemies), facing RIGHT, side view.
+Poses: she drops to one knee and shoots her arrows straight up into the sky (they will fall as a rain of arrows on the enemies), facing RIGHT, side view.
 Frames:
 1-2: ready stance (same as the reference pose)
 3-4: she pulls THREE spark-plug arrows from the quiver on her back
