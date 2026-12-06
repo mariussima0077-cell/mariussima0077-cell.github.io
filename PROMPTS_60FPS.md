@@ -818,7 +818,7 @@ Rules for every cell:
 | Planșă | Stare |
 |---|---|
 | #ND1 ATTACK (mușcătură, impact cadrul 9) | ⏳ trimis 6 dec |
-| #ND2 SKILL (suflul nitro – jocul desenează flacăra) | |
+| #ND2 SKILL (gura deschisă pe 5-6 = suflul laser desenat de joc; impact în pământ pe 11 = pound) | ⏳ trimis 6 dec |
 | #ND3 INTRO · #ND4 ENRAGE | |
 
 ### #ND1 – ATTACK – 1024x1024 (4×4, celule 256×256)
@@ -841,6 +841,33 @@ Poses: a fast lunging BITE, facing LEFT, side view, like the old attack strip bu
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (only a small lunge forward in 7-12, then back)
 - feet always on the same baseline at the bottom of each cell, full body, horns, wings, tail and effects inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #ND2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/ND2_ref_Nitro_Dragon_skill.png`
+În joc: LASER = cadrele 1-6 (gura deschisă, jocul desenează suflul nitro lung); POUND = 1-11 până la lovitură, 12-16 după.
+```
+#ND2 – NITRO DRAGON – SKILL (NITRO BLAST), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, shiny metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide). Do NOT redesign him: four-legged mechanical race-car dragon, chrome silver head with curved horns and glowing blue eyes, blue nitro flame leaking from the jaws, two blue nitro tanks on his back, red bat wings with a checkered-flag pattern, red-and-white racing stripes and a wheel hub on his side, chrome segmented tail ending in a spike with a blue thruster flame, steel claws. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: nitro power-up, then a blue nitro blast into the ground, facing LEFT, side view.
+1-2: ready stance (same as the reference)
+3-4: the two nitro tanks on his back glow bright blue, blue energy lines run up his neck, wings spread
+5-6: he aims his head forward to the LEFT and opens his jaws WIDE, a bright blue glow inside the mouth (NO long fire beam – only a small glow at the mouth)
+7-10: he rears up on his hind legs, head high, wings wide open, the blue glow in the mouth grows into a ball of blue nitro fire
+11: IMPACT – he slams his front claws down and blasts a short burst of blue-white nitro fire DOWN into the ground just in front of him: a big blue explosion with sparks and flying rocks on the ground
+12-13: the blue fire and smoke fade, small blue flames on the ground
+14-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, wings, tail and effects inside the cell, nothing cut off
+- effects only around his head, body and the ground near him, never a long beam leaving the cell
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
