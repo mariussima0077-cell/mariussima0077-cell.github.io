@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Test WebGL vs Canvas</title>
+<style>
+html,body{margin:0;height:100%;background:#111;color:#fff;font:14px sans-serif;overflow:hidden}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#ui{position:absolute;left:0;right:0;top:0;padding:8px;background:rgba(0,0,0,.65);z-index:5}
+button{font:bold 14px sans-serif;padding:8px 10px;margin:3px;border-radius:8px;border:0;background:#444;color:#fff}
+button.on{background:#e8a316;color:#000}
+#st{font:bold 18px monospace;margin-top:4px}
+</style></head><body>
+<canvas id="c2"></canvas><canvas id="cg"></canvas>
+<div id="ui">
+ <div><button id="b2">CANVAS (acum)</button><button id="bg">WebGL</button></div>
+ <div><button data-n="6">6 eroi</button><button data-n="12">12</button><button data-n="24">24</button>
+ <button id="bhd">HD (planșe mari)</button></div>
+ <div id="st">încărcare…</div>
+</div>
+<script>
+// Test 6 dec 2026 (Marius): aceleași planșe a60 ale celor 6 Mythic, desenate cu Canvas 2D (ca în joc) vs WebGL.
+const M={"m5_7":{cw:186,ch:176,cols:15},"m5_10":{cw:178,ch:179,cols:16},"m5_0":{cw:205,ch:195,cols:13},"m5_1":{cw:190,ch:175,cols:15},"m5_2":{cw:216,ch:183,cols:13},"m5_3":{cw:202,ch:206,cols:14}};
+const IDS=Object.keys(M),S=.7; // fișierele a60s_ = 0.7×, a60_ = mărimea întreagă (HD)
+let mode='2d',N=6,HD=false,imgs={},tex={},ready=false;
+const c2=document.getElementById('c2'),cg=document.getElementById('cg'),st=document.getElementById('st');
+const x2=c2.getContext('2d');
+const gl=cg.getContext('webgl',{premultipliedAlpha:true,alpha:false,antialias:false});
+let W=0,H=0,D=Math.min(2,devicePixelRatio||1);
+function size(){W=innerWidth;H=innerHeight;for(const c of[c2,cg]){c.width=W*D;c.height=H*D;}if(gl)gl.viewport(0,0,W*D,H*D);}
+addEventListener('resize',size);size();
+function meta(id){const m=M[id];return HD?{cw:Math.round(m.cw/S),ch:Math.round(m.ch/S),cols:m.cols}:m;}
+// ---- WebGL: un singur shader de dreptunghiuri cu textură
+let prog,buf,uA,aP,aT;
+if(gl){const vs=`attribute vec2 p;attribute vec2 t;varying vec2 v;uniform vec2 r;void main(){v=t;gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0,1);}`,
+ fs=`precision mediump float;varying vec2 v;uniform sampler2D s;uniform float a;void main(){gl_FragColor=texture2D(s,v)*a;}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);aP=gl.getAttribLocation(prog,'p');aT=gl.getAttribLocation(prog,'t');uA=gl.getUniformLocation(prog,'a');
+ gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aT);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(aT,2,gl.FLOAT,false,16,8);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);}
+async function load(){ready=false;st.textContent='încărcare planșe…';const t0=performance.now();imgs={};
+ if(gl)for(const k in tex)gl.deleteTexture(tex[k]);tex={};
+ await Promise.all(IDS.map(async id=>{const im=new Image();im.src='../img/hero/a60'+(HD?'':'s')+'_'+id+'.webp';await im.decode();imgs[id]=await createImageBitmap(im);
+  if(gl){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,imgs[id]);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);tex[id]=t;}}));
+ let mb=0;for(const id of IDS)mb+=imgs[id].width*imgs[id].height*4/1048576;
+ loadMsg='încărcat în '+((performance.now()-t0)/1000).toFixed(1)+' s · '+mb.toFixed(0)+' MB';ready=true;fr=[];}
+let loadMsg='';
+// fiecare erou trece prin TOATĂ planșa (idle, run, atac, skill) – ca în luptă, unde se folosesc toate părțile
+function cells(id){const im=imgs[id],m=meta(id);return Math.min(80,Math.floor(im.width/m.cw)*Math.floor(im.height/m.ch));} // idle + run + atac (fără celulele goale de la coadă)
+function pos(i){const cols=N<=6?2:N<=12?3:4,rows=Math.ceil(N/cols),cw=W/cols,rh=(H-160)/rows;return[cw*(i%cols)+cw/2,160+rh*Math.floor(i/cols)+rh*.97,Math.min(cw*1.1,rh*1.0)];}
+let fr=[],last=0;
+function frame(t){requestAnimationFrame(frame);if(!ready)return;if(last)fr.push(t-last);last=t;if(fr.length>120)fr.shift();
+ const sec=t/1000;
+ if(mode==='2d'){x2.setTransform(D,0,0,D,0,0);x2.fillStyle='#2a2f3a';x2.fillRect(0,0,W,H);
+  for(let i=0;i<N;i++){const id=IDS[i%6],m=meta(id),n=cells(id),f=Math.floor(sec*30+i*7)%n,f2=(f+1)%n,a=(sec*30)%1,[x,y,h]=pos(i),w=h*m.cw/m.ch;
+   for(const[c,al]of[[f,1],[f2,a]]){x2.globalAlpha=al;x2.drawImage(imgs[id],(c%m.cols)*m.cw,Math.floor(c/m.cols)*m.ch,m.cw,m.ch,x-w/2,y-h,w,h);}x2.globalAlpha=1;}}
+ else if(gl){gl.clearColor(.165,.184,.227,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(gl.getUniformLocation(prog,'r'),W,H);
+  for(let i=0;i<N;i++){const id=IDS[i%6],m=meta(id),im=imgs[id],n=cells(id),f=Math.floor(sec*30+i*7)%n,f2=(f+1)%n,a=(sec*30)%1,[x,y,h]=pos(i),w=h*m.cw/m.ch;
+   gl.bindTexture(gl.TEXTURE_2D,tex[id]);
+   for(const[c,al]of[[f,1],[f2,a]]){if(al<.01)continue;const u0=(c%m.cols)*m.cw/im.width,v0=Math.floor(c/m.cols)*m.ch/im.height,u1=u0+m.cw/im.width,v1=v0+m.ch/im.height,X0=x-w/2,X1=x+w/2,Y0=y-h,Y1=y;
+    gl.uniform1f(uA,al);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([X0,Y0,u0,v0,X1,Y0,u1,v0,X0,Y1,u0,v1,X1,Y1,u1,v1]),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}}}
+ if(fr.length>30&&(t|0)%250<20){const avg=fr.reduce((a,b)=>a+b,0)/fr.length,worst=Math.max(...fr),slow=fr.filter(d=>d>25).length;
+  st.textContent=(mode==='2d'?'CANVAS':'WebGL')+' · '+N+' eroi'+(HD?' · HD':'')+' → '+(1000/avg).toFixed(0)+' fps · cel mai lent cadru '+worst.toFixed(0)+' ms · sacadări '+slow+'/'+fr.length+'  ('+loadMsg+')';}}
+function setMode(m){mode=m;c2.style.display=m==='2d'?'':'none';cg.style.display=m==='gl'?'':'none';fr=[];last=0;
+ document.getElementById('b2').className=m==='2d'?'on':'';document.getElementById('bg').className=m==='gl'?'on':'';}
+document.getElementById('b2').onclick=()=>setMode('2d');document.getElementById('bg').onclick=()=>{if(!gl){alert('WebGL nu merge pe acest telefon');return;}setMode('gl');};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;fr=[];document.querySelectorAll('[data-n]').forEach(x=>x.className=x===b?'on':'');});
+document.getElementById('bhd').onclick=function(){HD=!HD;this.className=HD?'on':'';load();};
+document.querySelector('[data-n="6"]').className='on';setMode('2d');load();requestAnimationFrame(frame);
+</script></body></html>
