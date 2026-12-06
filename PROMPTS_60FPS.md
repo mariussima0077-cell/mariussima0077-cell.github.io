@@ -29,7 +29,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Ignis (m5_2) | ✅ #IG1b | ✅ #IG2 | ✅ #IG3 | ✅ #IG4 (scara focului 1.0) | ✅ (27 cadre din 23) | ✅ LIVE v16-469 |
 | Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
-| Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-472 |
+| Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre | video trimis 6 dec, așteaptă OK |
 | Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
@@ -496,15 +496,15 @@ Rules for every cell:
 ---
 # BOSSII DE CAPITOL – planșe noi (6 dec, după v16-471)
 Monștrii / bossii au primit cadre intermediare (v16-471, `tools/mon60.py`); unde salturile sunt prea mari (`tools/mon60_report.json`) facem planșe noi 4×4 = 16 cadre, 1024x1024, ca la eroi. Bossii privesc spre STÂNGA (jocul îi întoarce). Ordinea: JUNKYARD TITAN → TOW KING → NITRO DRAGON → OMEGA ENGINE → ACID TANKER → TURBO WASP → HYDRA / KRAKEN / DOZER / MIXER → World Boss → SCRAP GOLEM / Raid.
-Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); planșa 1024x1024 → celule 256×256, boss-ul ~220 px înalt în celulă → la fel de clar ca acum. Integrare: rândul nou înlocuiește rândul vechi (8 → 16 cadre) + intermediare `mon60.py`.
+Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); planșa 1024x1024 → celule 256×256, boss-ul ~220 px înalt în celulă → la fel de clar ca acum. Integrare (v16-474): `python3 tools/boss16_cut.py <planșa> /tmp/c_X` (×4) → `python3 tools/boss16_build.py <id> /tmp/c_ATK /tmp/c_SK /tmp/c_INTRO /tmp/c_ENR` (scrie `img/mon/<id>_16.webp` + JSON pentru `MSPR.<id>.n16`) → `python3 tools/mon60.py <id>_16 <id>` → MON60 în battle.js. Video: `tools/battle_demo.py --mon titan --hp 10000000 --enr 8`. Lovitura skill-ului (cadrul 11) cade exact când lovește pound-ul, apoi cadrele 12-16 (praf + revenire) în 0,45 s.
 
 ## JUNKYARD TITAN (`jtitan`) – referință `preview/60fps/JT1_ref_Junkyard_Titan_attack.png`
 | Planșă | Stare |
 |---|---|
-| #JT1 ATTACK (pumn, impact cadrul 9) | ⏳ trimis 6 dec |
-| #JT2 SKILL (lovitura în pământ cu undă de foc, impact cadrul 11) | ⏳ trimis 6 dec |
-| #JT3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #JT4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
+| #JT1 ATTACK (pumn, impact cadrul 9) | ✅ LIVE v16-474 |
+| #JT2 SKILL (lovitura în pământ cu undă de foc, impact cadrul 11) | ✅ LIVE v16-474 |
+| #JT3 INTRO (trezire, 16 = poza de referință) | ✅ LIVE v16-474 |
+| #JT4 ENRAGE (1-8 o dată, 9-16 buclă) | ✅ LIVE v16-474 |
 
 ### #JT1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```

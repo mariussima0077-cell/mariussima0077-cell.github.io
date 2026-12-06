@@ -46,12 +46,14 @@ async def run(a, root):
                 await pg.wait_for_timeout(500)
             await pg.wait_for_timeout(2500)
             await pg.evaluate('__fakeOn()')
-            await pg.evaluate(f"window.__DEV.hm(0);window.__DEV.startBattle({a.stage},{json.dumps(a.team.split(','))})")
+            if a.mon: await pg.evaluate(f"window.__DEV.hm(0);window.__DEV.towerW({json.dumps(a.mon.split(','))},{a.mul})")   # 6 dec: un val de test (ex. bossul titan)
+            else: await pg.evaluate(f"window.__DEV.hm(0);window.__DEV.startBattle({a.stage},{json.dumps(a.team.split(','))})")
             try: await pg.evaluate(f"(()=>{{const B=window.__DEV.getB();B.spd={a.spd};}})()")
             except Exception: pass
             n = int(a.secs * 60); last = None
             for i in range(n):
                 r = await pg.evaluate(f'__step(1);(()=>{{const B=window.__DEV.getB();for(const m of B.mons)if(!m._dm){{m._dm=1;m.hp*={a.hp};m.max*={a.hp};}}return B.res||0;}})()')
+                if a.enr and i == int(a.enr * 60): await pg.evaluate("(()=>{for(const m of window.__DEV.getB().mons)if(m.boss)m.enr=true;})()")
                 if r and last is None: last = i
                 await pg.screenshot(path=f'{fr}/{i:05d}.jpg', type='jpeg', quality=88)
                 if i % 60 == 0:
@@ -72,6 +74,8 @@ def main():
     ap.add_argument('--team', default='m5_0,m5_1,m5_2,m5_3,m5_6'); ap.add_argument('--stage', type=int, default=300)
     ap.add_argument('--secs', type=float, default=25); ap.add_argument('--spd', type=float, default=1); ap.add_argument('--hp', type=float, default=1, help='demo only: monsters get ×hp life so the fight lasts')
     ap.add_argument('--out', default='/tmp/demo')
+    ap.add_argument('--mon', default='', help='6 dec: test wave instead of a stage, e.g. titan (towerW)'); ap.add_argument('--mul', type=float, default=.2)
+    ap.add_argument('--enr', type=float, default=0, help='force ENRAGE on the boss after N seconds')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     tmp = tempfile.mkdtemp(prefix='te_demo_'); root = os.path.join(tmp, 'g')

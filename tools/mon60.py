@@ -20,6 +20,8 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = open('battle.js', encoding='utf8').read()
 
 def spec(id):
+    if id.endswith('_16'):
+        m = re.search(r'MSPR\.' + id[:-3] + r'\.n16=\{w:(\d+),h:(\d+)', src); return int(m.group(1)), int(m.group(2))
     m = re.search(r'\b' + id + r':\{w:(\d+),h:(\d+)', src) or re.search(r'MSPR\.' + id + r'=\{w:(\d+),h:(\d+)', src)
     return int(m.group(1)), int(m.group(2))
 
@@ -29,6 +31,7 @@ def xspec(id):
 
 def rows_of(id, kind, nrows):
     """[(k, frames, wrap)] pe rând: k = intermediare, frames = câte cadre, wrap = la ce cadru se întoarce bucla (None = o dată)."""
+    if kind == 'n16': return [(2, 16, None), (2, 16, None), (2, 16, None), (2, 16, 8)]   # ATTACK · SKILL · INTRO · ENRAGE (9-16 buclă)
     if kind == 'x': return [(2, 6, None), (2, 6, 3)]
     if kind == 'v2': return [(3, 6, 0), (3, 6, 0), (2, 6, None), (2, 6, None), (2, 6, None), (2, 6, 3), (2, 6, None)][:nrows]
     if kind == 'L':
@@ -81,11 +84,11 @@ J = json.load(open('tools/mon60.json')) if os.path.exists('tools/mon60.json') el
 REP = {}
 for id in ids:
     log = [id]; w, h = spec(id)
-    kind = 'v2' if re.search(r'MSPR\.' + id + r'=\{[^\n]*v2:1', src) else 'L' if re.search(r'\b' + id + r':\{[^{}]*L:\{', src) else 'old'
+    kind = 'n16' if id.endswith('_16') else 'v2' if re.search(r'MSPR\.' + id + r'=\{[^\n]*v2:1', src) else 'L' if re.search(r'\b' + id + r':\{[^{}]*L:\{', src) else 'old'
     m, bad = build(id, f'img/mon/{id}.webp', kind, w, h, id + '_60', log)
     ent = {}
     if m: ent['m'] = m
-    xs = xspec(id); xbad = []
+    xs = None if kind == 'n16' or re.search(r'MSPR\.' + id + r'\.n16=', src) else xspec(id); xbad = []   # bossii cu planșe noi nu mai folosesc _x60
     if xs:
         mx, xbad = build(id, f'img/mon/{id}_x.webp', 'x', xs[0], xs[1], id + '_x60', log)
         if mx: ent['x'] = mx
