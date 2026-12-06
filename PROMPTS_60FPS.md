@@ -1090,3 +1090,33 @@ Rules for every cell:
 ```
 
 ### #DV4 – efectul skill-ului (încărcarea + raza verde în sus + crucea) pe negru – se scrie DUPĂ ce vine #DV3
+## OMEGA ENGINE (`gomega`) – referințe `preview/60fps/OE*_ref_Omega_Engine_*.png` (idle-ul vechi iese din celulă → `REF=60,668,320,170 python3 tools/boss_ref.py …`, poza din rândul HIT)
+| Planșă | Stare |
+|---|---|
+| #OE1 ATTACK (flacără scurtă, impact cadrul 9) | ⏳ trimis 6 dec |
+| #OE2 SKILL | |
+| #OE3 INTRO · #OE4 ENRAGE | |
+
+### #OE1 – ATTACK – 1024x1024 (4×4, celule 256×256)
+```
+#OE1 – OMEGA ENGINE – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, dark metal with glowing lava – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: huge four-legged mechanical demon bull, black-and-rust armored head with two big curved horns, glowing orange eyes and a jaw full of fangs glowing with lava, a chrome V8 engine block on his back with two exhaust stacks spitting fire and black smoke, a big turbocharger on his hip, glowing orange lava cracks in his dark armor and chest, chains, heavy claws. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a short FIRE BREATH from the jaws, facing LEFT, side view, like the old attack strip but smooth.
+1-2: ready stance (same as the reference)
+3-6: anticipation (slow) – he lowers his head, the chest and lava cracks glow brighter, the exhaust stacks puff bigger flames, his jaws start to open with fire inside
+7-8: he thrusts his head forward, jaws wide open, a small flame bursts out
+9: IMPACT – a short powerful cone of orange-yellow fire blasts forward to the LEFT from his mouth (short, it stays inside the cell), sparks and embers
+10-12: the flame shrinks and fades, embers float, smoke from the mouth
+13-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, exhaust flames, smoke and the fire cone inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
+- every frame is a different pose, the motion flows evenly from frame to frame
+```

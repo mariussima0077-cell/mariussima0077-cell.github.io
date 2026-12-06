@@ -11,7 +11,11 @@ bid, tag, anim, out = sys.argv[1:5]
 name = sys.argv[5] if len(sys.argv) > 5 else bid.upper()
 src = Image.open(f'img/sheets/mon/{bid}.webp').convert('RGB')
 cw, ch = src.width / 8, src.height / 6
-hero = src.crop((0, 0, int(src.width / 6), int(ch) + 4)).resize((690, 472), Image.LANCZOS)
+import os
+box = os.environ.get('REF')   # x,y,w,h din planșa veche, când boss-ul din idle iese din celulă (ex. Omega Engine: rândul HIT)
+if box: x, y, w, h = map(int, box.split(',')); hero = src.crop((x, y, x + w, y + h))
+else: hero = src.crop((0, 0, int(src.width / 6), int(ch) + 4))
+k = min(900 / hero.width, 472 / hero.height); hero = hero.resize((int(hero.width * k), int(hero.height * k)), Image.LANCZOS)
 if anim in ('attack', 'skill'):
     r = 2 if anim == 'attack' else 3
     row = [src.crop((int(i * cw), int(r * ch), int((i + 1) * cw), int((r + 1) * ch))) for i in range(8)]
@@ -26,7 +30,7 @@ im = Image.new('RGB', (1024, 670 + sz[1] + 10), (0, 255, 0)); d = ImageDraw.Draw
 d.rectangle((0, 0, 1024, 100), fill=(20, 20, 20))
 d.text((20, 12), f'{tag} – {name} – {anim.upper()}', font=f, fill=(255, 220, 0))
 d.text((20, 58), 'character reference (faces LEFT)', font=f2, fill=(255, 255, 255))
-im.paste(hero, (167, 115))
+im.paste(hero, ((1024 - hero.width) // 2, 115))
 d.rectangle((0, 612, 1024, 652), fill=(20, 20, 20))
 d.text((20, 618), f'OLD {anim.upper()} ({len(row)} frames) – same motion, make it 16 smooth frames', font=f2, fill=(255, 255, 255))
 for i, a in enumerate(row): im.paste(a.resize(sz), (i * dx + 2, 665))
