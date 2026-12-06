@@ -821,7 +821,7 @@ Rules for every cell:
 | #ND1 ATTACK (mușcătură, impact cadrul 9) | ✅ LIVE v16-483 |
 | #ND2 SKILL (gura deschisă pe 5-6 = suflul laser desenat de joc; impact în pământ pe 11 = pound) | ✅ LIVE v16-483 |
 | #ND3 INTRO (trezire, 16 = poza de referință) | ✅ LIVE v16-483 |
-| #ND4 ENRAGE (1-8 o dată, 9-16 buclă) | ❌ prima planșă pe fundal închis cu rame și cifre → de refăcut (enrage vechi rămâne) |
+| #ND4 ENRAGE (1-8 o dată, 9-16 buclă) | ✅ LIVE v16-484 (a doua planșă) |
 
 ### #ND1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
