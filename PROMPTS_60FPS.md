@@ -33,7 +33,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
-| Anvil | run + skill (+ foc) | | | | | |
+| Anvil (m5_9) | ⏳ #AV1b trimis | ✅ vechi (at16) | #AV3 | #AV4 | | în lucru |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -1114,7 +1114,37 @@ Rules for every cell:
 - plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
 - only light, lightning, the glowing cross, the ring and sparkles – no character, no gun, no drone, no objects, no ground
 ```
-### #DV4 – efectul skill-ului (încărcarea + raza verde în sus + crucea) pe negru – se scrie DUPĂ ce vine #DV3
+## ANVIL, THE CRASH TESTER (m5_9) – referință `preview/60fps/AV60_ref_Anvil.png` (din `hd_m5_9`, cadrul 0)
+Atacul vechi (`at16_m5_9`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #AV3). Skill-ul vechi (AIRBAG SLAM, rândul 4 din `sp_m5_9`): ridică ușa-scut deasupra capului, sare, o trântește în pământ, airbagul explodează, unda de șoc. Ușa-scut ținută mereu în mâna din față (mâna din spate = pumn liber) – exact 2 mâini.
+
+### #AV1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/AV1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+```
+#AV1b – ANVIL – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, yellow-black crash-test colors with orange glowing accents – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same bulky crash-test dummy tank, round yellow head with the black-and-yellow crash-test target symbol on top, silver headphone-like ear discs with the same symbol, glowing orange eyes, confident grin, black-and-yellow checkered armor, big TIRE shoulder pads with gold rims, a glowing orange crash-test target on the chest, brown belts, torn red cape, heavy dark boots, and his big CAR-DOOR SHIELD (cracked window on top, two glowing orange headlights, crash-test target, checkered stripe, white airbag bulging from its side), same chibi-heroic proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: heavy, powerful RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, body leaning forward a little like a charging tank.
+ARMS – VERY IMPORTANT: he has exactly TWO arms and TWO hands, never three. The NEAR arm holds the car-door shield in front of his body (like the reference), the shield stays at the same height and only bobs a little with the body. The FAR arm is a fist that swings a little back and forth behind the body, opposite to the near leg.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the shield or the cape.
+- The cape flows back and bounces with each heavy step. The body bobs down when a foot lands.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the cape and the whole shield inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no sparks, no glow (the shield keeps only its normal orange headlights)
+- check every frame: exactly 2 arms and 2 hands
+```
+
+### #AV3 – SKILL CAST (AIRBAG SLAM) – se scrie după #AV1b
+### #AV4 – efectul skill-ului (airbag + unda de șoc) pe negru – se scrie DUPĂ ce vine #AV3
+
 ## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
 **Fond MAGENTA (#FF00FF)** – acidul e verde și s-ar fi șters cu fondul verde. Tăiere: `BG=mag python3 tools/boss16_cut.py <planșa> /tmp/c_X` (cheie magenta + despill doar pe margini), apoi ca la ceilalți: `boss16_build.py gtanker /tmp/c_AT1_attack /tmp/c_AT2_skill /tmp/c_AT3_intro /tmp/c_AT4_enrage` → `MSPR.gtanker.n16`, `mon60.py gtanker_16 gtanker` (MON60 injectat între `/*MON60*/` și `/*END*/`), `gtanker_x60` scos. Planșele: `img/sheets/a60/gtanker/`.
 | Planșă | Stare |
