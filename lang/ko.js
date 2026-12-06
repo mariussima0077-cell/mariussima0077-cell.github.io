@@ -2333,6 +2333,7 @@ TE_LANG_LOAD({
 "TORQUE CUP": "토크 컵",
 "TORQUE LINK is now one small bar – tap it to see your CORE 5.": "TORQUE LINK가 이제 작은 바 하나입니다 – 탭하면 CORE 5가 보입니다.",
 "TORQUE TOWER · FLOOR": "토크 타워 · 층",
+"TOW KING and NITRO DRAGON have brand-new smooth animations: attack, skill and wake-up intro, plus enrage for TOW KING.": "TOW KING와 NITRO DRAGON에 부드러운 새 애니메이션: 공격, 스킬, 기상 인트로, 그리고 TOW KING의 분노.",
 "TOWER": "타워",
 "TOWER CLEARED!": "타워 클리어!",
 "TOWER · FLOOR": "타워 · 층",

@@ -31,7 +31,10 @@ def xspec(id):
 
 def rows_of(id, kind, nrows):
     """[(k, frames, wrap)] pe rând: k = intermediare, frames = câte cadre, wrap = la ce cadru se întoarce bucla (None = o dată)."""
-    if kind == 'n16': return [(2, 16, None), (2, 16, None), (2, 16, None), (2, 16, 8)]   # ATTACK · SKILL · INTRO · ENRAGE (9-16 buclă)
+    if kind == 'n16':   # rândurile din MSPR.<id>.n16.r: ENRAGE (101) = 1-8 o dată + buclă 9-16
+        R = json.loads(re.sub(r'(\w+):', r'"\1":', re.search(r'MSPR\.' + id[:-3] + r'\.n16=\{[^\n]*?r:(\{[^}]*\})', src).group(1)))
+        inv = {v: k for k, v in R.items()}
+        return [(2, 16, 8 if inv.get(r) == '101' else None) for r in range(nrows)]
     if kind == 'x': return [(2, 6, None), (2, 6, 3)]
     if kind == 'v2': return [(3, 6, 0), (3, 6, 0), (2, 6, None), (2, 6, None), (2, 6, None), (2, 6, 3), (2, 6, None)][:nrows]
     if kind == 'L':

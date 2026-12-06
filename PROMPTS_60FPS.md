@@ -610,10 +610,10 @@ Rules for every cell:
 ## TOW KING (`towking`) – referințe `preview/60fps/TW*_ref_Tow_King_*.png` (`tools/boss_ref.py`)
 | Planșă | Stare |
 |---|---|
-| #TW1 ATTACK (berbec cu bara, impact cadrul 9) | ⏳ trimis 6 dec |
-| #TW2 SKILL (lanțuri, impact cadrul 11) | ⏳ trimis 6 dec |
-| #TW3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #TW4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
+| #TW1 ATTACK (berbec cu bara, impact cadrul 9) | ✅ LIVE v16-483 |
+| #TW2 SKILL (lanțuri, impact cadrul 11) | ✅ LIVE v16-483 |
+| #TW3 INTRO (trezire, 16 = poza de referință) | ✅ LIVE v16-483 |
+| #TW4 ENRAGE (1-8 o dată, 9-16 buclă) | ✅ LIVE v16-483 |
 
 ### #TW1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -818,10 +818,10 @@ Rules for every cell:
 ## NITRO DRAGON (`ndragon`) – referințe `preview/60fps/ND*_ref_Nitro_Dragon_*.png`
 | Planșă | Stare |
 |---|---|
-| #ND1 ATTACK (mușcătură, impact cadrul 9) | ⏳ trimis 6 dec |
-| #ND2 SKILL (gura deschisă pe 5-6 = suflul laser desenat de joc; impact în pământ pe 11 = pound) | ⏳ trimis 6 dec |
-| #ND3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #ND4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
+| #ND1 ATTACK (mușcătură, impact cadrul 9) | ✅ LIVE v16-483 |
+| #ND2 SKILL (gura deschisă pe 5-6 = suflul laser desenat de joc; impact în pământ pe 11 = pound) | ✅ LIVE v16-483 |
+| #ND3 INTRO (trezire, 16 = poza de referință) | ✅ LIVE v16-483 |
+| #ND4 ENRAGE (1-8 o dată, 9-16 buclă) | ❌ prima planșă pe fundal închis cu rame și cifre → de refăcut (enrage vechi rămâne) |
 
 ### #ND1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
