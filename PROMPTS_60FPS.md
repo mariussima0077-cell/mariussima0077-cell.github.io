@@ -502,7 +502,8 @@ Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); pl
 |---|---|
 | #JT1 ATTACK (pumn, impact cadrul 9) | ⏳ trimis 6 dec |
 | #JT2 SKILL (lovitura în pământ cu undă de foc, impact cadrul 11) | ⏳ trimis 6 dec |
-| #JT3 INTRO · #JT4 ENRAGE | |
+| #JT3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
+| #JT4 ENRAGE | |
 
 ### #JT1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -550,6 +551,30 @@ Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, smoke stacks, fists and effects inside the cell, nothing cut off
 - effects only around his fists, chest and the ground near him, never covering his head
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #JT3 – INTRO – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/JT3_ref_Junkyard_Titan_intro.png`
+```
+#JT3 – JUNKYARD TITAN – INTRO (WAKE UP), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame intro, only as a guide for the motion). Do NOT redesign him: giant junkyard robot built from scrap, red truck cab as the head with glowing orange headlight eyes and yellow roof lights, chrome exhaust stacks puffing black smoke, a blue car wheel arch on his right shoulder, glowing orange engine core in the chest, huge rusty fists (the left one red with a fuel can armor), thick armored legs. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: the boss WAKES UP and shows off, facing LEFT, side view, like the old intro strip but smooth.
+1-3: dormant – crouched low like a pile of scrap, fists on the ground, headlight eyes OFF, chest core dark, no smoke
+4-5: waking – the headlight eyes flicker on, the chest core starts to glow, a first puff of white smoke from the stacks
+6-9: he slowly pushes himself up from the ground and stands tall, black smoke starts puffing
+10-11: he slams his two fists together in front of his chest – a burst of orange sparks between the fists
+12-13: big flex / roar – arms spread wide, fists up, chest core blazing, small rocks and dust jumping from the ground at his feet
+14-16: he settles into the ready stance of the reference (frame 16 = exactly the reference pose)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, smoke stacks, fists and effects inside the cell, nothing cut off (the crouched frames are lower, but still on the same baseline)
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
