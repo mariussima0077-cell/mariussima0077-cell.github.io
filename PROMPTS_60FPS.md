@@ -25,11 +25,12 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 | The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | ✅ LIVE v16-468 |
 | Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ✅ #LO4 (scara focului 1.35) | ✅ (34 cadre din 23) | ✅ LIVE v16-468 |
 | Ignis (m5_2) | ⏳ #IG1b trimis | ⏳ #IG2 trimis | ⏳ #IG3 trimis | #IG4 după #IG3 | – | următorul |
-| Goliath, Chroma, Kilowatt | 3 planșe + foc | | | | | |
+| Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ⏳ #CH4 trimis (vopsea pe negru) | – | după #CH4 → build + video |
+| Goliath, Kilowatt | 3 planșe + foc | | | | | |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
-Planșele primite: `img/sheets/a60/<id>/` (m5_0 și m5_1 complete) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
+Planșele primite: `img/sheets/a60/<id>/` (m5_0 și m5_1 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
 
 ---
@@ -323,3 +324,32 @@ Rules for every cell:
 ```
 
 ### #IG4 – FOCUL skill-ului pe negru – DUPĂ ce vine #IG3 (`tools/fx_position_guide.py`; stil = rândul skill vechi din `sp_m5_2.webp`, cadrele 3-6: flăcări pe aripi, aură mare de foc)
+
+---
+## CHROMA, THE PAINT TEMPEST (m5_6) – planșe primite 6 dec (făcute de Marius în alt chat)
+`img/sheets/a60/m5_6/CH1b_run_16.png` (run: picioarele alternează, ok), `CH2_attack_16.png` (împunsătură cu toiagul, impact cadrul 9), `CH3_skill_16.png` (ridică toiagul, strigă, puterea 11-12, revine 16). Tăiate și verificate cu `sheet_anim.py` – nimic tăiat, sol constant.
+La integrare: `ck` ≈ 11 (cast 1-11), vechiul skill avea burst-ul curcubeu pe cadrul 5 al foii vechi.
+
+### #CH4 – EFECTUL skill-ului (vopsea curcubeu) pe negru (atașate: 1 = `preview/60fps/CH4_ref1_paint_style.png` rândul skill vechi din `sp_m5_6`, 2 = `preview/60fps/CH4_ref2_position_guide.png` din #CH3 cu `fx_position_guide.py`) – 1024x1024 ⏳ trimis 6 dec
+```
+#CH4 – CHROMA – SKILL PAINT EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game magic effect, liquid rainbow paint (magenta, purple, blue, cyan, yellow, orange) with white-hot glossy highlights and soft glow – exactly like the paint in the first attached image.
+
+Image 1 = PAINT STYLE: copy only the effect look (glossy rainbow paint ribbons swirling around her body, flying paint drops and splashes, the bright rainbow burst of light and paint spraying up from the top of her staff). Do NOT draw the character or the staff.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Chroma stands in that frame (the long stick is her staff, its top is the paint canister). Draw the effect AROUND, BEHIND and IN FRONT of that shape, centered on it, in the same cell and at the same scale. Inside the gray shape leave it BLACK (she is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – a few tiny paint drops near the top of the staff
+3-6: as she swings the staff, thin rainbow paint ribbons follow the staff head and start to curl around her body; small drops fly off
+7-10: the ribbons grow into a big rainbow paint swirl spinning around her whole body, from her feet up to the raised staff; paint drops orbit around her
+11: POWER – the brightest frame: a big rainbow burst of light and paint sprays straight up from the top of the raised staff (rays + splashes), the swirl at full size
+12-13: the burst and the swirl stay strong (small flicker, drops keep flying out)
+14-16: everything fades out smoothly: the burst disappears first, then the swirl breaks into drops that fall down; frame 16 = only a few small paint drops on the ground
+
+Rules for every cell:
+- the effect stays inside its own cell, nothing cut off at the edges, keep space above the staff for the burst
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only paint, light and drops – no character, no staff, no objects, no ground
+```
