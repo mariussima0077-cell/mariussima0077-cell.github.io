@@ -33,7 +33,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
-| Anvil (m5_9) | ⏳ #AV1b trimis | ✅ vechi (at16) | ⏳ #AV3 trimis (lovitura 11) | #AV4 | | în lucru |
+| Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16) | ✅ #AV3 (trântirea 11) | ⏳ #AV4 trimis | | în lucru |
 | Shade (m5_8) | ✅ vechi | ⏳ #SH2 trimis (X-ul 9) | #SH3 | #SH4 | | în lucru |
 | Ronin (m5_11) | ✅ vechi | atac | skill | foc | | |
 
@@ -1118,7 +1118,7 @@ Rules for every cell:
 ## ANVIL, THE CRASH TESTER (m5_9) – referință `preview/60fps/AV60_ref_Anvil.png` (din `hd_m5_9`, cadrul 0)
 Atacul vechi (`at16_m5_9`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #AV3). Skill-ul vechi (AIRBAG SLAM, rândul 4 din `sp_m5_9`): ridică ușa-scut deasupra capului, sare, o trântește în pământ, airbagul explodează, unda de șoc. Ușa-scut ținută mereu în mâna din față (mâna din spate = pumn liber) – exact 2 mâini.
 
-### #AV1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/AV1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+### #AV1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/AV1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_9/AV1b_run_16.png` (venit 1254×1254)
 ```
 #AV1b – ANVIL – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1143,7 +1143,7 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands
 ```
 
-### #AV3 – SKILL CAST (AIRBAG SLAM, lovitura în pământ cadrul 11) – 1024x1024 ⏳ trimis 6 dec (atașată: `preview/60fps/AV60_ref_Anvil.png`)
+### #AV3 – SKILL CAST (AIRBAG SLAM, lovitura în pământ cadrul 11) – 1024x1024 ✅ `img/sheets/a60/m5_9/AV3_skill_16.png` (trântirea 11, airbagul 11-13) (atașată: `preview/60fps/AV60_ref_Anvil.png`)
 ```
 #AV3 – ANVIL – SKILL CAST (AIRBAG SLAM), 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1172,7 +1172,33 @@ Rules for every cell:
 - NO shockwave, no dust, no cracks in the ground, no sparks, no light, no glow (the effect is a separate sheet); the shield keeps only its normal orange headlights
 ```
 
-### #AV4 – efectul skill-ului (airbag + unda de șoc) pe negru – se scrie DUPĂ ce vine #AV3
+### #AV4 – efectul skill-ului (impactul + inelul de șoc cu dungi crash-test) pe negru (atașate: 1 = `preview/60fps/AV4_ref1_slam_style.png` = `img/sheets/anvil/m5_9_fx.webp` pe negru, 2 = `preview/60fps/AV4_ref2_position_guide.png` din #AV3) – 1024x1024 ⏳ trimis 6 dec
+```
+#AV4 – ANVIL – SKILL AIRBAG SLAM SHOCKWAVE EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game impact effect, bright golden-yellow and orange energy with white-hot cores, a shockwave ring on the ground with black-and-yellow crash-test hazard stripes, cracked ground glowing orange, small rocks flying, warm beige dust puffs – exactly like the effect in the first attached image.
+
+Image 1 = EFFECT STYLE: copy only the effect look (the yellow-orange burst, the hazard-striped shockwave ring, the glowing cracks, rocks and dust). Do NOT draw any character or shield.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Anvil and his shield are in that frame. Draw the effect AROUND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+The impact point is ON THE GROUND right under the bottom edge of the shield (the front-right part of the gray shape in frames 10-13).
+Effect, frame by frame (smooth change from one frame to the next):
+1-6: nothing at all (pure black)
+7: a small puff of beige dust on the ground where he jumped from
+8-9: the dust puff fades away
+10: a few small yellow sparks just under the shield, almost touching the ground
+11: SLAM – a big bright yellow-white burst at the impact point with sharp yellow rays, the ground cracks glow orange, a small hazard-striped shockwave ring starts on the ground around the impact, rocks start flying up
+12-13: the hazard-striped shockwave ring grows WIDE and flat on the ground (wider than the cell center, but still inside the cell), big dust puffs on its edge, rocks flying, golden sparks
+14-15: the ring fades and gets thinner, the dust drifts and fades, only a few rocks falling
+16: almost nothing – faint glowing cracks on the ground
+
+Rules for every cell:
+- the effect stays inside its own cell, nothing cut off
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only light, the ring, cracks, rocks, dust and sparks – no character, no shield, no airbag, no objects
+```
+
 
 ## SHADE, THE GHOST RIDER (m5_8) – referință `preview/60fps/SH60_ref_Shade.png` (din `img/sheets/shade/m5_8_idle.webp`, cadrul 0)
 RUN-ul vechi e ok → planșe noi ATTACK + SKILL (+ efectul pe negru după #SH3). Atacul = 3 lovituri rapide cu cele două chei franceze (kit-ul lui), ultima în X pe cadrul 9. Skill-ul vechi (EXHAUST PHANTOM): încrucișează cheile, dispare în fum negru-roșu.
