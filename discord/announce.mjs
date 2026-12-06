@@ -8,7 +8,7 @@ const API = 'https://discord.com/api/v10';
 const api = async (m, p, b) => { const r = await fetch(API + p, { method: m, headers: { Authorization: `Bot ${TOKEN}`, 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }); if (!r.ok) throw new Error(`${m} ${p} -> ${r.status} ${await r.text()}`); return r.status === 204 ? null : r.json(); };
 const norm = s => s.toLowerCase().replace(/\s/g, '');
 
-const ch = (await api('GET', `/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm('📢┃announcements'));
+const ch = (await api('GET', `/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm('📢┃te-announcements'));
 const ping = (await api('GET', `/guilds/${GUILD}/roles`)).find(r => r.name === '🔔 Update Ping')?.id;
 const notes = notesRaw.split('|').map(s => s.trim()).filter(Boolean);
 const soon = kind === 'soon';

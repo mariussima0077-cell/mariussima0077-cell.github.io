@@ -30,3 +30,10 @@ Un folder nou în `discord/posts/<nume>/` cu `text.md` (max 2000 de caractere) �
 
 ## Un singur chat global (6 dec 2026)
 Cele 18 chaturi pe limbi au fost ASCUNSE (nu șterse) în categoria 🗄️ ARCHIVE – le vede doar staff-ul. #global-chat e acum chatul comun pentru toate jocurile, în orice limbă. Script: `langs.mjs` (workflow „Discord one global chat”). Pentru a le reface vizibile: scoate permisiunea „deny View” de pe categorie.
+
+## 3 secțiuni identice, una pe joc (6 dec 2026)
+Marius: „3 părți identice pentru fiecare joc, nimic în plus, nimic în minus”. Fiecare joc are exact 4 canale:
+- 🏎️ TORQUE EMPIRE: 📢┃te-announcements · 🧪┃te-play-test · 💬┃te-chat · 🐞┃te-bug-reports
+- 🚀 NOVA LOOT: nova-announcements · nova-play-test · nova-chat · nova-bug-reports
+- ⚔️ ETERNAL ASCENT: ea-announcements · ea-play-test · ea-chat · ea-bug-reports
+Vechile announcements / play-before-release / bug-reports au fost REDENUMITE (istoric + pinuri păstrate). Categoriile NEWS, COMMUNITY, SUPPORT au dispărut; free-diamonds, global-chat, screenshots, tips, arena, off-topic, suggestions, help sunt ASCUNSE în 🗄️ ARCHIVE (nu șterse). START HERE (welcome, rules) și STAFF neatinse. Script: `te-section.mjs` (workflow „Discord TE section”, mode audit/apply). Anunțurile TE, posturile și Studio Board merg acum în 📢┃te-announcements.

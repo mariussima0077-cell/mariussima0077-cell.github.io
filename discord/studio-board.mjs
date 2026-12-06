@@ -115,7 +115,7 @@ if (!TOKEN || !GUILD) { console.error('Missing BOT_TOKEN / GUILD_ID'); process.e
 const API = 'https://discord.com/api/v10', H = { Authorization: `Bot ${TOKEN}` };
 const get = async p => { const r = await fetch(API + p, { headers: H }); if (!r.ok) throw new Error(`GET ${p} -> ${r.status} ${await r.text()}`); return r.json(); };
 const norm = s => s.toLowerCase().replace(/\s/g, '');
-const ch = (await get(`/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm('📢┃announcements'));
+const ch = (await get(`/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm('📢┃te-announcements'));
 if (!ch) throw new Error('#announcements not found');
 const me = await get('/users/@me');
 const mine = m => m.author?.id === me.id && m.attachments?.some(a => a.filename === 'studio-board.png');

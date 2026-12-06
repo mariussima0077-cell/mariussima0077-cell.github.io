@@ -10,7 +10,7 @@ const API = 'https://discord.com/api/v10', H = { Authorization: `Bot ${TOKEN}` }
 const get = async p => { const r = await fetch(API + p, { headers: H }); if (!r.ok) throw new Error(`GET ${p} -> ${r.status} ${await r.text()}`); return r.json(); };
 const norm = s => s.toLowerCase().replace(/\s/g, '');
 // optional channel.txt in the folder (e.g. 🌍┃global-chat); default #announcements
-let want = '📢┃announcements'; try { want = readFileSync(join(dir, 'channel.txt'), 'utf8').trim() || want; } catch {}
+let want = '📢┃te-announcements'; try { want = readFileSync(join(dir, 'channel.txt'), 'utf8').trim() || want; } catch {}
 const ch = (await get(`/guilds/${GUILD}/channels`)).find(c => norm(c.name) === norm(want) || norm(c.name).endsWith(norm(want)));
 if (!ch) throw new Error(`#${want} not found`);
 let text = readFileSync(join(dir, 'text.md'), 'utf8').trim();
