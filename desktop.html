@@ -6,21 +6,68 @@
 <title>Torque Empire</title>
 <link rel="icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#0b1019">
-<!-- v16-456: on a computer / wide screen the game (made for phones, portrait) runs inside a phone-shaped frame in the middle of the screen -->
+<link rel="preload" href="assets/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<!-- v16-456: on a computer / wide screen the game (made for phones, portrait) runs inside a phone-shaped frame in the middle of the screen.
+     v16-495 (Marius, 6 dec 2026: „cum am făcut la Eternal Ascent”): same layout as Eternal Ascent's frame.html –
+     the frame = Marius' own gold dialog frame (img/ui3/dlg_f.webp, 9-slice, gears + plate on top, hazard stripes at the bottom),
+     the title on the plate, blurred loading art + vignette behind, the game name on the left and the features on the right.
+     Phones / the APK never come here (index.html sends only mouse + wide windows). -->
 <style>
+@font-face{font-family:Lilita;src:url(assets/fonts/lilita.woff2) format('woff2');font-display:swap}
 html,body{margin:0;height:100%;background:#05070c;overflow:hidden}
-#bg{position:fixed;inset:-40px;background:url(img/loading.webp) center/cover no-repeat;filter:blur(22px) brightness(.45);transform:scale(1.08)}
-#wrap{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:9/19.5;max-width:100%;box-shadow:0 0 0 2px #e0a82e55,0 0 60px #000c;background:#0b1420}
-#wrap iframe{width:100%;height:100%;border:0;display:block}
+body{display:flex;align-items:center;justify-content:center;font-family:Lilita,"Arial Black",sans-serif}
+#bg{position:fixed;inset:-40px;background:url(img/loading.webp) center 30%/cover no-repeat;filter:blur(20px) brightness(.4) saturate(1.2);z-index:0}
+#vig{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 30%,rgba(3,5,10,.88) 100%)}
+/* frame size: the whole frame (game 9:19.5 + borders) fits the window height; borders follow the 871 px wide source picture */
+:root{--W:min(calc((100vh - 28px) / 2.14),calc((100dvh - 28px) / 2.14),calc(100vw - 28px))}
+#fr{position:relative;z-index:3;width:var(--W);box-sizing:border-box;
+  border-style:solid;border-width:calc(var(--W) * 150 / 871) calc(var(--W) * 58 / 871) calc(var(--W) * 75 / 871);
+  border-image:url(img/ui3/dlg_f.webp) 150 58 75 stretch;
+  filter:drop-shadow(0 0 30px rgba(255,170,40,.22)) drop-shadow(0 20px 40px rgba(0,0,0,.8))}
+#scr{position:relative;width:100%;aspect-ratio:9/19.5;background:#000;border-radius:calc(var(--W) * .018);overflow:hidden}
+#scr iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0}
+#plate{position:absolute;left:0;right:0;top:calc(var(--W) * -123 / 871);height:calc(var(--W) * 100 / 871);display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--W) * .058);letter-spacing:.06em;color:#3a2203;text-shadow:0 1px 0 #ffe9a3;pointer-events:none;white-space:nowrap}
+.side{position:fixed;top:50%;z-index:2;transform:translateY(-50%);width:calc((100vw - var(--W)) / 2 - 60px);max-width:420px;text-align:center;color:#eef3ff;pointer-events:none}
+.side.l{left:30px}.side.r{right:30px}
+.side h1{margin:0 0 6px;font-weight:400;font-size:clamp(26px,3.6vw,62px);line-height:1.02;letter-spacing:.03em;
+  background:linear-gradient(180deg,#fff7d6,#ffd35a 50%,#f08a12);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #1a0e02) drop-shadow(0 0 18px rgba(255,160,30,.35))}
+.side h1 b{display:block;font-weight:400;background:linear-gradient(180deg,#ffffff,#cfd8e6 55%,#8b97ab);-webkit-background-clip:text;background-clip:text}
+.side p{margin:0;font-size:clamp(11px,1.05vw,16px);letter-spacing:.28em;color:#ffcf6a;opacity:.9}
+.side .orn{width:72%;height:3px;margin:14px auto;background:repeating-linear-gradient(135deg,#f2c230 0 10px,#1b1b1b 10px 20px);border-radius:2px;opacity:.85}
+.side ul{list-style:none;margin:0;padding:0;font-size:clamp(12px,1.05vw,17px);line-height:2.1;letter-spacing:.06em;color:#eef3ff;opacity:.82}
+.side ul li span{display:inline-block;width:1.6em}
+@media (max-width:980px){.side{display:none}}
 </style>
 </head>
 <body>
-<div id="bg"></div>
-<div id="wrap"><iframe id="game" allow="identity-credentials-get; autoplay; fullscreen; clipboard-write; clipboard-read" title="Torque Empire"></iframe></div>
+<div id="bg"></div><div id="vig"></div>
+<div class="side l"><h1>TORQUE<b>EMPIRE</b></h1><div class="orn"></div><p id="sub">GARAGE TYCOON · IDLE RPG</p></div>
+<div class="side r"><ul id="feat"></ul></div>
+<div id="fr"><div id="plate">TORQUE EMPIRE</div>
+  <div id="scr"><iframe id="game" allow="identity-credentials-get; autoplay; fullscreen; clipboard-write; clipboard-read" title="Torque Empire"></iframe></div></div>
 <script>
 (function(){
-  var q=location.search.replace(/^\?/,'');
-  document.getElementById('game').src='./'+'?embed=1'+(q?'&'+q:'')+location.hash;
+  // the side texts in the game language (same choice as the game: Profile → LANGUAGE, else the computer language)
+  var T={en:['GARAGE TYCOON · IDLE RPG','Build your garage empire','Collect & upgrade heroes','Campaign, towers & dungeons','Arena & World Boss','AFK rewards'],
+    fr:['GARAGE TYCOON · IDLE RPG','Bâtis ton empire de garages','Collectionne et améliore tes héros','Campagne, tours et donjons','Arène et World Boss','Récompenses AFK'],
+    es:['GARAGE TYCOON · IDLE RPG','Construye tu imperio de talleres','Colecciona y mejora héroes','Campaña, torres y mazmorras','Arena y World Boss','Recompensas AFK'],
+    pt:['GARAGE TYCOON · IDLE RPG','Construa seu império de oficinas','Colecione e evolua heróis','Campanha, torres e masmorras','Arena e World Boss','Recompensas AFK'],
+    ko:['GARAGE TYCOON · IDLE RPG','나만의 정비소 제국 건설','영웅 수집 & 강화','캠페인, 타워 & 던전','아레나 & 월드 보스','AFK 보상'],
+    ja:['GARAGE TYCOON · IDLE RPG','ガレージ帝国を築こう','ヒーローを集めて強化','キャンペーン・タワー・ダンジョン','アリーナ＆ワールドボス','放置報酬']};
+  var ic=['🔧','🦸','🏁','⚔️','💰'],L='en';
+  try{var s=localStorage.getItem('te_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase();L=T[s]?s:(T[n]?n:'en');}catch(e){}
+  var t=T[L];document.getElementById('sub').textContent=t[0];
+  document.getElementById('feat').innerHTML=t.slice(1).map(function(x,i){return '<li><span>'+ic[i]+'</span>'+x+'</li>';}).join('');
+  var q=location.search.replace(/^\?/,''),g=document.getElementById('game');
+  g.src='./'+'?embed=1'+(q?'&'+q:'')+location.hash;
+  g.addEventListener('load',function(){try{this.contentWindow.focus();}catch(e){}});
+  // small laptop screens: the game never gets narrower than a 360 px phone – it is drawn at 360 px and scaled down to fit (clicks still land right)
+  var sc=document.getElementById('scr');
+  function fit(){var w=sc.clientWidth,h=sc.clientHeight;if(!w)return;var k=w<360?w/360:1;
+    g.style.width=(w/k)+'px';g.style.height=(h/k)+'px';g.style.transform=k<1?'scale('+k+')':'';}
+  fit();addEventListener('resize',fit);
   // window got narrow (portrait) again → play normally, without the frame
   addEventListener('resize',function(){if(innerWidth<innerHeight*0.75)location.replace('./'+location.search+location.hash);});
 })();
