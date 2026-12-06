@@ -27,3 +27,6 @@ După setup, îi poți scoate botului rolul de Administrator, pentru că anunțu
 
 ## Anunț liber (text + poze)
 Un folder nou în `discord/posts/<nume>/` cu `text.md` (max 2000 de caractere) și pozele `1.jpg`, `2.jpg`… Când urcă pe `main`, Torque Bot îl postează singur în #announcements (workflow „Discord post”). Se poate reposta din Actions → Discord post → Run workflow → numele folderului.
+
+## Un singur chat global (6 dec 2026)
+Cele 18 chaturi pe limbi au fost ASCUNSE (nu șterse) în categoria 🗄️ ARCHIVE – le vede doar staff-ul. #global-chat e acum chatul comun pentru toate jocurile, în orice limbă. Script: `langs.mjs` (workflow „Discord one global chat”). Pentru a le reface vizibile: scoate permisiunea „deny View” de pe categorie.

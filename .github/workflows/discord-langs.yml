@@ -1,0 +1,19 @@
+name: Discord one global chat (Torque Bot)
+# 6 dec 2026: hides the language chats, one #global-chat for all games, short post per game.
+on:
+  push:
+    branches: [main]
+    paths: ['discord/langs.mjs']
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node discord/langs.mjs

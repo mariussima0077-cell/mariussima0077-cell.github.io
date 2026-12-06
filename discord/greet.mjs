@@ -63,7 +63,7 @@ for (const { u, ref } of todo) {
         '• No spam, ads or invite links',
         '• No cheats, hacks or account selling (= ban)',
         '• Staff will **never** ask for your password or payment info',
-        '• English in public channels – your own language in **🌍 LANGUAGES**',
+        '• Chat in any language in 🌍 global-chat – help, bugs & ideas in English',
         '',
         '🚀 **Where to go:**',
         `📢 News & updates → ${link('📢┃announcements', '#announcements')}`,

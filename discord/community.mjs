@@ -45,7 +45,7 @@ ch = await api('GET', `/guilds/${GUILD}/channels`);
 const defaults = ['👋┃welcome', '📜┃rules', '📢┃announcements', '🌍┃global-chat', '📸┃screenshots', '🧠┃tips-and-guides',
   '⚔️┃arena-and-pvp', '🎲┃off-topic', '🐞┃bug-reports', '💡┃suggestions', '❓┃help'].map(id).filter(Boolean);
 const langIds = ch.filter(c => c.type === 0 && c.parent_id === ch.find(x => x.type === 4 && x.name === '🌍 LANGUAGES')?.id);
-defaults.push(...langIds.map(c => c.id));
+// 6 dec 2026: language chats archived – no longer default channels
 
 await api('PUT', `/guilds/${GUILD}/onboarding`, {
   enabled: true, mode: 0, default_channel_ids: defaults,
