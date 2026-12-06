@@ -30,7 +30,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-472 |
-| Nova (m5_4) | ⏳ #NV1b | ✅ vechi (at16) | ⏳ #NV3 | după #NV3 (#NV4) | | prompturi trimise 6 dec |
+| Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16) | ✅ #NV3 (eliberarea 11) | ⏳ #NV4 (scânteile electrice) | | așteaptă #NV4 |
 | Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -659,7 +659,7 @@ Ca #GO4: 1-4 aproape nimic · 5-7 arcuri mici în jurul pumnilor ridicați · 8-
 ## NOVA, THE STARFIRE HUNTRESS (m5_4) – referință `preview/60fps/NV60_ref_Nova.png` (din `hd_m5_4`, cadrul 0)
 Atacul vechi (`at16_m5_4`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #NV3). Skill-ul vechi: îngenunchează, trage în sus, `ck:5 pk:[5,6,7]`; ploaia de săgeți (`fxs_m5_4` / `ult_m5_4`) cade pe monștri și rămâne cum e. La integrare: cast = 1-10, eliberarea = 11.
 
-### #NV1b – RUN cu ghid (atașate: 1 = eroina, 2 = `preview/60fps/NV1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+### #NV1b – RUN cu ghid (atașate: 1 = eroina, 2 = `preview/60fps/NV1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_4/NV1b_run_16.png` (venit 1254×1254)
 ```
 #NV1b – NOVA – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -682,7 +682,7 @@ Rules for every cell:
 - no dust, no sparks, no glow
 ```
 
-### #NV3 – SKILL CAST (STARFIRE RAIN, eliberarea cadrul 11) – 1024x1024 ⏳ trimis 6 dec
+### #NV3 – SKILL CAST (STARFIRE RAIN, eliberarea cadrul 11) – 1024x1024 ✅ `img/sheets/a60/m5_4/NV3_skill_16.png`
 ```
 #NV3 – NOVA – SKILL CAST (STARFIRE RAIN), 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -711,4 +711,29 @@ Rules for every cell:
 - NO light, no electric aura, no sparks, no arrow trail, no glow (the effect is a separate sheet); the small blue tips of the arrows stay small
 ```
 
-### #NV4 – efectul skill-ului pe negru (încărcarea electrică a arcului + săgeata care pleacă în sus) – se scrie DUPĂ ce vine #NV3 (ghidul de poziție din planșa ei cu `fx_position_guide.py`)
+### #NV4 – efectul skill-ului (încărcarea electrică a arcului + dâra care pleacă în sus) pe negru (atașate: 1 = `preview/60fps/NV4_ref1_spark_style.png` = rândul skill vechi din `sp_m5_4` cadrele 3-6, 2 = `preview/60fps/NV4_ref2_position_guide.png` din #NV3 cu `fx_position_guide.py`) – 1024x1024 ⏳ trimis 6 dec
+```
+#NV4 – NOVA – SKILL STARFIRE CHARGE EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game electric effect, bright electric-blue and cyan lightning with white-hot cores, soft blue glow, small star-shaped sparks – exactly like the blue electricity in the first attached image.
+
+Image 1 = EFFECT STYLE: copy only the electric look (blue lightning crackling around the bow and the arrows, the bright cyan streak shooting up from the bow, the small blue sparks and star sparkles). Do NOT draw the character, the bow or the arrows.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Nova and her bow are in that frame. Draw the effect AROUND that shape and around the bow, in the same cell and at the same scale. Inside the gray shape leave it BLACK (she is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – 2 or 3 tiny blue sparks near the quiver
+3-4: small blue sparks crackle around her raised hand where she pulls the arrows
+5-6: small lightning starts to crackle around the arrow tips and along the bow
+7-9: the electricity grows: lightning runs along the whole bow and the arrows, a blue glow builds up around the arrow tips, sparks fly around the bow
+10: the strongest charge – a bright blue glow ball around the arrow tips, thick lightning all over the bow
+11: RELEASE – a bright cyan-white energy streak shoots from the bow UP and to the right, out of the top of the cell, with a small blue burst flash at the bow
+12-13: the streak fades and thins out upward, small blue sparks and star sparkles fall slowly around the bow
+14-15: only a few sparks left, fading
+16: almost nothing – 1 or 2 tiny sparks
+
+Rules for every cell:
+- the effect stays inside its own cell (only the streak in frame 11 may touch the top edge), nothing else cut off
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only electricity, light and sparks – no character, no bow, no arrows, no objects, no ground
+```
