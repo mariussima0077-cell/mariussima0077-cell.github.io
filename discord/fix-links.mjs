@@ -27,6 +27,9 @@ for (const c of visible) {
     if (!ids.length) continue;
     n++; console.log(`\n#${c.name} ${m.id}: links to ${ids.map(i => archived.get(i)).join(', ')}\n  ${m.content.replace(/\n/g, ' ⏎ ').slice(0, 300)}`);
     if (MODE !== 'apply') continue;
+    if (ids.some(i => /free-diamonds/.test(archived.get(i)))) {   // Marius 6 dec: delete the old 100k-diamonds giveaway post
+      await api('DELETE', `/channels/${c.id}/messages/${m.id}`, null, true); console.log('  → deleted'); continue;
+    }
     let txt;
     if (/One chat for everyone/i.test(m.content) && chat) {
       txt = `💬 **Each game has its own chat now!**\nTalk about the game in <#${chat.id}> – any language is welcome.` +
