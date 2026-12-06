@@ -2551,6 +2551,7 @@ TE_LANG_LOAD({
 "Value so far": "Valor até agora",
 "Van": "Van",
 "Vault": "Cofre",
+"Vega now moves at # fps too: new run and skill animations, a smoother attack and a new railgun charge and muzzle blast on his skill.": "Vega agora também se move a # fps: novas animações de corrida e habilidade, um ataque mais suave e uma nova carga do canhão elétrico com uma explosão na boca do cano na habilidade.",
 "Visit the raid: # days (#/#)": "Visite a raide: # dias (#/#)",
 "WARRIOR": "GUERREIRO",
 "WARRIOR · heals": "GUERREIRO · cura",

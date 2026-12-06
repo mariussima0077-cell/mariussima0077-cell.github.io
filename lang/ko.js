@@ -2551,6 +2551,7 @@ TE_LANG_LOAD({
 "Value so far": "현재 가치",
 "Van": "밴",
 "Vault": "금고",
+"Vega now moves at # fps too: new run and skill animations, a smoother attack and a new railgun charge and muzzle blast on his skill.": "Vega도 이제 # fps로 움직여요: 새 달리기·스킬 애니메이션, 더 부드러운 공격, 스킬에 새로운 레일건 충전과 총구 폭발 효과.",
 "Visit the raid: # days (#/#)": "레이드 방문: #일 (#/#)",
 "WARRIOR": "전사",
 "WARRIOR · heals": "전사 · 회복",
