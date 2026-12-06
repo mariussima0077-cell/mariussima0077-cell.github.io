@@ -31,7 +31,8 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
-| Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
+| Vega (m5_5) | ⏳ #VG1b | ✅ vechi (at16) | ⏳ #VG3 | după #VG3 (#VG4) | | prompturi trimise 6 dec |
+| Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -921,3 +922,61 @@ Rules for every cell:
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
+
+---
+## VEGA, THE RAILGUN ACE (m5_5) – referință `preview/60fps/VG60_ref_Vega.png` (din `hd_m5_5`, cadrul 0)
+Atacul vechi (`at16_m5_5`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #VG3). Skill-ul vechi: drona marchează, trage raza, `ck:5 pk:[5,6,7]`. La integrare: tragerea = cadrul 11.
+
+### #VG1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/VG1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+```
+#VG1b – VEGA – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, red-gold colors with glowing cyan accents – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same young gunner, spiky silver-white hair, glowing cyan visor over his eyes, confident smile, long red racing coat with gold trim and a black-and-white checkered racing-flag pattern at the bottom, silver shoulder armor, dark shirt, brown belts with a big wrench on the hip, dark pants, gold knee armor, red-gold boots with small gold wheels at the heels, fingerless gloves, a HUGE gold-red-black RAILGUN with glowing cyan coils and a lamp on top, and his small bronze mechanical HAWK DRONE with glowing cyan eyes, same chibi-heroic proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: fast RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, the railgun held on his shoulder pointing back-up (like the reference), the free arm swinging. The hawk drone flies just above and behind his head in every frame, wings flapping, same size.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the coat.
+- The coat tails flow back and bounce a little with each step, the hair bounces a little. Body bobs a little.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the coat, the whole railgun and the hawk drone inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no sparks, no glow
+```
+
+### #VG3 – SKILL CAST (OVERDRIVE RAILSHOT, tragerea cadrul 11) – 1024x1024 ⏳ trimis 6 dec
+```
+#VG3 – VEGA – SKILL CAST (OVERDRIVE RAILSHOT), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, red-gold colors with glowing cyan accents – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same young gunner, spiky silver-white hair, glowing cyan visor over his eyes, confident smile, long red racing coat with gold trim and a black-and-white checkered racing-flag pattern at the bottom, silver shoulder armor, dark shirt, brown belts with a big wrench on the hip, dark pants, gold knee armor, red-gold boots with small gold wheels at the heels, fingerless gloves, a HUGE gold-red-black RAILGUN with glowing cyan coils and a lamp on top, and his small bronze mechanical HAWK DRONE with glowing cyan eyes, same chibi-heroic proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: his hawk drone marks the target, then he braces and fires one giant railgun shot straight forward, facing RIGHT, side view.
+Frames:
+1-2: ready stance (same as the reference pose), the drone above his shoulder
+3-4: he points forward with his free hand, the drone flies forward to the right edge of the cell (marking the enemy)
+5-6: the drone flies back above his head; he swings the railgun down from his shoulder into both hands
+7-8: he drops into a wide low stance, one knee bent, the railgun held horizontal at hip height pointing straight forward (to the right)
+9-10: he aims and braces, body leaning forward, coat pulled back, teeth clenched – the tightest moment
+11: FIRE – strong RECOIL: the railgun kicks up a little, his body is pushed back, the coat and hair whip back (no beam drawn)
+12-13: he holds the recoil pose for a moment, steadying the gun
+14-15: he stands up and swings the railgun back onto his shoulder
+16: back to the stance of frame 1
+Small change from one frame to the next (except 10 → 11, the shot).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the coat, the whole railgun and the hawk drone inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO beam, no light, no electric aura, no sparks, no smoke, no glow (the effect is a separate sheet); the cyan coils keep their normal small glow
+```
+
+### #VG4 – efectul skill-ului (încărcarea + raza railgun) pe negru – se scrie DUPĂ ce vine #VG3 (ghid de poziție cu `fx_position_guide.py`)
