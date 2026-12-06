@@ -501,7 +501,7 @@ Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); pl
 | Planșă | Stare |
 |---|---|
 | #JT1 ATTACK (pumn, impact cadrul 9) | ⏳ trimis 6 dec |
-| #JT2 SKILL (lovitura în pământ cu undă de foc) | |
+| #JT2 SKILL (lovitura în pământ cu undă de foc, impact cadrul 11) | ⏳ trimis 6 dec |
 | #JT3 INTRO · #JT4 ENRAGE | |
 
 ### #JT1 – ATTACK – 1024x1024 (4×4, celule 256×256)
@@ -524,6 +524,32 @@ Poses: one heavy PUNCH forward, facing LEFT, side view, like the old attack stri
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (only the arm and upper body move, the feet stay in place except the small step in 7-12)
 - feet always on the same baseline at the bottom of each cell, full body, smoke stacks and fists inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #JT2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/JT2_ref_Junkyard_Titan_skill.png`
+```
+#JT2 – JUNKYARD TITAN – SKILL (GROUND SLAM), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: giant junkyard robot built from scrap, red truck cab as the head with glowing orange headlight eyes and yellow roof lights, chrome exhaust stacks puffing black smoke, a blue car wheel arch on his right shoulder, glowing orange engine core in the chest, huge rusty fists (the left one red with a fuel can armor), thick armored legs. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a power-up then a double-fist GROUND SLAM, facing LEFT, side view, like the old skill strip but smooth.
+1-2: ready stance (same as the reference)
+3-6: power-up (slow) – he spreads his arms, the chest engine core glows brighter and brighter, small orange sparks and heat crackle around his fists, smoke stacks puff harder
+7-8: he raises BOTH fists high above his head, the core blazing
+9-10: fast drop – both fists come down together in front of him
+11: IMPACT – both fists smash the ground in front of him, body bent forward, a big burst of orange fire, sparks and rock debris at the fists, an orange shockwave ring spreading flat on the ground
+12-13: the fire burst and dust fade, debris falls, fists still on the ground
+14-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, smoke stacks, fists and effects inside the cell, nothing cut off
+- effects only around his fists, chest and the ground near him, never covering his head
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
