@@ -31,7 +31,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
-| Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ⏳ #VG4 | | așteaptă #VG4 |
+| Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | video trimis 6 dec, așteaptă OK |
 | Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -1004,7 +1004,7 @@ Rules for every cell:
 - NO beam, no light, no electric aura, no sparks, no smoke, no glow (the effect is a separate sheet); the cyan coils keep their normal small glow
 ```
 
-### #VG4 – efectul skill-ului (ținta dronei, încărcarea, flacăra de la țeavă) pe negru (atașate: 1 = `preview/60fps/VG4_ref1_beam_style.png` = rândul skill vechi din `sp_m5_5` cadrele 3-6, 2 = `preview/60fps/VG4_ref2_position_guide.png` din #VG3) – 1024x1024 ⏳ trimis 6 dec
+### #VG4 – efectul skill-ului (ținta dronei, încărcarea, flacăra de la țeavă) pe negru (atașate: 1 = `preview/60fps/VG4_ref1_beam_style.png` = rândul skill vechi din `sp_m5_5` cadrele 3-6, 2 = `preview/60fps/VG4_ref2_position_guide.png` din #VG3) – 1024x1024 ✅ `img/sheets/a60/m5_5/VG4_skill_beam_16.png`
 ```
 #VG4 – VEGA – SKILL RAILGUN CHARGE + MUZZLE BLAST EFFECT, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
