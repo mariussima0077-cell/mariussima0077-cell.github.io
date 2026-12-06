@@ -2104,7 +2104,7 @@ function startBattle(si,team,tw){
   formation();B.heroes.forEach(u=>{u.x=u.fx-W*.5;u.d=u.fd;u.st='walk';});
   B.bonds=(!BONDS_ON||window.__NOBOND)?[]:bondPairs(B.heroes.map(u=>u.br)).map(x=>{const A=B.heroes[x.ia],H=B.heroes[x.ib];A.bd={k:x.b.k,side:'a',mate:H};H.bd={k:x.b.k,side:'b',mate:A};return {b:x.b,A,H};}); // v16-439 BONDS
   spawnWave();
-  $('bt').classList.add('open');window.__BATTLE_ON=true;if(!window.__SIM){let n=0;try{n=+localStorage.getItem('te_bhint')||0;localStorage.setItem('te_bhint',n+1);}catch(e){}}running=true;lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+  $('bt').classList.add('open');window.__BATTLE_ON=true;if(!window.__SIM){let n=0;try{n=+localStorage.getItem('te_bhint')||0;localStorage.setItem('te_bhint',n+1);}catch(e){}}B.hold=(window.__SIM||holdOK())?0:performance.now();running=true;lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function spawnWave(){const w=B.stage.w[B.wave];
   w.forEach((t,i)=>{const m=mkMon(t,i);if(B.mod)twModMon(m);const n=w.length;
     if(m.b==='titan'){m.d=.42;m.x=Math.min(W*.78,bossXM(m));m.st='idle';}
@@ -3309,8 +3309,20 @@ function render(){const t=B.real;tintN=0;g.setTransform(DPR,0,0,DPR,0,0);
   if(B.flash>0){g.fillStyle='rgba(255,240,200,'+B.flash*.6+')';g.fillRect(0,0,W,H);}
   drawHUD(t);drawBanner(t);drawCenterText(t);drawCombo();
   if(B.paused){if(B.offer)drawOffer(t);else drawPause();}}
+// v16-492 (Marius 6 dec: „în battle mai trebuie câteva secunde să meargă fluid”): lupta nu pornește până nu sunt decodate planșele echipei
+// (foaia veche sp_/fxs_ + a60/a60f) – max 6 s – apoi fiecare e desenată o dată (1 px) ca să urce pe placa video ÎNAINTE de primul cadru.
+function holdSheets(){const L=[];for(const u of B.heroes||[]){const d=u.spr;if(!d)continue;L.push([d,'im']);if(d.fx8)L.push([d,'fi']);let lo=false;try{lo=LOWRES;}catch(e){}
+  if(A60[d.id]&&!lo){const o=A60I[d.id];if(!o)a60(d.id);const o2=A60I[d.id];if(o2){L.push([o2,'im']);L.push([o2,'fi']);}}}return L;}
+function holdOK(){if(!B||!B.heroes)return true;for(const [o,k] of holdSheets()){const v=o[k];if(!(v&&v.complete&&v.naturalWidth))return false;}return true;}
+function holdWarm(e){try{const v=e[0][e[1]];g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.02;g.drawImage(v,0,0,8,8,0,0,1,1);g.restore();}catch(x){}} // o planșă pe cadru (urcă pe placa video fără un cadru lung)
+function holdDraw(now){const L=holdSheets();let n=0;for(const [o,k] of L){const v=o[k];if(v&&v.complete&&v.naturalWidth)n++;}const W=g.canvas.width,H=g.canvas.height,f=L.length?n/L.length:1;
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#0b0d12';g.fillRect(0,0,W,H);const bw=W*.5,bx=(W-bw)/2,by=H*.52;
+  g.fillStyle='#ffd54a';g.font='900 '+Math.round(H*.022)+'px Game,system-ui';g.textAlign='center';g.fillText('LOADING'+'...'.slice(0,1+Math.floor(now/350)%3),W/2,H*.49);
+  g.fillStyle='#ffffff22';g.fillRect(bx,by,bw,H*.008);g.fillStyle='#ffd54a';g.fillRect(bx,by,bw*f,H*.008);g.restore();}
 function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(now-lastT<14.5)return; // v16-27: max 60 fps (120 Hz phones drew twice as much)
   const raw=Math.min(.05,(now-lastT)/1000);lastT=now;
+  if(B.hold){if(!B.holdW&&(holdOK()||now-B.hold>6000))B.holdW=holdSheets().filter(([o,k])=>o[k]&&o[k].naturalWidth); /* v16-492: LOADING până sunt gata planșele echipei */
+    if(B.holdW&&!B.holdW.length){B.hold=0;B.holdW=null;lastT=performance.now();}else{if(B.holdW)holdWarm(B.holdW.shift());holdDraw(now);return;}}
   if(!B.paused){B.real+=raw;B.shake=Math.max(0,B.shake-raw*40);if(B.zoom)B.zoom=Math.max(0,B.zoom-raw*(B.zoom*5+.02));if(B.combo){B.combo.t+=raw;if(B.combo.t>1.4)B.combo=null;}B.flash=Math.max(0,B.flash-raw*2.2);
     let ts=B.spd;if(B.slowT>0)B.slowT-=raw; // v16-107: no more slow motion on skills (Marius: 'freeze' at ultimates)
      // v16-41: skills in slow motion (same at ×1, ×1.5, ×2) so you can see themif(B.hs>0){B.hs-=raw;ts*=.06;}
@@ -4991,9 +5003,9 @@ function trainRoom(){if(!(window.SEC&&SEC.TEST_ACC))return;const T=TE(),HB=T.HB;
     '<div class="gd">'+list.map(h=>'<div class="h'+(TRN.ids.includes(h.id)?' sel':'')+'" data-h="'+h.id+'" style="border-color:'+GRC[h.gr]+'"><img loading="lazy" src="'+T.portrait(h)+'" alt=""><span>'+(h.n||h.id).split(',')[0]+'</span></div>').join('')+'</div>'+
     '<div class="en">ENEMY: <b style="color:#ffd54a">stage '+sLabel(TRN.si)+'</b> · '+STAGES[TRN.si].n+(STAGES[TRN.si].boss?' · BOSS':'')+'<input type="range" min="0" max="'+(STAGES.length-1)+'" value="'+TRN.si+'" id="trSi"><div class="tb">'+PRE.map(([i,n])=>'<button data-s="'+i+'">'+n+'</button>').join('')+'</div></div>'+
     '<div class="bt"><button data-a="x">✖ CLOSE</button><button data-a="go" class="go">⚔ FIGHT</button></div>';};
-  draw();d.style.display='flex';
+  draw();d.style.display='flex';try{TRN.ids.forEach(id=>{const dd=sprOf(heroOf(id));if(dd)sprLoad(dd);});}catch(e){}
   d.onclick=e=>{const t=e.target.closest('[data-h],[data-r],[data-f],[data-s],[data-a]');if(!t)return;
-    if(t.dataset.h){const id=t.dataset.h,i=TRN.ids.indexOf(id);if(i>=0)TRN.ids.splice(i,1);else if(TRN.ids.length<TMAX)TRN.ids.push(id);else T.toast('Max '+TMAX+' heroes – tap one to remove it',1800);}
+    if(t.dataset.h){const id=t.dataset.h,i=TRN.ids.indexOf(id);if(i>=0)TRN.ids.splice(i,1);else if(TRN.ids.length<TMAX){TRN.ids.push(id);try{const dd=sprOf(heroOf(id));if(dd)sprLoad(dd);}catch(e){}} /* v16-492: planșele se încarcă din momentul alegerii */else T.toast('Max '+TMAX+' heroes – tap one to remove it',1800);}
     else if(t.dataset.r){TRN.ids.splice(+t.dataset.r,1);}
     else if(t.dataset.f){TRN.f=t.dataset.f;}
     else if(t.dataset.s){TRN.si=+t.dataset.s;}
