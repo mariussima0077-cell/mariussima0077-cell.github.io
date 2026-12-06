@@ -1,0 +1,216 @@
+# „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
+
+Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
+**Nimic nu e încă în joc.** Se pun toți odată, doar cu OK-ul lui Marius.
+
+## Cum lucrăm (citește asta într-un chat nou)
+1. Pentru fiecare Mythic, Marius face în ChatGPT planșe **4×4 = 16 cadre, 1024x1024, dintr-o singură generare** (eroul pe verde #00FF00, efectele pe negru #000000).
+   Fiecare prompt are linia „OUTPUT: ONE single still PNG … NOT a GIF” (fără ea ChatGPT a făcut GIF la #TK2).
+   Prompturile se trimit **unul câte unul**, fiecare cu poza de referință trimisă direct în chat (SendUserFile), cu numele promptului scris pe poză.
+2. **RUN = mereu cu GHID DE PICIOARE** (`tools/run_pose_guide.py '<titlu>' out.png` → stick figure spre dreapta, albastru = piciorul din față, gri = cel din spate). Fără ghid (#TK1), ChatGPT a ținut același picior în față în toate cadrele → „pare blocat în aceeași buclă” (Marius).
+3. Tăiere + aliniere: `python3 tools/sheet_anim.py <planșa>.png --name X --loops 1` (`--anchor head` la RUN, `--impact 9` la ATTACK) → `/tmp/sheet_X/f/01..16.png` (520×400, sol y=360).
+   Efectul pe negru, aliniat exact ca planșa eroului: `python3 tools/fx_align.py <planșa_erou_skill>.png <planșa_foc>.png /tmp/fire`.
+4. Video ÎNAINTE | DUPĂ: `python3 tools/tk60_compare.py <id> <run_f> <atk_f> <skill_f> [<fire_f>]` → `/tmp/tk60_<id>/before_after.mp4` (IDLE · RUN · ATTACK · SKILL + foc · ULTIMATE). **Marius vrea doar videoul normal** (încetinitul ×4 doar dacă cere).
+5. Reguli intermediare (optical flow DIS): buclele ×3 dacă toate trecerile au `warp_err` ≤ 12; atac / skill ×2, lovitura (6→9) curată, nicio trecere cu err > 8 (fantome).
+   Ultimate-ul (`img/fx/wide_<id>.webp`): intermediare unde err ≤ 8, restul cross-fade ca în joc (Marius, 6 dec: „faci la 60 fps și ultimate-ul lui” – înlocuiește regula din 25 nov „fără cadre interpolate pe ultimates”).
+6. Focul skill-ului: mărit ×1.6 în jurul eroului, în SPATELE lui + o copie slabă (45 %) în față jos (flăcările de la picioare).
+7. Verificarea stării planșelor vechi pentru toți Mythic: idle merge la toți fără poze noi; run ok doar la Shade, Ronin; atac ok la Nova, Vega, Doc Volta, Anvil; skill = planșă nouă la toți.
+
+## Stare
+| Erou | RUN | ATTACK | SKILL | FOC skill | ULTIMATE | Stare |
+|---|---|---|---|---|---|---|
+| The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | video complet trimis 6 dec – **în așteptare: integrarea în joc** |
+| Lady Overdrive (m5_1) | ⏳ #LO1b trimis | ⏳ #LO2 trimis | ⏳ #LO3 trimis | #LO4 după ce vine #LO3 (ghidul de poziție se face din planșa ei) | fără poze | următorul |
+| Ignis, Goliath, Chroma, Kilowatt | 3 planșe + foc | | | | | |
+| Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
+| Shade, Ronin | atac + skill (+ foc) | | | | | |
+
+Planșele primite: `img/sheets/a60/<id>/` (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
+⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
+
+---
+## THE TORQUE KING (m5_0) – referință `preview/60fps/TK60_ref_Torque_King.png`
+(#TK1 fără ghid = respins: același picior în față. Promptul bun e #TK1b.)
+
+### #TK1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/TK1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_0/TK1b_run_16.png`
+```
+#TK1b – THE TORQUE KING – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, warm metallic gold and red – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same old king mechanic, golden crown with red gems, long white hair and big white beard, angry red eyes, red royal cape with gold trim and gear emblems, dark leather harness with gold buckles and a tool belt (wrenches), gold-and-iron armored gauntlets and boots, giant golden wrench with a gear, same chibi proportions in every frame.
+Image 2 = POSE GUIDE for the legs, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: heavy, powerful RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, the giant wrench resting on his shoulder.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite (far leg forward, near leg back). They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the near leg or the cape. Keep the cape short enough so both legs show.
+- Body bobs a little: lowest when a foot lands, highest when the legs pass each other. Cape, hair and beard bounce with each step.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (the body does NOT travel across the cell)
+- the foot on the ground always touches the same baseline at the bottom of each cell, full body, crown and wrench inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no fire, no glow, no effects
+```
+
+### #TK2 – ATTACK (impact cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_0/TK2_attack_16.png`
+```
+#TK2 – THE TORQUE KING – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, warm metallic gold and red – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same old king mechanic, golden crown with red gems, long white hair and big white beard, angry red eyes, red royal cape with gold trim and gear emblems, dark leather harness with gold buckles and a tool belt (wrenches), gold-and-iron armored gauntlets and boots, giant golden wrench with a gear, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one heavy overhead SMASH with the giant wrench, facing RIGHT, side view.
+Frames:
+1-2: ready stance, wrench on the right shoulder (same as the reference pose)
+3-6: anticipation (slow) – he leans back, lifts the wrench high above his head with both hands, knees bent, cape swings back
+7-8: fast swing – big step forward with the front foot, the wrench comes down in a big arc
+9: IMPACT – the wrench head hits the ground in front of him, body leaning into the hit, cape and beard flying forward
+10-12: follow-through – he holds the heavy pose for a moment, then starts to lift the wrench
+13-16: recovery – he puts the wrench back on his shoulder and returns smoothly to the pose of frame 1
+Small change from one frame to the next (except 7-8, the fast swing). Slow wind-up, very fast strike, clear impact on frame 9, smooth return.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, crown and the whole wrench inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO swing trail, no sparks, no dust, no fire (the effect is added separately in the game)
+```
+
+### #TK3 – SKILL CAST – 1024x1024 ✅ `img/sheets/a60/m5_0/TK3_skill_16.png`
+```
+#TK3 – THE TORQUE KING – SKILL CAST, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, warm metallic gold and red – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same old king mechanic, golden crown with red gems, long white hair and big white beard, angry red eyes, red royal cape with gold trim and gear emblems, dark leather harness with gold buckles and a tool belt (wrenches), gold-and-iron armored gauntlets and boots, giant golden wrench with a gear, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: he summons his power and raises the giant wrench to the sky, facing RIGHT, side view.
+Frames:
+1-2: ready stance, wrench on the right shoulder (same as the reference pose)
+3-6: he plants his feet wide, takes the wrench in both hands, crouches and gathers power (fists tight, angry face, cape lifting slowly)
+7-10: he rises slowly and lifts the wrench straight above his head with both arms
+11: POWER – wrench held highest above his head, body fully stretched, mouth open shouting, cape and hair blown upwards
+12-13: he holds the power pose (small shake)
+14-16: he brings the wrench back down to his shoulder and returns smoothly to the pose of frame 1
+Small change from one frame to the next. Only a small golden-orange glow on the wrench head in frames 9-13, nothing else.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, crown and the whole wrench inside the cell (keep space above his head), nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO fire ring, no flames around him, no light beams, no sparks (the big fire effects stay separate in the game)
+```
+
+### #TK4 – FOCUL SKILL-ULUI pe negru (atașate: 1 = `preview/60fps/TK4_ref1_fire_style.png` stilul vechi, 2 = `preview/60fps/TK4_ref2_position_guide.png` umbra eroului din #TK3) – 1024x1024 ✅ `img/sheets/a60/m5_0/TK4_skill_fire_16.png`
+Ghidul de poziție = planșa #TK3 cu eroul ca umbră gri pe negru + numerele cadrelor (vezi cum e făcut în istoricul commitului 6 dec; aceeași cheie de verde ca `sheet_anim.py`).
+```
+#TK4 – THE TORQUE KING – SKILL FIRE EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game fire effect, bright orange-gold flames with white-hot cores, soft glow – exactly like the fire in the first attached image.
+
+Image 1 = FIRE STYLE: copy only the fire look (the big glowing golden-orange GEAR of fire behind him, the flames around his body and at his feet, the swirling fire ring, the vertical white-gold light beam going up to the sky). Do NOT draw the character.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where the king stands in that frame. Draw the fire AROUND and BEHIND that shape, centered on it, in the same cell and at the same scale. Inside the gray shape leave it BLACK (the king is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Fire, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – a few small sparks at his feet
+3-6: flames rise from the ground around his feet and grow up around his body; a faint fire gear starts to appear behind him
+7-10: the big fire GEAR behind him becomes bright and slowly turns; a fire ring swirls around his body; flames get taller
+11: POWER – the brightest frame: a vertical white-gold light beam shoots straight up from his raised wrench to the top of the cell, the fire gear at full brightness
+12-13: the beam and the fire gear stay strong (small flicker)
+14-16: everything fades out smoothly: the beam disappears first, then the gear, then the flames sink to the ground; frame 16 = only a few small embers
+
+Rules for every cell:
+- the fire stays inside its own cell, nothing cut off at the edges, keep space above for the beam
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only fire, light and sparks – no character, no wrench, no objects, no ground
+```
+
+---
+## LADY OVERDRIVE (m5_1) – referință `preview/60fps/LO60_ref_Lady_Overdrive.png` (din `hd_m5_1`, cadrul 0)
+Skill-ul vechi: se ghemuiește, turbo-ul pornește, foc → țâșnește (dash) prin monștri. În joc: `ck:4` (cast), `dsh:[4,5]` (dash) – la integrare: cast = cadrele 1-8, dash = 9-12, aterizare = 13-16 din #LO3.
+
+### #LO1b – RUN cu ghid (atașate: 1 = eroina, 2 = `preview/60fps/LO1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+```
+#LO1b – LADY OVERDRIVE – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, shiny red metal – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign her: same young racer girl, long red hair in a high ponytail, red racing goggles on her head, gold hoop earring, glossy red racing suit with checkered pattern on the shoulder, red armored gauntlets, red knee pads and armored boots with gold toes, big red turbo jet engine on her back with a small flame, same chibi proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms and the yellow stick. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: fast, sporty RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, fists closed, body leaning slightly forward.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden.
+- Both arms pump opposite to the legs (near arm back when the near leg is forward). Ponytail bounces with each step. Body bobs a little: lowest when a foot lands, highest when the legs pass.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop). The small turbo flame stays the same size in all frames.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (the body does NOT travel across the cell)
+- the foot on the ground always touches the same baseline at the bottom of each cell, full body, ponytail and turbo inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no speed lines, no extra fire, no glow
+```
+
+### #LO2 – ATTACK (pumn cu turbo, impact cadrul 9) – 1024x1024 ⏳ trimis 6 dec
+```
+#LO2 – LADY OVERDRIVE – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, shiny red metal – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign her: same young racer girl, long red hair in a high ponytail, red racing goggles on her head, gold hoop earring, glossy red racing suit with checkered pattern on the shoulder, red armored gauntlets, red knee pads and armored boots with gold toes, big red turbo jet engine on her back with a small flame, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one powerful turbo-boosted STRAIGHT PUNCH with her right gauntlet, facing RIGHT, side view.
+Frames:
+1-2: fighting stance, both fists up in front of her (same as the reference pose)
+3-6: anticipation (slow) – she twists her body back, pulls her right fist far back near her hip, knees bent, ponytail swings back
+7-8: fast lunge – big step forward with the front foot, the right fist shoots forward
+9: IMPACT – right arm fully extended straight forward, body leaning into the punch, ponytail flying forward
+10-12: follow-through – she holds the punch for a moment, then starts to pull the arm back
+13-16: recovery – she steps back and returns smoothly to the fighting stance of frame 1
+Small change from one frame to the next (except 7-8, the fast lunge). Slow wind-up, very fast strike, clear impact on frame 9, smooth return.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, ponytail and turbo inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO speed trail, no sparks, no fire blast, no glow (the effect is added separately in the game); the small turbo flame stays small
+```
+
+### #LO3 – SKILL OVERDRIVE (pregătire → țâșnire → aterizare) – 1024x1024 ⏳ trimis 6 dec
+```
+#LO3 – LADY OVERDRIVE – SKILL OVERDRIVE, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, shiny red metal – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign her: same young racer girl, long red hair in a high ponytail, red racing goggles on her head, gold hoop earring, glossy red racing suit with checkered pattern on the shoulder, red armored gauntlets, red knee pads and armored boots with gold toes, big red turbo jet engine on her back, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: she charges her turbo and launches forward at full speed, facing RIGHT, side view.
+Frames:
+1-2: fighting stance (same as the reference pose)
+3-5: she pulls the racing goggles down over her eyes and grins
+6-8: she crouches low like a sprinter at the start line, one hand on the ground, the turbo on her back starts to glow
+9: LAUNCH – she explodes forward, body almost horizontal, right fist stretched forward, ponytail flying straight back
+10-12: DASH – the same flying pose with small changes (fist forward, legs tucked, hair and suit whipping in the wind)
+13-14: she lands on one knee, sliding, one hand on the ground
+15-16: she stands up and returns smoothly to the fighting stance of frame 1
+Small change from one frame to the next (except 8-9, the launch).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (she does NOT travel across the cell, even in the dash)
+- feet (or knee / hand) on the same baseline at the bottom of each cell, full body, ponytail and turbo inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO fire, no flame trail, no speed lines, no glow (the big turbo fire is a separate sheet)
+```
+
+### #LO4 – FOCUL / TURBO-UL skill-ului pe negru – se face DUPĂ ce vine #LO3
+Ghid de poziție = planșa #LO3 cu eroina ca umbră gri (ca #TK4). Foc: turbo-ul se aprinde (3-8), jet mare de foc în spate + dâră de foc la țâșnire (9-12), praf de foc la aterizare (13-14), stinge (15-16). Referință stil: rândul skill vechi din `sp_m5_1.webp` (cadrele 3-6).
