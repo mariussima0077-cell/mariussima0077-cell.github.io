@@ -610,7 +610,7 @@ Rules for every cell:
 | Planșă | Stare |
 |---|---|
 | #TW1 ATTACK (berbec cu bara, impact cadrul 9) | ⏳ trimis 6 dec |
-| #TW2 SKILL (lanțuri) | |
+| #TW2 SKILL (lanțuri, impact cadrul 11) | ⏳ trimis 6 dec |
 | #TW3 INTRO · #TW4 ENRAGE | |
 
 ### #TW1 – ATTACK – 1024x1024 (4×4, celule 256×256)
@@ -736,4 +736,30 @@ Rules for every cell:
 - the effect stays inside its own cell (only the streak in frame 11 may touch the top edge), nothing else cut off
 - plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
 - only electricity, light and sparks – no character, no bow, no arrows, no objects, no ground
+```
+
+### #TW2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/TW2_ref_Tow_King_skill.png`
+```
+#TW2 – TOW KING – SKILL (CHAIN WHIRL SLAM), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: huge four-legged tow-truck beast, angry glowing orange headlight eyes under a steel visor, three yellow-orange roof beacon lights, chrome grille teeth with a yellow-and-black hazard-stripe bumper as the jaw, a red tow-crane arm on his back ending in a big steel tow hook, heavy golden chains across his body, chrome exhaust pipe with smoke, rusty armored legs with red and white plates and truck tires. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: he whips his glowing golden chains around his body, then slams the ground, facing LEFT, side view, like the old skill strip but smooth.
+1-2: ready stance (same as the reference)
+3-4: the beacons flash, the golden chains on his body start to glow and lift off his armor
+5-8: the glowing chains whirl faster and faster in a ring around his body (a golden spinning ring of chain links with orange sparks), he braces his legs wide, the crane hook spins on its chain
+9-10: he rears up a little on his hind legs, the chain ring tightens and blazes brightest
+11: IMPACT – front legs and bumper jaw slam down to the ground, the golden chain ring smashes flat on the ground around him, a big burst of orange sparks, chain links and rock debris flying
+12-13: sparks and dust fade, debris falls, the chains drop back onto his body
+14-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, crane arm, hook, chains and effects inside the cell, nothing cut off
+- effects only around his body and the ground near him, never covering his face
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
 ```
