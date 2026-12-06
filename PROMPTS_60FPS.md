@@ -31,7 +31,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
-| Vega (m5_5) | ⏳ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ⏳ #VG3 | după #VG3 (#VG4) | | prompturi trimise 6 dec |
+| Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ⏳ #VG4 | | așteaptă #VG4 |
 | Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -950,7 +950,7 @@ Rules for every cell:
 - no dust, no sparks, no glow
 ```
 
-### #VG1c – RUN cu ghid, varianta 2 (Marius: la #VG1b „apar tot 3 mâini” → arma ținută cu AMBELE mâini în fața pieptului, brațele nu se mai balansează) – atașate la fel: 1 = eroul, 2 = `preview/60fps/VG1b_run_pose_guide.png` – 1024x1024 ⏳ trimis 6 dec
+### #VG1c – RUN cu ghid, varianta 2 (Marius: la #VG1b „apar tot 3 mâini” → arma ținută cu AMBELE mâini în fața pieptului, brațele nu se mai balansează) – atașate la fel: 1 = eroul, 2 = `preview/60fps/VG1b_run_pose_guide.png` – 1024x1024 ✅ `img/sheets/a60/m5_5/VG1c_run_16.png`
 ```
 #VG1c – VEGA – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -975,7 +975,7 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, both on the railgun
 ```
 
-### #VG3 – SKILL CAST (OVERDRIVE RAILSHOT, tragerea cadrul 11) – 1024x1024 ⏳ trimis 6 dec
+### #VG3 – SKILL CAST (OVERDRIVE RAILSHOT, tragerea cadrul 11) – 1024x1024 ✅ `img/sheets/a60/m5_5/VG3_skill_16.png`
 ```
 #VG3 – VEGA – SKILL CAST (OVERDRIVE RAILSHOT), 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1004,4 +1004,29 @@ Rules for every cell:
 - NO beam, no light, no electric aura, no sparks, no smoke, no glow (the effect is a separate sheet); the cyan coils keep their normal small glow
 ```
 
-### #VG4 – efectul skill-ului (încărcarea + raza railgun) pe negru – se scrie DUPĂ ce vine #VG3 (ghid de poziție cu `fx_position_guide.py`)
+### #VG4 – efectul skill-ului (ținta dronei, încărcarea, flacăra de la țeavă) pe negru (atașate: 1 = `preview/60fps/VG4_ref1_beam_style.png` = rândul skill vechi din `sp_m5_5` cadrele 3-6, 2 = `preview/60fps/VG4_ref2_position_guide.png` din #VG3) – 1024x1024 ⏳ trimis 6 dec
+```
+#VG4 – VEGA – SKILL RAILGUN CHARGE + MUZZLE BLAST EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game energy effect, bright cyan and electric-blue lightning with white-hot cores, soft cyan glow, a little gray smoke – exactly like the effect in the first attached image.
+
+Image 1 = EFFECT STYLE: copy only the effect look (small cyan lightning crackling around the railgun and his body while it charges, the glowing energy rings at the muzzle, the bright cyan-white muzzle blast, the thin smoke after the shot). Do NOT draw the character, the railgun or the drone.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Vega, his railgun and his drone are in that frame. Draw the effect AROUND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – 1 or 2 tiny cyan sparks
+3-4: a small cyan target ring (crosshair circle) appears in front of the drone at the right side of the cell, glowing softly
+5-6: the target ring fades; a few small cyan sparks around the railgun as he lowers it
+7-8: small lightning starts to crackle along the railgun barrel
+9-10: strong charge: cyan lightning all around the railgun and around his body, 2 glowing energy rings around the muzzle, a bright glow ball growing at the muzzle tip
+11: FIRE – a huge bright cyan-white muzzle blast at the tip of the railgun and the start of a thick straight beam going to the RIGHT edge of the cell (it continues outside), sparks flying
+12-13: the beam thins and fades, the muzzle rings expand and fade, small sparks fall
+14-15: only thin gray-blue smoke rising from the muzzle and a few sparks
+16: almost nothing – a tiny wisp of smoke
+
+Rules for every cell:
+- the effect stays inside its own cell (only the beam in frame 11 may touch the right edge), nothing else cut off
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only energy, lightning, light, sparks and smoke – no character, no gun, no drone, no objects, no ground
+```
