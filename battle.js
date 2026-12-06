@@ -3320,10 +3320,15 @@ function holdSheets(){const L=[];for(const u of B.heroes||[]){const d=u.spr;if(!
   return L.filter(([o,k])=>o&&o[k]!==undefined&&!o[k+'bad']);}
 function holdOK(){if(!B||!B.heroes)return true;for(const [o,k] of holdSheets()){const v=o[k];if(!(v&&v.complete&&v.naturalWidth))return false;}return true;}
 function holdWarm(e){try{const v=e[0][e[1]];g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.02;g.drawImage(v,0,0,8,8,0,0,1,1);g.restore();}catch(x){}} // o planșă pe cadru (urcă pe placa video fără un cadru lung)
-function holdDraw(now){const L=holdSheets();let n=0;for(const [o,k] of L){const v=o[k];if(v&&v.complete&&v.naturalWidth)n++;}const W=g.canvas.width,H=g.canvas.height,f=L.length?n/L.length:1;
-  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#0b0d12';g.fillRect(0,0,W,H);const bw=W*.5,bx=(W-bw)/2,by=H*.52;
-  g.fillStyle='#ffd54a';g.font='900 '+Math.round(H*.022)+'px Game,system-ui';g.textAlign='center';g.fillText('LOADING'+'...'.slice(0,1+Math.floor(now/350)%3),W/2,H*.49);
-  g.fillStyle='#ffffff22';g.fillRect(bx,by,bw,H*.008);g.fillStyle='#ffd54a';g.fillRect(bx,by,bw*f,H*.008);g.restore();}
+const LDI={};setTimeout(()=>{if(!LDI.im)bmpLoad(LDI,'im','img/ui9/battle_loading.webp');},2500); // v16-494: poza #LD1 a lui Marius, pregătită din timp
+function holdDraw(now){if(!LDI.im)bmpLoad(LDI,'im','img/ui9/battle_loading.webp');const L=holdSheets();let n=0;for(const [o,k] of L){const v=o[k];if(v&&v.complete&&v.naturalWidth)n++;}const W=g.canvas.width,H=g.canvas.height,f=B.holdW?1:L.length?n/L.length:1;
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#0b0d12';g.fillRect(0,0,W,H);const im=LDI.im;
+  if(im&&im.complete&&im.naturalWidth){let sc=W/im.naturalWidth;if(im.naturalHeight*sc>H*.95)sc=Math.max(sc,H/im.naturalHeight); /* telefon îngust: toată poza pe lățime, sus; jos rămâne loc pentru LOADING */
+    const iw=im.naturalWidth*sc,ih=im.naturalHeight*sc,iy=Math.max(0,Math.min((H-ih)*.3,H*.82-ih));g.drawImage(im,(W-iw)/2,iy,iw,ih);
+    const gr=g.createLinearGradient(0,iy+ih*.8,0,iy+ih);gr.addColorStop(0,'#0b0d1200');gr.addColorStop(1,'#0b0d12');g.fillStyle=gr;g.fillRect(0,iy+ih*.8,W,ih*.2+1);if(iy>0){const g2=g.createLinearGradient(0,iy,0,iy+ih*.08);g2.addColorStop(0,'#0b0d12');g2.addColorStop(1,'#0b0d1200');g.fillStyle=g2;g.fillRect(0,iy,W,ih*.08);}}
+  const bw=W*.62,bx=(W-bw)/2,by=H*.885,bh=Math.max(6,H*.009);g.textAlign='center';g.font='900 '+Math.round(H*.026)+'px Game,system-ui';g.lineWidth=Math.max(3,H*.004);g.strokeStyle='#000c';
+  const tx='LOADING'+'...'.slice(0,1+Math.floor(now/350)%3);g.strokeText(tx,W/2,H*.87);g.fillStyle='#ffd54a';g.fillText(tx,W/2,H*.87);
+  g.fillStyle='#000a';g.fillRect(bx-2,by-2,bw+4,bh+4);g.fillStyle='#ffffff22';g.fillRect(bx,by,bw,bh);g.fillStyle='#ffb020';g.fillRect(bx,by,bw*f,bh);g.restore();}
 function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(now-lastT<14.5)return; // v16-27: max 60 fps (120 Hz phones drew twice as much)
   const raw=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(B.hold){if(!B.holdW&&(holdOK()&&now-B.hold>1000||now-B.hold>6000))B.holdW=holdSheets().filter(([o,k])=>o[k]&&o[k].naturalWidth); /* v16-492: LOADING până sunt gata planșele echipei */
