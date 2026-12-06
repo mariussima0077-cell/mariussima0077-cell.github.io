@@ -30,7 +30,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-472 |
-| Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16) | ✅ #NV3 (eliberarea 11) | ⏳ #NV4 (scânteile electrice) | | așteaptă #NV4 |
+| Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre | video trimis 6 dec, așteaptă OK |
 | Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -711,7 +711,7 @@ Rules for every cell:
 - NO light, no electric aura, no sparks, no arrow trail, no glow (the effect is a separate sheet); the small blue tips of the arrows stay small
 ```
 
-### #NV4 – efectul skill-ului (încărcarea electrică a arcului + dâra care pleacă în sus) pe negru (atașate: 1 = `preview/60fps/NV4_ref1_spark_style.png` = rândul skill vechi din `sp_m5_4` cadrele 3-6, 2 = `preview/60fps/NV4_ref2_position_guide.png` din #NV3 cu `fx_position_guide.py`) – 1024x1024 ⏳ trimis 6 dec
+### #NV4 – efectul skill-ului (încărcarea electrică a arcului + dâra care pleacă în sus) pe negru (atașate: 1 = `preview/60fps/NV4_ref1_spark_style.png` = rândul skill vechi din `sp_m5_4` cadrele 3-6, 2 = `preview/60fps/NV4_ref2_position_guide.png` din #NV3 cu `fx_position_guide.py`) – 1024x1024 ✅ `img/sheets/a60/m5_4/NV4_skill_spark_16.png` (`fx_align.py` → `tk60_compare.py … /tmp/nvfx 1.0`)
 ```
 #NV4 – NOVA – SKILL STARFIRE CHARGE EFFECT, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
