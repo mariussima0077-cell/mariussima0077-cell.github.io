@@ -128,13 +128,15 @@ function fixText(t){
   const s = t.nodeValue; RX.lastIndex = 0; if(!s || !RX.test(s)) return;
   const p = t.parentElement; if(!p || p.closest(SKIP)) return;
   if(p.tagName === 'OPTION'){ const n = strip(s).replace(/\s{2,}/g,' ').trim(); if(n && n !== s) t.nodeValue = n; return; }
-  if(!strip(s).trim()) return;                          // only an emoji → an icon slot, leave it
+  const only = !strip(s).trim();                        // only an emoji → an icon slot: game icon if we have one, else leave it
+  if(only){ RX.lastIndex = 0; let ok = false, q; while((q = RX.exec(s))) if(ICN[q[0].replace(/\uFE0F/g,'')]) ok = true; if(!ok) return; }
   const fr = document.createDocumentFragment(); let last = 0, m; RX.lastIndex = 0; let changed = false;
   while((m = RX.exec(s))){
     const e = m[0], base = e.replace(/️/g,'');
     if(KEEP.has(e[0])) continue;
     let pre = s.slice(last, m.index); last = m.index + e.length; changed = true;
     if(ICN[base]){ fr.append(pre); const i = document.createElement('img'); i.className = 'tki emo'; i.alt = ''; i.src = ICN[base]; i.style.cssText = 'height:1.1em;width:auto;vertical-align:-.18em;display:inline;margin:0 .08em;position:static'; fr.append(i); }
+    else if(only) { fr.append(pre, e); }               // unknown emoji in an icon slot stays
     else { if(/\s$/.test(pre) || !pre) { if(s[last] === ' ') last++; } fr.append(pre); }  // drop the emoji and its space
   }
   if(!changed) return;

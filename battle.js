@@ -691,7 +691,7 @@ const pv=(u,role,i)=>u&&u.hero&&(u.pr||u.role)===role&&u.pn>i?PASV[role][i].v[u.
 // (I at Lv 320, II at Lv 360, III at Lv 400 – no extra price: the levels already cost Mythic Core). Numbers only, existing effects.
 const TAL={m5_0:{n:'OVERLOAD CROWN',v:[.5,.65,.8],d:v=>'Every 4th attack the lightning jumps to 2 more monsters ('+Math.round(v*100)+'% damage).'},
  m5_1:{n:'REDLINE RUSH',v:[.3,.4,.5],d:v=>'First 6 s of every wave: +'+Math.round(v*100)+'% attack speed.'},
- m5_2:{n:'REBIRTH FLAME',v:[.4,.55,.7],d:v=>'Once per battle, when Ignis falls he is reborn with '+Math.round(v*100)+'% HP.'},
+ m5_2:{n:'SECOND IGNITION',v:[.4,.55,.7],d:v=>'Once per battle, when Ignis falls he is reborn with '+Math.round(v*100)+'% HP.'},
  m5_3:{n:'IRON WALL',v:[.1,.15,.2],d:v=>'At the start of every wave the whole team gets a shield of '+Math.round(v*100)+'% of Goliath\'s HP.'},
  m5_4:{n:'STAR MARK',v:[.15,.2,.25],d:v=>'The monster Nova hits takes +'+Math.round(v*100)+'% damage from the whole team for 4 s.'},
  m5_6:{n:'WET PAINT',v:[.2,.25,.3],d:v=>'Every monster Chroma hits is soaked in paint: −'+Math.round(v*100)+'% attack speed for 4 s.'},
@@ -2200,7 +2200,7 @@ function damage(src,tgt,mult,o){o=o||{};if(!tgt||tgt.dead)return 0;if(tgt.invT>0
   num(x,y,(crit?'💥':'')+a,tgt.hero?'#ff8a80':crit?'#ffd54a':'#ffffff',crit?1:0);if(!tgt.hero){const n=B.nums[B.nums.length-1];n.dv=a;n.crit=crit;}
   if(tgt.hero&&!(tgt.enLock>0))tgt.en=Math.min(100,tgt.en+a/tgt.max*55*tgt.eg);
   if(src.hero&&!(src.enLock>0))src.en=Math.min(100,src.en+(o.skill?0:11*src.eg)); // v16-98: no charge for 3 s after an ultimate
-  if(tgt.hp<=0&&tgt.hero&&tgt.tl&&tgt.h.id==='m5_2'&&!tgt.phx){tgt.phx=1;tgt.hp=Math.round(tgt.max*TV(tgt));tgt.st='idle';talTxt(tgt,'REBIRTH FLAME!');if(!B.sim)B.fx.push({type:'ring',x:tgt.x,y:fy(tgt.d),t:0,d:.6,r:70*S,col:'#ff5252',ground:1});}
+  if(tgt.hp<=0&&tgt.hero&&tgt.tl&&tgt.h.id==='m5_2'&&!tgt.phx){tgt.phx=1;tgt.hp=Math.round(tgt.max*TV(tgt));tgt.st='idle';talTxt(tgt,'SECOND IGNITION!');if(!B.sim)B.fx.push({type:'ring',x:tgt.x,y:fy(tgt.d),t:0,d:.6,r:70*S,col:'#ff5252',ground:1});}
   else if(tgt.hp<=0&&tgt.hero&&!tgt.bwU&&BK(tgt,'wind','b')){tgt.bwU=1;tgt.hp=Math.round(tgt.max*.4);tgt.invT=1;tgt.st='idle';bondTxt(tgt,'SECOND WIND!','#69f0ae');} // v16-439
   else if(tgt.hp<=0){kill(tgt);const ad=pv(src,'tuning',0);if(ad&&!tgt.hero){src.aspdK=Math.max(src.aspd>0?(src.aspdK||0):0,ad/100);src.aspd=Math.max(src.aspd,4);pasTxt(src,0);}}
   else if(tgt.hero){if(tgt.hp<tgt.max*.3&&tgt.bgW!==B.wave&&BK(tgt,'guard','b')){tgt.bgW=B.wave;tgt.shield=Math.max(tgt.shield,tgt.max*.35);const T=tgt.bd.mate;T.taunt=Math.max(T.taunt,3);bondTxt(tgt,'BODYGUARD!','#ff8a65');} // v16-439
@@ -3665,15 +3665,17 @@ function gNav(d){if(gpg!=='hero')return;const L=gNavList();if(L.length<2)return;
 // Icons: img/ui9/hs_<heroId>.webp (ultimate) · hs_pas_<class>_<0|1>.webp (passives = per class) · hs_tal_<heroId>.webp (talent, else the old tal_<id>.webp). Missing icon → emoji.
 const HS_X=[16.38,39.73,62.3,84.51],HS_Y=[46.9,46.4,46.4,45.2];
 function hsSlot(i,src,src2,emo,name,tag,lock,k){return `<div class="hsS${lock?' lk':''}" data-sk="${k}" style="left:${HS_X[i]}%;top:${HS_Y[i]}%"><i>${emo}</i>${src?`<img src="${src}" alt="" onerror="${src2?`this.onerror=function(){this.remove()};this.src='${src2}'`:'this.remove()'}">`:''}${lock?`<u>🔒<small>${lock}</small></u>`:''}</div><div class="hsN" style="left:${HS_X[i]}%"><b>${name}</b></div>`;}
+// v16-477 (Marius 6 dec): only Nova + Ronin have a big hs_tal_ picture – the others showed the phone emoji ⭐ (the 2-step onerror fallback failed) → pick the right picture directly
+const HS_TAL=new Set(['m5_4','m5_11']),talImg=id=>HS_TAL.has(id)?'img/ui9/hs_tal_'+id+'.webp':'img/ui9/tal_'+id+'.webp';
 function hsPanel(h){const P=pasOf(h),c=pasCls(h),my=h.gr===5&&!h.crew&&TAL[h.id],tl=talLv(h);
   let x='<div class="hsP"><div class="hsT">SKILLS</div>'+hsSlot(0,'img/ui9/hs_'+h.id+'.webp','','⚡',skOf(h).sk,'ULTIMATE','','u');
   for(let i=0;i<2;i++)x+=P[i]?hsSlot(i+1,'img/ui9/hs_pas_'+c+'_'+i+'.webp','',P[i].ic,P[i].n,'PASSIVE','','p'+i):hsSlot(i+1,'','','','PASSIVE','Epic +','EPIC+','');
-  x+=my?hsSlot(3,'img/ui9/hs_tal_'+h.id+'.webp','img/ui9/tal_'+h.id+'.webp','⭐',TAL[h.id].n,'TALENT'+(tl?' '+['','I','II','III'][tl]:''),tl?'':'Lv '+TAL_LV[0],'t'):hsSlot(3,'','','','TALENT','Mythic only','MYTHIC','');
+  x+=my?hsSlot(3,talImg(h.id),'','⭐',TAL[h.id].n,'TALENT'+(tl?' '+['','I','II','III'][tl]:''),tl?'':'Lv '+TAL_LV[0],'t'):hsSlot(3,'','','','TALENT','Mythic only','MYTHIC','');
   return x+'</div>';}
 function hsPop(h,k){if(!h||!k)return;const P=pasOf(h),c=pasCls(h);let t,img,ic,d;
   if(k==='u'){t=skOf(h).sk;img='img/ui9/hs_'+h.id+'.webp';ic='⚡';d=HSK[h.id]?HSK[h.id].skd:'';t+=' <small style="color:#ffb300">ULTIMATE</small>';}
   else if(k[0]==='p'){const p=P[+k[1]];if(!p)return;t=p.n+' <small style="color:#6ab8ff">PASSIVE</small>';img='img/ui9/hs_pas_'+c+'_'+k[1]+'.webp';ic=p.ic;d=p.d;}
-  else{const TA=TAL[h.id];if(!TA)return;const tl=talLv(h);t=TA.n+' <small style="color:#d08cff">TALENT</small>';img='img/ui9/hs_tal_'+h.id+'.webp';ic='⭐';
+  else{const TA=TAL[h.id];if(!TA)return;const tl=talLv(h);t=TA.n+' <small style="color:#d08cff">TALENT</small>';img=talImg(h.id);ic='⭐';
     d=TA.v.map((v,i)=>`<div style="margin-top:6px;opacity:${tl>i?1:.55}"><b style="color:${tl>i?'#7dff8a':'#c9b88a'}">${['I','II','III'][i]} · Lv ${TAL_LV[i]}${tl>i?' ✓':' 🔒'}</b><br>${TA.d(v)}</div>`).join('');}
   popW(t,`<div class="hsD"><div class="hsDi"><i>${ic}</i><img src="${img}" alt="" onerror="this.remove()"></div><div>${d}</div></div>`);}
 const gTeam={rl:''},HV2T=()=>true; // v16-452 (Marius 30 nov: 'bagi pe live') HEROES page rework for everyone
