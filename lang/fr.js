@@ -2202,6 +2202,7 @@ TE_LANG_LOAD({
 "Skill Damage": "Dégâts des skills",
 "Skill damage": "Dégâts de compétence",
 "Skill damage +#%": "Dégâts de skill +#%",
+"Skill effects now play smoothly at # fps too: the skill pictures on enemies and allies, the effect sheets and the status effects (burn, stun, shields…) flow from frame to frame instead of jumping.": "Les effets de compétence sont aussi fluides à # fps : les images de compétence sur les ennemis et les alliés, les planches d'effets et les effets d'état (brûlure, étourdissement, boucliers…) s'enchaînent sans saccades.",
 "Slams down his toolbox: heals all mechanics #% and gives everyone a shield of #% HP.": "Pose sa caisse à outils : soigne tous les mécaniciens de #% et donne à chacun un bouclier de #% PV.",
 "Small bonus every level. Every # levels: BREAKTHROUGH to the next grade – a big jump.": "Petit bonus à chaque niveau. Tous les # niveaux : PERCÉE vers le grade suivant – un grand saut.",
 "Smashes the clutch disc down: #% damage and a long stun of #s. Gains a big #% shield and taunts.": "Abat le disque d'embrayage : #% de dégâts et long étourdissement de #s. Gagne un gros bouclier de #% et provoque.",

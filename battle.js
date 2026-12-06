@@ -2359,6 +2359,9 @@ function teamBuff(o){for(const h of alive(B.heroes)){if(o.atk){h.buff=Math.max(h
 function imgFx(k,x,y,w,d,o){B.fx.push(Object.assign({type:'imgfx',k,x,y,w,t:0,d},o||{}));}
 function burnOn(m,src){m.burn=4;m.burnSrc=src;}
 // v16-256 (Marius: "keep what I gave you"): when the hero's own effect sheet (fxs) is loaded, the extra code-drawn effects of his skill are skipped
+// v16-498 (Marius 6 dec: „vezi și skill-urile să fie la 60 fps”): skill effect sheets (atl8 ult_*, sheet8 fxs_*, fx24) had 8-24 frames over ~1 s = 8-24 fps.
+// XF8 draws frame c and blends into c+1 by the fraction left (same curve as the a60 skill fire) → smooth at the screen rate. LOWRES = old (one frame).
+function XF8(g,A,q,n,draw){const c=Math.min(n-1,Math.floor(q)),fr=q-c;let lo=false;try{lo=LOWRES;}catch(e){}if(lo||c>=n-1||fr<.04){g.globalAlpha=A;draw(c);return;}g.globalAlpha=A*(1-fr*fr);draw(c);g.globalAlpha=A*Math.min(1,fr*1.6);draw(c+1);}
 const FV8=u=>!!(u&&u.spr&&u.spr.fx8&&u.spr.fi&&u.spr.fi.naturalWidth);
 // v16-354: Mythic effect pictures (Marius' own sheets, 4x2 atlases on transparent) – ult impact, status after the ult, status icon, basic hit
 const ATL={};function atl(k){if(!ATL[k])bmpLoad(ATL,k,'img/fx/'+k+(LOWRES&&k.indexOf('sti_')!==0?'_low':'')+'.webp');return ATL[k];} // v16-493: bmpLoad
@@ -3075,15 +3078,16 @@ function drawFx(t,ow){
     else if(f.type==='gear'){const x=f.tgt&&f.tgt.x!==undefined?(f.lx||f.tgt.x):f.x,ty=f.tgt?fy(f.tgt.d)-20*dsc(f.tgt.d):fy(.5);const y=lerp(f.y0,ty,Math.min(1,k/.85));
       if(k<.85){g.translate(x,y);g.rotate(t*12);gearShape(f.r,'#ffd54a');g.rotate(-t*12);g.globalAlpha=.25;g.fillStyle='#ffab00';g.fillRect(-2,-80,4,70);}}
     else if(f.type==='sh8'){const h=f.u,d=f.sp,v=d&&d.fx8;if(!h||h.dead||!(h.shield>0)){f.t=f.d;}else if(v&&d.fi&&d.fi.naturalWidth){const R=v.rows[0],kk=SPK*dsc(h.d)*.36,a=Math.min(1,f.t*4);g.globalAlpha=a*(.75+.2*Math.sin(f.t*5));g.translate(h.x+20*S*dsc(h.d),fy(h.d)-6*S+Math.sin(f.t*3)*2*S);g.drawImage(d.fi,f.c*v.cw,R[0],v.cw,R[1],-v.ax*kk,-R[3]*kk,v.uw*kk,R[2]*kk);}}
-    else if(f.type==='fx24'){if(f.tg&&!f.tg.dead){f.x=f.tg.x+30*S;f.dd=f.tg.d;}const v=FX24[f.id],im=fx24Img(f.id);if(v&&im&&im.complete&&im.naturalWidth){const c=Math.min(v.n-1,Math.floor(k*v.n)),R=v.rows[0],kk=SPK*dsc(f.dd)*1.25;g.globalAlpha=k>.94?(1-k)/.06:1;g.translate(f.x,fy(f.dd)+6*S);g.drawImage(im,c*v.cw,R[0],v.cw,R[1],-v.ax*kk,-R[3]*kk,v.uw*kk,R[2]*kk);}}
+    else if(f.type==='fx24'){if(f.tg&&!f.tg.dead){f.x=f.tg.x+30*S;f.dd=f.tg.d;}const v=FX24[f.id],im=fx24Img(f.id);if(v&&im&&im.complete&&im.naturalWidth){const c=Math.min(v.n-1,Math.floor(k*v.n)),R=v.rows[0],kk=SPK*dsc(f.dd)*1.25;g.translate(f.x,fy(f.dd)+6*S);XF8(g,k>.94?(1-k)/.06:1,Math.min(v.n-1,k*v.n),v.n,j=>g.drawImage(im,j*v.cw,R[0],v.cw,R[1],-v.ax*kk,-R[3]*kk,v.uw*kk,R[2]*kk));}}
     else if(f.type==='mstat'){const m=f.tgt,D=MST[f.s].dur;if(m&&!m.dead){f.x=m.x;f.dd=m.d;if(MST[f.s].hero)m[f.s]=Math.max(0,D-k*f.d);}else if(k*f.d<D)f.t=Math.max(f.t,D);
       const im=atl(MST[f.s].k);if(im.naturalWidth){const tt=k*f.d,c=tt<D?Math.floor(tt*10)%4:Math.min(7,4+Math.floor((tt-D)/.6*4)),cw=im.naturalWidth/4,ch=im.naturalHeight/2,uh=m&&!m.dead?Math.max(30*S,fy(m.d)-headY(m)):(f.uh||60*S);f.uh=uh;const hh=Math.max(80*S*dsc(f.dd),uh*(MST[f.s].k_h||1.4)),ww=hh*cw/ch; // v16-362: sized on the unit's real height (heroes + monsters)
       const HR=MST[f.s].hero;if(HR)g.globalAlpha=.6; // on mechanics: see-through so the hero stays visible
-      g.drawImage(im,(c%4)*cw,Math.floor(c/4)*ch,cw,ch,f.x-ww/2,fy(f.dd)+hh*.1-hh,ww,hh);if(HR)g.globalAlpha=1;}}
+      const sd=j=>g.drawImage(im,(j%4)*cw,Math.floor(j/4)*ch,cw,ch,f.x-ww/2,fy(f.dd)+hh*.1-hh,ww,hh),A0=g.globalAlpha; // v16-498: loop 0-3 and outro 4-7 blend into the next frame (60 fps)
+      if(tt<D){const q=(tt*10)%4,j=Math.floor(q),fr=q-j;let lo=false;try{lo=LOWRES;}catch(e){}if(lo||fr<.04)sd(j);else{g.globalAlpha=A0*(1-fr*fr);sd(j);g.globalAlpha=A0*Math.min(1,fr*1.6);sd((j+1)%4);}g.globalAlpha=A0;}else XF8(g,A0,Math.min(7,4+(tt-D)/.6*4),8,sd);if(HR)g.globalAlpha=1;}}
     else if(f.type==='beam60')beam60Draw(f,k);
     else if(f.type==='atl8'){if(f.tgt&&!f.tgt.dead){f.x=f.tgt.x;f.dd=f.tgt.d;f.mh=fy(f.tgt.d)-headY(f.tgt);}const im=atl(f.k);if(im.naturalWidth){const c=f.f0+Math.min(f.n-1,Math.floor(k*f.n)),gc=f.cols||4,cw=im.naturalWidth/gc,ch=im.naturalHeight/(f.rows||2),hh=Math.max((f.min||150)*S*dsc(f.dd),(f.mh||120*S)*f.hm),ww=hh*cw/ch;
-      g.globalAlpha=k>.88?(1-k)/.12:1;const yb=f.mid?fy(f.dd)-(f.mh||60*S)*.5+hh/2:fy(f.dd)+12*S*dsc(f.dd);g.drawImage(im,(c%gc)*cw,Math.floor(c/gc)*ch,cw,ch,f.x-ww/2,yb-hh,ww,hh);}}
-    else if(f.type==='sheet8'){if(f.u&&!f.u.dead){f.x=f.u.x;f.dd=f.u.d;}const d=f.sp,v=d.fx8,R=v.rows[0];if(d.fi&&d.fi.complete&&d.fi.naturalWidth){const c=Math.min(7,Math.floor(k*8)),kk=SPK*dsc(f.dd)*1.25;g.globalAlpha=k>.9?(1-k)*10:1;g.translate(f.x,fy(f.dd)+6*S);g.drawImage(d.fi,c*v.cw,R[0],v.cw,R[1],-v.ax*kk,-R[3]*kk,v.uw*kk,R[2]*kk);}}
+      const yb=f.mid?fy(f.dd)-(f.mh||60*S)*.5+hh/2:fy(f.dd)+12*S*dsc(f.dd);XF8(g,k>.88?(1-k)/.12:1,Math.min(f.n-1,k*f.n),f.n,j=>{const cc=f.f0+j;g.drawImage(im,(cc%gc)*cw,Math.floor(cc/gc)*ch,cw,ch,f.x-ww/2,yb-hh,ww,hh);});}}
+    else if(f.type==='sheet8'){if(f.u&&!f.u.dead){f.x=f.u.x;f.dd=f.u.d;}const d=f.sp,v=d.fx8,R=v.rows[0];if(d.fi&&d.fi.complete&&d.fi.naturalWidth){const c=Math.min(7,Math.floor(k*8)),kk=SPK*dsc(f.dd)*1.25;g.translate(f.x,fy(f.dd)+6*S);XF8(g,k>.9?(1-k)*10:1,Math.min(7,k*8),8,j=>g.drawImage(d.fi,j*v.cw,R[0],v.cw,R[1],-v.ax*kk,-R[3]*kk,v.uw*kk,R[2]*kk));}}
     else if(f.type==='imgfx'){const im=FXIM[f.k];if(fxOK(f.k)){const e=1-Math.pow(1-Math.min(1,k*3),3),w=f.w*(f.float?1:(.6+.4*e)),h=w*im.naturalHeight/im.naturalWidth;
         g.globalAlpha=Math.min(1,k*6)*(k<.7?1:1-(k-.7)/.3);if(f.spin){g.translate(f.x,f.y-h/2);g.scale(1+Math.sin(f.t*30)*.03,1);g.drawImage(im,-w/2,-h/2,w,h);}else g.drawImage(im,f.x-w/2,f.y-(f.cloud?h/2:h)-(f.float?Math.sin(f.t*6)*3:0),w,h);}}
     else if(f.type==='quake'&&f.fx!==undefined&&f.src&&f.src.spr&&f.src.spr.fx8&&f.src.spr.fi&&f.src.spr.fi.naturalWidth){ // v16-95: Grigore's own rock wall (8 frames) rolls with the quake front

@@ -2202,6 +2202,7 @@ TE_LANG_LOAD({
 "Skill Damage": "Dano de habilidade",
 "Skill damage": "Dano de habilidade",
 "Skill damage +#%": "Dano de habilidade +#%",
+"Skill effects now play smoothly at # fps too: the skill pictures on enemies and allies, the effect sheets and the status effects (burn, stun, shields…) flow from frame to frame instead of jumping.": "Os efeitos de habilidade agora também são fluidos a # fps: as imagens de habilidade nos inimigos e aliados, as folhas de efeitos e os efeitos de status (queimadura, atordoamento, escudos…) passam de um quadro para outro sem saltos.",
 "Slams down his toolbox: heals all mechanics #% and gives everyone a shield of #% HP.": "Bate sua caixa de ferramentas: cura todos os mecânicos em #% e dá a todos um escudo de #% PV.",
 "Small bonus every level. Every # levels: BREAKTHROUGH to the next grade – a big jump.": "Pequeno bônus a cada nível. A cada # níveis: AVANÇO para o próximo grau – um grande salto.",
 "Smashes the clutch disc down: #% damage and a long stun of #s. Gains a big #% shield and taunts.": "Bate o disco de embreagem: #% de dano e um atordoamento longo de #s. Ganha um grande escudo de #% e provoca.",

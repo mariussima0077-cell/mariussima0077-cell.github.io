@@ -2203,6 +2203,7 @@ TE_LANG_LOAD({
 "Skill Damage": "스킬 피해",
 "Skill damage": "스킬 피해",
 "Skill damage +#%": "스킬 피해 +#%",
+"Skill effects now play smoothly at # fps too: the skill pictures on enemies and allies, the effect sheets and the status effects (burn, stun, shields…) flow from frame to frame instead of jumping.": "스킬 이펙트도 이제 # fps로 부드럽게 재생돼요: 적과 아군 위의 스킬 그림, 이펙트 시트, 상태 효과(화상, 기절, 보호막…)가 끊기지 않고 자연스럽게 이어져요.",
 "Slams down his toolbox: heals all mechanics #% and gives everyone a shield of #% HP.": "공구함을 내려놓음: 모든 정비공 #% 회복, 모두에게 HP #% 보호막.",
 "Small bonus every level. Every # levels: BREAKTHROUGH to the next grade – a big jump.": "레벨마다 작은 보너스. #레벨마다 다음 등급으로 돌파 – 큰 도약.",
 "Smashes the clutch disc down: #% damage and a long stun of #s. Gains a big #% shield and taunts.": "클러치 디스크로 내리침: #% 피해, #초 장기 기절. 큰 #% 보호막 획득 및 도발.",

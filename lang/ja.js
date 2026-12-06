@@ -2203,6 +2203,7 @@ TE_LANG_LOAD({
 "Skill Damage": "スキルダメージ",
 "Skill damage": "スキルダメージ",
 "Skill damage +#%": "スキルダメージ +#%",
+"Skill effects now play smoothly at # fps too: the skill pictures on enemies and allies, the effect sheets and the status effects (burn, stun, shields…) flow from frame to frame instead of jumping.": "スキルエフェクトも# fpsでなめらかに再生されます：敵や味方へのスキル画像、エフェクトシート、状態効果（やけど、スタン、シールドなど）がコマ飛びせずにつながります。",
 "Slams down his toolbox: heals all mechanics #% and gives everyone a shield of #% HP.": "工具箱を置く：全メカニック#%回復、全員にHP#%シールド。",
 "Small bonus every level. Every # levels: BREAKTHROUGH to the next grade – a big jump.": "レベルごとに小さなボーナス。#レベルごとに次のグレードへ突破 – 大きな飛躍。",
 "Smashes the clutch disc down: #% damage and a long stun of #s. Gains a big #% shield and taunts.": "クラッチディスクを叩きつける：#%ダメージ、#秒の長時間スタン。大きな#%シールド獲得、挑発。",
