@@ -34,7 +34,8 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ⏳ #AV1b trimis | ✅ vechi (at16) | ⏳ #AV3 trimis (lovitura 11) | #AV4 | | în lucru |
-| Shade, Ronin | atac + skill (+ foc) | | | | | |
+| Shade (m5_8) | ✅ vechi | ⏳ #SH2 trimis (X-ul 9) | #SH3 | #SH4 | | în lucru |
+| Ronin (m5_11) | ✅ vechi | atac | skill | foc | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
@@ -1172,6 +1173,43 @@ Rules for every cell:
 ```
 
 ### #AV4 – efectul skill-ului (airbag + unda de șoc) pe negru – se scrie DUPĂ ce vine #AV3
+
+## SHADE, THE GHOST RIDER (m5_8) – referință `preview/60fps/SH60_ref_Shade.png` (din `img/sheets/shade/m5_8_idle.webp`, cadrul 0)
+RUN-ul vechi e ok → planșe noi ATTACK + SKILL (+ efectul pe negru după #SH3). Atacul = 3 lovituri rapide cu cele două chei franceze (kit-ul lui), ultima în X pe cadrul 9. Skill-ul vechi (EXHAUST PHANTOM): încrucișează cheile, dispare în fum negru-roșu.
+
+### #SH2 – ATTACK (3 lovituri, X-ul final cadrul 9) – 1024x1024 ⏳ trimis 6 dec
+```
+#SH2 – SHADE – BASIC ATTACK (3 quick strikes), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, black-and-red colors with glowing red accents – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same stealthy biker assassin, black full-face motorcycle helmet with red stripes on top and a glowing red visor, silver side plates, torn black-and-red scarf/cape flowing back, black armored suit with red lines, silver wrench emblem on the shoulder pad, brown cross belts, red vials on the belt, gray knee pads, black-red boots, and TWO big silver WRENCHES with red edges, one in each hand, same chibi-heroic proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: lightning-fast assassin combo IN PLACE (no forward travel) – three quick wrench strikes, facing RIGHT, side view. He has exactly TWO arms and TWO hands in every frame, each hand holds one wrench.
+Frames:
+1-2: low ready stance (same as the reference), wrenches pointing back
+3-4: he crouches lower and pulls the near wrench back, body coiled
+5: STRIKE 1 – fast horizontal slash forward with the NEAR wrench, arm fully extended to the right
+6: quick recoil, the far wrench comes up
+7: STRIKE 2 – fast upward slash with the FAR wrench, body twisting
+8: both wrenches pulled back high, crossed behind his head – tight moment before the finisher
+9: STRIKE 3 (FINISHER) – both wrenches slash down and forward together making an X shape in front of him, lunge pose, knees bent deep, cape whips forward
+10-11: he holds the low lunge, wrenches crossed low in front
+12-14: he springs back and lowers the wrenches, cape settling
+15-16: back to the low ready stance of frame 1
+Small change from one frame to the next (except the three strikes 4→5, 6→7, 8→9, which are fast).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the cape and both wrenches inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO slash trails, no red arcs, no sparks, no smoke, no glow (the effects are added by the game); the visor keeps only its normal red glow
+- check every frame: exactly 2 arms and 2 hands, one wrench in each hand
+```
+
+### #SH3 – SKILL CAST (EXHAUST PHANTOM) – se scrie după #SH2
+### #SH4 – efectul skill-ului (fum negru + X roșu) pe negru – se scrie DUPĂ ce vine #SH3
 
 ## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
 **Fond MAGENTA (#FF00FF)** – acidul e verde și s-ar fi șters cu fondul verde. Tăiere: `BG=mag python3 tools/boss16_cut.py <planșa> /tmp/c_X` (cheie magenta + despill doar pe margini), apoi ca la ceilalți: `boss16_build.py gtanker /tmp/c_AT1_attack /tmp/c_AT2_skill /tmp/c_AT3_intro /tmp/c_AT4_enrage` → `MSPR.gtanker.n16`, `mon60.py gtanker_16 gtanker` (MON60 injectat între `/*MON60*/` și `/*END*/`), `gtanker_x60` scos. Planșele: `img/sheets/a60/gtanker/`.
