@@ -2183,6 +2183,7 @@ TE_LANG_LOAD({
 "Settings": "Paramètres",
 "Several tanks taunting at the same time now share the monsters: each monster goes to the nearest tank.": "Plusieurs tanks qui provoquent en même temps se partagent maintenant les monstres : chaque monstre va vers le tank le plus proche.",
 "Shade deals +": "Shade inflige +",
+"Shade now moves at # fps too: a new 3-hit wrench combo, a new skill animation, and crimson exhaust smoke with a glowing red X on his EXHAUST PHANTOM.": "Shade bouge aussi à # fps : un nouveau combo de 3 coups de clé, une nouvelle animation de compétence et une fumée d'échappement pourpre avec un X rouge lumineux sur son EXHAUST PHANTOM.",
 "Shade vanishes in black exhaust smoke, appears behind the weakest enemy and strikes with a red X: #% damage, always critical (#% around), then PHANTOM HAUNT: they are slowed for #s. Kit: every attack = # quick hits, #% evade, after an evade his next hit is a sure critical (SHADOW STEP).": "Shade disparaît dans une fumée noire, apparaît derrière l'ennemi le plus faible et frappe d'un X rouge : #% de dégâts, toujours critique (#% autour), puis PHANTOM HAUNT : ils sont ralentis #s. Kit : chaque attaque = # coups rapides, #% d'esquive, après une esquive son prochain coup est un critique assuré (SHADOW STEP).",
 "Sharp picture, normal battery use": "Image nette, batterie normale",
 "Sharpest picture on good phones · uses more battery and memory": "Image la plus nette sur les bons téléphones · utilise plus de batterie et de mémoire",

@@ -1,7 +1,7 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta · v16-496 Anvil** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta · v16-496 Anvil · v16-497 Shade** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
 
 ## Cum intră un erou în joc (v16-468)
 `python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
@@ -34,7 +34,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16 → 4×4, mărit ×1.5) | ✅ #AV3 (trântirea 11) | ✅ #AV4 (inelul, scara 1.4, `FXFRONT=0.3` – inelul în față) | 23 → wide60 12 intermediare | ✅ LIVE v16-496 |
-| Shade (m5_8) | ✅ vechi | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ⏳ #SH4 trimis | | în lucru |
+| Shade (m5_8) | ✅ vechi (`m5_8_run.webp` 4×2, micșorat ×250/356) | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ✅ #SH4 (fum roșu + X, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-497 |
 | Ronin (m5_11) | ✅ vechi | atac | skill | foc | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -1264,7 +1264,7 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, one wrench in each hand
 ```
 
-### #SH4 – efectul skill-ului (fumul roșu-închis + X-ul roșu) pe negru (atașate: 1 = `preview/60fps/SH4_ref1_phantom_style.png` = `img/sheets/shade/m5_8_fx.webp` pe negru, 2 = `preview/60fps/SH4_ref2_position_guide.png` din #SH3) – 1024x1024 ⏳ trimis 6 dec
+### #SH4 – efectul skill-ului (fumul roșu-închis + X-ul roșu) pe negru (atașate: 1 = `preview/60fps/SH4_ref1_phantom_style.png` = `img/sheets/shade/m5_8_fx.webp` pe negru, 2 = `preview/60fps/SH4_ref2_position_guide.png` din #SH3) – 1024x1024 ✅ `img/sheets/a60/m5_8/SH4_skill_phantom_16.png`
 Fumul NEGRU nu se vede pe fond negru (efectele pe negru se adaugă ca lumină) → cerut fum roșu-închis cu margini roșii aprinse.
 ```
 #SH4 – SHADE – SKILL EXHAUST PHANTOM EFFECT, 16 frames – Torque Empire

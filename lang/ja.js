@@ -2184,6 +2184,7 @@ TE_LANG_LOAD({
 "Settings": "設定",
 "Several tanks taunting at the same time now share the monsters: each monster goes to the nearest tank.": "複数のタンクが同時に挑発すると、モンスターを分け合います：各モンスターは一番近いタンクへ向かいます。",
 "Shade deals +": "Shadeのダメージ+",
+"Shade now moves at # fps too: a new 3-hit wrench combo, a new skill animation, and crimson exhaust smoke with a glowing red X on his EXHAUST PHANTOM.": "Shadeも# fpsで動くようになりました：新しい3連続レンチコンボ、新しいスキルアニメーション、EXHAUST PHANTOMの深紅の排気煙と光る赤いX。",
 "Shade vanishes in black exhaust smoke, appears behind the weakest enemy and strikes with a red X: #% damage, always critical (#% around), then PHANTOM HAUNT: they are slowed for #s. Kit: every attack = # quick hits, #% evade, after an evade his next hit is a sure critical (SHADOW STEP).": "Shadeが黒い排気煙に消え、最も弱い敵の背後に現れ赤いXで斬る：#%ダメージ、必ず会心（周囲#%）、その後PHANTOM HAUNT：#秒スロー。キット：攻撃ごとに#連撃、回避#%、回避後の次の攻撃は確定会心（SHADOW STEP）。",
 "Sharp picture, normal battery use": "鮮明、通常のバッテリー消費",
 "Sharpest picture on good phones · uses more battery and memory": "高性能端末で最も鮮明 · バッテリーとメモリを多く使用",
