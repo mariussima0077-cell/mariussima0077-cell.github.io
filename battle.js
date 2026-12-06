@@ -550,7 +550,7 @@ const css3=document.createElement('style');css3.textContent=`
 #cpGear.hv2 #gHeroes .gh .lv{left:auto;right:3px;top:3px;bottom:auto;font-size:9px!important;line-height:13px;background:#000b;white-space:nowrap;max-width:none}
 #cpGear.hv2 #gHeroes .gh .lv.lk{color:#7fdcff}#cpGear.hv2 #gHeroes .gh .lv.up{background:#1b5e20f0;color:#b9ffc0}
 #cpGear.hv2 #gHeroes .gh .rdt{top:21px!important;right:3px!important}
-#cpGear.hv2 #gHeroes .gh .st{right:3px;bottom:31px;font-size:9px;line-height:13px;background:#000b;white-space:nowrap}
+#cpGear.hv2 #gHeroes .gh .st{display:none!important;/* v16-478 (Marius 6 dec: „dai delete”): no AWK V badge over the face – the hero page shows it */right:3px;bottom:31px;font-size:9px;line-height:13px;background:#000b;white-space:nowrap}
 #cpGear.hv2 #gHeroes .gh .pw{bottom:14px;font-size:10px;background:none}
 #cpGear.hv2 #gHeroes .gh span{font-size:10px!important;padding:2px 1px 3px;background:none}
 #cpGear.hv2 #gHeroes .gh::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(#0000,#000d 55%,#000);pointer-events:none}
