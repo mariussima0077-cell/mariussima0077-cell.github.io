@@ -1368,7 +1368,7 @@ const VIPI=(n,h)=>n>0?'<img src="img/vip/v'+Math.min(10,n)+'.webp" alt="VIP '+n+
 const U3=(f,h)=>'<img src="img/ui3/'+f+'.webp" alt="" style="height:'+(h||'1.35em')+';width:auto;vertical-align:-.35em">';
 const VIP_IMG={ess:'/ui9/essence',gpi:'/ui9/gparts',pk:'/ui12/pk_bk',thief:'v_sec',disc:'v_disc',idle:'n_idle'};
 const VIM=(k,h)=>{const f=VIP_IMG[k];return f&&f[0]==='/'?'<img src="img'+f+'.webp" alt="" style="height:'+(h||'1.35em')+';width:auto;vertical-align:-.35em">':U3(f,h);};
-const DQ_IMG={win:'/ui/ic_battle',tw:'/ui6/tw_ic',dgk:'/ui2/i_key',arena:'/ui/ic_arena',wb:'/wb/key',sell:'q_sell',earn:'q_money',inspect:'g_inspect',service:'g_service',paint:'g_paint',elec:'g_elec',engine:'g_engine',tuning:'g_tuning',upgrade:'q_upg',thief:'v_sec',fleet:'q_police'};
+const DQ_IMG={win:'/nt/ui/ic_battle',tw:'/ui6/tw_ic',dgk:'/ui2/i_key',arena:'/nt/ui/ic_arena',wb:'/wb/key',sell:'q_sell',earn:'q_money',inspect:'g_inspect',service:'g_service',paint:'g_paint',elec:'g_elec',engine:'g_engine',tuning:'g_tuning',upgrade:'q_upg',thief:'v_sec',fleet:'q_police'};
 const VIP_BEN=[ // v16-122: 10 levels – every level counts double, VIP 10 = what VIP 20 gave before
  // v16-238: the money bonuses (job income, work speed, sale price, customers) gave only cash – cash now goes only to the Classic Collection → replaced by battle resources from Idle
  {k:'ess',ic:'✨',n:'Idle Essence',from:1,per:.1},   // v16-280 (Marius): every VIP level = +10% on all Idle Rewards (+1 h Idle per level stays)
@@ -3681,7 +3681,8 @@ function bgDraw(L,sc,budget,onlyHave,count){
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const key=i+','+j;let c=L.t.get(key);
     if(!c){if(!onlyHave&&budget.n>0&&(budget.n>=99||performance.now()<budget.until)){c=bgTile(L,i,j);L.t.set(key,c);L.u.set(key,BG.pre?BG.now-8000:BG.now);budget.n--;}else{miss++;continue;}}
     if(count)continue;L.u.set(key,BG.now);
-    if(k===1)X.drawImage(c,Math.round(ox+i*TP),Math.round(oy+j*TP));
+    // v16-: round the start ONCE – Math.round(ox+i*TP) could round two tiles differently (float) → 1 px gap = dark line on the map (Marius 6 dec)
+    if(k===1)X.drawImage(c,Math.round(ox)+i*TP,Math.round(oy)+j*TP);
     else{const x0=Math.round(ox+i*TP*k),y0=Math.round(oy+j*TP*k),x1=Math.round(ox+(i+1)*TP*k),y1=Math.round(oy+(j+1)*TP*k);X.drawImage(c,x0,y0,x1-x0,y1-y0);}}
   return miss;}
 function drawBG(){

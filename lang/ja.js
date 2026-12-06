@@ -2005,6 +2005,7 @@ TE_LANG_LOAD({
 "Recruit + Crew + Gear tickets": "リクルート＋クルー＋装備チケット",
 "Recruit + Crew + Gear tickets every day": "毎日リクルート＋クルー＋装備チケット",
 "Recruit Ticket": "リクルートチケット",
+"Recruit Ticket ×#": "リクルートチケット ×#",
 "Recruit Tickets": "リクルートチケット",
 "Recruit fast Drivers to move your cars!": "車を運ぶ速いドライバーをリクルート！",
 "Recruit skilled Mechanics for your Garage!": "工房に腕利きのメカニックをリクルート！",

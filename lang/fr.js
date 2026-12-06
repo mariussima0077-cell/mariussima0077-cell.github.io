@@ -2004,6 +2004,7 @@ TE_LANG_LOAD({
 "Recruit + Crew + Gear tickets": "Tickets Recrue + Équipage + Équipement",
 "Recruit + Crew + Gear tickets every day": "Tickets Recrue + Équipage + Équipement chaque jour",
 "Recruit Ticket": "Ticket de Recrue",
+"Recruit Ticket ×#": "Ticket de Recrue ×#",
 "Recruit Tickets": "Tickets de Recrue",
 "Recruit fast Drivers to move your cars!": "Recrute des Chauffeurs rapides pour déplacer tes voitures !",
 "Recruit skilled Mechanics for your Garage!": "Recrute des Mécaniciens doués pour ton Garage !",

@@ -2005,6 +2005,7 @@ TE_LANG_LOAD({
 "Recruit + Crew + Gear tickets": "모집 + 크루 + 장비 티켓",
 "Recruit + Crew + Gear tickets every day": "매일 모집 + 크루 + 장비 티켓",
 "Recruit Ticket": "모집 티켓",
+"Recruit Ticket ×#": "모집 티켓 ×#",
 "Recruit Tickets": "모집 티켓",
 "Recruit fast Drivers to move your cars!": "차를 옮길 빠른 운전사를 모집하세요!",
 "Recruit skilled Mechanics for your Garage!": "정비소에 숙련된 정비공을 모집하세요!",

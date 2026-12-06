@@ -111,3 +111,48 @@ function start(){
 if(document.body) start(); else addEventListener('DOMContentLoaded', start);
 window.__FIT = {all:()=>{ document.querySelectorAll('body > *').forEach(e=>q.add(e)); run(); }};
 })();
+
+// v16- (Marius 6 dec): NO PHONE EMOJI next to the game's own art. Every text the game shows is checked once:
+// resources that have a game icon (💎 💰 🔒 🔑 🏆 🎟) get that icon (same <img class="tki"> as everywhere),
+// decorative emoji beside words (🚀 LAUNCH OFFERS, 🎁 QUICK IDLE, 👑 VIP level…) are removed.
+// Player chat / typed text is never touched. A text that is ONLY an emoji (an icon slot) is left as it is.
+(function(){
+const ICN = {'💎':'img/ui/diamond.svg','💰':'img/ui2/i_cash.webp','💵':'img/ui2/i_cash.webp','🔒':'img/ui5/lock.webp','🔐':'img/ui5/lock.webp',
+  '🔑':'img/ui2/i_key.webp','🗝':'img/ui2/i_key.webp','🏆':'img/gp/trophy.webp','🎟':'img/ticket.webp','🎫':'img/ticket.webp'};
+// typographic signs are kept (✓ ✕ ★ ➜ ▶ …) – they are drawn in the game's font, not as phone emoji
+const KEEP = new Set(['✓','✔','✕','✖','★','☆','➜','▶','◀','▲','▼','►','◄','•','·','×','♥','✦','✧','⬆','⬇','↑','↓','→','←','©','®','™']);
+let RX; try { RX = /\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic}️?)*/gu; } catch(e) { return; }
+const SKIP = 'INPUT,TEXTAREA,SELECT,SCRIPT,STYLE,CANVAS,SVG,svg,#olMsgs .bub,[contenteditable],.noemo';
+const strip = s => s.replace(RX, m => KEEP.has(m[0]) ? m : '');
+function fixText(t){
+  const s = t.nodeValue; RX.lastIndex = 0; if(!s || !RX.test(s)) return;
+  const p = t.parentElement; if(!p || p.closest(SKIP)) return;
+  if(p.tagName === 'OPTION'){ const n = strip(s).replace(/\s{2,}/g,' ').trim(); if(n && n !== s) t.nodeValue = n; return; }
+  if(!strip(s).trim()) return;                          // only an emoji → an icon slot, leave it
+  const fr = document.createDocumentFragment(); let last = 0, m; RX.lastIndex = 0; let changed = false;
+  while((m = RX.exec(s))){
+    const e = m[0], base = e.replace(/️/g,'');
+    if(KEEP.has(e[0])) continue;
+    let pre = s.slice(last, m.index); last = m.index + e.length; changed = true;
+    if(ICN[base]){ fr.append(pre); const i = document.createElement('img'); i.className = 'tki emo'; i.alt = ''; i.src = ICN[base]; i.style.cssText = 'height:1.1em;width:auto;vertical-align:-.18em;display:inline;margin:0 .08em;position:static'; fr.append(i); }
+    else { if(/\s$/.test(pre) || !pre) { if(s[last] === ' ') last++; } fr.append(pre); }  // drop the emoji and its space
+  }
+  if(!changed) return;
+  fr.append(s.slice(last)); t.replaceWith(fr);
+}
+function scan(n){
+  if(n.nodeType === 3){ fixText(n); return; }
+  if(n.nodeType !== 1 || n.closest && n.closest(SKIP)) return;
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); const L = []; let t;
+  while((t = w.nextNode())) { RX.lastIndex = 0; if(RX.test(t.nodeValue)) L.push(t); }
+  L.forEach(fixText);
+}
+function watch(r){   // r = document.body or a shadow root (the Shop lives in one)
+  [...r.childNodes].forEach(scan);
+  new MutationObserver(ms => { for(const m of ms){ if(m.type === 'characterData') fixText(m.target); else m.addedNodes.forEach(scan); } })
+    .observe(r, {subtree:true, childList:true, characterData:true});
+}
+function go(){ watch(document.body); }
+if(document.body) go(); else addEventListener('DOMContentLoaded', go);
+window.__EMO = {scan, watch:r => { try { watch(r); } catch(e) {} }};
+})();

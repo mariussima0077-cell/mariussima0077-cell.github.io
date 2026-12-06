@@ -344,7 +344,7 @@ button{font-family:inherit;cursor:pointer}
 const css = css0.replace(/#s2 /g,'').replace(/padding-bottom:40px;/,'');
 const st=document.createElement('style'); st.textContent=cssDoc; document.head.appendChild(st);
 const el=document.createElement('div'); el.id='s2'; document.body.appendChild(el);
-const host=document.createElement('div'); el.appendChild(host); const root=host.attachShadow({mode:'open'});
+const host=document.createElement('div'); el.appendChild(host); const root=host.attachShadow({mode:'open'}); if(window.__EMO)window.__EMO.watch(root); // v16-: no phone emoji in the Shop either (Marius 6 dec)
 const foot=document.createElement('div'); foot.className='s2f'; el.appendChild(foot);
 let tab='tp', price={};
 const IC = {dm:'<img src="'+IMG('ui3/v_dm')+'" alt="">', tk:'<img src="img/ticket.webp" alt="">', gt:'<img src="img/gticket.webp" alt="">', ct:'<img src="img/cticket.webp" alt="">'};

@@ -34,7 +34,7 @@ const css=document.createElement('style');css.textContent=`
 #tut .bub .nx{background:url(img/shop/dlg_next.webp) center/100% 100% no-repeat;border:0;min-width:104px;padding:9px 40px 10px 14px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 0 #7a2e00,0 0 3px #7a2e00;margin:0 -6px -8px 0;white-space:nowrap;flex:0 0 auto}
 #tut .bub .nx:active{transform:translateY(2px) scale(.97)}
 #tut .bub .dots{flex:0 0 auto;white-space:nowrap;font-size:10px;color:#9a7a40;font-weight:900;letter-spacing:2px}
-#tut .gift{display:flex;gap:10px;justify-content:center;margin-top:6px;font-weight:900;font-size:16px}
+#tut .gift{display:flex;gap:8px;justify-content:center;margin-top:6px;padding-right:14px;font-weight:900;font-size:15px}
 `;document.head.appendChild(css);
 
 

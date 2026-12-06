@@ -56,7 +56,7 @@ const FINAL2={dm:3000,tk:25,gt:15,key:15};   // v16-228 tier 100
 const rdOf=i=>{const r=RD[(i-1)%10];return i>MID?mul(r,1.5):r;};   // tiers 51-99 = ×1.5
 // shop: [id, name, icon, cost, weekly limit, reward]
 // v16-415 (Marius 29 nov): tickets ×10 for the SAME price · Essence / Builder Kit show the real amount (was "×3" = 3 hours of idle, nobody understood)
-const SH=[['tk','Hero Ticket ×10','img/ticket.webp',600,20,{tk:10}],['gt','Gear Ticket ×10','img/gticket.webp',500,20,{gt:10}],['ct','Crew Ticket ×10','img/cticket.webp',400,20,{ct:10}],
+const SH=[['tk','Recruit Ticket ×10','img/ticket.webp',600,20,{tk:10}],['gt','Gear Ticket ×10','img/gticket.webp',500,20,{gt:10}],['ct','Crew Ticket ×10','img/cticket.webp',400,20,{ct:10}],
  ['key','Dungeon Key','img/ui2/i_key.webp',500,10,{key:1}],['ess','Essence','img/ui9/essence.webp',800,5,{essU:3}],['bk','Builder Kit','img/ui9/gparts.webp',700,5,{bkU:3}]];
 const CHEST={dm:300,tk:5,key:2};
 // server goal (sum of everybody's Road points on your server) → a gift for ALL
@@ -106,7 +106,7 @@ function mul(r,k){const o={};for(const x in r)o[x]=Math.round(r[x]*k);return o;}
 // v16-232 (Marius): 2 levels – DIAMOND PASS 💎2,500 (×0.5) and DIAMOND PASS+ 💎6,000 (×0.8, just under the €4.99 Silver pack which is ×1 WITH diamonds).
 // Upgrade PASS → PASS+ costs only the difference (3,500); tiers already claimed give the difference too. s.dp = 0/1/2, s.dl[i] = level claimed.
 const DPL=[[0,0,''],[2500,.5,'DIAMOND PASS'],[6000,.8,'DIAMOND PASS+']],DP_COST=DPL[1][0];
-const noDm=r=>{const o={};for(const x in r)if(x!=='dm')o[x]=r[x];if(r.dm)o.tk=(o.tk||0)+r.dm/100;return o;};   // diamonds → Hero Tickets (100 💎 = 1 ticket) – the Diamond Pass never gives diamonds back
+const noDm=r=>{const o={};for(const x in r)if(x!=='dm')o[x]=r[x];if(r.dm)o.tk=(o.tk||0)+r.dm/100;return o;};   // diamonds → Recruit Tickets (100 💎 = 1 ticket) – the Diamond Pass never gives diamonds back
 const dpBase=i=>i===MID?FINAL_BONUS:i===TIERS?FINAL2:rdOf(i),dpR=(i,k)=>{const o=mul(noDm(dpBase(i)),k==null?DPL[1][1]:k);for(const x in o)if(!o[x])o[x]=1;return o;};
 // v16-234 (Marius 23 nov): tier 1 of the Diamond Pass gives ALL the diamonds paid back (PASS 2,500 / PASS+ 6,000; upgrade → the 3,500 difference); tiers 2-100 = the rest of the rewards.
 const dpG=(i,had,L)=>i===1?{dm:DPL[L][0]-DPL[had][0]}:dpR(i,dpK(L,had));
