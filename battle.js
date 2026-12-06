@@ -545,6 +545,7 @@ const css3=document.createElement('style');css3.textContent=`
 #cpGear.hv2 #gHeroes .gh>img:first-child{height:100%;position:absolute;inset:0}
 #cpGear.hv2 #gHeroes .gh>img.rr{left:3px;right:auto;top:3px;width:22px!important;height:22px!important}
 #cpGear.hv2 #gHeroes .gh i{left:3px;top:auto;bottom:31px;font:900 8px/15px Game,system-ui;width:15px;height:15px;padding:0;text-align:center;border-radius:50%;box-shadow:0 0 0 1px #2a1000,0 0 5px #ffb300;background:linear-gradient(#fff1a8,#ffb300);color:#2a1000;letter-spacing:.3px;z-index:3}
+#cpGear.hv2 #gHeroes .gh i{width:19px;height:19px;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 1px 2px #000)}#cpGear.hv2 #gHeroes .gh i img{width:100%!important;height:100%!important;vertical-align:top!important} /* v16-480: Marius' crossed-wrenches picture = 'in the team' */
 #cpGear.hv2 #gHeroes .gh.tm{box-shadow:0 0 0 2px #ffd54a,0 0 12px #ffb30099}
 #cpGear.hv2 #gHeroes .gh.on{box-shadow:0 0 0 2.5px #fff,0 0 16px #ffb300}
 #cpGear.hv2 #gHeroes .gh .lv{left:auto;right:3px;top:3px;bottom:auto;font-size:9px!important;line-height:13px;background:#000b;white-space:nowrap;max-width:none}
@@ -1561,7 +1562,7 @@ function badge(k,col,sz){const key='u'+k+col+(sz||64);if(ICC[key])return ICC[key
 // plain glyph image (for buttons)
 const STAT_IMG={atk:'atk',heart:'hp',shield:'def',crit:'crit',cdmg:'critdmg',aspd:'aspd',energy:'en'}; // v16-294: Marius' stat icons
 // v16-479 (Marius 6 dec: icons drawn in code → his pictures): gear slots = the item pictures, lock = the game's lock. New: swords/bag/bolt/skull/horns once his pictures exist (img/ui13/gl_*.webp)
-const GLY_IMG={tool:'ui/it_tool',helm:'ui/it_helm',vest:'ui/it_vest',glove:'ui/it_glove',boots:'ui/it_boots',chip:'ui/it_chip',lock:'ui5/lock'};
+const GLY_IMG={tool:'ui/it_tool',helm:'ui/it_helm',vest:'ui/it_vest',glove:'ui/it_glove',boots:'ui/it_boots',chip:'ui/it_chip',lock:'ui5/lock',swords:'ui13/gl_swords',bag:'ui13/gl_bag',bolt:'ui13/gl_bolt',skull:'ui13/gl_skull',horns:'ui13/gl_horns'}; // v16-480: Marius' 5 pictures (6 dec)
 function glyphURL(k,col,sz){if(STAT_IMG[k])return 'img/ui13/st_'+STAT_IMG[k]+'.webp';if(GLY_IMG[k])return 'img/'+GLY_IMG[k]+'.webp';sz=sz||64;const key='g'+k+col+sz;if(ICC[key])return ICC[key];const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.scale(sz/64,sz/64);
   x.shadowColor='rgba(0,0,0,.6)';x.shadowOffsetY=2;x.shadowBlur=2;glyph(x,k,col);return ICC[key]=c.toDataURL();}
 const PWU='img/ui/power.webp'; // v16-177: Marius' POWER icon
