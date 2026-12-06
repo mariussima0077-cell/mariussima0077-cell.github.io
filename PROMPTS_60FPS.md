@@ -26,7 +26,7 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 | Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ✅ #LO4 (scara focului 1.35) | ✅ (34 cadre din 23) | ✅ LIVE v16-468 |
 | Ignis (m5_2) | ✅ #IG1b | ✅ #IG2 | ✅ #IG3 | ✅ #IG4 (scara focului 1.0) | ✅ (27 cadre din 23) | ✅ LIVE v16-469 |
 | Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
-| Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ⏳ #CH4 trimis (vopsea pe negru) | – | după #CH4 → build + live |
+| Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → cross-fade ca acum) | 🎬 video trimis 6 dec, aștept OK pentru live |
 | Kilowatt | 3 planșe + foc | | | | | |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
@@ -463,6 +463,8 @@ Rules for every cell:
 ## CHROMA, THE PAINT TEMPEST (m5_6) – planșe primite 6 dec (făcute de Marius în alt chat)
 `img/sheets/a60/m5_6/CH1b_run_16.png` (run: picioarele alternează, ok), `CH2_attack_16.png` (împunsătură cu toiagul, impact cadrul 9), `CH3_skill_16.png` (ridică toiagul, strigă, puterea 11-12, revine 16). Tăiate și verificate cu `sheet_anim.py` – nimic tăiat, sol constant.
 La integrare: `ck` ≈ 11 (cast 1-11), vechiul skill avea burst-ul curcubeu pe cadrul 5 al foii vechi.
+
+Video: `python3 tools/fx_align.py …CH3… …CH4… /tmp/ch_paint` apoi `python3 tools/tk60_compare.py m5_6 /tmp/sheet_ch_run/f /tmp/sheet_ch_atk/f /tmp/sheet_ch_skill/f /tmp/ch_paint 1.0`. Build la live: `python3 tools/build_a60.py m5_6 … /tmp/ch_paint 1.0 11` (ck = 11, de verificat la build).
 
 ### #CH4 – EFECTUL skill-ului (vopsea curcubeu) pe negru (atașate: 1 = `preview/60fps/CH4_ref1_paint_style.png` rândul skill vechi din `sp_m5_6`, 2 = `preview/60fps/CH4_ref2_position_guide.png` din #CH3 cu `fx_position_guide.py`) – 1024x1024 ⏳ trimis 6 dec
 ```
