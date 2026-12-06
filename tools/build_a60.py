@@ -104,10 +104,10 @@ T, TW = [], []
 for c in range(UN - 1):
     if warp_err(UF[c], UF[c + 1]) <= ERR: T.append(len(TW)); TW.append(inter(UF[c], UF[c + 1], .5))
     else: T.append(-1)
-ws = Image.new('RGBA', (UW.shape[1], UH * len(TW)))
+ws = Image.new('RGBA', (UW.shape[1], UH * max(1, len(TW))))
 for i, a in enumerate(TW): ws.paste(Image.fromarray((a * 255).astype(np.uint8), 'RGBA'), (0, i * UH))
-ws.save(f'img/fx/wide60_{hid}.webp', quality=86, method=6)
-wmeta = {'n': len(TW), 't': T}
+if TW: ws.save(f'img/fx/wide60_{hid}.webp', quality=86, method=6)
+wmeta = {'n': len(TW), 't': T} if TW else None   # Chroma (v16-470): nicio trecere curată → fără wide60, ultimate-ul rămâne cum e (cross-fade)
 
 print('\n'.join(log), file=sys.stderr)
 print(f'a60 {sheet.size}  fire {fs.size}  wide60 {ws.size}  D={D:.2f}', file=sys.stderr)

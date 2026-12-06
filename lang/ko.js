@@ -825,6 +825,7 @@ TE_LANG_LOAD({
 "Choose a guard. Best for this place first. Tap to compare before / after.": "경비원 선택. 이 자리에 최적인 순. 탭해서 전/후 비교.",
 "Choose a set first.": "먼저 세트를 선택하세요.",
 "Choose your Google account in Chrome.": "Chrome에서 Google 계정을 선택하세요.",
+"Chroma now moves at # fps too: new run, attack and skill animations with smooth in-between frames and a new rainbow paint swirl on her skill.": "Chroma도 이제 # fps로 움직여요: 부드러운 중간 프레임이 들어간 새 달리기·공격·스킬 애니메이션과 스킬에 새로운 무지개 페인트 소용돌이.",
 "Chrome on this phone has no Torque Empire progress. If you signed in with Google in the old version, sign in here too – your cloud save comes back.": "이 휴대폰의 Chrome에 Torque Empire 진행이 없습니다. 구버전에서 Google로 로그인했다면 여기서도 로그인하세요 – 클라우드 저장이 돌아옵니다.",
 "Chrome opens and sends your progress here.": "Chrome이 열리고 진행 상황을 여기로 보냅니다.",
 "Chrome rims": "크롬 휠",

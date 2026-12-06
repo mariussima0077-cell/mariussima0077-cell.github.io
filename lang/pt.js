@@ -824,6 +824,7 @@ TE_LANG_LOAD({
 "Choose a guard. Best for this place first. Tap to compare before / after.": "Escolha um guarda. O melhor para este lugar primeiro. Toque para comparar antes / depois.",
 "Choose a set first.": "Escolha um conjunto primeiro.",
 "Choose your Google account in Chrome.": "Escolha sua conta Google no Chrome.",
+"Chroma now moves at # fps too: new run, attack and skill animations with smooth in-between frames and a new rainbow paint swirl on her skill.": "Chroma agora também se move a # fps: novas animações de corrida, ataque e habilidade com quadros intermediários suaves e um novo redemoinho de tinta arco-íris na habilidade dela.",
 "Chrome on this phone has no Torque Empire progress. If you signed in with Google in the old version, sign in here too – your cloud save comes back.": "O Chrome deste celular não tem progresso de Torque Empire. Se você entrou com o Google na versão antiga, entre aqui também – seu save na nuvem volta.",
 "Chrome opens and sends your progress here.": "O Chrome abre e envia seu progresso para cá.",
 "Chrome rims": "Rodas cromadas",
