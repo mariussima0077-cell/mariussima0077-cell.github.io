@@ -491,3 +491,39 @@ Rules for every cell:
 - plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
 - only paint, light and drops – no character, no staff, no objects, no ground
 ```
+
+---
+# BOSSII DE CAPITOL – planșe noi (6 dec, după v16-471)
+Monștrii / bossii au primit cadre intermediare (v16-471, `tools/mon60.py`); unde salturile sunt prea mari (`tools/mon60_report.json`) facem planșe noi 4×4 = 16 cadre, 1024x1024, ca la eroi. Bossii privesc spre STÂNGA (jocul îi întoarce). Ordinea: JUNKYARD TITAN → TOW KING → NITRO DRAGON → OMEGA ENGINE → ACID TANKER → TURBO WASP → HYDRA / KRAKEN / DOZER / MIXER → World Boss → SCRAP GOLEM / Raid.
+Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); planșa 1024x1024 → celule 256×256, boss-ul ~220 px înalt în celulă → la fel de clar ca acum. Integrare: rândul nou înlocuiește rândul vechi (8 → 16 cadre) + intermediare `mon60.py`.
+
+## JUNKYARD TITAN (`jtitan`) – referință `preview/60fps/JT1_ref_Junkyard_Titan_attack.png`
+| Planșă | Stare |
+|---|---|
+| #JT1 ATTACK (pumn, impact cadrul 9) | ⏳ trimis 6 dec |
+| #JT2 SKILL (lovitura în pământ cu undă de foc) | |
+| #JT3 INTRO · #JT4 ENRAGE | |
+
+### #JT1 – ATTACK – 1024x1024 (4×4, celule 256×256)
+```
+#JT1 – JUNKYARD TITAN – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: giant junkyard robot built from scrap, red truck cab as the head with glowing orange headlight eyes and yellow roof lights, chrome exhaust stacks puffing black smoke, a blue car wheel arch on his right shoulder, glowing orange engine core in the chest, huge rusty fists (the left one red with a fuel can armor), thick armored legs. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one heavy PUNCH forward, facing LEFT, side view, like the old attack strip but smooth.
+1-2: ready stance (same as the reference)
+3-6: anticipation (slow) – he twists his body back, pulls the big right fist far back, knees bent, smoke puffs bigger
+7-8: fast swing – step forward with the front foot, the fist comes forward in a big arc
+9: IMPACT – fist fully extended to the LEFT at chest height, body leaning into the hit, a bright orange-yellow swoosh arc behind the fist and a small burst of sparks at the knuckles
+10-12: follow-through – fist stays out, the swoosh fades, sparks fall
+13-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (only the arm and upper body move, the feet stay in place except the small step in 7-12)
+- feet always on the same baseline at the bottom of each cell, full body, smoke stacks and fists inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
