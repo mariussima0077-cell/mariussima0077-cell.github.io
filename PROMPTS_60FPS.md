@@ -13,19 +13,20 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 4. Video ÎNAINTE | DUPĂ: `python3 tools/tk60_compare.py <id> <run_f> <atk_f> <skill_f> [<fire_f>]` → `/tmp/tk60_<id>/before_after.mp4` (IDLE · RUN · ATTACK · SKILL + foc · ULTIMATE). **Marius vrea doar videoul normal** (încetinitul ×4 doar dacă cere).
 5. Reguli intermediare (optical flow DIS): buclele ×3 dacă toate trecerile au `warp_err` ≤ 12; atac / skill ×2, lovitura (6→9) curată, nicio trecere cu err > 8 (fantome).
    Ultimate-ul (`img/fx/wide_<id>.webp`): intermediare unde err ≤ 8, restul cross-fade ca în joc (Marius, 6 dec: „faci la 60 fps și ultimate-ul lui” – înlocuiește regula din 25 nov „fără cadre interpolate pe ultimates”).
-6. Focul skill-ului: mărit ×1.6 în jurul eroului, în SPATELE lui + o copie slabă (45 %) în față jos (flăcările de la picioare).
+6. Focul skill-ului (`tk60_compare.py … <fire_f> <scara>`): King mărit ×1.6, Lady ×1.35; în jurul eroului, în SPATELE lui + o copie slabă (45 %) în față jos (flăcările de la picioare).
 7. Verificarea stării planșelor vechi pentru toți Mythic: idle merge la toți fără poze noi; run ok doar la Shade, Ronin; atac ok la Nova, Vega, Doc Volta, Anvil; skill = planșă nouă la toți.
 
 ## Stare
 | Erou | RUN | ATTACK | SKILL | FOC skill | ULTIMATE | Stare |
 |---|---|---|---|---|---|---|
 | The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | video complet trimis 6 dec – **în așteptare: integrarea în joc** |
-| Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ⏳ #LO4 trimis | ✅ (34 cadre din 23) | video fără foc trimis 6 dec; aștept #LO4 |
-| Ignis, Goliath, Chroma, Kilowatt | 3 planșe + foc | | | | | |
+| Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ✅ #LO4 (scara focului 1.35) | ✅ (34 cadre din 23) | video complet trimis 6 dec – **în așteptare: integrarea în joc** |
+| Ignis (m5_2) | ⏳ #IG1b trimis | ⏳ #IG2 trimis | ⏳ #IG3 trimis | #IG4 după #IG3 | – | următorul |
+| Goliath, Chroma, Kilowatt | 3 planșe + foc | | | | | |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
-Planșele primite: `img/sheets/a60/<id>/` (m5_0 complet, m5_1 fără foc) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
+Planșele primite: `img/sheets/a60/<id>/` (m5_0 și m5_1 complete) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
 
 ---
@@ -236,3 +237,86 @@ Rules for every cell:
 - plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
 - only fire, light and sparks – no character, no objects, no ground
 ```
+
+---
+## IGNIS, THE IRON PHOENIX (m5_2) – referință `preview/60fps/IG60_ref_Ignis.png` (din `hd_m5_2`, cadrul 0)
+Skill-ul vechi: înfige toiagul → aripile se deschid → se ridică → BURST (cadrul 4), `ck:5 pk:[5,6,7]`; fxs = phoenix de foc care plonjează. La integrare: cast = 1-11, pk = 12-16 din #IG3.
+
+### #IG1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/IG1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+```
+#IG1b – IGNIS – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, warm fiery red-orange-gold – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same young mechanic hero, spiky red-and-orange hair, golden goggles on his forehead, short brown beard, red mechanic jumpsuit with a gold phoenix emblem on the shoulder and yellow flame pattern on the legs, brown tool belt with wrenches, gold armored gauntlets and boots, big mechanical phoenix wings on his back (metal frame with red-orange-gold feathers), long red-and-gold staff topped with a burning phoenix head, same chibi proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms and the yellow stick. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: fast RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, the staff held in his front hand pointing forward-up, wings folded close to his back.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the wings.
+- The free arm swings opposite to the legs; hair and wing feathers bounce a little with each step. Body bobs a little.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop). The small flame on the staff head stays the same size.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (the body does NOT travel across the cell)
+- feet on the same baseline at the bottom of each cell, full body, wings and the whole staff inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no extra fire, no glow
+```
+
+### #IG2 – ATTACK (impact cadrul 9) – 1024x1024 ⏳ trimis 6 dec
+```
+#IG2 – IGNIS – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, warm fiery red-orange-gold – exactly like the  attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same young mechanic hero, spiky red-and-orange hair, golden goggles on his forehead, short brown beard, red mechanic jumpsuit with a gold phoenix emblem on the shoulder and yellow flame pattern on the legs, brown tool belt with wrenches, gold armored gauntlets and boots, big mechanical phoenix wings on his back (metal frame with red-orange-gold feathers), long red-and-gold staff topped with a burning phoenix head, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one strong two-handed SWING of the burning staff, facing RIGHT, side view.
+Frames:
+1-2: ready stance, staff held upright in front (same as the reference pose)
+3-6: anticipation (slow) – he takes the staff in both hands, raises it high behind his head, body twisted back, wings half open, knees bent
+7-8: fast swing – big step forward, the staff sweeps down and forward in a big arc
+9: IMPACT – staff fully extended forward at chest height, the burning phoenix head pointing at the enemy, body leaning into the hit, wings and hair flying forward
+10-12: follow-through – he holds the pose for a moment, then starts to pull the staff back
+13-16: recovery – he steps back and returns smoothly to the stance of frame 1
+Small change from one frame to the next (except 7-8, the fast swing). Slow wind-up, very fast strike, clear impact on frame 9, smooth return.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, wings and the whole staff inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO fire slash, no fire trail, no sparks, no glow (the effect is added separately in the game); the small flame on the staff head stays small
+```
+
+### #IG3 – SKILL CAST – 1024x1024 ⏳ trimis 6 dec
+```
+#IG3 – IGNIS – SKILL CAST, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, warm fiery red-orange-gold – exactly like the  attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same young mechanic hero, spiky red-and-orange hair, golden goggles on his forehead, short brown beard, red mechanic jumpsuit with a gold phoenix emblem on the shoulder and yellow flame pattern on the legs, brown tool belt with wrenches, gold armored gauntlets and boots, big mechanical phoenix wings on his back (metal frame with red-orange-gold feathers), long red-and-gold staff topped with a burning phoenix head, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: he opens his phoenix wings, rises a little into the air and calls the fire, facing RIGHT, side view.
+Frames:
+1-2: ready stance (same as the reference pose)
+3-5: he plants the staff on the ground in front of him, bows his head, closes his eyes, wings tight
+6-8: he looks up shouting, the wings start to OPEN wide
+9-10: wings fully open and spread high, he lifts off the ground a little (feet hanging just above the ground), staff raised
+11: POWER – the highest point: wings at full span, staff held straight up above his head, mouth open shouting
+12-13: he holds the power pose in the air (small wing beat)
+14-15: he lands softly, wings fold back
+16: back to the stance of frame 1
+Small change from one frame to the next.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (in frames 9-13 his feet are only a little above the baseline)
+- feet on the same baseline at the bottom of each cell, full body, wings and the whole staff inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO fire aura, no flames around him, no light, no sparks (the big fire effect is a separate sheet); only the small flame on the staff head
+```
+
+### #IG4 – FOCUL skill-ului pe negru – DUPĂ ce vine #IG3 (`tools/fx_position_guide.py`; stil = rândul skill vechi din `sp_m5_2.webp`, cadrele 3-6: flăcări pe aripi, aură mare de foc)

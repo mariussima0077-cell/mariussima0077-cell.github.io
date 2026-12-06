@@ -49,7 +49,7 @@ atk_s = once(ATK, clean=(5, 6, 7), name='attack')   # 6→7→8→9 = lovitura r
 sk_s = once(SK, clean=(), name='skill')
 
 # foc pe negru (#TK4): mărit ×1.6 în jurul eroului, în spate + o copie slabă în față jos (flăcările de la picioare)
-FS, OX, OY = 1.6, 240, 500
+FS, OX, OY = float(sys.argv[6]) if len(sys.argv) > 6 else 1.6, 240, 500   # King: 1.6 (roata în jurul lui); Lady: 1.0 (jetul pe turbo)
 FIRE = []
 if dfire:
     for k, f in enumerate(sorted(glob.glob(dfire + '/*.png'))):
