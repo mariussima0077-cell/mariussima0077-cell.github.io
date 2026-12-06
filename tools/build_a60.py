@@ -85,7 +85,8 @@ for k, f in enumerate(FIRE):
     hb = bb(SK[k], .5); cx = (hb[0] + hb[2]) / 2
     fi = Image.fromarray((f * 255).astype(np.uint8), 'RGBA').resize((int(520 * FS), int(400 * FS)), Image.LANCZOS)
     L = Image.new('RGBA', (1000, 900)); L.paste(fi, (int(OX + cx - cx * FS), int(OY + 372 - 372 * FS))); FL.append(np.array(L).astype(np.float32) / 255)
-fx0 = min(bb(a, .02)[0] for a in FL) - 2; fy0 = min(bb(a, .02)[1] for a in FL) - 2; fx1 = max(bb(a, .02)[2] for a in FL) + 3; fy1 = max(bb(a, .02)[3] for a in FL) + 3
+FN = [a for a in FL if (a[..., 3] > .02).any()]   # cadrele goale (ex. domul lui Goliath 1-4) nu intră în cadraj
+fx0 = min(bb(a, .02)[0] for a in FN) - 2; fy0 = min(bb(a, .02)[1] for a in FN) - 2; fx1 = max(bb(a, .02)[2] for a in FN) + 3; fy1 = max(bb(a, .02)[3] for a in FN) + 3
 fcw, fch = int(np.ceil((fx1 - fx0) * D * .8)), int(np.ceil((fy1 - fy0) * D * .8)); fcols = max(1, min(16, 4096 // fcw)); frows = -(-16 // fcols)
 fs = Image.new('RGBA', (fcols * fcw, frows * fch))
 for i, a in enumerate(FL):

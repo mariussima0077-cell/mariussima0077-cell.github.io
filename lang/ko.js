@@ -1380,6 +1380,7 @@ TE_LANG_LOAD({
 "Idle garage parts": "방치 정비소 부품",
 "Idle money +": "방치 수익 +",
 "If you think this is a mistake, write to support with this ID.": "오류라고 생각되면 이 ID와 함께 지원팀에 문의하세요.",
+"Ignis and Goliath now move at # fps too: new run, attack and skill animations with smooth in-between frames, a new phoenix fire and shield dome on their skills, plus smoother ultimates.": "Ignis와 Goliath도 이제 # fps로 움직여요: 부드러운 중간 프레임이 들어간 새 달리기·공격·스킬 애니메이션, 스킬에 새로운 불사조 불꽃과 방패 돔, 더 부드러워진 궁극기.",
 "In # days: #": "#일 후: #",
 "In # days: ≈#": "#일 후: ≈#",
 "In the workshop": "정비소에서 작업 중",

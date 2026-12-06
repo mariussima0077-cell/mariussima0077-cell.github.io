@@ -1380,6 +1380,7 @@ TE_LANG_LOAD({
 "Idle garage parts": "放置工房パーツ",
 "Idle money +": "放置収入+",
 "If you think this is a mistake, write to support with this ID.": "誤りだと思う場合はこのIDを添えてサポートへ。",
+"Ignis and Goliath now move at # fps too: new run, attack and skill animations with smooth in-between frames, a new phoenix fire and shield dome on their skills, plus smoother ultimates.": "IgnisとGoliathも#fpsで動くようになりました：なめらかな中間フレーム入りの新しい走り・攻撃・スキルアニメーション、スキルに新しい不死鳥の炎とシールドドーム、さらになめらかになった必殺技。",
 "In # days: #": "#日で：#",
 "In # days: ≈#": "#日で：≈#",
 "In the workshop": "工房で作業中",

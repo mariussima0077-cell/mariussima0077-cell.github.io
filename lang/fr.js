@@ -1378,6 +1378,7 @@ TE_LANG_LOAD({
 "Idle garage parts": "Pièces de garage Idle",
 "Idle money +": "Argent idle +",
 "If you think this is a mistake, write to support with this ID.": "Si tu penses que c'est une erreur, écris au support avec cet ID.",
+"Ignis and Goliath now move at # fps too: new run, attack and skill animations with smooth in-between frames, a new phoenix fire and shield dome on their skills, plus smoother ultimates.": "Ignis et Goliath bougent aussi à # fps : nouvelles animations de course, d'attaque et de compétence avec des images intermédiaires fluides, un nouveau feu de phénix et un nouveau dôme de bouclier sur leurs compétences, et des ultimes plus fluides.",
 "In # days: #": "En # jours : #",
 "In # days: ≈#": "En # jours : ≈#",
 "In the workshop": "À l'atelier",

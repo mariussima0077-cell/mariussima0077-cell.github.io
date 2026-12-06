@@ -1,10 +1,10 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**v16-468 LIVE (6 dec): The Torque King + Lady Overdrive** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
 
 ## Cum intră un erou în joc (v16-468)
-`python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King 16, Lady 8), `dash` = pozițiile țâșnirii (Lady 8,12).
+`python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
 
 ## Cum lucrăm (citește asta într-un chat nou)
 1. Pentru fiecare Mythic, Marius face în ChatGPT planșe **4×4 = 16 cadre, 1024x1024, dintr-o singură generare** (eroul pe verde #00FF00, efectele pe negru #000000).
@@ -13,7 +13,7 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 2. **RUN = mereu cu GHID DE PICIOARE** (`tools/run_pose_guide.py '<titlu>' out.png` → stick figure spre dreapta, albastru = piciorul din față, gri = cel din spate). Fără ghid (#TK1), ChatGPT a ținut același picior în față în toate cadrele → „pare blocat în aceeași buclă” (Marius).
 3. Tăiere + aliniere: `python3 tools/sheet_anim.py <planșa>.png --name X --loops 1` (`--anchor head` la RUN, `--impact 9` la ATTACK) → `/tmp/sheet_X/f/01..16.png` (520×400, sol y=360).
    Efectul pe negru, aliniat exact ca planșa eroului: `python3 tools/fx_align.py <planșa_erou_skill>.png <planșa_foc>.png /tmp/fire`.
-4. Video ÎNAINTE | DUPĂ: `python3 tools/tk60_compare.py <id> <run_f> <atk_f> <skill_f> [<fire_f>]` → `/tmp/tk60_<id>/before_after.mp4` (IDLE · RUN · ATTACK · SKILL + foc · ULTIMATE). **Marius vrea doar videoul normal** (încetinitul ×4 doar dacă cere).
+4. Video ÎNAINTE | DUPĂ: `python3 tools/tk60_compare.py <id> <run_f> <atk_f> <skill_f> [<fire_f>]` → `/tmp/tk60_<id>/before_after.mp4` (IDLE · RUN · ATTACK · SKILL + foc · ULTIMATE). **Marius vrea doar videoul normal** (încetinitul ×4 doar dacă cere), și **doar la final**, după ce vin toate planșele eroului (run, atac, skill, foc) – fără video intermediar (6 dec).
 5. Reguli intermediare (optical flow DIS): buclele ×3 dacă toate trecerile au `warp_err` ≤ 12; atac / skill ×2, lovitura (6→9) curată, nicio trecere cu err > 8 (fantome).
    Ultimate-ul (`img/fx/wide_<id>.webp`): intermediare unde err ≤ 8, restul cross-fade ca în joc (Marius, 6 dec: „faci la 60 fps și ultimate-ul lui” – înlocuiește regula din 25 nov „fără cadre interpolate pe ultimates”).
 6. Focul skill-ului (`tk60_compare.py … <fire_f> <scara>`): King mărit ×1.6, Lady ×1.35; în jurul eroului, în SPATELE lui + o copie slabă (45 %) în față jos (flăcările de la picioare).
@@ -24,13 +24,14 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 |---|---|---|---|---|---|---|
 | The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | ✅ LIVE v16-468 |
 | Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ✅ #LO4 (scara focului 1.35) | ✅ (34 cadre din 23) | ✅ LIVE v16-468 |
-| Ignis (m5_2) | ⏳ #IG1b trimis | ⏳ #IG2 trimis | ⏳ #IG3 trimis | #IG4 după #IG3 | – | următorul |
-| Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ⏳ #CH4 trimis (vopsea pe negru) | – | după #CH4 → build + video |
-| Goliath, Kilowatt | 3 planșe + foc | | | | | |
+| Ignis (m5_2) | ✅ #IG1b | ✅ #IG2 | ✅ #IG3 | ✅ #IG4 (scara focului 1.0) | ✅ (27 cadre din 23) | ✅ LIVE v16-469 |
+| Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
+| Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ⏳ #CH4 trimis (vopsea pe negru) | – | după #CH4 → build + live |
+| Kilowatt | 3 planșe + foc | | | | | |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
-Planșele primite: `img/sheets/a60/<id>/` (m5_0 și m5_1 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
+Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
 
 ---
@@ -217,7 +218,7 @@ Rules for every cell:
 - NO fire, no flame trail, no speed lines, no glow (the big turbo fire is a separate sheet)
 ```
 
-### #LO4 – FOCUL / TURBO-UL skill-ului pe negru (atașate: 1 = `preview/60fps/LO4_ref1_fire_style.png`, 2 = `preview/60fps/LO4_ref2_position_guide.png` făcut cu `tools/fx_position_guide.py`) – 1024x1024 ⏳ trimis 6 dec
+### #LO4 – FOCUL / TURBO-UL skill-ului pe negru (atașate: 1 = `preview/60fps/LO4_ref1_fire_style.png`, 2 = `preview/60fps/LO4_ref2_position_guide.png` făcut cu `tools/fx_position_guide.py`) – 1024x1024 ✅ `img/sheets/a60/m5_2/IG4_skill_fire_16.png` (`fx_align.py` → `tk60_compare.py … /tmp/igfire 1.0`)
 Ghid de poziție = planșa #LO3 cu eroina ca umbră gri (ca #TK4). Foc: turbo-ul se aprinde (3-8), jet mare de foc în spate + dâră de foc la țâșnire (9-12), praf de foc la aterizare (13-14), stinge (15-16). Referință stil: rândul skill vechi din `sp_m5_1.webp` (cadrele 3-6).
 ```
 #LO4 – LADY OVERDRIVE – SKILL TURBO FIRE EFFECT, 16 frames – Torque Empire
@@ -246,7 +247,7 @@ Rules for every cell:
 ## IGNIS, THE IRON PHOENIX (m5_2) – referință `preview/60fps/IG60_ref_Ignis.png` (din `hd_m5_2`, cadrul 0)
 Skill-ul vechi: înfige toiagul → aripile se deschid → se ridică → BURST (cadrul 4), `ck:5 pk:[5,6,7]`; fxs = phoenix de foc care plonjează. La integrare: cast = 1-11, pk = 12-16 din #IG3.
 
-### #IG1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/IG1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+### #IG1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/IG1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_2/IG1b_run_16.png` (venit 1254×1254; err run max 10,5 → ×3)
 ```
 #IG1b – IGNIS – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -269,7 +270,7 @@ Rules for every cell:
 - no dust, no extra fire, no glow
 ```
 
-### #IG2 – ATTACK (impact cadrul 9) – 1024x1024 ⏳ trimis 6 dec
+### #IG2 – ATTACK (impact cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_2/IG2_attack_16.png`
 ```
 #IG2 – IGNIS – BASIC ATTACK, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -295,7 +296,7 @@ Rules for every cell:
 - NO fire slash, no fire trail, no sparks, no glow (the effect is added separately in the game); the small flame on the staff head stays small
 ```
 
-### #IG3 – SKILL CAST – 1024x1024 ⏳ trimis 6 dec
+### #IG3 – SKILL CAST – 1024x1024 ✅ `img/sheets/a60/m5_2/IG3_skill_16.png`
 ```
 #IG3 – IGNIS – SKILL CAST, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -323,7 +324,140 @@ Rules for every cell:
 - NO fire aura, no flames around him, no light, no sparks (the big fire effect is a separate sheet); only the small flame on the staff head
 ```
 
-### #IG4 – FOCUL skill-ului pe negru – DUPĂ ce vine #IG3 (`tools/fx_position_guide.py`; stil = rândul skill vechi din `sp_m5_2.webp`, cadrele 3-6: flăcări pe aripi, aură mare de foc)
+### #IG4 – FOCUL skill-ului pe negru (atașate: 1 = `preview/60fps/IG4_ref1_fire_style.png` = rândul skill vechi din `sp_m5_2.webp` cadrele 3-6, 2 = `preview/60fps/IG4_ref2_position_guide.png` din #IG3 cu `tools/fx_position_guide.py`) – 1024x1024 ✅ `img/sheets/a60/m5_2/IG4_skill_fire_16.png` (`fx_align.py` → `tk60_compare.py … /tmp/igfire 1.0`)
+În joc: focul se pune în spatele eroului + copie slabă în față jos (ca la King / Lady), scara ~1.3.
+```
+#IG4 – IGNIS – SKILL PHOENIX FIRE EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game fire effect, bright orange-gold flames with white-hot cores, soft glow – exactly like the fire in the first attached image.
+
+Image 1 = FIRE STYLE: copy only the fire look (flames licking along the open phoenix wings, the huge golden fire aura bursting around the whole body, the flames rising from the ground at the feet, small sparks and embers). Do NOT draw the character.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Ignis is in that frame (wings included). Draw the fire AROUND and BEHIND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Fire, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – a few small embers
+3-5: small flames rise from the ground where the staff touches it, a few sparks around the feet
+6-8: flames grow up around the body and start to run along the edges of the wings while the wings open
+9-10: the wings are wrapped in flames, a ring of fire on the ground below him, flames get taller
+11: POWER – the brightest frame: a huge golden fire aura bursts around his whole body and wings, a bright flame shoots up from the top of the staff, white-hot core
+12-13: the fire aura stays strong (small flicker, flames beat with the wings)
+14-15: everything fades out smoothly: the aura first, then the flames on the wings sink down
+16: only a few small embers
+
+Rules for every cell:
+- the fire stays inside its own cell, nothing cut off at the edges, keep space above for the flame from the staff
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only fire, light and sparks – no character, no wings, no staff, no objects, no ground
+```
+
+---
+## GOLIATH, THE IRON BULWARK (m5_3) – referință `preview/60fps/GO60_ref_Goliath.png` (din `hd_m5_3`, cadrul 0)
+Skill-ul vechi: ridică ciocanul → lovește pământul cu ciocanul lângă scut (cadrul 4) → dom hexagonal de energie aurie (5-6) → revine; `ck:5 pk:[5,6,7]`. La integrare: cast = 1-10, pk = 11-16 din #GO3. Domul + scânteile = #GO4 pe negru (după #GO3).
+Marius (6 dec): videoul ÎNAINTE/DUPĂ doar la sfârșit, după ce vin toate planșele (run, atac, skill, foc).
+
+### #GO1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/GO1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_3/GO1b_run_16.png` (err max 7,5 → ×3)
+```
+#GO1b – GOLIATH – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, shiny red and gold metal – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same huge tank mechanic, short black hair, golden goggles on his forehead, short beard, scar on the cheek, heavy red-and-gold armor with a glowing V8 engine on his chest (orange "8"), two exhaust pipes behind the shoulders, brown tool belt with wrenches, big armored boots, giant golden piston hammer with a little gray steam, big car-grille shield with glowing headlights, same chibi proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms and the yellow stick. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: heavy, powerful RUN cycle IN PLACE (no forward travel), facing RIGHT, side view, the hammer resting on his back shoulder, the grille shield held in front of his CHEST (raised, NOT covering his legs).
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the shield.
+- Big heavy steps: body lowest when a foot lands, highest when the legs pass. The shield and the hammer bounce a little with each step, a small puff of steam from the hammer.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (the body does NOT travel across the cell)
+- feet on the same baseline at the bottom of each cell, full body, the whole hammer and shield inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no fire, no glow, no effects (only the small steam on the hammer)
+```
+
+### #GO2 – ATTACK (impact cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_3/GO2_attack_16.png`
+```
+#GO2 – GOLIATH – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, shiny red and gold metal – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same huge tank mechanic, short black hair, golden goggles on his forehead, short beard, scar on the cheek, heavy red-and-gold armor with a glowing V8 engine on his chest (orange "8"), two exhaust pipes behind the shoulders, brown tool belt with wrenches, big armored boots, giant golden piston hammer with a little gray steam, big car-grille shield with glowing headlights, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one heavy overhead SMASH with the piston hammer, facing RIGHT, side view, the shield stays in his other hand at his side.
+Frames:
+1-2: ready stance, hammer on the shoulder, shield in front (same as the reference pose)
+3-6: anticipation (slow) – he leans back, lifts the hammer high above his head, knees bent, the shield pulled to his side
+7-8: fast swing – big step forward with the front foot, the hammer comes down in a big arc
+9: IMPACT – the hammer head hits the ground in front of the shield, body leaning into the hit, a big puff of steam from the hammer
+10-12: follow-through – he holds the heavy pose for a moment, then starts to lift the hammer
+13-16: recovery – he puts the hammer back on his shoulder, the shield back in front, and returns smoothly to the pose of frame 1
+Small change from one frame to the next (except 7-8, the fast swing). Slow wind-up, very fast strike, clear impact on frame 9, smooth return.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the whole hammer and shield inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO swing trail, no sparks, no dust, no shockwave (the effect is added separately in the game); only the hammer steam
+```
+
+### #GO3 – SKILL CAST (IRON WALL) – 1024x1024 ✅ `img/sheets/a60/m5_3/GO3_skill_16.png` (ciocanul în pământ 6-10, scutul sus 11-13)
+```
+#GO3 – GOLIATH – SKILL CAST, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, shiny red and gold metal – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same huge tank mechanic, short black hair, golden goggles on his forehead, short beard, scar on the cheek, heavy red-and-gold armor with a glowing V8 engine on his chest (orange "8"), two exhaust pipes behind the shoulders, brown tool belt with wrenches, big armored boots, giant golden piston hammer with a little gray steam, big car-grille shield with glowing headlights, same chibi proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: he raises his shield and protects the team, facing RIGHT, side view.
+Frames:
+1-2: ready stance (same as the reference pose)
+3-5: he plants his feet wide, lifts the hammer high, the shield comes up in front of him, angry face
+6-8: he brings the hammer down and slams it on the ground next to the shield, crouching low
+9-10: he rises behind the shield, shield pushed forward, the V8 engine on his chest glows brighter, exhaust pipes puff smoke
+11: POWER – shield held high in front of him, body fully braced, mouth open shouting, the chest engine and the shield headlights at their brightest
+12-13: he holds the power pose (small shake)
+14-16: he lowers the shield, puts the hammer back on his shoulder and returns smoothly to the pose of frame 1
+Small change from one frame to the next.
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the whole hammer and shield inside the cell (keep space above the raised hammer), nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO energy dome, no hexagons, no light beams, no sparks (the big shield effect is a separate sheet); only the glow of the chest engine and headlights
+```
+
+### #GO4 – DOMUL / SCUTUL skill-ului pe negru (atașate: 1 = `preview/60fps/GO4_ref1_shield_style.png` = rândul skill vechi din `sp_m5_3.webp` cadrele 4-7, 2 = `preview/60fps/GO4_ref2_position_guide.png` din #GO3) – 1024x1024 ✅ `img/sheets/a60/m5_3/GO4_skill_dome_16.png` (`tk60_compare.py … /tmp/godome 1.3` – la 1.0 domul era prea strâns pe erou)
+```
+#GO4 – GOLIATH – IRON WALL SHIELD DOME EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game energy effect, bright golden-yellow light with white-hot edges, soft glow – exactly like the effect in the first attached image.
+
+Image 1 = EFFECT STYLE: copy only the effect look (the golden HEXAGON energy dome around him, the bright sparks and cracks where the hammer hits the ground, the small golden flakes flying around). Do NOT draw the character.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Goliath is in that frame (hammer and shield included). Draw the effect AROUND and BEHIND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-5: nothing – plain black (only 1-2 tiny golden flakes in frame 5)
+6: IMPACT – the hammer hits the ground: a bright burst of golden sparks and small ground cracks of light at the hammer head
+7-8: golden hexagon tiles rise from the ground around him, a glowing ring on the ground
+9-10: the hexagons join into a half-transparent golden DOME that grows up around his whole body
+11: POWER – the brightest frame: the full golden hexagon dome around him, bright white-gold edges, flakes flying out
+12-13: the dome stays strong (small shimmer of light running over the hexagons)
+14-15: the dome cracks and breaks into golden hexagon pieces that fly outward and fade
+16: only a few small golden flakes
+
+Rules for every cell:
+- the dome is a bit larger than his gray shape, centered on it, its bottom on the ground line; everything stays inside its own cell, nothing cut off at the edges
+- the dome is see-through (he must be clearly visible inside it): only the hexagon lines and the edge glow are bright
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only light, energy and sparks – no character, no hammer, no shield, no objects
+```
 
 ---
 ## CHROMA, THE PAINT TEMPEST (m5_6) – planșe primite 6 dec (făcute de Marius în alt chat)
