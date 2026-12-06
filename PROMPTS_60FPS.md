@@ -1095,7 +1095,8 @@ Rules for every cell:
 |---|---|
 | #OE1 ATTACK (flacără scurtă, impact cadrul 9) | ⏳ trimis 6 dec |
 | #OE2 SKILL (supraîncărcare motor, impact cadrul 11) | ⏳ trimis 6 dec |
-| #OE3 INTRO · #OE4 ENRAGE | |
+| #OE3 INTRO (pornire motor rece, 16 = poza de referință) | ⏳ trimis 6 dec |
+| #OE4 ENRAGE | |
 
 ### #OE1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -1143,6 +1144,30 @@ Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, horns, flames, smoke, gears and effects inside the cell, nothing cut off
 - the boss stays clearly visible through the explosion (do not cover his head and body completely)
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #OE3 – INTRO – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/OE3_ref_Omega_Engine_intro.png`
+```
+#OE3 – OMEGA ENGINE – INTRO (WAKE UP), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, dark metal with glowing lava – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame intro, only as a guide for the motion). Do NOT redesign him: huge four-legged mechanical demon bull, black-and-rust armored head with two big curved horns, glowing orange eyes and a jaw full of fangs glowing with lava, a chrome V8 engine block on his back with two exhaust stacks spitting fire and black smoke, a big turbocharger on his hip, glowing orange lava cracks in his dark armor and chest, chains, heavy claws. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: the boss WAKES UP like a cold engine starting, facing LEFT, side view, like the old intro strip but smooth.
+1-3: dormant – lying low with his belly on the ground, head down, eyes OFF, the lava cracks dark and cold (dark grey armor), no fire, no smoke
+4-5: ignition – a first puff of black smoke from the exhaust stacks, the eyes flicker on orange, the chest starts to glow faintly
+6-9: the lava cracks light up one by one from the chest outward, he pushes himself up onto his four legs and stands tall, the turbo starts spinning, small flames from the stacks
+10-11: he lowers his head and paws the ground with a front hoof, sparks at the claw
+12-13: he ROARS to the LEFT, the exhaust stacks shoot tall flames, a ring of fire bursts on the ground around his feet
+14-16: the fire ring fades and he settles into the ready stance of the reference (frame 16 = exactly the reference pose)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, flames, smoke and effects inside the cell, nothing cut off (the lying frames are lower, but still on the same baseline)
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
