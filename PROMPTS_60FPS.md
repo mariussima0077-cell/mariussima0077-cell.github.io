@@ -503,7 +503,7 @@ Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); pl
 | #JT1 ATTACK (pumn, impact cadrul 9) | ⏳ trimis 6 dec |
 | #JT2 SKILL (lovitura în pământ cu undă de foc, impact cadrul 11) | ⏳ trimis 6 dec |
 | #JT3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #JT4 ENRAGE | |
+| #JT4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
 
 ### #JT1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -575,6 +575,32 @@ Poses: the boss WAKES UP and shows off, facing LEFT, side view, like the old int
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, smoke stacks, fists and effects inside the cell, nothing cut off (the crouched frames are lower, but still on the same baseline)
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #JT4 – ENRAGE – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/JT4_ref_Junkyard_Titan_enrage.png`
+În joc: cadrele 1-8 = pornirea (în loc de 0-2 vechi, ~0,9 s), 9-16 = bucla cât e furios (în loc de 3-5).
+```
+#JT4 – JUNKYARD TITAN – ENRAGE, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame enrage, only as a guide for the colors and effects). Do NOT redesign him: giant junkyard robot built from scrap, red truck cab as the head with glowing headlight eyes and yellow roof lights, chrome exhaust stacks puffing smoke, a blue car wheel arch on his right shoulder, engine core in the chest, huge rusty fists (the left one red with a fuel can armor), thick armored legs. Same proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom. Facing LEFT, side view.
+PART 1 – frames 1-8: he gets ANGRY (plays once)
+1: ready stance exactly like the reference (orange chest core)
+2-4: the chest core turns from orange to bright RED, red cracks of light spread over his armor, the headlight eyes turn red, smoke gets thicker
+5-6: he hunches down, fists clenched, shaking with power
+7: RAGE BURST – arms thrown wide, a big red-orange energy explosion behind him, rocks flying from the ground
+8: he lands back in a wide aggressive stance, red glow all over the armor, small red lightning around him
+PART 2 – frames 9-16: ENRAGED IDLE LOOP (repeats while he is enraged)
+9-16: wide aggressive stance like frame 8, breathing heavily (body goes slightly down and up once over the 8 frames), the red core pulses, small red lightning sparks move around his fists and shoulders, black smoke puffs from the stacks. Frame 16 flows smoothly back into frame 9 (seamless loop). Keep the body in the same place, only small movements.
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, smoke stacks, fists and effects inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
