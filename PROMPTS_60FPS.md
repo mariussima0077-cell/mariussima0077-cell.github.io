@@ -6,6 +6,8 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 ## Cum intră un erou în joc (v16-468)
 `python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
 
+Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/battle_demo.py --team m5_0,m5_1,m5_2,m5_3,m5_6 --stage 2230 --hp 15 --secs 60 --out /tmp/demo4` (`--hp` = monștri mai rezistenți DOAR în demo, ca să apară toate ultimate-urile; taie apoi harta de la început și lupta următoare de la sfârșit).
+
 ## Cum lucrăm (citește asta într-un chat nou)
 1. Pentru fiecare Mythic, Marius face în ChatGPT planșe **4×4 = 16 cadre, 1024x1024, dintr-o singură generare** (eroul pe verde #00FF00, efectele pe negru #000000).
    Fiecare prompt are linia „OUTPUT: ONE single still PNG … NOT a GIF” (fără ea ChatGPT a făcut GIF la #TK2).
