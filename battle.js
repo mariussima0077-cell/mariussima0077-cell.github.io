@@ -1560,7 +1560,9 @@ function badgeCv(k,col,sz){const key=k+col+sz;if(ICC[key])return ICC[key];const 
 function badge(k,col,sz){const key='u'+k+col+(sz||64);if(ICC[key])return ICC[key];return ICC[key]=badgeCv(k,col,sz||64).toDataURL();}
 // plain glyph image (for buttons)
 const STAT_IMG={atk:'atk',heart:'hp',shield:'def',crit:'crit',cdmg:'critdmg',aspd:'aspd',energy:'en'}; // v16-294: Marius' stat icons
-function glyphURL(k,col,sz){if(STAT_IMG[k])return 'img/ui13/st_'+STAT_IMG[k]+'.webp';sz=sz||64;const key='g'+k+col+sz;if(ICC[key])return ICC[key];const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.scale(sz/64,sz/64);
+// v16-479 (Marius 6 dec: icons drawn in code → his pictures): gear slots = the item pictures, lock = the game's lock. New: swords/bag/bolt/skull/horns once his pictures exist (img/ui13/gl_*.webp)
+const GLY_IMG={tool:'ui/it_tool',helm:'ui/it_helm',vest:'ui/it_vest',glove:'ui/it_glove',boots:'ui/it_boots',chip:'ui/it_chip',lock:'ui5/lock'};
+function glyphURL(k,col,sz){if(STAT_IMG[k])return 'img/ui13/st_'+STAT_IMG[k]+'.webp';if(GLY_IMG[k])return 'img/'+GLY_IMG[k]+'.webp';sz=sz||64;const key='g'+k+col+sz;if(ICC[key])return ICC[key];const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.scale(sz/64,sz/64);
   x.shadowColor='rgba(0,0,0,.6)';x.shadowOffsetY=2;x.shadowBlur=2;glyph(x,k,col);return ICC[key]=c.toDataURL();}
 const PWU='img/ui/power.webp'; // v16-177: Marius' POWER icon
 const IMGI=(src,h,va)=>`<img src="${src}" style="height:${h||'1.2em'};vertical-align:${va||'-.28em'}">`;
