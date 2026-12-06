@@ -32,7 +32,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
-| Doc Volta (m5_7) | ⏳ #DV1b | ✅ vechi (at16) | ⏳ #DV3 | după #DV3 (#DV4) | | prompturi trimise 6 dec |
+| Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ⏳ #DV4 | | așteaptă #DV4 – tăiere cu `sheet_anim.py --keep-inner` (verdele de pe el: ochelari, fiole, cruce) |
 | Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -1036,7 +1036,7 @@ Rules for every cell:
 ## DOC VOLTA, THE PIT MEDIC (m5_7) – referință `preview/60fps/DV60_ref_Doc_Volta.png` (din `hd_m5_7`, cadrul 0)
 Atacul vechi (`at16_m5_7`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #DV3). Skill-ul vechi: ridică arma, trage în sus, crucea verde, inel de vindecare. Arma ținută cu ambele mâini la RUN (lecția de la Vega: brațul liber → 3 mâini).
 
-### #DV1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/DV1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+### #DV1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/DV1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_7/DV1b_run_16.png`
 ```
 #DV1b – DOC VOLTA – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1061,7 +1061,7 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, both on the gun
 ```
 
-### #DV3 – SKILL CAST (PIT STOP, tragerea în sus cadrul 11) – 1024x1024 ⏳ trimis 6 dec
+### #DV3 – SKILL CAST (PIT STOP, tragerea în sus cadrul 11) – 1024x1024 ✅ `img/sheets/a60/m5_7/DV3_skill_16.png`
 ```
 #DV3 – DOC VOLTA – SKILL CAST (PIT STOP), 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1089,14 +1089,31 @@ Rules for every cell:
 - NO beam, no light, no green aura, no sparks, no crosses, no glow (the effect is a separate sheet); the gun keeps only its normal small green glow
 ```
 
-### #DV4 – efectul skill-ului (încărcarea + raza verde în sus + crucea) pe negru – se scrie DUPĂ ce vine #DV3
-## OMEGA ENGINE (`gomega`) – referințe `preview/60fps/OE*_ref_Omega_Engine_*.png` (idle-ul vechi iese din celulă → `REF=60,668,320,170 python3 tools/boss_ref.py …`, poza din rândul HIT)
-| Planșă | Stare |
-|---|---|
-| #OE1 ATTACK (flacără scurtă, impact cadrul 9) | ⏳ trimis 6 dec |
-| #OE2 SKILL (supraîncărcare motor, impact cadrul 11) | ⏳ trimis 6 dec |
-| #OE3 INTRO (pornire motor rece, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #OE4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
+### #DV4 – efectul skill-ului (încărcarea, raza verde în sus, crucea, inelul) pe negru (atașate: 1 = `preview/60fps/DV4_ref1_heal_style.png` = rândul skill vechi din `sp_m5_7` cadrele 3-6, 2 = `preview/60fps/DV4_ref2_position_guide.png` din #DV3) – 1024x1024 ⏳ trimis 6 dec
+```
+#DV4 – DOC VOLTA – SKILL PIT STOP HEALING EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game healing effect, bright emerald-green and mint lightning with white-hot cores, soft green glow, small white plus-sign sparkles – exactly like the effect in the first attached image.
+
+Image 1 = EFFECT STYLE: copy only the effect look (green-white lightning crackling around the gun, the bright beam shooting straight up, the big glowing white-green cross, the healing ring on the ground with small plus sparkles). Do NOT draw the character, the gun or the drone.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Doc Volta, his gun and his drone are in that frame. Draw the effect AROUND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – 1 or 2 tiny green sparks near the drone
+3-4: a few small green sparks around the gun
+5-7: small green lightning starts to crackle along the gun while it points up
+8-10: strong charge: green-white lightning all around the gun and his arms, a bright glow ball growing at the top of the gun – frame 10 is the brightest charge
+11: FIRE – a thick bright green-white beam shoots STRAIGHT UP from the top of the gun out of the top of the cell, with a small burst flash at the gun tip
+12-13: the beam thins and fades; a big glowing white-green CROSS (plus sign) appears high above his head; a glowing green healing ring appears on the ground around his feet with small plus sparkles rising
+14-15: the cross and the ring fade out slowly, plus sparkles keep rising
+16: almost nothing – 2 or 3 tiny plus sparkles
+
+Rules for every cell:
+- the effect stays inside its own cell (only the beam in frame 11 may touch the top edge), nothing else cut off
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only light, lightning, the glowing cross, the ring and sparkles – no character, no gun, no drone, no objects, no ground
+```
 
 ### #OE1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```

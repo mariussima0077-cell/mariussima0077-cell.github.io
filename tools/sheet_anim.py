@@ -36,6 +36,7 @@ def main():
     ap.add_argument('--scale', type=float, default=1.25); ap.add_argument('--loops', type=int, default=3)
     ap.add_argument('--out', default='')
     ap.add_argument('--order', default='', help='loop frame order, e.g. "1-8,10-15" (drop duplicate frames)')
+    ap.add_argument('--keep-inner', action='store_true', help='6 dec (Doc Volta): green parts INSIDE the character (lenses, vials, glowing cross) stay – only green connected to the background is removed')
     ap.add_argument('--anchor', default='foot', help='foot (back foot fixed: attacks) | head (body fixed: walk/run in place)')
     a = ap.parse_args()
     out = a.out or f'/tmp/sheet_{a.name}'; os.makedirs(out + '/f', exist_ok=True); os.makedirs(out + '/v', exist_ok=True)
@@ -44,7 +45,13 @@ def main():
     r, g, b = src[..., 0], src[..., 1], src[..., 2]
     gk = g - np.maximum(r, b)                       # how green a pixel is
     alpha = np.clip(1 - (gk - 30) / 90, 0, 1)
-    rgba = Image.fromarray(np.dstack([r, np.minimum(g, np.maximum(r, b)), b, alpha * 255]).astype(np.uint8), 'RGBA')
+    gg = np.minimum(g, np.maximum(r, b))
+    if a.keep_inner:
+        from scipy import ndimage
+        lab, n = ndimage.label(alpha < .5); edge = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+        inner = (alpha < .99) & ~np.isin(ndimage.grey_dilation(lab, size=3), list(edge)) & ~np.isin(lab, list(edge))
+        alpha = np.where(inner, 1.0, alpha); gg = np.where(inner, g, gg)
+    rgba = Image.fromarray(np.dstack([r, gg, b, alpha * 255]).astype(np.uint8), 'RGBA')
     H, W = src.shape[:2]
     xs = gaps((alpha > .5).sum(0), a.cols, W); ys = gaps((alpha > .5).sum(1), a.rows, H)
 
