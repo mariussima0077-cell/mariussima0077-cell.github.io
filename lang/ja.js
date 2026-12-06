@@ -953,6 +953,7 @@ TE_LANG_LOAD({
 "Diamonds ×": "ダイヤ×",
 "Discord": "Discord",
 "Do you agree to pay the missing": "不足分の",
+"Doc Volta now moves at # fps too: new run and skill animations, a smoother attack, a new green healing charge with a glowing cross on his skill, and the team heal comes right after his shot.": "Doc Voltaも#fpsで動くようになりました：新しい走り・スキルアニメーション、よりなめらかな攻撃、スキルに光る十字の新しい緑の回復チャージ、チームの回復は発射の直後に届きます。",
 "Doc Volta's heals are +": "Doc Voltaの回復量+",
 "Double blade slash": "二連斬り",
 "Downloading the update…": "アップデートをダウンロード中…",

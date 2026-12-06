@@ -951,6 +951,7 @@ TE_LANG_LOAD({
 "Diamonds ·": "Diamantes ·",
 "Diamonds ×": "Diamantes ×",
 "Do you agree to pay the missing": "Aceita pagar os",
+"Doc Volta now moves at # fps too: new run and skill animations, a smoother attack, a new green healing charge with a glowing cross on his skill, and the team heal comes right after his shot.": "Doc Volta agora também se move a # fps: novas animações de corrida e habilidade, um ataque mais suave, uma nova carga de cura verde com uma cruz brilhante na habilidade, e a cura da equipe vem logo depois do tiro.",
 "Doc Volta's heals are +": "As curas de Doc Volta são +",
 "Double blade slash": "Golpe duplo de lâmina",
 "Downloading the update…": "Baixando a atualização…",

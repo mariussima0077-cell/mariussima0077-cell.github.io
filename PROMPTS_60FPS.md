@@ -1,7 +1,7 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
 
 ## Cum intră un erou în joc (v16-468)
 `python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
@@ -32,7 +32,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
-| Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ⏳ #DV4 | | așteaptă #DV4 – tăiere cu `sheet_anim.py --keep-inner` (verdele de pe el: ochelari, fiole, cruce) |
+| Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -1089,7 +1089,7 @@ Rules for every cell:
 - NO beam, no light, no green aura, no sparks, no crosses, no glow (the effect is a separate sheet); the gun keeps only its normal small green glow
 ```
 
-### #DV4 – efectul skill-ului (încărcarea, raza verde în sus, crucea, inelul) pe negru (atașate: 1 = `preview/60fps/DV4_ref1_heal_style.png` = rândul skill vechi din `sp_m5_7` cadrele 3-6, 2 = `preview/60fps/DV4_ref2_position_guide.png` din #DV3) – 1024x1024 ⏳ trimis 6 dec
+### #DV4 – efectul skill-ului (încărcarea, raza verde în sus, crucea, inelul) pe negru (atașate: 1 = `preview/60fps/DV4_ref1_heal_style.png` = rândul skill vechi din `sp_m5_7` cadrele 3-6, 2 = `preview/60fps/DV4_ref2_position_guide.png` din #DV3) – 1024x1024 ✅ `img/sheets/a60/m5_7/DV4_skill_heal_16.png`
 ```
 #DV4 – DOC VOLTA – SKILL PIT STOP HEALING EFFECT, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.

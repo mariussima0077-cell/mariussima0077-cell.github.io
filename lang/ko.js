@@ -953,6 +953,7 @@ TE_LANG_LOAD({
 "Diamonds ×": "다이아 ×",
 "Discord": "디스코드",
 "Do you agree to pay the missing": "부족한",
+"Doc Volta now moves at # fps too: new run and skill animations, a smoother attack, a new green healing charge with a glowing cross on his skill, and the team heal comes right after his shot.": "Doc Volta도 이제 # fps로 움직여요: 새 달리기·스킬 애니메이션, 더 부드러운 공격, 스킬에 빛나는 십자가가 있는 새로운 초록 치유 충전, 그리고 팀 회복은 그의 발사 직후에 와요.",
 "Doc Volta's heals are +": "Doc Volta 회복량 +",
 "Double blade slash": "이중 칼날 베기",
 "Downloading the update…": "업데이트 다운로드 중…",
