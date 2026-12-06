@@ -40,3 +40,6 @@ Vechile announcements / play-before-release / bug-reports au fost REDENUMITE (is
 
 ## Sugestii pe fiecare joc (6 dec 2026)
 Marius: „nu avem pagină de sugestii, doar de erori”. Fiecare secțiune are acum și 💡┃<joc>-suggestions, imediat după bug-reports: te-suggestions (vechiul 💡┃suggestions scos din ARCHIVE, istoric păstrat), nova-suggestions, ea-suggestions. Toată lumea poate scrie, slow-mode 5 s, în Onboarding. Script: `suggestions.mjs` (workflow „Discord suggestions”, audit/apply). watch.mjs le prinde deja (nume cu „suggest”).
+
+## Emoji pe joc (6 dec 2026)
+Iconițele aplicațiilor ca emoji de server: <:torque:1579186247648280586> <:nova:1579186248860438639> <:ascent:1579186250651402261> (discord/emoji/*.png, workflow „Discord game emojis”). Anunțurile vechi cu linkuri spre canale ascunse: `fix-links.mjs`.
