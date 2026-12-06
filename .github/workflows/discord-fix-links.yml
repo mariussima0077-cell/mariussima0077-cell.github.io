@@ -1,0 +1,21 @@
+name: Discord fix dead links (Torque Bot)
+# 6 dec 2026: old bot posts linking to archived channels.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: audit or apply
+        default: audit
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node discord/fix-links.mjs
