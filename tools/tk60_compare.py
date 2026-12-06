@@ -56,12 +56,13 @@ if dfire:
         fi = Image.open(f); ha = (np.array(Image.fromarray((SK[k] * 255).astype(np.uint8)))[..., 3]); xs_ = np.where(ha.any(0))[0]; cx = (xs_.min() + xs_.max()) / 2
         L = Image.new('RGBA', (1000, 900)); L.paste(fi.resize((int(520 * FS), int(400 * FS)), Image.LANCZOS), (int(OX + cx - cx * FS), int(OY + 372 - 372 * FS)))
         b = np.array(L).astype(np.float32) / 255; fr_ = b.copy(); yy = np.clip((np.arange(900) - OY) / 400, 0, 1)[:, None]
-        fr_[..., 3] *= .45 * yy ** 3; FIRE.append((b, fr_))
+        fr_[..., 3] *= ((float(os.environ['FXFRONT']) + (.9 - float(os.environ['FXFRONT'])) * np.clip((yy - .78) / .14, 0, 1)) if os.environ.get('FXFRONT') else .45 * yy ** 3); FIRE.append((b, fr_))
 # ultimate GEAR APOCALYPSE (img/fx/wide_<id>.webp): cadre intermediare unde fluxul prinde mișcarea (err ≤ 8), restul cross-fade ca în joc
-UW = np.array(Image.open(f'img/fx/wide_{hid}.webp').convert('RGBA')).astype(np.float32) / 255
+HASW = os.path.exists(f'img/fx/wide_{hid}.webp')  # Kilowatt etc. fără wide → fără ULTIMATE în video
+UW = np.zeros((300, 300, 4), np.float32) if not HASW else np.array(Image.open(f'img/fx/wide_{hid}.webp').convert('RGBA')).astype(np.float32) / 255
 UN = round(UW.shape[0] * 3 / UW.shape[1]); UH = UW.shape[0] // UN; UF = [UW[i * UH:(i + 1) * UH] for i in range(UN)]
 u_old = [(float(i), UF[i]) for i in range(UN)]
-u_new = once(UF, clean=(), name='ultimate')
+u_new = once(UF, clean=(), name='ultimate') if HASW else u_old
 print('\n'.join(log))
 
 PW, PH, FPS = 360, 520, 60
@@ -125,7 +126,7 @@ def xf(seq, q):
 def ult(t):
     q = min(UN - 1.001, U_IP * t / U_TA if t < U_TA else U_IP + (UN - U_IP) * (t - U_TA) / U_TB)
     return '', xf(u_old, q), xf(u_new, q)
-scen = [('IDLE', 3, idle), ('RUN', 3, run)] + [('ATTACK', ATK_D + .5, attack)] * 3 + [('SKILL', SK_D + .7, skill)] * 2 + [('ULTIMATE', U_TA + U_TB + .3, ult)] * 2
+scen = [('IDLE', 3, idle), ('RUN', 3, run)] + [('ATTACK', ATK_D + .5, attack)] * 3 + [('SKILL', SK_D + .7, skill)] * 2 + ([('ULTIMATE', U_TA + U_TB + .3, ult)] * 2 if HASW else [])
 
 out = f'/tmp/tk60_{hid}'; os.makedirs(out, exist_ok=True)
 def render(slow, path):

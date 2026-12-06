@@ -96,12 +96,15 @@ ox0, oy0 = fx0 - OX, fy0 - OY                                           # în co
 meta['f'] = {'cw': fcw, 'ch': fch, 'cols': fcols, 'uw': round((fx1 - fx0) * upx, 1), 'uh': round((fy1 - fy0) * upx, 1),
              'ax': round(axn - (ox0 - x0) * upx, 1), 'ay': round((360 - y0) * upx - (oy0 - y0) * upx, 1),
              'fb': round(max(0, (360 - 110 - oy0) / (fy1 - fy0)), 3)}   # de unde (fracție din înălțime) se desenează focul și în față
+if os.environ.get('FXFRONT'):   # Kilowatt (v16-472): domul ÎN JURUL eroului – tot efectul slab în față (fa) + inelul de pe jos aproape plin (fr = de unde începe inelul)
+    meta['f']['fa'] = float(os.environ['FXFRONT']); meta['f']['fr'] = round(max(0, (360 - 48 - oy0) / (fy1 - fy0)), 3)
 
 # ultimate: doar cadrele intermediare (foaia veche rămâne), T[c] = indexul intermediarului dintre c și c+1 sau -1
-UW = np.array(Image.open(f'img/fx/wide_{hid}.webp').convert('RGBA')).astype(np.float32) / 255
+HASW = os.path.exists(f'img/fx/wide_{hid}.webp')   # Kilowatt: fără planșă wide → fără wide60
+UW = np.array(Image.open(f'img/fx/wide_{hid}.webp').convert('RGBA')).astype(np.float32) / 255 if HASW else np.zeros((3, 3, 4), np.float32)
 UN = round(UW.shape[0] * 3 / UW.shape[1]); UH = UW.shape[0] // UN; UF = [UW[i * UH:(i + 1) * UH] for i in range(UN)]
 T, TW = [], []
-for c in range(UN - 1):
+for c in range(UN - 1 if HASW else 0):
     if warp_err(UF[c], UF[c + 1]) <= ERR: T.append(len(TW)); TW.append(inter(UF[c], UF[c + 1], .5))
     else: T.append(-1)
 ws = Image.new('RGBA', (UW.shape[1], UH * max(1, len(TW))))

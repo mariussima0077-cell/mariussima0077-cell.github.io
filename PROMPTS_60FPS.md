@@ -1,7 +1,7 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
 
 ## Cum intră un erou în joc (v16-468)
 `python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
@@ -29,7 +29,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Ignis (m5_2) | ✅ #IG1b | ✅ #IG2 | ✅ #IG3 | ✅ #IG4 (scara focului 1.0) | ✅ (27 cadre din 23) | ✅ LIVE v16-469 |
 | Goliath (m5_3) | ✅ #GO1b | ✅ #GO2 | ✅ #GO3 | ✅ #GO4 (domul, scara 1.3) | ✅ (34 cadre din 23) | ✅ LIVE v16-469 |
 | Chroma (m5_6) | ✅ #CH1b | ✅ #CH2 (lovitura cadrul 9) | ✅ #CH3 (puterea cadrul 11) | ✅ #CH4 (vopsea, scara 1.0) | 23 cadre (nicio trecere curată ≤ 8 → fără wide60, cross-fade ca acum) | ✅ LIVE v16-470 |
-| Kilowatt | 3 planșe + foc | | | | | |
+| Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-472 |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
@@ -635,3 +635,21 @@ Rules for every cell:
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
+
+---
+## KILOWATT, THE STORM BRAWLER (m5_10) – referință `preview/60fps/KW60_ref_Kilowatt.png` (din `hd_m5_10`, cadrul 0) – ✅ LIVE v16-472
+Marius (6 dec): „domul … se vede în spatele lui nu în jurul lui” → „cercul trebuie să fie în mijlocul eroului” → domul coborât 28 px (inelul centrat pe picioare) + desenat și în față (`FXFRONT=.22`) → „așa da, e ok, go live”.
+Build: `sheet_anim.py` (run `--anchor head`, atac `--impact 9`) → `fx_align.py …KW3… …KW4… /tmp/kwdome` → coborât 28 px (`/tmp/kwdome2`) → `FXFRONT=.22 python3 tools/build_a60.py m5_10 /tmp/kw_run/f /tmp/kw_atk/f /tmp/kw_skill/f /tmp/kwdome2 1.3 16`. Video: `FXFRONT=.22 PYTHONPATH=tools python3 tools/tk60_compare.py m5_10 … /tmp/kwdome2 1.3` (fără wide_m5_10 → fără ULTIMATE în video).
+Character block (la fel în #KW1b-#KW3): same young brawler, spiky electric-blue hair with a yellow lightning mark on the shaved side, glowing cyan eyes, small lightning scar on the cheek, cocky grin, blue scarf, black jacket with yellow hazard stripes over a gray shirt, two huge RED jumper-cable clamp gauntlets (red jaws with teeth, copper coils on the forearms) with small blue sparks, a black car battery backpack with a glowing blue light on top and red/black cables to the gauntlets, belt with a small gauge, black cargo pants with yellow stripes, heavy gray boots with orange soles and yellow lightning bolts, same chibi proportions in every frame.
+
+### #KW1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/KW1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_10/KW1b_run_16.png`
+Ca #GO1b, cu blocul personajului de mai sus; „fast, aggressive brawler RUN cycle IN PLACE … body leaning forward, both clamp gauntlets held up in front of his chest like a boxer … The arms pump opposite to the legs … hair, scarf and cables bounce”; „no dust, no big lightning, no glow effects (only the small blue sparks on the gauntlets)”.
+
+### #KW2 – ATTACK (pumn drept cu clampa, impact cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_10/KW2_attack_16.png`
+Ca #GO2: 1-2 gardă de boxer · 3-6 trage brațul din față înapoi la șold, fălcile clampei deschise · 7-8 pas mare + brațul țâșnește · 9 IMPACT brațul întins, fălcile se închid, câteva scântei · 10-12 ține lovitura, cablurile întinse · 13-16 revine la cadrul 1. Fără dâră / fulger mare / undă de șoc.
+
+### #KW3 – SKILL CAST (SHORT CIRCUIT) – 1024x1024 ✅ `img/sheets/a60/m5_10/KW3_skill_16.png`
+1-2 gardă · 3-4 se ghemuiește, lumina bateriei crește · 5-7 ridică ambele mănuși sus, mic salt în 7 · 8-9 coboară repede · 10 SLAM ambele clampe în pământ · 11 POWER (strigă, bateria / ochii / bobinele la maxim) · 12-13 ține · 14-16 se ridică și revine. Fără dom / fulgere mari / crăpături.
+
+### #KW4 – DOMUL DE FULGERE pe negru (atașate: 1 = `preview/60fps/KW4_ref1_lightning_style.png` = `img/sheets/kilowatt/m5_10_fx.webp` pe negru, 2 = `preview/60fps/KW4_ref2_position_guide.png` din #KW3) – 1024x1024 ✅ `img/sheets/a60/m5_10/KW4_skill_dome_16.png`
+Ca #GO4: 1-4 aproape nimic · 5-7 arcuri mici în jurul pumnilor ridicați · 8-9 arcurile urmează pumnii în jos · 10 SLAM explozie alb-albastră + crăpături · 11 POWER inel pe jos + fulgere + DOMUL mare transparent · 12-13 ține · 14-15 se sparge în bucăți de fulger · 16 doar inelul slab. Domul mai mare decât umbra, transparent, negru #000000, fără personaj.
