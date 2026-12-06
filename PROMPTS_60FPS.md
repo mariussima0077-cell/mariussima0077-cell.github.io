@@ -497,7 +497,7 @@ Rules for every cell:
 
 ---
 # BOSSII DE CAPITOL – planșe noi (6 dec, după v16-471)
-Monștrii / bossii au primit cadre intermediare (v16-471, `tools/mon60.py`); unde salturile sunt prea mari (`tools/mon60_report.json`) facem planșe noi 4×4 = 16 cadre, 1024x1024, ca la eroi. Bossii privesc spre STÂNGA (jocul îi întoarce). Ordinea: JUNKYARD TITAN → TOW KING → NITRO DRAGON → OMEGA ENGINE → ACID TANKER → TURBO WASP → HYDRA / KRAKEN / DOZER / MIXER → World Boss → SCRAP GOLEM / Raid.
+Monștrii / bossii au primit cadre intermediare (v16-471, `tools/mon60.py`); unde salturile sunt prea mari (`tools/mon60_report.json`) facem planșe noi 4×4 = 16 cadre, 1024x1024, ca la eroi. Bossii privesc spre STÂNGA (jocul îi întoarce). Ordinea: JUNKYARD TITAN ✅ → TOW KING ✅ → NITRO DRAGON ✅ → OMEGA ENGINE ✅ → ACID TANKER ✅ → **TURBO WASP (următorul)** → HYDRA / KRAKEN / DOZER / MIXER → World Boss → SCRAP GOLEM / Raid.
 Mărime: în joc boss-ul are ~176 px înălțime în foaie (cadrul 280×187); planșa 1024x1024 → celule 256×256, boss-ul ~220 px înalt în celulă → la fel de clar ca acum. Integrare (v16-474): `python3 tools/boss16_cut.py <planșa> /tmp/c_X` (×4) → `python3 tools/boss16_build.py <id> /tmp/c_ATK /tmp/c_SK /tmp/c_INTRO /tmp/c_ENR` (scrie `img/mon/<id>_16.webp` + JSON pentru `MSPR.<id>.n16`) → `python3 tools/mon60.py <id>_16 <id>` → MON60 în battle.js. Video: `tools/battle_demo.py --mon titan --hp 10000000 --enr 8`. Lovitura skill-ului (cadrul 11) cade exact când lovește pound-ul, apoi cadrele 12-16 (praf + revenire) în 0,45 s.
 
 ## JUNKYARD TITAN (`jtitan`) – referință `preview/60fps/JT1_ref_Junkyard_Titan_attack.png`
@@ -1115,6 +1115,17 @@ Rules for every cell:
 - only light, lightning, the glowing cross, the ring and sparkles – no character, no gun, no drone, no objects, no ground
 ```
 ### #DV4 – efectul skill-ului (încărcarea + raza verde în sus + crucea) pe negru – se scrie DUPĂ ce vine #DV3
+## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
+**Fond MAGENTA (#FF00FF)** – acidul e verde și s-ar fi șters cu fondul verde. Tăiere: `BG=mag python3 tools/boss16_cut.py <planșa> /tmp/c_X` (cheie magenta + despill doar pe margini), apoi ca la ceilalți: `boss16_build.py gtanker /tmp/c_AT1_attack /tmp/c_AT2_skill /tmp/c_AT3_intro /tmp/c_AT4_enrage` → `MSPR.gtanker.n16`, `mon60.py gtanker_16 gtanker` (MON60 injectat între `/*MON60*/` și `/*END*/`), `gtanker_x60` scos. Planșele: `img/sheets/a60/gtanker/`.
+| Planșă | Stare |
+|---|---|
+| #AT1 ATTACK (scuipat de acid, impact cadrul 9) | ✅ LIVE v16-488 |
+| #AT2 SKILL (val de acid, impact cadrul 11) | ✅ LIVE v16-488 |
+| #AT3 INTRO (trezire, 16 = poza de referință) | ✅ LIVE v16-488 |
+| #AT4 ENRAGE (1-8 o dată, 9-16 buclă) | ✅ LIVE v16-488 |
+
+Prompturile = aceeași structură ca #JT1-#JT4 / #OE1-#OE4, cu descrierea: „monster tanker truck, rusty red truck cab as the head with angry glowing green eyes and a huge jaw of long jagged fangs, two black exhaust stacks puffing black smoke, a big rusty steel tank on his back with a yellow skull-and-crossbones hazard label and glowing green acid windows, a curved pipe on top at the back, two short clawed metal legs under the cab, the back of the tank on four big truck wheels (two axles), green acid dripping from the tank” și linia de fond „plain flat pure MAGENTA background (#FF00FF)”. Mișcări: #AT1 cabina se ridică, gura se deschide, jet de acid în jos-stânga pe 9, baltă care se stinge; #AT2 rezervorul se umflă și strălucește, val de acid jos pe 11 (nu acoperă capul / rezervorul); #AT3 adormit (ochi stinși) → se ridică → răget cu acid; #AT4 acidul fierbe → explozie acid + foc pe 7 → buclă cu contur roșu-portocaliu 9-16.
+
 ## OMEGA ENGINE (`gomega`) – referințe `preview/60fps/OE*_ref_Omega_Engine_*.png` (idle-ul vechi iese din celulă → `REF=60,668,320,170 python3 tools/boss_ref.py …`, poza din rândul HIT)
 | Planșă | Stare |
 |---|---|

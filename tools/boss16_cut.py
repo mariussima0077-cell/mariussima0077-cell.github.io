@@ -15,10 +15,16 @@ from sheet_anim import gaps
 src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 a = np.array(Image.open(src).convert('RGB')).astype(float)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
-gk = g - np.maximum(r, b)
-al = np.clip(1 - (gk - 25) / 80, 0, 1)
-g2 = np.minimum(g, np.maximum(r, b) + 6)                       # despill: fără tentă verde pe margini / praf
-rgba = np.dstack([r, g2, b, al * 255]).astype(np.uint8)
+if os.environ.get('BG') == 'mag':                             # fond MAGENTA (#FF00FF) – ACID TANKER: acidul e verde
+    mk = np.minimum(r, b) - g
+    al = np.clip(1 - (mk - 25) / 80, 0, 1)
+    sp = np.clip(np.minimum(r, b) - g, 0, None) * (1 - al)     # despill doar pe margini (fără tentă roz)
+    rgba = np.dstack([r - sp, g, b - sp, al * 255]).clip(0, 255).astype(np.uint8)
+else:
+    gk = g - np.maximum(r, b)
+    al = np.clip(1 - (gk - 25) / 80, 0, 1)
+    g2 = np.minimum(g, np.maximum(r, b) + 6)                   # despill: fără tentă verde pe margini / praf
+    rgba = np.dstack([r, g2, b, al * 255]).astype(np.uint8)
 H, W = al.shape
 xs = gaps((al > .5).sum(0), 4, W); ys = gaps((al > .5).sum(1), 4, H)
 cells = [rgba[ys[j]:ys[j + 1], xs[i]:xs[i + 1]] for j in range(4) for i in range(4)]

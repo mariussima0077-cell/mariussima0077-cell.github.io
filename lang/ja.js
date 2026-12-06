@@ -473,6 +473,7 @@ TE_LANG_LOAD({
 "A thief now needs time to break into a car – watch the bar over his head. TAP a thief to scare him: he stops for a moment and is easier to catch.": "泥棒が車をこじ開けるのに時間がかかるようになりました – 頭の上のバーを見てください。泥棒をタップすると驚いて少し止まり、捕まえやすくなります。",
 "A tornado of magic rainbow paint falls on the biggest group: #% damage, slow #% for #s and the painted enemies deal −#% damage for #s. Long range.": "魔法の虹ペイントの竜巻が最大の集団に：#%ダメージ、#秒間#%スロー、塗られた敵は#秒間与ダメージ−#%。遠距離。",
 "A walking fortress of crushed trucks. Electric shocks, paint and speed break its armour – brute force, scanners and medics bounce off.": "潰れたトラックでできた歩く要塞。電撃、ペイント、スピードが装甲を砕く――パワー、スキャナー、メディックは弾かれる。",
+"ACID TANKER has brand-new smooth animations: acid spit, acid wave, wake-up intro and enrage.": "ACID TANKERに新しいなめらかなアニメーション：酸の吐き出し、酸の波、目覚めの登場、激怒。",
 "ACT": "幕",
 "ACTIVE": "有効",
 "ACTIVE AT Lv": "有効 Lv",

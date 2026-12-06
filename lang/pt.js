@@ -471,6 +471,7 @@ TE_LANG_LOAD({
 "A thief now needs time to break into a car – watch the bar over his head. TAP a thief to scare him: he stops for a moment and is easier to catch.": "Agora um ladrão precisa de tempo para arrombar um carro – veja a barra em cima da cabeça dele. TOQUE em um ladrão para assustá-lo: ele para por um instante e fica mais fácil de pegar.",
 "A tornado of magic rainbow paint falls on the biggest group: #% damage, slow #% for #s and the painted enemies deal −#% damage for #s. Long range.": "Um tornado de tinta arco-íris mágica cai sobre o maior grupo: #% de dano, lentidão de #% por #s e os inimigos pintados causam −#% de dano por #s. Longo alcance.",
 "A walking fortress of crushed trucks. Electric shocks, paint and speed break its armour – brute force, scanners and medics bounce off.": "Uma fortaleza ambulante de caminhões esmagados. Choques elétricos, tinta e velocidade quebram sua armadura – força bruta, scanners e médicos ricocheteiam.",
+"ACID TANKER has brand-new smooth animations: acid spit, acid wave, wake-up intro and enrage.": "ACID TANKER tem animações novas e suaves: cuspe de ácido, onda de ácido, despertar e fúria.",
 "ACT": "ATO",
 "ACTIVE": "ATIVO",
 "ACTIVE AT Lv": "ATIVO NO Nv",

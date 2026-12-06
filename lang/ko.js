@@ -473,6 +473,7 @@ TE_LANG_LOAD({
 "A thief now needs time to break into a car – watch the bar over his head. TAP a thief to scare him: he stops for a moment and is easier to catch.": "이제 도둑이 차를 터는 데 시간이 걸립니다 – 머리 위의 바를 보세요. 도둑을 터치하면 놀라서 잠깐 멈추고 더 쉽게 잡힙니다.",
 "A tornado of magic rainbow paint falls on the biggest group: #% damage, slow #% for #s and the painted enemies deal −#% damage for #s. Long range.": "마법 무지개 페인트 회오리가 가장 큰 무리에: #% 피해, #초간 #% 둔화, 칠해진 적 #초간 주는 피해 −#%. 장거리.",
 "A walking fortress of crushed trucks. Electric shocks, paint and speed break its armour – brute force, scanners and medics bounce off.": "찌그러진 트럭으로 만든 걸어다니는 요새. 전기 충격, 페인트, 속도가 갑옷을 부순다 – 힘, 스캐너, 메딕은 튕겨 나간다.",
+"ACID TANKER has brand-new smooth animations: acid spit, acid wave, wake-up intro and enrage.": "ACID TANKER에 부드러운 새 애니메이션: 산성 침, 산성 파도, 기상 인트로, 분노.",
 "ACT": "막",
 "ACTIVE": "활성",
 "ACTIVE AT Lv": "활성 Lv",
