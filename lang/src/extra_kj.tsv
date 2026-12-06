@@ -811,3 +811,7 @@ MENU	메뉴	メニュー
 CLEANER MAP SCREEN	더 깔끔해진 맵 화면	すっきりしたマップ画面
 The map is less crowded: Rank, Chat, Events, Check-in, News, Mail, Crew, VIP and Settings are now inside the new MENU button (top right).	맵 화면이 덜 복잡해졌어요: 랭킹, 채팅, 이벤트, 출석, 뉴스, 우편, 크루, VIP, 설정이 이제 새 메뉴 버튼(오른쪽 위) 안에 있어요.	マップがすっきりしました：ランキング、チャット、イベント、チェックイン、ニュース、メール、クルー、VIP、設定は新しいメニューボタン（右上）の中にあります。
 A red dot on MENU shows when something inside needs you. Zoom with two fingers; HD graphics are in Settings.	메뉴에 빨간 점이 보이면 안에 할 일이 있다는 뜻이에요. 두 손가락으로 확대하고, HD 그래픽은 설정에 있어요.	メニューの赤い点は、中にやることがあるサインです。ズームは2本指で、HDグラフィックは設定にあります。
+Full throttle: blasts through ALL enemies – #% damage, always critical, they are STUNNED for #s, then ARMOR BREAK: they burn and lose #% DEF for #s. Team: +#% attack speed and +#% crit for #s.	풀 스로틀: 모든 적 돌파 – #% 피해, 항상 치명타, #초간 기절, 이후 ARMOR BREAK: 화상 및 방어 #% 감소(#초). 팀: 공격 속도 +#%, 치명타 +#% (#초).	フルスロットル：全敵を突破 – #%ダメージ、常に会心、#秒間スタン、その後ARMOR BREAK：炎上し防御#%ダウン（#秒）。チーム：攻撃速度+#%、会心+#%（#秒）。
+SMOOTHER MYTHIC HEROES	더 부드러워진 MYTHIC 영웅	なめらかになったMYTHICヒーロー
+The Torque King and Lady Overdrive now move at # fps: new run, attack and skill animations with smooth in-between frames, plus smoother ultimates.	The Torque King과 Lady Overdrive가 이제 # fps로 움직여요: 부드러운 중간 프레임이 들어간 새 달리기·공격·스킬 애니메이션, 더 부드러워진 궁극기.	The Torque KingとLady Overdriveが#fpsで動くように：なめらかな中間フレーム入りの新しい走り・攻撃・スキルアニメーション、さらになめらかになった必殺技。
+OVERDRIVE (Lady Overdrive) now also STUNS every enemy she dashes through for #s.	OVERDRIVE(Lady Overdrive)가 이제 돌파한 모든 적을 #초간 기절시켜요.	OVERDRIVE（Lady Overdrive）が、突破したすべての敵を#秒間スタンさせるようになりました。

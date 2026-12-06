@@ -1,7 +1,10 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**Nimic nu e încă în joc.** Se pun toți odată, doar cu OK-ul lui Marius.
+**v16-468 LIVE (6 dec): The Torque King + Lady Overdrive** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+
+## Cum intră un erou în joc (v16-468)
+`python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King 16, Lady 8), `dash` = pozițiile țâșnirii (Lady 8,12).
 
 ## Cum lucrăm (citește asta într-un chat nou)
 1. Pentru fiecare Mythic, Marius face în ChatGPT planșe **4×4 = 16 cadre, 1024x1024, dintr-o singură generare** (eroul pe verde #00FF00, efectele pe negru #000000).
@@ -19,8 +22,8 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 ## Stare
 | Erou | RUN | ATTACK | SKILL | FOC skill | ULTIMATE | Stare |
 |---|---|---|---|---|---|---|
-| The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | video complet trimis 6 dec – **în așteptare: integrarea în joc** |
-| Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ✅ #LO4 (scara focului 1.35) | ✅ (34 cadre din 23) | video complet trimis 6 dec – **în așteptare: integrarea în joc** |
+| The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | ✅ LIVE v16-468 |
+| Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ✅ #LO4 (scara focului 1.35) | ✅ (34 cadre din 23) | ✅ LIVE v16-468 |
 | Ignis (m5_2) | ⏳ #IG1b trimis | ⏳ #IG2 trimis | ⏳ #IG3 trimis | #IG4 după #IG3 | – | următorul |
 | Goliath, Chroma, Kilowatt | 3 planșe + foc | | | | | |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |

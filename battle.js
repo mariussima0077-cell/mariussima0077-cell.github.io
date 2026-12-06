@@ -602,7 +602,7 @@ const HSK={
  m4_4:{sk:'TIME WARP',skd:'The All-Seeing Eye bends time: all enemies take 180% damage, are slowed 50% and marked (+35% damage) for 6s. Team: +40% attack speed for 6s.'},
  m4_5:{sk:'INFERNO DASH',skd:'Rocket-kick dash through every enemy in its lane: 280% damage, always critical, and they burn for 4s.'},
  m5_0:{sk:'GEAR APOCALYPSE',skd:'Flaming gears crash on every enemy: 320% damage + a giant gear on the biggest group (150%). Then MOLTEN CROWN: every hit enemy burns for 4s and takes +15% damage. Team: +30% attack and −20% damage taken for 8s.'},
- m5_1:{sk:'OVERDRIVE',skd:'Full throttle: blasts through ALL enemies – 300% damage, always critical, then ARMOR BREAK: they burn and lose 30% DEF for 5s. Team: +30% attack speed and +15% crit for 6s.'},
+ m5_1:{sk:'OVERDRIVE',skd:'Full throttle: blasts through ALL enemies – 300% damage, always critical, they are STUNNED for 2s, then ARMOR BREAK: they burn and lose 30% DEF for 5s. Team: +30% attack speed and +15% crit for 6s.'},
  m5_2:{sk:'REBIRTH FLAME',skd:'A giant fire phoenix dives on the enemies: 200% damage to ALL, they burn for 4s. Heals all mechanics 35% + 15% over 4s, team −20% damage taken for 6s. Once per battle it brings back ALL fallen mechanics with 40% HP.'},
  m5_3:{sk:'IRON FORTRESS',skd:'A giant energy shield crashes on the biggest group: 180% damage, stun 1.5s and SHIELD STUN: they deal −20% damage for 4s. Goliath taunts ALL enemies for 6s with a shield of 60% HP; every mechanic gets a shield of 25% HP and −20% damage taken for 6s.'},
  m5_4:{sk:'STARFIRE RAIN',skd:'A rain of electric spark-plug arrows falls on the biggest group: 240% damage, slow 50% for 3s and they are MARKED (+35% damage taken) for 6s. Long range.'},
@@ -1415,11 +1415,32 @@ function warmIm(im,draw){if(!im||!im.decode)return;const d=()=>{im.decode().then
 if(im.complete&&im.naturalWidth)d();else im.addEventListener('load',d,{once:true});}
 // v16-324 (Marius 25 nov: "only the ATTACK"): Mythic attacks with 16 frames (his 2 ChatGPT sheets, tools/at16_hero.py) – one row img/hero/at16_<id>.webp; LOW graphics keep the 8 frames of the atlas
 const AT16={m5_10:{cw:155,uw:206.7,ax:94.7,n:16,rows:[[0,189,252.0,246.7]]},m5_9:{cw:172,uw:229.3,ax:116.0,n:16,rows:[[0,188,250.7,245.3]]},m5_8:{cw:338,uw:450.7,ax:232.0,n:16,rows:[[0,206,274.7,269.3]]},m5_0:{cw:310,uw:413.3,ax:210.7,n:16,rows:[[0,214,285.3,273.3]]},m5_1:{cw:277,uw:369.3,ax:188.0,n:16,rows:[[0,174,232.0,225.3]]},m5_2:{cw:303,uw:404.0,ax:242.7,n:16,rows:[[0,233,310.7,305.3]]},m5_3:{cw:287,uw:382.7,ax:224.0,n:16,rows:[[0,285,380.0,346.7]]},m5_4:{cw:175,uw:233.3,ax:104.0,n:16,rows:[[0,202,269.3,265.3]]},m5_5:{cw:233,uw:310.7,ax:164.0,n:16,rows:[[0,211,281.3,276.0]]},m5_6:{cw:175,uw:233.3,ax:90.7,n:16,rows:[[0,189,252.0,248.0]]},m5_7:{"cw":163,"uw":217.3,"ax":114.7,"n":16,"rows":[[0,191,254.7,250.7]]}},AT16I={};
+// v16-468 „60 fps” (Marius 6 dec, metoda din Eternal Ascent): planșe noi 4×4 ale lui Marius + cadre intermediare calculate dinainte (tools/build_a60.py, PROMPTS_60FPS.md).
+// idle ×3, run ×2, atac / skill cu intermediare (lovitura curată), focul skill-ului (a60f) în spate + puțin în față; HIT / KO / WIN / LEAP rămân pe foaia veche. LOWRES = foile vechi.
+const A60={"m5_0":{"cw":293,"ch":279,"cols":13,"uw":312.3,"uh":296.8,"ax":127.1,"ay":274.8,"idle":[0,24,24],"run":[24,32],"atk":{"s":56,"p":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,4.0,5.0,6.0,7.0,8.0,8.5,9.0,10.0,10.5,11.0,12.0,12.5,13.0,13.5,14.0,14.5,15.0]},"sk":{"s":80,"p":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,13.0,13.5,14.0,14.5,15.0]},"ck":16.0,"f":{"cw":300,"ch":338,"cols":13,"uw":399.4,"uh":449.7,"ax":172.0,"ay":442.4,"fb":0.76}},"m5_1":{"cw":272,"ch":250,"cols":15,"uw":290.0,"uh":266.6,"ax":107.6,"ay":259.1,"idle":[0,24,24],"run":[24,32],"atk":{"s":56,"p":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,6.0,7.0,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0]},"sk":{"s":84,"p":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,8.0,8.5,9.0,9.5,10.0,10.5,11.0,12.0,12.5,13.0,14.0,15.0]},"ck":8.0,"dash":[8.0,12.0],"f":{"cw":288,"ch":222,"cols":14,"uw":383.3,"uh":295.0,"ax":153.4,"ay":269.1,"fb":0.602}}},A60I={};
+const WIDE60={"m5_0":{"n":13,"t":[0,1,2,3,4,5,6,-1,-1,-1,-1,-1,7,-1,-1,-1,8,9,10,11,12,-1]},"m5_1":{"n":11,"t":[-1,-1,0,1,2,3,4,-1,-1,5,-1,6,7,8,-1,-1,9,-1,10,-1,-1,-1]}},WIDE60I={};
+function a60(id){const m=A60[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let o=A60I[id];if(!o){const im=new Image();im.decoding='async';im.src='img/hero/a60_'+id+'.webp';const fi=new Image();fi.decoding='async';fi.src='img/hero/a60f_'+id+'.webp';warmIm(im,1);warmIm(fi);o=A60I[id]={im,fi,m};}return o.im.complete&&o.im.naturalWidth?o:null;}
+function wide60(id){const m=WIDE60[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let i=WIDE60I[id];if(!i){i=WIDE60I[id]=new Image();i.decoding='async';i.src='img/fx/wide60_'+id+'.webp';warmIm(i);}return i.complete&&i.naturalWidth?i:null;}
+function a60Blit(X,im,M,i,k,part){const sx=(i%M.cols)*M.cw,sy=Math.floor(i/M.cols)*M.ch;if(part){const sh=M.ch*(1-part);X.drawImage(im,sx,sy+M.ch*part,M.cw,sh,-M.ax*k,(-M.ay+M.uh*part)*k,M.uw*k,M.uh*(1-part)*k);return;}X.drawImage(im,sx,sy,M.cw,M.ch,-M.ax*k,-M.ay*k,M.uw*k,M.uh*k);}
+function a60Pick(S,q){const p=S.p;let i=0;while(i<p.length-1&&p[i+1]<=q+1e-6)i++;return S.s+i;}
+function a60Draw(X,u,t,d,alpha,k){const o=a60(d.id);if(!o||u.dead||u.stun>0||u.hurt>.35||u.st==='win'||u.land>0)return false;
+  const m=o.m,a=u.act,v=d.v8||{};let L,F=null;
+  if(a&&a.k==='dash'&&!a.back&&m.dash){const q=m.dash[0]+(a.t*14)%(m.dash[1]-m.dash[0]);L=[[a60Pick(m.sk,q),1]];F=q;}
+  else if(a&&(a.k==='leap'||a.k==='dash'))return false;
+  else if(a&&a.k==='cast'){const q=Math.min(m.ck-.001,a.t/a.dur*m.ck);L=[[a60Pick(m.sk,q),1]];F=q;}
+  else if(u.post>0&&v.pk)return false;
+  else if(u.st==='atk')L=[[a60Pick(m.atk,Math.min(15.99,apT(u.ap)*16)),1]];
+  else{const R=u.st==='walk'||u.st==='run'?m.run:m.idle,n=R[1],q=u.st==='walk'||u.st==='run'?((u.wph/TAU*n)%n+n)%n:((t*m.idle[2]+u.k*7)%n+n)%n,c=Math.floor(q),f=q-c;L=[[R[0]+c,1]];if(f>.04&&!LOWRES)L.push([R[0]+(c+1)%n,f]);}
+  const fi=F!==null&&o.fi.complete&&o.fi.naturalWidth?o.fi:null;let fc=0,ff=0;if(fi){fc=Math.min(15,Math.floor(F));ff=Math.min(1,F-fc);}
+  if(fi){X.globalAlpha=alpha*GA*(1-ff*ff);a60Blit(X,fi,m.f,fc,k);if(fc<15&&ff>0){X.globalAlpha=alpha*GA*Math.min(1,ff*1.6);a60Blit(X,fi,m.f,fc+1,k);}}
+  for(const [i,al] of L){X.globalAlpha=alpha*GA*al;a60Blit(X,o.im,m,i,k);}
+  if(fi){X.globalAlpha=alpha*GA*.4*(1-ff*ff);a60Blit(X,fi,m.f,fc,k,m.f.fb);}
+  return true;}
 function at16(id){const m=AT16[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let o=AT16I[id];if(!o){const im=new Image();im.decoding='async';im.src='img/hero/at16_'+id+'.webp';warmIm(im,1);o=AT16I[id]={im,v8:m};}return o.im.complete&&o.im.naturalWidth?o:null;}
 // v16-348 (Marius): Shade's EXHAUST PHANTOM in 24 frames (tools/fx24_hero.py m5_8), drawn on the target like the old 8-frame fxs
 const FX24={"m5_8":{"cw":200,"uw":266.7,"ax":133.3,"n":24,"rows":[[0,246,328.0,309.3]]}},FX24I={};
 function fx24Img(id){if(!FX24[id])return null;let i=FX24I[id];if(!i){i=FX24I[id]=new Image();i.decoding='async';i.src='img/hero/fx24_'+id+'.webp';warmIm(i);}return i;}
-function sprLoad(d){if(!d.im){if(LEGFX[d.id])atl('lfx_'+d.id);if(MYFX[d.id])MYFX[d.id].forEach(atl);if(FX24[d.id])fx24Img(d.id);if(AT16[d.id])at16(d.id);if(WIDE8[d.id])wideImg(d.id);if(ALLY8[d.id])allyImg(d.id);if(ALLY8[d.id+'r'])allyImg(d.id+'r');if(DROP8[d.id])dropImg(d.id);if(READY8[d.id])readyImg(d.id);d.im=new Image();d.im.decoding='async';d.im.src='img/hero/sp_'+d.id+'.webp';if(d.boom){d.bi=new Image();d.bi.src='img/hero/'+d.boom+'.webp';}if(d.fx8){d.fi=new Image();d.fi.decoding='async';d.fi.src='img/hero/fxs_'+d.id+'.webp';}warmIm(d.im,1);warmIm(d.bi);warmIm(d.fi);}return d.im;}
+function sprLoad(d){if(!d.im){if(LEGFX[d.id])atl('lfx_'+d.id);if(MYFX[d.id])MYFX[d.id].forEach(atl);if(FX24[d.id])fx24Img(d.id);if(A60[d.id]&&a60(d.id)!==undefined){}else if(AT16[d.id])at16(d.id);if(WIDE60[d.id])wide60(d.id);if(WIDE8[d.id])wideImg(d.id);if(ALLY8[d.id])allyImg(d.id);if(ALLY8[d.id+'r'])allyImg(d.id+'r');if(DROP8[d.id])dropImg(d.id);if(READY8[d.id])readyImg(d.id);d.im=new Image();d.im.decoding='async';d.im.src='img/hero/sp_'+d.id+'.webp';if(d.boom){d.bi=new Image();d.bi.src='img/hero/'+d.boom+'.webp';}if(d.fx8){d.fi=new Image();d.fi.decoding='async';d.fi.src='img/hero/fxs_'+d.id+'.webp';}warmIm(d.im,1);warmIm(d.bi);warmIm(d.fi);}return d.im;}
 // v16-94: draws frame (r,c) of a sprite at the feet point (0,0), k = screen units per 256-cell unit. v8 = 8 frames per row, each row its own height
 function sprBlit(X,d,r,c,k){const v=d.v8;if(v){const R=v.rows[r];X.drawImage(d.im,c*v.cw,R[0],v.cw,R[1],-v.ax*k,-R[3]*k,v.uw*k,R[2]*k);return;}
   const w=d.w||256,cw=w*SPCELL/256;X.drawImage(d.im,c*cw,r*SPCELL,cw,SPCELL,-d.a[0]*k,-d.a[1]*k,w*k,256*k);}
@@ -1477,9 +1498,10 @@ function drawSprHero(g,u,t,d,alpha){const [r,c,fr]=sprFrame(u,t);
   if(d.noKO&&u.dead)g.rotate(-Math.min(1,u.deadT*2.2)*Math.PI/2*.92); // no KO picture → falls over
   if(u.rcl>0)g.translate(-u.rcl/.18*6,0); // v16-322: recoil of a shot
   const [qx,qy]=sqz(u,t);if(qx!==1||qy!==1)g.scale(qx,qy);
+  if(!a60Draw(g,u,t,d,alpha,k)){
   const A16=u.st==='atk'&&d.v8&&r===2?at16(d.id):null;
   g.globalAlpha=alpha*GA;if(A16)sprBlit(g,A16,0,Math.min(A16.v8.n-1,Math.floor(apT(u.ap)*A16.v8.n)),k);else sprBlit(g,d,r,c,k);
-  if(d.v8&&fr>.04&&!LOWRES&&!u.dead){g.globalAlpha=alpha*GA*fr;sprBlit(g,d,r,(c+1)%8,k);}
+  if(d.v8&&fr>.04&&!LOWRES&&!u.dead){g.globalAlpha=alpha*GA*fr;sprBlit(g,d,r,(c+1)%8,k);}}
   g.restore();}
 function portraitCv(h){const k='cv'+h.id;if(PIMG[k])return PIMG[k].complete===false||PIMG[k].naturalWidth===0?null:PIMG[k];
   if(h.crew)return PIMG[k]=crewPortrait(+h.id.slice(4));const im=new Image();im.src=TE().portrait(h);PIMG[k]=im;return null;}
@@ -2578,7 +2600,7 @@ function unitUpdate(u,dt,foes,friends){
     if(a.k==='dash'){const v=1100*S*dt;
       if(!a.back){u.face=1;u.x+=v;u.st='dash';
         const F=a.fire,P=a.p||{},c1=F?'#ff6d00':a.col||'#40c4ff',c2=F?'#ff3d00':a.col||'#2979ff',c3=F?'#ffd180':a.col?hexA(a.col,.6):'#80d8ff';
-        for(const m of alive(B.mons))if(!a.hit.has(m)&&Math.abs(m.x-u.x)<26*S&&(a.all||Math.abs(m.d-u.d)<(a.band||.2))){a.hit.add(m);damage(u,m,a.mult||2.6,{crit:1,skill:1});if(F)burnOn(m,u);if(u.h&&u.h.id==='m5_1'){if(!B.sim)atl8('ult_m5_1',m,0,{d:.9,hm:1.7});mstat(m,'abrk',u,.4);}if(P.mark)m.mark=Math.max(m.mark,P.mark);if(P.slow)m.slow=Math.max(m.slow,P.slow);
+        for(const m of alive(B.mons))if(!a.hit.has(m)&&Math.abs(m.x-u.x)<26*S&&(a.all||Math.abs(m.d-u.d)<(a.band||.2))){a.hit.add(m);damage(u,m,a.mult||2.6,{crit:1,skill:1});if(F)burnOn(m,u);if(u.h&&u.h.id==='m5_1'){if(!B.sim)atl8('ult_m5_1',m,0,{d:.9,hm:1.7});mstat(m,'abrk',u,.4);m.stun=Math.max(m.stun,2);} /* v16-468 (Marius): OVERDRIVE stuns 2 s */if(P.mark)m.mark=Math.max(m.mark,P.mark);if(P.slow)m.slow=Math.max(m.slow,P.slow);
           if(P.splash){for(const o of alive(B.mons))if(o!==m&&Math.hypot(o.x-m.x,(o.d-m.d)*(FY1-FY0)*1.25)<60*S)damage(u,o,P.splash,{noCrit:1,skill:1});B.fx.push({type:'ring',x:m.x,y:fy(m.d),t:0,d:.4,r:60*S,col:c1,ground:1});if(FX2&&!FV8(u))fxBurst(m.x,fy(m.d)-20*S,c1,50*S);shake(4);}if(u.spr&&u.spr.dboom&&u.spr.bi&&!a.nb)B.fx.push({type:'sprBoom',x:m.x,y:fy(m.d),t:0,d:.6,r:60*S,im:u.spr.bi});sparks(m.x,headY(m)+20,10,c1);if(FX2&&!FV8(u)){fxs('slash_02',c1,m.x,headY(m)+24*dsc(m.d),{d:.25,s0:50*S,s1:90*S,rot:-Math.PI/2+rnd(-.4,.4),ease:1});fxBurst(m.x,headY(m)+24*dsc(m.d),c2,40*S);if(F)fxs('fire_01','#ff9100',m.x,headY(m)+24*dsc(m.d),{d:.4,s0:20*S,s1:80*S,rot:rnd(0,TAU),ease:1});}}
         if(FX2&&!sprOK(u.spr)){const ty=fy(u.d)-30*dsc(u.d);fxs('muzzle_02',c2,u.x-26*S,ty,{d:.22,s0:70*S,s1:40*S,rot:-Math.PI/2,a0:.9});fxs('trace_01',c3,u.x-60*S,ty+rnd(-14,14)*S,{d:.25,s0:120*S,s1:160*S,sx:.6,rot:Math.PI/2,a0:.7});}
         for(let k=0;k<(F?5:3);k++)part({x:u.x-rnd(0,F?40:24)*S,y:fy(u.d)-rnd(4,40)*S,vx:rnd(-60,-20),vy:rnd(-20,20),life:rnd(.25,.5),r:rnd(3,F?9:7)*S,col:F?(k%2?'rgba(255,109,0,.75)':'rgba(255,214,0,.8)'):(k%2?'rgba(41,121,255,.7)':'rgba(180,230,255,.8)'),type:'flame'});
@@ -3011,8 +3033,10 @@ function drawFx(t,ow){
       // v16-wide: only 8 pictures → each frame melts into the next (cross-fade) + a slow push-in, so it is smooth, not 'in pieces'
       if(gr){g.globalAlpha=A2*(c<N-1?1-fr*fr:1);g.drawImage(im,0,c*fh,fw,fh,gr[0],gr[1],gr[2],gr[3]);if(c<N-1&&fr>0){g.globalAlpha=A2*Math.min(1,fr*1.6);g.drawImage(im,0,(c+1)*fh,fw,fh,gr[0],gr[1],gr[2],gr[3]);}}else{
       if(WPASS)wideGround(f,im,N,cx,gy,w,q,IP,A2);
-      wideBlend(f,im,c,fh,cx-ww/2,gy-hh*.97,ww,hh,A2*(c<N-1?1-fr*fr:1));
-      if(c<N-1&&fr>0)wideBlend(f,im,c+1,fh,cx-w*gs/2,gy-h*gs*.97,w*gs,h*gs,A2*Math.min(1,fr*1.6));}}}}
+      const wid=f.u&&f.u.h&&f.u.h.id,W6=wid&&WIDE60[wid]&&!f.heroes?wide60(wid):null,t6=W6&&c<N-1?WIDE60[wid].t[c]:-1; /* v16-468: 60 fps in-between frames (img/fx/wide60_<id>) */
+      let iA=im,cA=c,iB=im,cB=c+1,f6=fr;if(t6>=0){if(fr<.5){iB=W6;cB=t6;f6=fr*2;}else{iA=W6;cA=t6;f6=(fr-.5)*2;}}
+      wideBlend(f,iA,cA,fh,cx-ww/2,gy-hh*.97,ww,hh,A2*(c<N-1?1-f6*f6:1));
+      if(c<N-1&&f6>0)wideBlend(f,iB,cB,fh,cx-w*gs/2,gy-h*gs*.97,w*gs,h*gs,A2*Math.min(1,f6*1.6));}}}}
     else if(f.type==='gear'&&f.hide){}
     else if(f.type==='gear'){const x=f.tgt&&f.tgt.x!==undefined?(f.lx||f.tgt.x):f.x,ty=f.tgt?fy(f.tgt.d)-20*dsc(f.tgt.d):fy(.5);const y=lerp(f.y0,ty,Math.min(1,k/.85));
       if(k<.85){g.translate(x,y);g.rotate(t*12);gearShape(f.r,'#ffd54a');g.rotate(-t*12);g.globalAlpha=.25;g.fillStyle='#ffab00';g.fillRect(-2,-80,4,70);}}
