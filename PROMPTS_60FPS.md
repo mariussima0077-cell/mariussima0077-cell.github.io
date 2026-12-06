@@ -1096,7 +1096,7 @@ Rules for every cell:
 | #OE1 ATTACK (flacără scurtă, impact cadrul 9) | ⏳ trimis 6 dec |
 | #OE2 SKILL (supraîncărcare motor, impact cadrul 11) | ⏳ trimis 6 dec |
 | #OE3 INTRO (pornire motor rece, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #OE4 ENRAGE | |
+| #OE4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
 
 ### #OE1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -1168,6 +1168,31 @@ Poses: the boss WAKES UP like a cold engine starting, facing LEFT, side view, li
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, horns, flames, smoke and effects inside the cell, nothing cut off (the lying frames are lower, but still on the same baseline)
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #OE4 – ENRAGE – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/OE4_ref_Omega_Engine_enrage.png`
+```
+#OE4 – OMEGA ENGINE – ENRAGE, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, dark metal with glowing lava – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame enrage, only as a guide for the colors and effects). Do NOT redesign him: huge four-legged mechanical demon bull, black-and-rust armored head with two big curved horns, glowing eyes and a jaw full of fangs, a chrome V8 engine block on his back with two exhaust stacks, a big turbocharger on his hip, lava cracks in his dark armor and chest, chains, heavy claws. Same proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom. Facing LEFT, side view.
+PART 1 – frames 1-8: he gets ANGRY (plays once)
+1: ready stance exactly like the reference
+2-4: the engine revs into the red zone: the lava cracks spread over his whole body and glow bright red-orange, his eyes turn red, the turbo glows hot, white steam hisses from the joints
+5-6: he lowers his head, horns forward, front legs braced, shaking with power, the exhaust flames grow
+7: RAGE BURST – he rears up and roars, his whole armor bursts into flames, huge fire columns blast from both exhaust stacks, a wave of fire around him
+8: he lands back in a low charging stance, his body covered in red-orange flames and glowing cracks
+PART 2 – frames 9-16: ENRAGED IDLE LOOP (repeats while he is enraged)
+9-16: low charging stance like frame 8, breathing heavily (body goes slightly down and up once over the 8 frames), flames dance over his back and horns, tall flickering fire from the exhaust stacks, embers rising, the turbo glowing. Frame 16 flows smoothly back into frame 9 (seamless loop). Keep the body in the same place, only small movements.
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, flames, smoke and effects inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
