@@ -820,7 +820,7 @@ Rules for every cell:
 | #ND1 ATTACK (mușcătură, impact cadrul 9) | ⏳ trimis 6 dec |
 | #ND2 SKILL (gura deschisă pe 5-6 = suflul laser desenat de joc; impact în pământ pe 11 = pound) | ⏳ trimis 6 dec |
 | #ND3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
-| #ND4 ENRAGE | |
+| #ND4 ENRAGE (1-8 o dată, 9-16 buclă) | ⏳ trimis 6 dec |
 
 ### #ND1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -893,6 +893,31 @@ Poses: the boss WAKES UP and shows off, facing LEFT, side view, like the old int
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, horns, wings, tail and effects inside the cell, nothing cut off (the curled-up frames are lower, but still on the same baseline)
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #ND4 – ENRAGE – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/ND4_ref_Nitro_Dragon_enrage.png`
+```
+#ND4 – NITRO DRAGON – ENRAGE, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, shiny metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame enrage, only as a guide for the colors and effects). Do NOT redesign him: four-legged mechanical race-car dragon, chrome head with curved horns, two nitro tanks on his back, red bat wings with a checkered-flag pattern, red-and-white racing stripes and a wheel hub on his side, chrome segmented tail ending in a spike with a thruster flame, steel claws. Same proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom. Facing LEFT, side view.
+PART 1 – frames 1-8: he gets ANGRY (plays once)
+1: ready stance exactly like the reference (blue eyes, blue nitro flames)
+2-4: his nitro flames turn from blue to hot RED-ORANGE, the nitro tanks glow orange, his chrome armor heats up with red-orange glowing cracks, the eyes turn red, white steam bursts from the vents
+5-6: he crouches low and pulls his wings in, shaking with power
+7: RAGE BURST – he rears up and spreads his wings wide, a big swirling burst of red, orange and purple nitro fire all around him, rocks flying from the ground
+8: he lands back in a low aggressive stance, wings half open, red-orange flames from the mouth, a purple flame from the tail thruster, small red lightning around him
+PART 2 – frames 9-16: ENRAGED IDLE LOOP (repeats while he is enraged)
+9-16: low aggressive stance like frame 8, breathing heavily (body goes slightly down and up once over the 8 frames), wings pulse slightly, red-orange flames flicker at his mouth and nitro tanks, purple flame from the tail thruster, small red lightning sparks move over his body. Frame 16 flows smoothly back into frame 9 (seamless loop). Keep the body in the same place, only small movements.
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, wings, tail and effects inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
