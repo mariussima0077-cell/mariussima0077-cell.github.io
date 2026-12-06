@@ -1428,7 +1428,7 @@ const A60S=.7;function a60Sc(M,s){return s===1?M:Object.assign({},M,{cw:Math.rou
 function bmpLoad(o,k,url){o[k]={complete:false,naturalWidth:0,naturalHeight:0};
   const old=()=>{const im=new Image();im.decoding='async';im.src=url;o[k]=im;warmIm(im);im.addEventListener('load',()=>{o[k+'ok']=1;},{once:true});};
   if(!window.createImageBitmap||!window.fetch){old();return;}
-  fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>createImageBitmap(b)).then(b=>{try{b.complete=true;b.naturalWidth=b.width;b.naturalHeight=b.height;}catch(e){}o[k]=b;o[k+'ok']=1;}).catch(old);}
+  fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>createImageBitmap(b)).then(b=>{try{b.complete=true;b.naturalWidth=b.width;b.naturalHeight=b.height;}catch(e){}if(!o.__gone)o[k]=b;else b.close();o[k+'ok']=1;}).catch(old);}
 function a60(id){const m=A60[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let o=A60I[id];if(!o){const s=HD?1:A60S,sf=s===1?'':'s',mm=a60Sc(m,s);mm.f=a60Sc(m.f,s);o=A60I[id]={m:mm};
   bmpLoad(o,'im','img/hero/a60'+sf+'_'+id+'.webp');bmpLoad(o,'fi','img/hero/a60f'+sf+'_'+id+'.webp');if(BEAM60[id])beam60Img(id);}return o.imok?o:null;}
 function wide60(id){const m=WIDE60[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let i=WIDE60I[id];if(!i){i=WIDE60I[id]={};bmpLoad(i,'b','img/fx/wide60_'+id+'.webp');}return i.bok?i.b:null;}
@@ -1459,7 +1459,7 @@ function at16(id){const m=AT16[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||
 // v16-348 (Marius): Shade's EXHAUST PHANTOM in 24 frames (tools/fx24_hero.py m5_8), drawn on the target like the old 8-frame fxs
 const FX24={"m5_8":{"cw":200,"uw":266.7,"ax":133.3,"n":24,"rows":[[0,246,328.0,309.3]]}},FX24I={};
 function fx24Img(id){if(!FX24[id])return null;let i=FX24I[id];if(!i){i=FX24I[id]=new Image();i.decoding='async';i.src='img/hero/fx24_'+id+'.webp';warmIm(i);}return i;}
-function sprLoad(d){if(!d.im){if(LEGFX[d.id])atl('lfx_'+d.id);if(MYFX[d.id])MYFX[d.id].forEach(atl);if(FX24[d.id])fx24Img(d.id);if(A60[d.id]&&a60(d.id)!==undefined){}else if(AT16[d.id])at16(d.id);if(WIDE60[d.id])wide60(d.id);if(WIDE8[d.id])wideImg(d.id);if(ALLY8[d.id])allyImg(d.id);if(ALLY8[d.id+'r'])allyImg(d.id+'r');if(DROP8[d.id])dropImg(d.id);if(READY8[d.id])readyImg(d.id);d.im=new Image();d.im.decoding='async';d.im.src='img/hero/sp_'+d.id+'.webp';if(d.boom){d.bi=new Image();d.bi.src='img/hero/'+d.boom+'.webp';}if(d.fx8){d.fi=new Image();d.fi.decoding='async';d.fi.src='img/hero/fxs_'+d.id+'.webp';}warmIm(d.im,1);warmIm(d.bi);warmIm(d.fi);}return d.im;}
+function sprLoad(d){if(!d.im){if(LEGFX[d.id])atl('lfx_'+d.id);if(MYFX[d.id])MYFX[d.id].forEach(atl);if(FX24[d.id])fx24Img(d.id);if(A60[d.id]&&a60(d.id)!==undefined){}else if(AT16[d.id])at16(d.id);if(WIDE60[d.id])wide60(d.id);if(WIDE8[d.id])wideImg(d.id);if(ALLY8[d.id])allyImg(d.id);if(ALLY8[d.id+'r'])allyImg(d.id+'r');if(DROP8[d.id])dropImg(d.id);if(READY8[d.id])readyImg(d.id);bmpLoad(d,'im','img/hero/sp_'+d.id+'.webp');if(d.boom){d.bi=new Image();d.bi.src='img/hero/'+d.boom+'.webp';}if(d.fx8)bmpLoad(d,'fi','img/hero/fxs_'+d.id+'.webp');warmIm(d.bi);}return d.im;} // v16-491: sp_/fxs_ also via bmpLoad – test 6 dec: the first drawImage(<img sp_>) froze the fight 0.3–1 s
 // v16-94: draws frame (r,c) of a sprite at the feet point (0,0), k = screen units per 256-cell unit. v8 = 8 frames per row, each row its own height
 function sprBlit(X,d,r,c,k){const v=d.v8;if(v){const R=v.rows[r];X.drawImage(d.im,c*v.cw,R[0],v.cw,R[1],-v.ax*k,-R[3]*k,v.uw*k,R[2]*k);return;}
   const w=d.w||256,cw=w*SPCELL/256;X.drawImage(d.im,c*cw,r*SPCELL,cw,SPCELL,-d.a[0]*k,-d.a[1]*k,w*k,256*k);}
@@ -4965,7 +4965,8 @@ function idleAsc(hrs){const T=TE(),G=T.G,b=Math.min(STAGES.length-1,G.cp&&G.cp.b
   const it=T.srun('ia',()=>Math.random()<IDLE_ASC_H*hrs?newItem(GSLOT[Math.floor(Math.random()*6)].k,6,rollSet(6)):null);if(it){GR().inv.push(it);ascBrag([it],'idle');}return it;}
 // v16-153 (perf): called 20 s after the game went to the background – drops the hero / monster sheets (7-13 MB each in memory)
 // unless a fight is running; they load again by themselves the next time they are drawn.
-function freeMem(){if(running||window.__BATTLE_ON)return;TCACHE.clear();hdIm=null;hdId='';for(const id in SPRD){const d=SPRD[id];if(d.im){d.im=null;d.bi=null;d.fi=null;}}for(const id in MSPR){if(MSPR[id].im)MSPR[id].im=null;}}
+function bmpFree(o){if(!o)return;o.__gone=1;for(const k in o){const v=o[k];if(v&&typeof ImageBitmap!=='undefined'&&v instanceof ImageBitmap){try{v.close();}catch(e){}o[k]=null;}}} // v16-491: ImageBitmap-urile nu le eliberează browserul singur
+function freeMem(){if(running||window.__BATTLE_ON)return;for(const T of[A60I,MON60I,WIDE60I]){for(const id in T){bmpFree(T[id]);delete T[id];}}TCACHE.clear();hdIm=null;hdId='';for(const id in SPRD){const d=SPRD[id];if(d.im){bmpFree(d);delete d.__gone;d.im=null;d.bi=null;d.fi=null;d.imok=0;d.fiok=0;}}for(const id in MSPR){if(MSPR[id].im)MSPR[id].im=null;const N=MSPR[id].n16;if(N&&N.im){bmpFree(N);delete N.__gone;N.im=null;N.imok=0;}}}
 // v16-292 (Marius 24 nov): TUTORIAL OPENING – 5 borrowed MYTHICS (v16-293: was 7 – a normal team of 5) against 2 giant bosses, big effects, a sure win (~25 s). No rewards, no progress.
 function demoFight(cb){const T=TE(),HB=T.HB;const team=Object.keys(HB).map(k=>HB[k]).filter(h=>h.cat==='m'&&h.gr===5).slice(0,5);if(!team.length){if(cb)cb(true);return;}
   team.forEach(h=>{const d=sprOf(h);if(d)sprLoad(d);});
