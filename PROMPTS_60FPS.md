@@ -1114,6 +1114,14 @@ Rules for every cell:
 - plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
 - only light, lightning, the glowing cross, the ring and sparkles – no character, no gun, no drone, no objects, no ground
 ```
+### #DV4 – efectul skill-ului (încărcarea + raza verde în sus + crucea) pe negru – se scrie DUPĂ ce vine #DV3
+## OMEGA ENGINE (`gomega`) – referințe `preview/60fps/OE*_ref_Omega_Engine_*.png` (idle-ul vechi iese din celulă → `REF=60,668,320,170 python3 tools/boss_ref.py …`, poza din rândul HIT)
+| Planșă | Stare |
+|---|---|
+| #OE1 ATTACK (flacără scurtă, impact cadrul 9) | ✅ LIVE v16-486 |
+| #OE2 SKILL (supraîncărcare motor, impact cadrul 11) | ✅ LIVE v16-486 |
+| #OE3 INTRO (pornire motor rece, 16 = poza de referință) | ✅ LIVE v16-486 |
+| #OE4 ENRAGE (1-8 o dată, 9-16 buclă) | ✅ LIVE v16-486 |
 
 ### #OE1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```

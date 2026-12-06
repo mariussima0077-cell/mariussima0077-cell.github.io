@@ -1771,6 +1771,7 @@ TE_LANG_LOAD({
 "OFF": "DÉSACTIVÉ",
 "OK": "OK",
 "OLD": "ANCIEN",
+"OMEGA ENGINE has brand-new smooth animations: fire breath, engine overload, wake-up intro and enrage.": "OMEGA ENGINE a de toutes nouvelles animations fluides : souffle de feu, surchauffe du moteur, réveil et rage.",
 "ON": "ACTIVÉ",
 "ON THE BENCH": "SUR LE BANC",
 "ON THE WAY": "EN ROUTE",

@@ -1773,6 +1773,7 @@ TE_LANG_LOAD({
 "OFF": "꺼짐",
 "OK": "확인",
 "OLD": "이전",
+"OMEGA ENGINE has brand-new smooth animations: fire breath, engine overload, wake-up intro and enrage.": "OMEGA ENGINE에 부드러운 새 애니메이션: 화염 숨결, 엔진 과부하, 기상 인트로, 분노.",
 "ON": "켜짐",
 "ON THE BENCH": "벤치",
 "ON THE WAY": "이동 중",

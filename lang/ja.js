@@ -1773,6 +1773,7 @@ TE_LANG_LOAD({
 "OFF": "OFF",
 "OK": "OK",
 "OLD": "以前",
+"OMEGA ENGINE has brand-new smooth animations: fire breath, engine overload, wake-up intro and enrage.": "OMEGA ENGINEに新しいなめらかなアニメーション：炎のブレス、エンジン暴走、目覚めの登場、激怒。",
 "ON": "ON",
 "ON THE BENCH": "ベンチ",
 "ON THE WAY": "移動中",
