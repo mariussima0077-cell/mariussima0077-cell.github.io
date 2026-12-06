@@ -1094,7 +1094,7 @@ Rules for every cell:
 | Planșă | Stare |
 |---|---|
 | #OE1 ATTACK (flacără scurtă, impact cadrul 9) | ⏳ trimis 6 dec |
-| #OE2 SKILL | |
+| #OE2 SKILL (supraîncărcare motor, impact cadrul 11) | ⏳ trimis 6 dec |
 | #OE3 INTRO · #OE4 ENRAGE | |
 
 ### #OE1 – ATTACK – 1024x1024 (4×4, celule 256×256)
@@ -1117,6 +1117,32 @@ Poses: a short FIRE BREATH from the jaws, facing LEFT, side view, like the old a
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, horns, exhaust flames, smoke and the fire cone inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #OE2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/OE2_ref_Omega_Engine_skill.png`
+```
+#OE2 – OMEGA ENGINE – SKILL (ENGINE OVERLOAD), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, dark metal with glowing lava – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: huge four-legged mechanical demon bull, black-and-rust armored head with two big curved horns, glowing orange eyes and a jaw full of fangs glowing with lava, a chrome V8 engine block on his back with two exhaust stacks spitting fire and black smoke, a big turbocharger on his hip, glowing orange lava cracks in his dark armor and chest, chains, heavy claws. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: his engine OVERLOADS and explodes in a burst of fire around him, facing LEFT, side view, like the old skill strip but smooth.
+1-2: ready stance (same as the reference)
+3-6: revving up (slow) – he plants his feet wide and lowers his head, the turbo spins, the lava cracks and chest glow brighter and brighter, the engine block shakes, the exhaust flames grow tall
+7-8: the engine on his back glows white-hot, small pistons start to pop up, he raises his head and roars
+9-10: he stomps the ground with his front legs, bright cracks of light burst out of his armor
+11: IMPACT – ENGINE OVERLOAD: a big explosion of orange fire bursts out all around his body, with flying pistons, gears and bolts, and a ring of fire on the ground around him
+12-13: the explosion fades into flames and smoke, a few gears and pistons fall back down
+14-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, flames, smoke, gears and effects inside the cell, nothing cut off
+- the boss stays clearly visible through the explosion (do not cover his head and body completely)
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows, no frames or borders
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
