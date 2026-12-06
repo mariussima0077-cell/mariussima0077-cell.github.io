@@ -32,7 +32,8 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Kilowatt (m5_10) | ✅ #KW1b | ✅ #KW2 (lovitura cadrul 9) | ✅ #KW3 (pământ 10, puterea 11) | ✅ #KW4 (domul de fulgere, scara 1.3, coborât 28 px, ÎN JURUL lui: `fa` .22 + inelul `fr` .85 în față) | fără planșă wide → ultimate neschimbat | ✅ LIVE v16-474 |
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
-| Doc Volta, Anvil | run + skill (+ foc) | | | | | |
+| Doc Volta (m5_7) | ⏳ #DV1b | ✅ vechi (at16) | ⏳ #DV3 | după #DV3 (#DV4) | | prompturi trimise 6 dec |
+| Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -1030,3 +1031,62 @@ Rules for every cell:
 - plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
 - only energy, lightning, light, sparks and smoke – no character, no gun, no drone, no objects, no ground
 ```
+
+---
+## DOC VOLTA, THE PIT MEDIC (m5_7) – referință `preview/60fps/DV60_ref_Doc_Volta.png` (din `hd_m5_7`, cadrul 0)
+Atacul vechi (`at16_m5_7`) e ok → planșe noi doar RUN + SKILL (+ efectul pe negru după #DV3). Skill-ul vechi: ridică arma, trage în sus, crucea verde, inel de vindecare. Arma ținută cu ambele mâini la RUN (lecția de la Vega: brațul liber → 3 mâini).
+
+### #DV1b – RUN cu ghid (atașate: 1 = eroul, 2 = `preview/60fps/DV1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 6 dec
+```
+#DV1b – DOC VOLTA – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, red-white-gold colors with glowing green accents – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same young pit medic, spiky teal-and-white hair, big gold goggles with green lenses on his forehead, a small round medic badge with a red cross on the goggle strap, cheerful grin, white-and-red medic armor with a glowing green cross on the chest and gold shoulder pad, red-and-white checkered cape, green potion vials on his belt, gold knee guards with red crosses, red-gold boots, black-red gloves, a big gold DEFIBRILLATOR GUN with two green battery packs and red cables, and his small round white MEDIC DRONE with two propellers and a glowing green cross, same chibi-heroic proportions in every frame.
+Image 2 = POSE GUIDE for the LEGS ONLY, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Ignore the stick figure's arms. Do not copy its colors or shapes – draw the real character.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: fast RUN cycle IN PLACE (no forward travel), facing RIGHT, side view. The medic drone flies just above and behind his head in every frame, propellers spinning, same size.
+ARMS – VERY IMPORTANT: he has exactly TWO arms and TWO hands, never three. BOTH hands hold the defibrillator gun in front of his body (like the reference), pointing forward: the near hand on the front grip, the far hand on the back grip. The arms do NOT swing and no hand hangs free. The arms and the gun stay in the same pose in every frame, only bobbing a little with the body.
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite. They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the cape.
+- The cape flows back and bounces a little with each step, the hair bounces a little. Body bobs a little.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the cape, the whole gun and the medic drone inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no sparks, no glow (the gun keeps only its normal small green glow)
+- check every frame: exactly 2 arms and 2 hands, both on the gun
+```
+
+### #DV3 – SKILL CAST (PIT STOP, tragerea în sus cadrul 11) – 1024x1024 ⏳ trimis 6 dec
+```
+#DV3 – DOC VOLTA – SKILL CAST (PIT STOP), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, red-white-gold colors with glowing green accents – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same young pit medic, spiky teal-and-white hair, big gold goggles with green lenses on his forehead, a small round medic badge with a red cross on the goggle strap, cheerful grin, white-and-red medic armor with a glowing green cross on the chest and gold shoulder pad, red-and-white checkered cape, green potion vials on his belt, gold knee guards with red crosses, red-gold boots, black-red gloves, a big gold DEFIBRILLATOR GUN with two green battery packs and red cables, and his small round white MEDIC DRONE with two propellers and a glowing green cross, same chibi-heroic proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: he charges his defibrillator gun and fires one big healing shot straight UP into the sky for his team, facing RIGHT, side view. He has exactly TWO arms and TWO hands in every frame.
+Frames:
+1-2: ready stance (same as the reference pose), the drone above his shoulder
+3-4: he plants his feet wide and pulls the gun close to his chest, the drone comes down next to his head
+5-7: he swings the gun up until it points straight UP to the sky, both hands on it, knees bent, looking up
+8-10: he braces and charges it, body tense, teeth clenched, cape lifting a little – frame 10 is the tightest moment
+11: FIRE – strong recoil: the gun kicks, his knees bend more, the cape and hair whip down (no beam drawn); the drone does a happy spin
+12-13: he holds the pose looking up, big confident grin
+14-15: he lowers the gun back in front of him
+16: back to the stance of frame 1
+Small change from one frame to the next (except 10 → 11, the shot).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the cape, the whole gun and the medic drone inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO beam, no light, no green aura, no sparks, no crosses, no glow (the effect is a separate sheet); the gun keeps only its normal small green glow
+```
+
+### #DV4 – efectul skill-ului (încărcarea + raza verde în sus + crucea) pe negru – se scrie DUPĂ ce vine #DV3
