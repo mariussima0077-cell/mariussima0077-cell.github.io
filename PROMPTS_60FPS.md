@@ -611,7 +611,8 @@ Rules for every cell:
 |---|---|
 | #TW1 ATTACK (berbec cu bara, impact cadrul 9) | ⏳ trimis 6 dec |
 | #TW2 SKILL (lanțuri, impact cadrul 11) | ⏳ trimis 6 dec |
-| #TW3 INTRO · #TW4 ENRAGE | |
+| #TW3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
+| #TW4 ENRAGE | |
 
 ### #TW1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -760,6 +761,30 @@ Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, crane arm, hook, chains and effects inside the cell, nothing cut off
 - effects only around his body and the ground near him, never covering his face
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #TW3 – INTRO – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/TW3_ref_Tow_King_intro.png`
+```
+#TW3 – TOW KING – INTRO (WAKE UP), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame intro, only as a guide for the motion). Do NOT redesign him: huge four-legged tow-truck beast, angry glowing orange headlight eyes under a steel visor, three yellow-orange roof beacon lights, chrome grille teeth with a yellow-and-black hazard-stripe bumper as the jaw, a red tow-crane arm on his back ending in a big steel tow hook, heavy golden chains across his body, chrome exhaust pipe with smoke, rusty armored legs with red and white plates and truck tires. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: the boss WAKES UP and shows off, facing LEFT, side view, like the old intro strip but smooth.
+1-3: dormant – lying low on the ground like a parked wreck, legs folded under him, headlight eyes OFF, beacons OFF, crane arm folded down on his back, no smoke
+4-5: waking – the beacons flicker on one by one, the headlight eyes light up orange, a first puff of smoke from the exhaust
+6-9: he slowly pushes himself up on his four legs and stands tall, the crane arm rises up, dust at his feet
+10-11: he swings the tow hook in a big circle over his back (a short orange motion arc behind the hook)
+12-13: he stomps a front leg and roars with the bumper jaw open, sparks and dust bursting from the ground at his feet
+14-16: he settles into the ready stance of the reference (frame 16 = exactly the reference pose)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, crane arm, hook and effects inside the cell, nothing cut off (the lying frames are lower, but still on the same baseline)
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
