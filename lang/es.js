@@ -577,6 +577,7 @@ TE_LANG_LOAD({
 "Ambulance": "Ambulancia",
 "An item: USE it later = # hours of idle Essence for your stage at that moment (now": "Un objeto: ÚSALO luego = # horas de Esencia idle según tu fase en ese momento (ahora",
 "Anvil jumps and slams his car-door shield into the ground: the airbag bursts and a crash-test shockwave hits ALL enemies – #% damage and stun #s (CRASH DAZED). He taunts ALL enemies for #s with a shield of #% HP.": "Anvil salta y clava su escudo-puerta en el suelo: el airbag estalla y una onda de crash-test golpea a TODOS los enemigos – #% de daño y aturde #s (CRASH DAZED). Provoca a TODOS los enemigos #s con un escudo de #% PV.",
+"Anvil now moves at # fps too: new run and skill animations, a smoother attack, and a new crash-test shockwave ring when he slams his shield.": "Anvil ahora también se mueve a # fps: nuevas animaciones de carrera y de habilidad, un ataque más fluido y un nuevo anillo de onda expansiva crash-test cuando golpea el suelo con su escudo.",
 "Anvil takes −": "Anvil recibe −",
 "Arena": "Arena",
 "Arena GOLD or Arena Shop": "Arena ORO o Tienda de Arena",

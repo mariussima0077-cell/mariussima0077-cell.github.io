@@ -577,6 +577,7 @@ TE_LANG_LOAD({
 "Ambulance": "구급차",
 "An item: USE it later = # hours of idle Essence for your stage at that moment (now": "아이템: 나중에 사용 = 그 시점 스테이지 기준 #시간 방치 에센스 (현재",
 "Anvil jumps and slams his car-door shield into the ground: the airbag bursts and a crash-test shockwave hits ALL enemies – #% damage and stun #s (CRASH DAZED). He taunts ALL enemies for #s with a shield of #% HP.": "Anvil이 뛰어올라 차문 방패를 땅에 내리꽂음: 에어백이 터지며 충돌 충격파가 모든 적에게 – #% 피해, #초 기절(CRASH DAZED). #초간 모든 적 도발, HP #% 보호막.",
+"Anvil now moves at # fps too: new run and skill animations, a smoother attack, and a new crash-test shockwave ring when he slams his shield.": "Anvil도 이제 # fps로 움직여요: 새 달리기·스킬 애니메이션, 더 부드러운 공격, 방패로 땅을 내려칠 때 새로운 크래시 테스트 충격파 링.",
 "Anvil takes −": "Anvil 받는 피해 −",
 "Arena": "아레나",
 "Arena GOLD or Arena Shop": "아레나 골드 또는 아레나 상점",

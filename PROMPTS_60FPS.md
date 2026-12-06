@@ -1,7 +1,7 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta · v16-496 Anvil** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
 
 ## Cum intră un erou în joc (v16-468)
 `python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
@@ -33,8 +33,8 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Nova (m5_4) | ✅ #NV1b | ✅ vechi (at16, refăcut în 4×4 + mărit ×288/214 ca să aibă scara planșelor noi) | ✅ #NV3 (eliberarea 11) | ✅ #NV4 (electricitate, scara 1.0) | 27 cadre (wide60: 3 intermediare) | ✅ LIVE v16-476 |
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
-| Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16) | ✅ #AV3 (trântirea 11) | ⏳ #AV4 trimis | | în lucru |
-| Shade (m5_8) | ✅ vechi | ⏳ #SH2 trimis (X-ul 9) | ⏳ #SH3 trimis (X-ul 11) | #SH4 | | în lucru |
+| Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16 → 4×4, mărit ×1.5) | ✅ #AV3 (trântirea 11) | ✅ #AV4 (inelul, scara 1.4, `FXFRONT=0.3` – inelul în față) | 23 → wide60 12 intermediare | ✅ LIVE v16-496 |
+| Shade (m5_8) | ✅ vechi | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ⏳ #SH4 trimis | | în lucru |
 | Ronin (m5_11) | ✅ vechi | atac | skill | foc | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -1172,7 +1172,7 @@ Rules for every cell:
 - NO shockwave, no dust, no cracks in the ground, no sparks, no light, no glow (the effect is a separate sheet); the shield keeps only its normal orange headlights
 ```
 
-### #AV4 – efectul skill-ului (impactul + inelul de șoc cu dungi crash-test) pe negru (atașate: 1 = `preview/60fps/AV4_ref1_slam_style.png` = `img/sheets/anvil/m5_9_fx.webp` pe negru, 2 = `preview/60fps/AV4_ref2_position_guide.png` din #AV3) – 1024x1024 ⏳ trimis 6 dec
+### #AV4 – efectul skill-ului (impactul + inelul de șoc cu dungi crash-test) pe negru (atașate: 1 = `preview/60fps/AV4_ref1_slam_style.png` = `img/sheets/anvil/m5_9_fx.webp` pe negru, 2 = `preview/60fps/AV4_ref2_position_guide.png` din #AV3) – 1024x1024 ✅ `img/sheets/a60/m5_9/AV4_skill_slam_16.png`
 ```
 #AV4 – ANVIL – SKILL AIRBAG SLAM SHOCKWAVE EFFECT, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
@@ -1203,7 +1203,7 @@ Rules for every cell:
 ## SHADE, THE GHOST RIDER (m5_8) – referință `preview/60fps/SH60_ref_Shade.png` (din `img/sheets/shade/m5_8_idle.webp`, cadrul 0)
 RUN-ul vechi e ok → planșe noi ATTACK + SKILL (+ efectul pe negru după #SH3). Atacul = 3 lovituri rapide cu cele două chei franceze (kit-ul lui), ultima în X pe cadrul 9. Skill-ul vechi (EXHAUST PHANTOM): încrucișează cheile, dispare în fum negru-roșu.
 
-### #SH2 – ATTACK (3 lovituri, X-ul final cadrul 9) – 1024x1024 ⏳ trimis 6 dec
+### #SH2 – ATTACK (3 lovituri, X-ul final cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_8/SH2_attack_16.png`
 ```
 #SH2 – SHADE – BASIC ATTACK (3 quick strikes), 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1234,7 +1234,7 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, one wrench in each hand
 ```
 
-### #SH3 – SKILL CAST (EXHAUST PHANTOM, X-ul roșu cadrul 11) – 1024x1024 ⏳ trimis 6 dec (atașată: `preview/60fps/SH60_ref_Shade.png`)
+### #SH3 – SKILL CAST (EXHAUST PHANTOM, X-ul roșu cadrul 11) – 1024x1024 ✅ `img/sheets/a60/m5_8/SH3_skill_16.png` (atașată: `preview/60fps/SH60_ref_Shade.png`)
 Fumul negru și X-ul roșu vin pe planșa de efect #SH4 – pe #SH3 doar eroul (cruce de chei, ghemuit în fum, saltul, lovitura în X pe 11).
 ```
 #SH3 – SHADE – SKILL CAST (EXHAUST PHANTOM), 16 frames – Torque Empire
@@ -1264,7 +1264,34 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, one wrench in each hand
 ```
 
-### #SH4 – efectul skill-ului (fum negru + X roșu) pe negru – se scrie DUPĂ ce vine #SH3
+### #SH4 – efectul skill-ului (fumul roșu-închis + X-ul roșu) pe negru (atașate: 1 = `preview/60fps/SH4_ref1_phantom_style.png` = `img/sheets/shade/m5_8_fx.webp` pe negru, 2 = `preview/60fps/SH4_ref2_position_guide.png` din #SH3) – 1024x1024 ⏳ trimis 6 dec
+Fumul NEGRU nu se vede pe fond negru (efectele pe negru se adaugă ca lumină) → cerut fum roșu-închis cu margini roșii aprinse.
+```
+#SH4 – SHADE – SKILL EXHAUST PHANTOM EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game effect, swirling exhaust smoke in deep crimson and dark red with bright glowing red edges, red embers, and a huge glowing red-white X slash with hot white cores – like the effect in the first attached image.
+IMPORTANT: the smoke must be DARK RED / CRIMSON with glowing red edges, NOT black – it must be clearly visible on the black background.
+
+Image 1 = EFFECT STYLE: copy only the effect look (the swirling smoke, the red embers, the big red X slash). Do NOT draw the character or the wrenches.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Shade is in that frame. Draw the effect AROUND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – 2 or 3 tiny red embers near his visor
+3-5: a red glow spark where his wrenches cross in front of his visor, a few thin crimson smoke wisps start rising from the ground around his feet
+6-8: thick crimson exhaust smoke swirls up from the ground and wraps around him, glowing red edges, red embers – frame 8 is the thickest smoke (around him, not over him)
+9-10: he jumps out of the smoke: the smoke stays low on the ground and starts to break apart, a red motion streak behind him
+11: STRIKE – a huge glowing red-white X slash in front of him (on the right side of the cell), sharp and bright, with a burst of red sparks
+12-13: the X slash fades into red sparks and thin smoke trails
+14-15: only a few crimson smoke wisps and embers drifting up, fading
+16: almost nothing – 2 or 3 tiny embers
+
+Rules for every cell:
+- the effect stays inside its own cell, nothing cut off
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only smoke, light, the X slash, sparks and embers – no character, no wrenches, no objects
+```
+
 
 ## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
 **Fond MAGENTA (#FF00FF)** – acidul e verde și s-ar fi șters cu fondul verde. Tăiere: `BG=mag python3 tools/boss16_cut.py <planșa> /tmp/c_X` (cheie magenta + despill doar pe margini), apoi ca la ceilalți: `boss16_build.py gtanker /tmp/c_AT1_attack /tmp/c_AT2_skill /tmp/c_AT3_intro /tmp/c_AT4_enrage` → `MSPR.gtanker.n16`, `mon60.py gtanker_16 gtanker` (MON60 injectat între `/*MON60*/` și `/*END*/`), `gtanker_x60` scos. Planșele: `img/sheets/a60/gtanker/`.
