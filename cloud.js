@@ -125,7 +125,7 @@ function refreshStart(){
   else acc = '<div id="gsiStart" style="min-height:40px;display:flex;justify-content:center"></div><div style="font-size:11px;color:#c8d2dc;text-align:center;margin-top:5px">Optional · keeps your game safe on a new phone</div>';
   sbox.innerHTML = '<div style="width:min(88vw,330px);margin:0 auto;background:#0b1420d9;border:2px solid #e0a82e;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px #000a;font-family:Game,system-ui;color:#fff">'+
    '<button data-sv="open" style="width:100%;display:flex;align-items:center;gap:8px;background:#162235;border:1px solid #2b3a52;border-radius:12px;padding:8px 10px;color:#fff;font:800 14px Game,system-ui;margin-bottom:'+(acc?'9px':'0')+'">'+
-   '<span style="font-size:18px">🌍</span><span style="flex:1;text-align:left"><span style="font-size:10px;color:#9fb0c0;display:block;letter-spacing:.5px">SERVER</span>'+S.n+'</span><span style="color:#7ee787;font-size:11px">● ONLINE</span><span style="color:#ffd54a;font-size:13px">▾</span></button>'+acc+'</div>';
+   '<span style="flex:1;text-align:left"><span style="font-size:10px;color:#9fb0c0;display:block;letter-spacing:.5px">SERVER</span>'+S.n+'</span><span style="color:#7ee787;font-size:11px">● ONLINE</span><span style="color:#ffd54a;font-size:13px">▾</span></button>'+acc+'</div>';
   if(CLIENT_ID && !sess && !app) loadGis(()=>{ const b=document.getElementById('gsiStart'); if(b) google.accounts.id.renderButton(b,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:280}); });
 }
 function serverList(){

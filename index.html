@@ -1055,7 +1055,7 @@ html body .dgPS span{font-size:10px!important}
 #hud #hudAv{position:relative;flex:none;height:calc(var(--hbw)/5.05 + 8px);width:auto;aspect-ratio:58/62;margin:0;transform:none;z-index:3}
 #hud #hudAv:active{transform:scale(.93)}
 #hud #hudNm{left:3.6%;width:23.8%;top:15.5%;height:32.2%;display:block;text-align:center;overflow:hidden;font:400 22cqh/32.2cqh Lilita,Game,system-ui;color:#fff;letter-spacing:0;pointer-events:auto;cursor:pointer}
-#hud #hudEd{left:27.4%;width:2.8%;top:19%;height:25%;display:flex;align-items:center;justify-content:center;font:normal 17cqh/1 system-ui;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 1px 1px #000)}#hud #hudEd:active{transform:scale(.85)}
+#hud #hudEd img{height:100%!important;width:auto!important}#hud #hudEd{left:27.4%;width:2.8%;top:19%;height:25%;display:flex;align-items:center;justify-content:center;font:normal 17cqh/1 system-ui;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 1px 1px #000)}#hud #hudEd:active{transform:scale(.85)}
 #hud #hudVip{left:3.1%;width:6.4%;top:51.6%;height:31.2%;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;animation:hVip 2.6s ease-in-out infinite}
 #hud #hudVip img{height:112%;width:auto;filter:drop-shadow(0 1px 2px #000)}
 #hud #hudVip.h0{opacity:.6}#hud #hudVip b{font:400 13cqh/1 Lilita,Game,system-ui;color:#c9d3dd;text-align:center;text-shadow:0 1px 0 #000}
@@ -1083,7 +1083,7 @@ body #side2{top:max(60px,calc(var(--hbw)/5.05 + 16px))}
 <body>
 <canvas id="game"></canvas>
 <div id="fx"></div>
-<div id="hud"><div id="hudAv" class="av" aria-label="My profile"></div><div id="hudBar"><b id="hudNm"></b><i id="hudEd" aria-label="Change name">✏️</i><span id="hudVip"></span><b id="hudTt"></b><i id="hudSh"></i>
+<div id="hud"><div id="hudAv" class="av" aria-label="My profile"></div><div id="hudBar"><b id="hudNm"></b><i id="hudEd" aria-label="Change name"><img src="img/ui3/g_edit.webp" alt="" style="height:1.05em;width:auto;vertical-align:-.15em"></i><span id="hudVip"></span><b id="hudTt"></b><i id="hudSh"></i>
   <span id="money">$0</span><span id="incH"></span>
   <span id="dmH">0</span>
   <div id="repPill"><span id="rep">REP 1</span><span class="rb"><i id="repBar"></i></span></div>
@@ -1368,7 +1368,7 @@ const VIPI=(n,h)=>n>0?'<img src="img/vip/v'+Math.min(10,n)+'.webp" alt="VIP '+n+
 const U3=(f,h)=>'<img src="img/ui3/'+f+'.webp" alt="" style="height:'+(h||'1.35em')+';width:auto;vertical-align:-.35em">';
 const VIP_IMG={ess:'/ui9/essence',gpi:'/ui9/gparts',pk:'/ui12/pk_bk',thief:'v_sec',disc:'v_disc',idle:'n_idle'};
 const VIM=(k,h)=>{const f=VIP_IMG[k];return f&&f[0]==='/'?'<img src="img'+f+'.webp" alt="" style="height:'+(h||'1.35em')+';width:auto;vertical-align:-.35em">':U3(f,h);};
-const DQ_IMG={win:'/nt/ui/ic_battle',tw:'/ui6/tw_ic',dgk:'/ui2/i_key',arena:'/nt/ui/ic_arena',wb:'/wb/key',sell:'q_sell',earn:'q_money',inspect:'g_inspect',service:'g_service',paint:'g_paint',elec:'g_elec',engine:'g_engine',tuning:'g_tuning',upgrade:'q_upg',thief:'v_sec',fleet:'q_police'};
+const DQ_IMG={load:'sp_truck',win:'/nt/ui/ic_battle',tw:'/ui6/tw_ic',dgk:'/ui2/i_key',arena:'/nt/ui/ic_arena',wb:'/wb/key',sell:'q_sell',earn:'q_money',inspect:'g_inspect',service:'g_service',paint:'g_paint',elec:'g_elec',engine:'g_engine',tuning:'g_tuning',upgrade:'q_upg',thief:'v_sec',fleet:'q_police'};
 const VIP_BEN=[ // v16-122: 10 levels – every level counts double, VIP 10 = what VIP 20 gave before
  // v16-238: the money bonuses (job income, work speed, sale price, customers) gave only cash – cash now goes only to the Classic Collection → replaced by battle resources from Idle
  {k:'ess',ic:'✨',n:'Idle Essence',from:1,per:.1},   // v16-280 (Marius): every VIP level = +10% on all Idle Rewards (+1 h Idle per level stays)
