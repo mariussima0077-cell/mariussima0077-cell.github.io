@@ -604,3 +604,34 @@ Rules for every cell:
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
+
+## TOW KING (`towking`) – referințe `preview/60fps/TW*_ref_Tow_King_*.png` (`tools/boss_ref.py`)
+| Planșă | Stare |
+|---|---|
+| #TW1 ATTACK (berbec cu bara, impact cadrul 9) | ⏳ trimis 6 dec |
+| #TW2 SKILL (lanțuri) | |
+| #TW3 INTRO · #TW4 ENRAGE | |
+
+### #TW1 – ATTACK – 1024x1024 (4×4, celule 256×256)
+```
+#TW1 – TOW KING – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: huge four-legged tow-truck beast, angry glowing orange headlight eyes under a steel visor, three yellow-orange roof beacon lights, chrome grille teeth with a yellow-and-black hazard-stripe bumper as the jaw, a red tow-crane arm on his back ending in a big steel tow hook, heavy golden chains across his body, chrome exhaust pipe with smoke, rusty armored legs with red and white plates and truck tires. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a heavy forward RAM with the bumper jaw, facing LEFT, side view, like the old attack strip but smooth.
+1-2: ready stance (same as the reference)
+3-6: anticipation (slow) – he crouches back on his hind legs, head low, beacons flash brighter, the crane arm and hook swing back
+7-8: fast lunge – he springs forward, front legs reaching, the hook swings forward over his back
+9: IMPACT – bumper jaw slams forward and down to the LEFT, body stretched in the lunge, a bright orange-yellow swoosh arc over his head and a burst of sparks on the ground in front of him
+10-12: follow-through – he stays low for a moment, sparks fall, the hook bounces on its chain
+13-16: smooth return to the ready stance (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (only a small lunge forward in 7-12, then back)
+- feet always on the same baseline at the bottom of each cell, full body, crane arm, hook and effects inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
