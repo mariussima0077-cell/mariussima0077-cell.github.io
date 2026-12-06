@@ -37,3 +37,6 @@ Marius: „3 părți identice pentru fiecare joc, nimic în plus, nimic în minu
 - 🚀 NOVA LOOT: nova-announcements · nova-play-test · nova-chat · nova-bug-reports
 - ⚔️ ETERNAL ASCENT: ea-announcements · ea-play-test · ea-chat · ea-bug-reports
 Vechile announcements / play-before-release / bug-reports au fost REDENUMITE (istoric + pinuri păstrate). Categoriile NEWS, COMMUNITY, SUPPORT au dispărut; free-diamonds, global-chat, screenshots, tips, arena, off-topic, suggestions, help sunt ASCUNSE în 🗄️ ARCHIVE (nu șterse). START HERE (welcome, rules) și STAFF neatinse. Script: `te-section.mjs` (workflow „Discord TE section”, mode audit/apply). Anunțurile TE, posturile și Studio Board merg acum în 📢┃te-announcements.
+
+## Sugestii pe fiecare joc (6 dec 2026)
+Marius: „nu avem pagină de sugestii, doar de erori”. Fiecare secțiune are acum și 💡┃<joc>-suggestions, imediat după bug-reports: te-suggestions (vechiul 💡┃suggestions scos din ARCHIVE, istoric păstrat), nova-suggestions, ea-suggestions. Toată lumea poate scrie, slow-mode 5 s, în Onboarding. Script: `suggestions.mjs` (workflow „Discord suggestions”, audit/apply). watch.mjs le prinde deja (nume cu „suggest”).
