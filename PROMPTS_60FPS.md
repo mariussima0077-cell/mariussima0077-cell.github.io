@@ -20,12 +20,12 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 | Erou | RUN | ATTACK | SKILL | FOC skill | ULTIMATE | Stare |
 |---|---|---|---|---|---|---|
 | The Torque King (m5_0) | ✅ #TK1b | ✅ #TK2 | ✅ #TK3 | ✅ #TK4 | ✅ (36 cadre din 23) | video complet trimis 6 dec – **în așteptare: integrarea în joc** |
-| Lady Overdrive (m5_1) | ⏳ #LO1b trimis | ⏳ #LO2 trimis | ⏳ #LO3 trimis | #LO4 după ce vine #LO3 (ghidul de poziție se face din planșa ei) | fără poze | următorul |
+| Lady Overdrive (m5_1) | ✅ #LO1b | ✅ #LO2 | ✅ #LO3 | ⏳ #LO4 trimis | ✅ (34 cadre din 23) | video fără foc trimis 6 dec; aștept #LO4 |
 | Ignis, Goliath, Chroma, Kilowatt | 3 planșe + foc | | | | | |
 | Nova, Vega, Doc Volta, Anvil | run + skill (+ foc) | | | | | |
 | Shade, Ronin | atac + skill (+ foc) | | | | | |
 
-Planșele primite: `img/sheets/a60/<id>/` (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
+Planșele primite: `img/sheets/a60/<id>/` (m5_0 complet, m5_1 fără foc) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
 
 ---
@@ -212,5 +212,27 @@ Rules for every cell:
 - NO fire, no flame trail, no speed lines, no glow (the big turbo fire is a separate sheet)
 ```
 
-### #LO4 – FOCUL / TURBO-UL skill-ului pe negru – se face DUPĂ ce vine #LO3
+### #LO4 – FOCUL / TURBO-UL skill-ului pe negru (atașate: 1 = `preview/60fps/LO4_ref1_fire_style.png`, 2 = `preview/60fps/LO4_ref2_position_guide.png` făcut cu `tools/fx_position_guide.py`) – 1024x1024 ⏳ trimis 6 dec
 Ghid de poziție = planșa #LO3 cu eroina ca umbră gri (ca #TK4). Foc: turbo-ul se aprinde (3-8), jet mare de foc în spate + dâră de foc la țâșnire (9-12), praf de foc la aterizare (13-14), stinge (15-16). Referință stil: rândul skill vechi din `sp_m5_1.webp` (cadrele 3-6).
+```
+#LO4 – LADY OVERDRIVE – SKILL TURBO FIRE EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game fire effect, bright orange-gold flames with white-hot cores, soft glow – exactly like the fire in the first attached image.
+
+Image 1 = FIRE STYLE: copy only the fire look (golden fire ring on the ground, tall flame aura around her, the huge jet flame blasting backwards out of her turbo engine, the long fire trail when she dashes). Do NOT draw the character.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Lady stands in that frame. Draw the fire AROUND and BEHIND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (she is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Fire, frame by frame (smooth change from one frame to the next):
+1-5: almost nothing – a few small sparks
+6-8: a golden fire ring appears on the ground around her feet, small flames rise, a short flame starts at the back of the turbo (the round engine on her back, left side of the shape)
+9: LAUNCH – a huge jet flame blasts backwards (to the LEFT) out of the turbo, fire bursts behind her
+10-12: DASH – a long fire trail streams to the LEFT behind her whole body, flames whipping, bright core near the turbo
+13-14: landing – fire sparks and a low wave of flame spread on the ground around her knee and hand
+15-16: everything fades out; frame 16 = only a few small embers
+
+Rules for every cell:
+- the fire stays inside its own cell, nothing cut off at the edges
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only fire, light and sparks – no character, no objects, no ground
+```
