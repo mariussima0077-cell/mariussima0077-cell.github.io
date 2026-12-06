@@ -34,7 +34,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16) | ✅ #AV3 (trântirea 11) | ⏳ #AV4 trimis | | în lucru |
-| Shade (m5_8) | ✅ vechi | ⏳ #SH2 trimis (X-ul 9) | #SH3 | #SH4 | | în lucru |
+| Shade (m5_8) | ✅ vechi | ⏳ #SH2 trimis (X-ul 9) | ⏳ #SH3 trimis (X-ul 11) | #SH4 | | în lucru |
 | Ronin (m5_11) | ✅ vechi | atac | skill | foc | | |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -1234,7 +1234,36 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, one wrench in each hand
 ```
 
-### #SH3 – SKILL CAST (EXHAUST PHANTOM) – se scrie după #SH2
+### #SH3 – SKILL CAST (EXHAUST PHANTOM, X-ul roșu cadrul 11) – 1024x1024 ⏳ trimis 6 dec (atașată: `preview/60fps/SH60_ref_Shade.png`)
+Fumul negru și X-ul roșu vin pe planșa de efect #SH4 – pe #SH3 doar eroul (cruce de chei, ghemuit în fum, saltul, lovitura în X pe 11).
+```
+#SH3 – SHADE – SKILL CAST (EXHAUST PHANTOM), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, black-and-red colors with glowing red accents – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same stealthy biker assassin, black full-face motorcycle helmet with red stripes on top and a glowing red visor, silver side plates, torn black-and-red scarf/cape flowing back, black armored suit with red lines, silver wrench emblem on the shoulder pad, brown cross belts, red vials on the belt, gray knee pads, black-red boots, and TWO big silver WRENCHES with red edges, one in each hand, same chibi-heroic proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a phantom assassin strike IN PLACE (no forward travel), facing RIGHT, side view. He has exactly TWO arms and TWO hands in every frame, one wrench in each hand.
+Frames:
+1-2: low ready stance (same as the reference)
+3-5: he stands up a little and crosses both wrenches in front of his visor in an X, visor glowing stronger, cape rising
+6-8: he sinks into a very low crouch, almost kneeling, wrenches still crossed, head down, cape wrapping around him – frame 8 is the lowest, tightest pose
+9-10: he springs up and forward in a short jump, spinning, wrenches pulled back wide behind him, cape flying
+11: STRIKE – he lands in a deep lunge and slashes BOTH wrenches down and forward crossing in a big X in front of him, cape and scarf whip forward
+12-13: he holds the lunge, wrenches crossed low, visor glowing
+14-15: he rises and lowers the wrenches, cape settling
+16: back to the low ready stance of frame 1
+Small change from one frame to the next (except 10 → 11, the strike).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell (only frames 9-10 are off the ground), full body, the cape and both wrenches inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO smoke, no red X, no slash trails, no sparks, no glow (the effect is a separate sheet); the visor keeps only its normal red glow
+- check every frame: exactly 2 arms and 2 hands, one wrench in each hand
+```
+
 ### #SH4 – efectul skill-ului (fum negru + X roșu) pe negru – se scrie DUPĂ ce vine #SH3
 
 ## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
