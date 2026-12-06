@@ -819,7 +819,8 @@ Rules for every cell:
 |---|---|
 | #ND1 ATTACK (mușcătură, impact cadrul 9) | ⏳ trimis 6 dec |
 | #ND2 SKILL (gura deschisă pe 5-6 = suflul laser desenat de joc; impact în pământ pe 11 = pound) | ⏳ trimis 6 dec |
-| #ND3 INTRO · #ND4 ENRAGE | |
+| #ND3 INTRO (trezire, 16 = poza de referință) | ⏳ trimis 6 dec |
+| #ND4 ENRAGE | |
 
 ### #ND1 – ATTACK – 1024x1024 (4×4, celule 256×256)
 ```
@@ -868,6 +869,30 @@ Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
 - feet always on the same baseline at the bottom of each cell, full body, horns, wings, tail and effects inside the cell, nothing cut off
 - effects only around his head, body and the ground near him, never a long beam leaving the cell
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #ND3 – INTRO – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/ND3_ref_Nitro_Dragon_intro.png`
+```
+#ND3 – NITRO DRAGON – INTRO (WAKE UP), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, shiny metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 6-frame intro, only as a guide for the motion). Do NOT redesign him: four-legged mechanical race-car dragon, chrome silver head with curved horns and glowing blue eyes, blue nitro flame leaking from the jaws, two blue nitro tanks on his back, red bat wings with a checkered-flag pattern, red-and-white racing stripes and a wheel hub on his side, chrome segmented tail ending in a spike with a blue thruster flame, steel claws. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: the boss WAKES UP and shows off, facing LEFT, side view, like the old intro strip but smooth.
+1-3: dormant – curled up low on the ground, wings folded tight over his body, head tucked down, eyes OFF, no nitro flames
+4-5: waking – the nitro tanks flicker on with blue light, small blue flames puff from the exhaust vents, the eyes light up blue
+6-9: he lifts his head, rises on his four legs and slowly unfolds his wings, the tail thruster ignites with a blue flame
+10-11: he spreads his wings wide and stretches his neck up high
+12-13: he ROARS to the LEFT with the jaws wide open, a short burst of blue nitro flame and sparks from the mouth (short, close to the mouth)
+14-16: he settles into the ready stance of the reference (frame 16 = exactly the reference pose)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- feet always on the same baseline at the bottom of each cell, full body, horns, wings, tail and effects inside the cell, nothing cut off (the curled-up frames are lower, but still on the same baseline)
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
