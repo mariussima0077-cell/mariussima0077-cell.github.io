@@ -912,6 +912,7 @@ TE_LANG_LOAD({
 "DODGE": "회피",
 "DONE": "완료",
 "DOUBLE KO!": "더블 KO!",
+"DOZER BEHEMOTH, FIRE ENGINE HYDRA, COMPACTOR KRAKEN and MIXER COLOSSUS have brand-new smooth animations: new attacks and new skills (ground slam, water cannons, trash quake, cement flood).": "DOZER BEHEMOTH, FIRE ENGINE HYDRA, COMPACTOR KRAKEN, MIXER COLOSSUS에 새롭고 부드러운 애니메이션이 생겼어요: 새 공격과 새 스킬(지면 강타, 물대포, 쓰레기 지진, 시멘트 홍수).",
 "DRIVER": "운전사",
 "DRIVERS + GUARDS": "운전사 + 경비원",
 "DRIVERS LANE": "운전사 차선",

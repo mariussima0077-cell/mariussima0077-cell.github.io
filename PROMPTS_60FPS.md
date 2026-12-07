@@ -1413,8 +1413,8 @@ Rules for every cell:
 Fără INTRO / ENRAGE separate (nu e în `MSPR.x`). `b:'titan'` → skill = POUND (rândul 3). Planșe: #DZ1 ATTACK, #DZ2 SKILL. Apoi la fel: FIRE ENGINE HYDRA (`bhydra`), COMPACTOR KRAKEN (`bkraken`), MIXER COLOSSUS (`bmixer`).
 | Planșă | Stare |
 |---|---|
-| #DZ1 ATTACK (lama izbește solul, impact cadrul 9) | ⏳ trimis 7 dec |
-| #DZ2 SKILL (GROUND SLAM, impact cadrul 11) | ⏳ trimis 7 dec |
+| #DZ1 ATTACK (lama izbește solul, impact cadrul 9) | ✅ LIVE v16-504 |
+| #DZ2 SKILL (GROUND SLAM, impact cadrul 11) | ✅ LIVE v16-504 |
 
 ### #DZ1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/DZ1_ref_Dozer_Behemoth_attack.png`
 ```
@@ -1468,8 +1468,8 @@ Rules for every cell:
 Ca DOZER: fără INTRO / ENRAGE, `b:'titan'` → skill = POUND. Planșe: #HY1 ATTACK, #HY2 SKILL.
 | Planșă | Stare |
 |---|---|
-| #HY1 ATTACK (mușcătura triplă, impact cadrul 9) | ⏳ trimis 7 dec |
-| #HY2 SKILL (jeturi de apă, impact cadrul 11) | ⏳ trimis 7 dec |
+| #HY1 ATTACK (mușcătura triplă, impact cadrul 9) | ✅ LIVE v16-504 |
+| #HY2 SKILL (jeturi de apă, impact cadrul 11) | ✅ LIVE v16-504 |
 
 ### #HY1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/HY1_ref_Fire_Engine_Hydra_attack.png`
 ```
@@ -1525,8 +1525,8 @@ Rules for every cell:
 Ca DOZER: fără INTRO / ENRAGE, skill = POUND. Corpul e verde-măsliniu → în prompt „mai închis decât fundalul” (decupare). Planșe: #KR1 ATTACK, #KR2 SKILL.
 | Planșă | Stare |
 |---|---|
-| #KR1 ATTACK (biciul tentaculului, impact cadrul 9) | ⏳ trimis 7 dec |
-| #KR2 SKILL (TRASH QUAKE, impact cadrul 11) | ⏳ trimis 7 dec |
+| #KR1 ATTACK (biciul tentaculului, impact cadrul 9) | ✅ LIVE v16-504 (grila neagră ștearsă) |
+| #KR2 SKILL (TRASH QUAKE, impact cadrul 11) | ✅ LIVE v16-504 |
 
 ### #KR1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/KR1_ref_Compactor_Kraken_attack.png`
 ```
@@ -1580,8 +1580,8 @@ Rules for every cell:
 Ca DOZER: fără INTRO / ENRAGE, skill = POUND. Planșe: #MX1 ATTACK, #MX2 SKILL.
 | Planșă | Stare |
 |---|---|
-| #MX1 ATTACK (pumn de beton, impact cadrul 9) | ⏳ trimis 7 dec |
-| #MX2 SKILL (CEMENT FLOOD, impact cadrul 11) | ⏳ trimis 7 dec |
+| #MX1 ATTACK (pumn de beton, impact cadrul 9) | ✅ LIVE v16-504 |
+| #MX2 SKILL (CEMENT FLOOD, impact cadrul 11) | ✅ LIVE v16-504 |
 
 ### #MX1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/MX1_ref_Mixer_Colossus_attack.png`
 ```

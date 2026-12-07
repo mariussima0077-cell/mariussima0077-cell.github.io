@@ -911,6 +911,7 @@ TE_LANG_LOAD({
 "DODGE": "DESVIO",
 "DONE": "FEITO",
 "DOUBLE KO!": "K.O. DUPLO!",
+"DOZER BEHEMOTH, FIRE ENGINE HYDRA, COMPACTOR KRAKEN and MIXER COLOSSUS have brand-new smooth animations: new attacks and new skills (ground slam, water cannons, trash quake, cement flood).": "DOZER BEHEMOTH, FIRE ENGINE HYDRA, COMPACTOR KRAKEN e MIXER COLOSSUS têm animações novas e fluidas: novos ataques e novas habilidades (pancada no chão, canhões de água, terremoto de lixo, onda de cimento).",
 "DRIVER": "MOTORISTA",
 "DRIVERS + GUARDS": "MOTORISTAS + GUARDAS",
 "DRIVERS LANE": "FAIXA DOS MOTORISTAS",
