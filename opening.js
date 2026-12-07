@@ -1,0 +1,73 @@
+/* v16-505 (Marius, 7 dec 2026): GRAND OPENING gate.
+   The game is already in the Google Play store (Production live since 5 dec), but it must not be playable before the opening.
+   Until OPEN_AT everyone sees a full-screen "GRAND OPENING" countdown; at OPEN_AT the page reloads and the game starts.
+   • Date: opening.json {"open":"2026-12-09T09:00:00+01:00"} (never cached by sw.js → change it there, no app update needed).
+     If opening.json can't be read (offline), the date below is used.
+   • Owner (Marius) plays normally: te_dev / te_tacc / te_gate = DEV_H. In the app: tap the logo 7 times → type the secret test key.
+   • To remove the gate after the launch: put an old date in opening.json (or delete this script from index.html). */
+(function(){
+  var OPEN_AT = '2026-12-09T09:00:00+01:00';
+  var LSg=function(k){try{return localStorage.getItem(k);}catch(e){return null;}};
+  var H = (typeof DEV_H!=='undefined') ? DEV_H : '';
+  if(H && (LSg('te_dev')===H || LSg('te_tacc')===H || LSg('te_gate')===H)) return;   // owner
+  var T={
+    en:['GRAND OPENING','The garage opens its doors in','days','h','min','s','Thank you for installing Torque Empire! Come back at the opening – free gifts are waiting.','Opening','Join our Discord'],
+    fr:['GRANDE OUVERTURE','Le garage ouvre ses portes dans','jours','h','min','s','Merci d\'avoir installé Torque Empire ! Reviens à l\'ouverture – des cadeaux gratuits t\'attendent.','Ouverture','Rejoins notre Discord'],
+    es:['GRAN INAUGURACIÓN','El taller abre sus puertas en','días','h','min','s','¡Gracias por instalar Torque Empire! Vuelve en la inauguración: te esperan regalos gratis.','Apertura','Únete a nuestro Discord'],
+    pt:['GRANDE INAUGURAÇÃO','A oficina abre as portas em','dias','h','min','s','Obrigado por instalar Torque Empire! Volte na inauguração – presentes grátis te esperam.','Abertura','Entre no nosso Discord'],
+    ko:['그랜드 오프닝','정비소 오픈까지','일','시간','분','초','Torque Empire를 설치해 주셔서 감사합니다! 오픈 때 다시 오세요 – 무료 선물이 기다리고 있어요.','오픈','디스코드 참여하기'],
+    ja:['グランドオープン','ガレージのオープンまで','日','時間','分','秒','Torque Empireをインストールしてくれてありがとう！オープン時にまた来てね – 無料プレゼントが待っています。','オープン','Discordに参加']
+  };
+  var L='en';try{var s=LSg('te_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase();L=T[s]?s:(T[n]?n:'en');}catch(e){}
+  var t=T[L], at=Date.parse(OPEN_AT), box=null, timer=0;
+
+  function fmtDate(ms){try{return new Date(ms).toLocaleString(navigator.language||'en',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});}catch(e){return new Date(ms).toString();}}
+  function cell(v,u){return '<div class="ogC"><b>'+String(v).padStart(2,'0')+'</b><small>'+u+'</small></div>';}
+  function tick(){
+    var left=at-Date.now();
+    if(left<=0){ if(box){ clearInterval(timer); location.reload(); } return; }
+    if(!box) show();
+    var s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+    box.querySelector('#ogT').innerHTML=(d?cell(d,t[2]):'')+cell(h,t[3])+cell(m,t[4])+cell(x,t[5]);
+    box.querySelector('#ogD').textContent=t[7]+': '+fmtDate(at);
+  }
+  function show(){
+    var st=document.createElement('style');
+    st.textContent='#ogGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#0b1420 url(img/loading.webp) center/cover no-repeat;font-family:Game,Lilita,system-ui;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}'
+     +'#ogGate:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#0008 0%,#000d 75%)}'
+     +'#ogGate .ogP{position:relative;width:min(90vw,360px);padding:26px 16px 18px;text-align:center;border:14px solid transparent;border-image:url(img/ui3/dlg_f.webp) 60 fill stretch;filter:drop-shadow(0 10px 30px #000)}'
+     +'#ogGate h1{margin:0 0 4px;font-size:25px;color:#3b2300;letter-spacing:1px;text-shadow:0 1px 0 #ffefb0}'
+     +'#ogGate .ogS{font-size:14px;color:#e0c6ad;margin:22px 0 12px}'
+     +'#ogT{display:flex;gap:7px;justify-content:center;margin-bottom:12px}'
+     +'#ogGate .ogC{min-width:60px;padding:8px 4px 6px;border-radius:12px;background:linear-gradient(#2a1a10,#160d07);border:2px solid #ffb300;box-shadow:inset 0 2px 0 #ffffff22}'
+     +'#ogGate .ogC b{display:block;font-size:28px;line-height:1;color:#fff}#ogGate .ogC small{font-size:11px;color:#ffd54a}'
+     +'#ogD{font-size:13.5px;color:#7dff8a;margin-bottom:10px}#ogGate .ogM{font-size:12.5px;color:#e0c6ad;line-height:1.35}'
+     +'#ogGate .ogK{margin-top:12px;display:none;gap:6px}#ogGate .ogK input{flex:1;min-width:0;padding:9px;border-radius:10px;border:2px solid #ffb300;background:#000a;color:#fff;font:700 14px system-ui}'
+     +'#ogGate .ogK button{padding:9px 12px;border:0;border-radius:10px;background:#66bb6a;color:#10240f;font:900 14px Game,system-ui}';
+    document.head.appendChild(st);
+    box=document.createElement('div');box.id='ogGate';
+    box.innerHTML='<div class="ogP"><h1 id="ogH">'+t[0]+'</h1><div class="ogS">'+t[1]+'</div><div id="ogT"></div><div id="ogD"></div><div class="ogM">'+t[6]+'</div>'
+      +'<div class="ogK" id="ogK"><input id="ogI" type="password" autocomplete="off" placeholder="key"><button id="ogB">OK</button></div></div>';
+    (document.body||document.documentElement).appendChild(box);
+    // block every touch/click from reaching the game underneath
+    ['click','touchstart','touchend','pointerdown','pointerup','mousedown','wheel','keydown'].forEach(function(ev){box.addEventListener(ev,function(e){e.stopPropagation();},true);});
+    // owner: tap the title 7 times → secret test key
+    var taps=0;box.querySelector('#ogH').addEventListener('click',function(){if(++taps>=7)box.querySelector('#ogK').style.display='flex';});
+    box.querySelector('#ogB').addEventListener('click',function(){
+      var v=(box.querySelector('#ogI').value||'').trim(); if(!v||!crypto.subtle||!H) return;
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){
+        var h=[].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');
+        if(h===H){try{localStorage.setItem('te_gate',H);}catch(e){} location.reload();} else box.querySelector('#ogI').value='';
+      });
+    });
+    timer=setInterval(tick,1000);
+  }
+  function start(){ tick(); }
+  if(Date.now()<at){ if(document.body) start(); else document.addEventListener('DOMContentLoaded',start); }
+  // the date can be moved without an app update: opening.json (not cached by the service worker)
+  try{fetch('opening.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.open) return; var a=Date.parse(j.open); if(!a||a===at) return; at=a;
+    if(Date.now()>=at){ if(box){clearInterval(timer);box.remove();location.reload();} return; }
+    if(!box){ if(document.body) start(); else document.addEventListener('DOMContentLoaded',start); } else tick();
+  }).catch(function(){});}catch(e){}
+})();
