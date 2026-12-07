@@ -1205,6 +1205,31 @@ Rules for every cell:
 ## SHADE, THE GHOST RIDER (m5_8) – referință `preview/60fps/SH60_ref_Shade.png` (din `img/sheets/shade/m5_8_idle.webp`, cadrul 0)
 RUN-ul vechi e ok → planșe noi ATTACK + SKILL (+ efectul pe negru după #SH3). Atacul = 3 lovituri rapide cu cele două chei franceze (kit-ul lui), ultima în X pe cadrul 9. Skill-ul vechi (EXHAUST PHANTOM): încrucișează cheile, dispare în fum negru-roșu.
 
+### #SH1b – RUN cu ghid (atașate: 1 = `preview/60fps/SH60_ref_Shade.png`, 2 = `preview/60fps/SH1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 7 dec
+Marius (7 dec, după v16-501): „Shade parcă alunecă când umblă”. Cauza: RUN-ul vechi (`m5_8_run.webp` 4×2) = același pas de 4 cadre desenat de 2 ori, piciorul din față nu se schimbă niciodată → pare că alunecă. Planșă nouă cu ghid de picioare, ca la ceilalți.
+```
+#SH1b – SHADE – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, black-and-red colors with glowing red accents – exactly like the first attached image.
+
+Image 1 = the character. Do NOT redesign him: same stealthy biker assassin, black full-face motorcycle helmet with red stripes on top and a glowing red visor, silver side plates, torn black-and-red scarf/cape flowing back, black armored suit with red lines, silver wrench emblem on the shoulder pad, brown cross belts, red vials on the belt, gray knee pads, black-red boots, and TWO big silver WRENCHES with red edges, one in each hand, same chibi-heroic proportions in every frame.
+Image 2 = POSE GUIDE for the legs, frame by frame (blue = near leg, dark gray = far leg). Copy the leg position of each numbered cell EXACTLY, in the same order. Do not copy its colors or shapes – draw the real character. Ignore the yellow stick in the guide.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: fast, low ninja SPRINT cycle IN PLACE (no forward travel), facing RIGHT, side view, body leaning forward, both arms swept back holding the two wrenches low behind him (like the attached image).
+- The legs ALTERNATE: in frame 1 the near leg is forward and the far leg back; in frame 9 it is the opposite (far leg forward, near leg back). They pass each other in frames 5 and 13.
+- The FAR leg must be CLEARLY VISIBLE in EVERY frame: slightly darker (in shadow), behind the near leg, never hidden behind the near leg or the cape.
+- Body bobs a little: lowest when a foot lands, highest when the legs pass each other. Cape and scarf flutter back with each step.
+- Every frame is a different pose: no two frames are the same. Frame 16 flows smoothly into frame 1 (seamless loop).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point (the body does NOT travel across the cell)
+- the foot on the ground always touches the same baseline at the bottom of each cell, full body, cape and both wrenches inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- no dust, no smoke, no glow, no effects; the visor keeps only its normal red glow
+- check every frame: exactly 2 arms and 2 hands, one wrench in each hand
+```
+
 ### #SH2 – ATTACK (3 lovituri, X-ul final cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_8/SH2_attack_16.png`
 ```
 #SH2 – SHADE – BASIC ATTACK (3 quick strikes), 16 frames – Torque Empire
