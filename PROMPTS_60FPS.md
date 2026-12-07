@@ -1464,6 +1464,38 @@ Rules for every cell:
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
 
+## FIRE ENGINE HYDRA (`bhydra`, boss capitol) – referințe `preview/60fps/HY*_ref_Fire_Engine_Hydra_*.png` (sursa `img/sheets/mon2/bhydra.webp`)
+Ca DOZER: fără INTRO / ENRAGE, `b:'titan'` → skill = POUND. Planșe: #HY1 ATTACK, #HY2 SKILL.
+| Planșă | Stare |
+|---|---|
+| #HY1 ATTACK (mușcătura triplă, impact cadrul 9) | ⏳ trimis 7 dec |
+| #HY2 SKILL (impact cadrul 11) | ⏳ după #HY1 |
+
+### #HY1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/HY1_ref_Fire_Engine_Hydra_attack.png`
+```
+#HY1 – FIRE ENGINE HYDRA – ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, fire-truck red and chrome – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: huge four-legged FIRE TRUCK beast, red truck cabin with chrome grille and headlights as the front body, red and blue siren lights on top, yellow pipes and a water tank on the back, armored red legs with big claws, and THREE red mechanical DRAGON HEADS on long segmented hose necks, each head with horns, glowing yellow eyes and a brass nozzle in the mouth. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one fast triple BITE, IN PLACE, facing LEFT, side view, like the old attack strip but smooth.
+1-2: standing (same as the reference), sirens on
+3-6: anticipation (slow) – the three necks coil back and up, heads pulled back over the cabin, jaws opening, the front legs bracing
+7-8: fast strike – the three necks shoot forward and down one after another
+9: IMPACT – all three heads fully extended forward-LEFT and low, jaws snapping shut, a burst of orange-yellow sparks in front of the heads
+10-12: follow-through – the heads hold low, sparks fade
+13-16: smooth return to standing, the necks rising back to the reference pose (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the truck body stays in place, only the necks and heads move a lot)
+- the feet always on the same ground line at the bottom of each cell, full body, all three heads and necks inside the cell, nothing cut off
+- exactly THREE dragon heads in every frame
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
 ## TURBO WASP (`wasp`, mini-boss: TURBO / TOXIC / FROST / NEON / MAGMA WASP = aceeași foaie cu altă culoare) – referințe `preview/60fps/TB*_ref_Turbo_Wasp_*.png` (`tools/boss_ref.py wasp …`)
 Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.json`): mers/zbor (1), atac (2), skill (3), moarte (5). Planșe: #TB1 ATTACK, #TB2 SKILL; zborul și moartea doar dacă tot se văd sacadate după (cod nou în `boss16_build` pentru rândurile 1 și 5).
 | Planșă | Stare |
