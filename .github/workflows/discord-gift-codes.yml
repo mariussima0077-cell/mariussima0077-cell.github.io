@@ -1,0 +1,19 @@
+name: Discord gift codes channels (Torque Bot)
+# 7 dec 2026: one read-only 🎟️┃<game>-gift-codes channel per game + first post (only if empty). Safe to run again.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['discord/gift-codes.mjs']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node discord/gift-codes.mjs

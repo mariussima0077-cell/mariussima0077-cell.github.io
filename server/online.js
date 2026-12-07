@@ -270,7 +270,9 @@ export async function gcEnsure(db) { if (gcReady) return; await db.batch([
   db.prepare('CREATE INDEX IF NOT EXISTS gctry_pid ON gctry(pid,t)')]);
   // 7 dec 2026 (Marius): launch coupon GRANDOPENING – created once by the server (INSERT OR IGNORE: changes made later in /admin are kept)
   await db.prepare('INSERT OR IGNORE INTO gcodes(code,dm,tk,gt,ct,dk,lim,exp,t,msg) VALUES(?,?,?,?,?,?,?,?,?,?)').bind('GRANDOPENING', 1000, 20, 10, 10, 3, 0,
-    Date.UTC(2026, 11, 23, 8, 0, 0), Date.now(), 'Welcome to the Grand Opening of Torque Empire! Thank you for joining our Discord').run();
+    Date.UTC(2026, 11, 31, 22, 59, 0), Date.now(), 'Welcome to the Grand Opening of Torque Empire! Thank you for joining our Discord').run();
+  // Marius 7 dec: valid until the end of the year (31 dec 23:59 Paris) – moves the first end date (23 dec) only, never a date changed in /admin
+  await db.prepare('UPDATE gcodes SET exp=? WHERE code=? AND exp=?').bind(Date.UTC(2026, 11, 31, 22, 59, 0), 'GRANDOPENING', Date.UTC(2026, 11, 23, 8, 0, 0)).run();
   gcReady = true; }
 export async function adminGifts(env, pid, uid) {
   try { const db = env.DB; await agEnsure(db); let ag = (await db.prepare('SELECT id,dm,tk,gt,ct,dk,hc,msg FROM agift WHERE pid=? AND sent=0 ORDER BY id').bind(pid).all()).results;
