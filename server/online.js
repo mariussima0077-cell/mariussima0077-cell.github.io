@@ -746,8 +746,15 @@ function fillTeam(stage, seed) {   // 6 heroes (v16-377) whose team power ≈ th
     t.push({id:'m' + gr + '_' + i, n, gr, s:Math.min(10, (seed >> k) % 4 + (stage / 30 | 0)), role, hp:Math.round(sh * .5 / .25), atk:Math.round(sh * .5 / 6), def:Math.round(8 + stage * .3), as:1, crit:.1, rng:role === 'inspect' ? 160 : 45, eg:1}); }
   return t;
 }
+const BOTS_OFF = true;   // 7 dec 2026 (Marius: „șterge toți boții”): no filler bots any more – every bot_ profile is removed and none is created
 async function botTick(env) {
   const db = env.DB, now = Date.now();
+  if (BOTS_OFF) {
+    const ids = (await db.prepare("SELECT uid FROM prof WHERE substr(pid,1,4)='bot_'").all()).results.map(r => r.uid);
+    for (const u of ids) for (const t of ['arena', 'rwday', 'rwtrain', 'prof']) { try { await db.prepare(`DELETE FROM ${t} WHERE uid=?`).bind(u).run(); } catch (e) {} }
+    if (ids.length) { rkCache.clear(); console.log('bots removed: ' + ids.length); }
+    return;
+  }
   let bots = (await db.prepare("SELECT uid, pid, name, created, bot FROM prof WHERE substr(pid,1,4)='bot_'").all()).results;
   const plOf = b => { try { return JSON.parse(b.bot || '{}'); } catch (e) { return {}; } };
   for (const b of bots) if (plOf(b).v !== BOT_V) { await db.prepare('DELETE FROM arena WHERE uid=?').bind(b.uid).run(); await db.prepare('DELETE FROM prof WHERE uid=?').bind(b.uid).run(); }   // old bots out
