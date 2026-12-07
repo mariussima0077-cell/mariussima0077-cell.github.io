@@ -889,3 +889,8 @@ Machetă: https://mariussima0077-cell.github.io/preview/shop.html · în joc: te
 
 ## 25 nov 2026 – v16-314
 - Pagina eroului Mythic: stelele de lângă „Mythic · clasă” arătau numărul de COPII (0-9), deși puterea crește doar la pragurile de Awakening (1·2·4·6·9 copii) → jucătorul vedea +1 stea fără putere în plus. Acum: stelele = treapta AWAKENED (ca în Hero Collection) + „x/y copies → AWK n” (MAX la V). La fel în fereastra Level Up (scos textul vechi „Mythic stars +s / 20”). Echilibrul NU s-a schimbat. **Lipsesc imagini: nimic.**
+
+## Promo (7 dec 2026) – reels prin Buffer (gratuit, înlocuiește Metricool)
+- Buffer conectat: TikTok @torqueempireidle + Instagram torqueempireidle2026 (Business). Plan gratuit: 3 canale, max 10 postări în coadă.
+- Primul reel cu gameplay publicat pe ambele: `promo/reel-1207-gameplay.mp4` (cont normal: check-in → summon ×10 → bătălie ×1). Video-urile se urcă în `promo/` ca Buffer să aibă link public.
+- Filmare gameplay: jocul pornit local (copie TEST_MODE), viewport 360×640 ×3 = 1080×1920; bătăliile se filmează FĂRĂ încetinire (loop-ul limitează dt la 0,05 s → încetinirea le face lente). Montaj: Remotion + muzică din `tools/promo/compose_music.py`.
