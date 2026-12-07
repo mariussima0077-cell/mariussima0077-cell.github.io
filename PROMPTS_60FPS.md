@@ -8,6 +8,8 @@ Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou
 
 Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/battle_demo.py --team m5_0,m5_1,m5_2,m5_3,m5_6 --stage 2230 --hp 15 --secs 60 --out /tmp/demo4` (`--hp` = monștri mai rezistenți DOAR în demo, ca să apară toate ultimate-urile; taie apoi harta de la început și lupta următoare de la sfârșit).
 
+**v16-501: după `build_a60.py` rulează `python3 tools/a60_small.py <id>` și `python3 tools/a60_split.py <id>` (foile pe stări pe care le încarcă jocul).**
+
 ## Cum lucrăm (citește asta într-un chat nou)
 1. Pentru fiecare Mythic, Marius face în ChatGPT planșe **4×4 = 16 cadre, 1024x1024, dintr-o singură generare** (eroul pe verde #00FF00, efectele pe negru #000000).
    Fiecare prompt are linia „OUTPUT: ONE single still PNG … NOT a GIF” (fără ea ChatGPT a făcut GIF la #TK2).
