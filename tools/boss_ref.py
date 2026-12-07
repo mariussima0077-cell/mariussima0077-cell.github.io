@@ -9,7 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 bid, tag, anim, out = sys.argv[1:5]
 name = sys.argv[5] if len(sys.argv) > 5 else bid.upper()
-src = Image.open(f'img/sheets/mon/{bid}.webp').convert('RGB')
+import os.path
+src = Image.open(f'img/sheets/mon/{bid}.webp' if os.path.exists(f'img/sheets/mon/{bid}.webp') else f'img/sheets/mon2/{bid}.webp').convert('RGB')   # mon2 = bossii capitolelor 6-9 (dozer, hydra, kraken, mixer)
 cw, ch = src.width / 8, src.height / 6
 import os
 box = os.environ.get('REF')   # x,y,w,h din planșa veche, când boss-ul din idle iese din celulă (ex. Omega Engine: rândul HIT)
