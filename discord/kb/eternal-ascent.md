@@ -76,3 +76,9 @@ New, livelier effects, sized to fit the hero: Lumi's HEAL LIGHT (starlight falls
 - Less lag: the dragon ultimate no longer stutters when it arrives and breathes fire; the next stage backgrounds and the dragon images are prepared in advance; the hero image uses less than half the memory.
 - Dungeons: a short LOADING (three dots, max 2 seconds) when you enter Boss Rush, Spire, Resource, Companion Trial or Daily, so the first wave appears smoothly.
 - Closing a big page (a full Bag) is lighter.
+
+## Update v0.291 (7 Dec 2026)
+- Positions: with the golem, the hero now stands on the upper row and the golem on the lower row, a little in front. Monsters fighting the golem stand on its row, the others on the hero's row.
+- The golem looks more alive: it breathes, has a glowing rune light and sparks under it, lunges forward when it punches or slams and recoils when it is hit.
+- All monsters now have smooth 60 fps animations (walk, attack, skill, hit, death). The walk of Frost Wolf, Prowler, Crystal King, Ice Golem and Phoenix is still the old one for now.
+- Features unlock step by step (new players): DUNGEONS (Resource Dungeon) after clearing chapter 1; RUNE FORGE and the Companion Trial after chapter 2; EGG MERGE and Boss Rush after chapter 3; the Eternal Spire after chapter 4. Locked buttons are grey with a lock and "CH.N"; when something unlocks, the button pulses and a short tutorial shows it. Players who were already further keep everything unlocked.
