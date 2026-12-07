@@ -36,7 +36,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Vega (m5_5) | ✅ #VG1c (#VG1b = 3 mâini) | ✅ vechi (at16) | ✅ #VG3 (tragerea 11) | ✅ #VG4 (raza, scara 1.0) | 30 cadre | ✅ LIVE v16-482 |
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16 → 4×4, mărit ×1.5) | ✅ #AV3 (trântirea 11) | ✅ #AV4 (inelul, scara 1.4, `FXFRONT=0.3` – inelul în față) | 23 → wide60 12 intermediare | ✅ LIVE v16-496 |
-| Shade (m5_8) | ✅ vechi (`m5_8_run.webp` 4×2, micșorat ×250/356) | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ✅ #SH4 (fum roșu + X, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-497 |
+| Shade (m5_8) | ✅ #SH1b (v16-502; vechiul 4×2 „aluneca”) | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ✅ #SH4 (fum roșu + X, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-497 |
 | Ronin (m5_11) | ✅ vechi (`m5_11_run.webp` 4×2 micșorat ×0.6 înainte de tăiere, apoi ×1.248 ca atacul) | ✅ #RN2 (lovitura 9) | ✅ #RN3 (tăietura 11) | ✅ #RN4 (foc, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-499 |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
@@ -1205,7 +1205,7 @@ Rules for every cell:
 ## SHADE, THE GHOST RIDER (m5_8) – referință `preview/60fps/SH60_ref_Shade.png` (din `img/sheets/shade/m5_8_idle.webp`, cadrul 0)
 RUN-ul vechi e ok → planșe noi ATTACK + SKILL (+ efectul pe negru după #SH3). Atacul = 3 lovituri rapide cu cele două chei franceze (kit-ul lui), ultima în X pe cadrul 9. Skill-ul vechi (EXHAUST PHANTOM): încrucișează cheile, dispare în fum negru-roșu.
 
-### #SH1b – RUN cu ghid (atașate: 1 = `preview/60fps/SH60_ref_Shade.png`, 2 = `preview/60fps/SH1b_run_pose_guide.png`) – 1024x1024 ⏳ trimis 7 dec
+### #SH1b – RUN cu ghid (atașate: 1 = `preview/60fps/SH60_ref_Shade.png`, 2 = `preview/60fps/SH1b_run_pose_guide.png`) – 1024x1024 ✅ `img/sheets/a60/m5_8/SH1b_run_16.png` (LIVE v16-502)
 Marius (7 dec, după v16-501): „Shade parcă alunecă când umblă”. Cauza: RUN-ul vechi (`m5_8_run.webp` 4×2) = același pas de 4 cadre desenat de 2 ori, piciorul din față nu se schimbă niciodată → pare că alunecă. Planșă nouă cu ghid de picioare, ca la ceilalți.
 ```
 #SH1b – SHADE – RUN (loop), 16 frames, LEGS FROM THE POSE GUIDE – Torque Empire
