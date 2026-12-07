@@ -6,7 +6,7 @@ var LB={ // id: [English text, cx%, cy%, w%, h%]
   cpBtn:['BATTLE',49.7,90.1,62,11],heBtn:['HEROES',50.4,76.4,64,13],smBtn:['SUMMON',51.3,77.2,68,10],tmBtn:['CREW',49,77.3,60,10.2],
   idBtn:['IDLE',51,77.3,58,10.5],dqBtn:['QUESTS',49,77.2,66,10.1],arBtn:['ARENA',49.7,85.6,56,9],
   rkBtn:['RANK',50,74.6,52,9],chBtn:['CHAT',50,74.7,52,9.6],ciBtn:['CHECK-IN',50,75,64,10.3],nwBtn:['NEWS',50,74.5,52,9.7],
-  mlBtn:['MAIL',50,74.6,52,9],evBtn:['EVENTS',50,73.2,56,7.6]
+  mlBtn:['MAIL',50,74.6,52,9],dcBtn:['DISCORD',50,74.7,62,9.6],evBtn:['EVENTS',50,73.2,56,7.6]
 };
 var NAT={};
 function nat(url,cb){if(NAT[url])return cb(NAT[url]);var i=new Image();i.onload=function(){NAT[url]=[i.naturalWidth,i.naturalHeight];cb(NAT[url]);};i.src=url;}
