@@ -1521,6 +1521,37 @@ Rules for every cell:
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
 
+## COMPACTOR KRAKEN (`bkraken`, boss capitol) – referințe `preview/60fps/KR*_ref_Compactor_Kraken_*.png` (sursa `img/sheets/mon2/bkraken.webp`)
+Ca DOZER: fără INTRO / ENRAGE, skill = POUND. Corpul e verde-măsliniu → în prompt „mai închis decât fundalul” (decupare). Planșe: #KR1 ATTACK, #KR2 SKILL.
+| Planșă | Stare |
+|---|---|
+| #KR1 ATTACK (biciul tentaculului, impact cadrul 9) | ⏳ trimis 7 dec |
+| #KR2 SKILL (impact cadrul 11) | ⏳ după #KR1 |
+
+### #KR1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/KR1_ref_Compactor_Kraken_attack.png`
+```
+#KR1 – COMPACTOR KRAKEN – ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, dirty olive-green metal, rust and brass – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: huge GARBAGE TRUCK monster, dull dirty OLIVE-GREEN truck body with a white recycling symbol, the front of the truck is a giant mouth with sharp yellowish teeth, angry glowing yellow eyes, orange warning lights on top, black garbage bags piled on the back, red tail lights, and several thick segmented metal TENTACLES (dark steel with brass bands) as legs and arms, the front tentacle ends in a claw. Keep his body the same dull olive green as the reference, clearly darker than the bright background. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one heavy TENTACLE WHIP, IN PLACE, facing LEFT, side view, like the old attack strip but smooth.
+1-2: standing (same as the reference), lights blinking
+3-6: anticipation (slow) – the front tentacle rises up and curls back over the cabin, the mouth opens, the body leans back
+7-8: fast swing – the tentacle whips forward and down in a big arc
+9: IMPACT – the tentacle claw slams the ground at the front-LEFT, fully stretched, a burst of orange-yellow sparks and dirt chunks
+10-12: follow-through – the tentacle stays on the ground, sparks and dust settle
+13-16: smooth return to standing, the tentacle curling back to the reference pose (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the truck body stays in place, only the tentacle moves a lot)
+- the tentacle feet always on the same ground line at the bottom of each cell, full body, the whole tentacle and the effects inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
 ## TURBO WASP (`wasp`, mini-boss: TURBO / TOXIC / FROST / NEON / MAGMA WASP = aceeași foaie cu altă culoare) – referințe `preview/60fps/TB*_ref_Turbo_Wasp_*.png` (`tools/boss_ref.py wasp …`)
 Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.json`): mers/zbor (1), atac (2), skill (3), moarte (5). Planșe: #TB1 ATTACK, #TB2 SKILL; zborul și moartea doar dacă tot se văd sacadate după (cod nou în `boss16_build` pentru rândurile 1 și 5).
 | Planșă | Stare |
