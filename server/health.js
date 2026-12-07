@@ -9,7 +9,7 @@ import {selfTest} from './online.js';
 
 const GAME_SW = 'https://mariussima0077-cell.github.io/sw.js';
 export const HNAME = {db:'Database', arena_sim:'Arena fights (test teams)', arena_replay:'Arena / Rail Wars / Cup (last real fights)',
-  rank:'Ranking', chat:'Chat', atop:'Arena top 100', hist:'Arena history', cup:'Torque Cup', wb:'World Boss', mail:'Mail', bots:'Bots (10 filler players + Rail Wars trains)',
+  rank:'Ranking', chat:'Chat', atop:'Arena top 100', hist:'Arena history', cup:'Torque Cup', wb:'World Boss', mail:'Mail',
   cloud:'Cloud save', site:'Game website (GitHub)', gerr:'Game errors (players’ phones)', serr:'Server errors (crashes)'};
 const NO_ALERT = new Set(['serr']);   // server crashes alert by themselves in srvErr (one alert per new error)
 const AREA = {fight:'Arena', arena:'Arena', refresh:'Arena', replay:'Arena', atop:'Arena', hist:'Arena', ashop:'Arena Shop', abuy:'Arena Shop', amile:'Arena Shop',
@@ -77,6 +77,9 @@ export async function runHealth(env, why) {
     if (!r.ok && prev[r.k] !== 0) await alert(db, 'red', `🔴 ${HNAME[r.k] || r.k} is NOT OK: ${r.msg}`);
     if (r.ok && prev[r.k] === 0) await alert(db, 'green', `🟢 ${HNAME[r.k] || r.k} is OK again`);
   }
+  // 7 dec 2026 (Marius: „tot avem eroare de boți… să nu mai revină, nu mai avem boți”): a check that no longer runs (e.g. 'bots' after BOTS_OFF)
+  // kept its old red row forever → every row that was not tested this time is removed
+  try { const ks = res.map(r => r.k); if (ks.length) await db.prepare(`DELETE FROM health WHERE k NOT IN (${ks.map(() => '?').join(',')})`).bind(...ks).run(); } catch (e) {}
   // an update was detected (new server code or new game version) → one summary line: what changed + the result of all the tests
   const dep = env.CFV && env.CFV.id ? String(env.CFV.id) : '', oDep = await getM(db, 'dep'), oGv = await getM(db, 'gv'), what = [];
   if (dep && dep !== oDep) { if (oDep !== null) what.push('server' + (env.CFV.tag ? ' ' + env.CFV.tag : '')); await setM(db, 'dep', dep); await setM(db, 'depT', now); }
