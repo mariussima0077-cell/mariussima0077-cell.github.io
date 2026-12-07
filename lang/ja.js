@@ -2417,6 +2417,7 @@ TE_LANG_LOAD({
 "The game checked your phone →": "端末をチェック →",
 "The game got a new app. If you played the old version on this phone, bring your progress here – garage, heroes, VIP and packs.": "ゲームが新アプリになりました。この端末で旧版を遊んでいたら進行を引き継ごう – 工房、ヒーロー、VIP、パック。",
 "The hawk drone marks the strongest enemy, then a giant railgun beam: #% damage to it (always critical) and #% to every enemy in its lane. Then LOCK-ON: every hit on it is critical for #s. Long range.": "鷹ドローンが最強の敵をマークし巨大レールガン：対象に#%（必ず会心）、レーンの全敵に#%。その後LOCK-ON：#秒間対象への攻撃は全て会心。遠距離。",
+"The hero skill pictures on enemies and allies now play at a true # fps: new in-between frames for every Mythic skill, instead of a fade from one picture to the next.": "敵や味方に表示されるヒーローのスキル画像が本物の# fpsになりました：画像を重ねて切り替える代わりに、すべての神話スキルに新しい中割りコマを追加。",
 "The higher the floor, the bigger every reward.": "高い階ほど報酬が大きい。",
 "The inspection found these jobs:": "検査で見つかった作業：",
 "The last offer – buy it once.": "最後のオファー – 1回のみ購入可。",

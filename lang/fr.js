@@ -2417,6 +2417,7 @@ TE_LANG_LOAD({
 "The game checked your phone →": "Le jeu a vérifié ton téléphone →",
 "The game got a new app. If you played the old version on this phone, bring your progress here – garage, heroes, VIP and packs.": "Le jeu a une nouvelle app. Si tu as joué à l'ancienne version sur ce téléphone, ramène ta progression ici – garage, héros, VIP et packs.",
 "The hawk drone marks the strongest enemy, then a giant railgun beam: #% damage to it (always critical) and #% to every enemy in its lane. Then LOCK-ON: every hit on it is critical for #s. Long range.": "Le drone faucon marque l'ennemi le plus fort, puis un rayon railgun géant : #% de dégâts sur lui (toujours critique) et #% sur chaque ennemi de sa ligne. Puis LOCK-ON : chaque coup sur lui est critique pendant #s. Longue portée.",
+"The hero skill pictures on enemies and allies now play at a true # fps: new in-between frames for every Mythic skill, instead of a fade from one picture to the next.": "Les images des compétences des héros sur les ennemis et les alliés tournent maintenant à un vrai # fps : de nouvelles images intermédiaires pour chaque compétence Mythique, au lieu d'un fondu d'une image à l'autre.",
 "The higher the floor, the bigger every reward.": "Plus l'étage est haut, plus chaque récompense est grosse.",
 "The inspection found these jobs:": "L'inspection a trouvé ces travaux :",
 "The last offer – buy it once.": "La dernière offre – achète-la une fois.",

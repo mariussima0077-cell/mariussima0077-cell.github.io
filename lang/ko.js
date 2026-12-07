@@ -2417,6 +2417,7 @@ TE_LANG_LOAD({
 "The game checked your phone →": "게임이 휴대폰을 확인함 →",
 "The game got a new app. If you played the old version on this phone, bring your progress here – garage, heroes, VIP and packs.": "게임이 새 앱으로 바뀌었어요. 이 휴대폰에서 구버전을 했다면 진행 상황을 가져오세요 – 정비소, 영웅, VIP, 팩.",
 "The hawk drone marks the strongest enemy, then a giant railgun beam: #% damage to it (always critical) and #% to every enemy in its lane. Then LOCK-ON: every hit on it is critical for #s. Long range.": "매 드론이 가장 강한 적에게 표식 후 거대 레일건 광선: 대상에게 #%(항상 치명타), 라인의 모든 적에게 #%. 이후 LOCK-ON: #초간 대상에 대한 모든 공격 치명타. 장거리.",
+"The hero skill pictures on enemies and allies now play at a true # fps: new in-between frames for every Mythic skill, instead of a fade from one picture to the next.": "적과 아군 위에 나오는 영웅 스킬 그림이 이제 진짜 # fps로 재생돼요: 그림이 서서히 바뀌는 대신 모든 신화 스킬에 새 중간 프레임이 들어가요.",
 "The higher the floor, the bigger every reward.": "층이 높을수록 보상이 커집니다.",
 "The inspection found these jobs:": "검사에서 발견한 작업:",
 "The last offer – buy it once.": "마지막 제안 – 한 번만 구매.",
