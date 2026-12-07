@@ -152,6 +152,10 @@ export default {
       if (url.pathname.startsWith('/api/ea/') && req.method === 'POST') return json(await eaApi(url.pathname.slice(8), await req.json(), env));   // Eternal Ascent ranking
       if (url.pathname.startsWith('/api/xfer/') && req.method === 'POST') return json(await xfer(url.pathname.slice(10), await req.json(), env));
       if (url.pathname === '/admin/chat') return env.ADMIN_KEY && url.searchParams.get('key') === env.ADMIN_KEY ? onlineAdmin(url, env) : new Response('no', {status:403});
+      // 7 dec 2026 (Marius: „jucători live, la câteva secunde”): small JSON for the live counter on /admin (the game syncs every 5 min → window 6 min)
+      if (url.pathname === '/admin/live') { if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('no', {status:403});
+        const n = Date.now(), r = await env.DB.prepare('SELECT SUM(last>?) on6, SUM(last>?) d1 FROM players').bind(n - 36e4, n - 864e5).first();
+        return new Response(JSON.stringify({on:r.on6 || 0, d:r.d1 || 0, t:n}), {headers:{'content-type':'application/json', 'cache-control':'no-store'}}); }
       if (url.pathname === '/admin') return admin(url, env);
       if (url.pathname === '/') return json({ok:true, name:'Torque Guard', time:Date.now()});
       if (url.pathname === '/api/health') return json(await healthApi(url, env));   // v16-318
@@ -656,7 +660,8 @@ function chart(title, pts, col, log) {
   const path = pts.map((p, i) => (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ',' + sy(vs[i]).toFixed(1)).join('');
   return `<div class=c><b>${title}</b> <small>${fmtN(pts[0][1])} → <b>${fmtN(pts[pts.length - 1][1])}</b></small><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block"><path d="${path}" fill="none" stroke="${col}" stroke-width="2"/><text x="4" y="${H - 2}" fill="#9fb0c0" font-size="10">${new Date(t0).toISOString().slice(5, 16).replace('T', ' ')}</text><text x="${W - 4}" y="${H - 2}" fill="#9fb0c0" font-size="10" text-anchor="end">${new Date(t1).toISOString().slice(5, 16).replace('T', ' ')}</text></svg></div>`;
 }
-// v16-313 (Marius 25 nov): on the player card – how much he paid (list), VIP points, server
+// 7 dec 2026 (Marius: „prea multe chestii”): only health, support, errors, players, purchases, cheaters, gift codes
+  // v16-313 (Marius 25 nov): on the player card – how much he paid (list), VIP points, server
 async function moneyCard(env, pid, p) {
   const db = env.DB, dt = t => new Date(t).toLocaleString('sv-SE', {timeZone:'Europe/Paris'}).slice(0, 16);
   let rs = [], srv = '?'; try { rs = (await db.prepare("SELECT sku, t FROM purchases WHERE pid=? AND state='ok' ORDER BY t DESC").bind(pid).all()).results; } catch (e) {}
@@ -688,7 +693,7 @@ async function playerCard(url, env, pid) {
 <div class=c>${p.banned ? '🚫 <b style="color:#ff8a80">BANNED</b>' : `⚠️ score <b>${p.score}</b>`}${p.shadow ? ` · 👻 hidden${p.shadow === 2 ? ' (by you)' : ''}` : ''} · kinds: <b>${esc(p.sig || '–')}</b><br>${esc(p.reason || '')}<br>
 <small>first seen ${d(p.first)} · last ${d(p.last)} · app ${p.app ? 'Play' : 'browser'} · stage ${p.best} (best ever ${Math.max(p.bmax || 0, p.best)}) · buildings lv ${p.lv} · heroes ${p.heroes} (${p.mythic} Mythic)</small><br>
 ${p.banned ? `<a href="?key=${k}&unban=${encodeURIComponent(pid)}">✅ unban</a>` : `<a href="?key=${k}&ban=${encodeURIComponent(pid)}">🚫 ban</a> · <a href="?key=${k}&unban=${encodeURIComponent(pid)}">clear</a> · ${p.shadow ? `<a href="?key=${k}&unshadow=${encodeURIComponent(pid)}">👁️ show again</a>` : `<a href="?key=${k}&shadow=${encodeURIComponent(pid)}">👻 hide (shadow)</a>`}`}</div>
-${await moneyCard(env, pid, p)}<details class=c><summary><b>🎁 Send a gift</b></summary>${giftForm(env.ADMIN_KEY, pid)}</details>${await giftList(db, pid)}<div class=c><a href="?key=${k}&reset=${encodeURIComponent(pid)}" style="color:#ff8a80;font-weight:bold">🔄 RESET – start from 0</a> <small>(asks first)</small></div>
+${await moneyCard(env, pid, p)}${await giftList(db, pid)}<div class=c><a href="?key=${k}&reset=${encodeURIComponent(pid)}" style="color:#ff8a80;font-weight:bold">🔄 RESET – start from 0</a> <small>(asks first)</small></div>
 <h3>🛡️ Battle team (last online sync)</h3><div class=c>${tmHtml}</div>
 <small>Charts: last 7 days. Honest = a line that climbs smoothly. Cheat = a vertical jump.</small>
 ${chart('🏁 Campaign stage', S.map(r => [r.t, r.best]), '#ffd54a')}${chart('⚔️ Team power', S.filter(r => r.pw > 0).map(r => [r.t, r.pw]), '#ff8a65', true)}${chart('💰 Money (log)', S.map(r => [r.t, r.money]), '#66bb6a', true)}${chart('🎟️ Tickets', S.map(r => [r.t, r.tk]), '#9fd3ff')}${chart('🏗️ Buildings level', S.map(r => [r.t, r.lv]), '#ce93d8')}
@@ -788,7 +793,8 @@ async function buyHtml(env) {   // purchases confirmed by Google: € per day + 
 <details class=c><summary><b>Per pack</b></summary>${T}${Object.keys(sku).sort((a, b) => sku[b].v - sku[a].v).map(k => `<tr ${tr}><td>${e(k)}</td><td style="text-align:right">${sku[k].n}×</td><td style="text-align:right"><b>${eur(sku[k].v)}</b></td></tr>`).join('')}</table></details>
 <details class=c><summary><b>Last 25 purchases</b></summary>${rs.slice(0, 25).map(r => `<small>${dt(r.t)}</small> · <a href="?key=${encodeURIComponent(env.ADMIN_KEY)}&p=${encodeURIComponent(r.pid)}"><b style="color:#fff">${e(NM[r.pid] || r.pid.slice(0, 10))}</b></a> · ${e(r.sku)} · <b>${eur(PLAY_EUR[r.sku] || 0)}</b>`).join('<br>')}</details>`;
 }
-// v16-313 (Marius 25 nov): 🏁 how far the players are (NORMAL by chapter, HARD, top 20) – for balancing
+// 7 dec 2026 (Marius: „prea multe chestii”): only health, support, errors, players, purchases, cheaters, gift codes
+  // v16-313 (Marius 25 nov): 🏁 how far the players are (NORMAL by chapter, HARD, top 20) – for balancing
 async function progHtml(env) {
   const db = env.DB, now = Date.now(), D = 864e5, e = s => escH(s), lab = i => (Math.floor(i / 30) + 1) + '-' + (i % 30 + 1);
   const ps = (await db.prepare('SELECT pid, best, pw, last FROM players WHERE last>? AND banned=0').bind(now - 7 * D).all()).results;
@@ -991,12 +997,13 @@ async function admin(url, env) {
   const errs = await errList(env);   // v16-263
   const tks = (await db.prepare('SELECT * FROM tickets WHERE st=0 OR t>? ORDER BY st, t DESC LIMIT 40').bind(Date.now() - 3 * 864e5).all()).results;   // v16-265
   const TN = await pnames(db, tks.map(t => t.pid));
-  let quitH = '', buyH = '', verH = ''; try { quitH = await quitHtml(env); } catch (e) { quitH = '<div class=c>quit stats: ' + escH(String(e)) + '</div>'; } try { buyH = await buyHtml(env); } catch (e) {} try { verH = await verHtml(env); } catch (e) {}   // v16-275
+  let quitH = '', buyH = '', verH = ''; try { buyH = await buyHtml(env); } catch (e) {}   // v16-275
   const TC = {bug:'🐞 Bug', buy:'💳 Purchase', acc:'👤 Account', pl:'🚩 Player', idea:'💡 Idea', oth:'❓ Other'};
+  // 7 dec 2026 (Marius: „prea multe chestii”): only health, support, errors, players, purchases, cheaters, gift codes
   // v16-313 (Marius 25 nov: "fă pagina mai easy, nu așa încărcată"): summary on top, quick menu, every section folds (tap to open)
   const SEC = (id, t, b, open) => `<details id=${id} class=sec${open ? ' open' : ''}><summary>${t}</summary>${b}</details>`;
   const noH = x => String(x || '').replace(/^\s*<h3[^>]*>[\s\S]*?<\/h3>/, '');
-  let progH = '', ecoH = '', eur7 = {d:0, m:0}; try { progH = await progHtml(env); } catch (e) { progH = '<div class=c>' + escH(String(e)) + '</div>'; } try { ecoH = await econHtml(env); } catch (e) { ecoH = '<div class=c>' + escH(String(e)) + '</div>'; }
+  let progH = '', ecoH = '', eur7 = {d:0, m:0}; 
   try { const now = Date.now(), td = parisDay(now); for (const r of (await db.prepare("SELECT sku,t FROM purchases WHERE state='ok' AND t>?").bind(now - 32 * 864e5).all()).results) { const v = PLAY_EUR[r.sku] || 0, dd = parisDay(r.t); if (dd === td) eur7.d += v; if (dd.slice(0, 7) === td.slice(0, 7)) eur7.m += v; } } catch (e) {}
   let HH = {banner:'', sec:'', red:false, title:'🩺 Server health'}; try { HH = await healthHtml(env, k); } catch (e) { HH.banner = '<div class=c>health: ' + escH(String(e)) + '</div>'; }   // v16-318
   const openT = tks.filter(t => !t.st).length, nBan = bad.filter(p => p.banned).length, nFlag = bad.length - nBan;
@@ -1012,30 +1019,21 @@ async function admin(url, env) {
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chip{padding:7px 10px;border-radius:999px;background:#1b2537;border:1px solid #ffffff22;text-decoration:none;color:#e8f2ff;font-size:13px;font-weight:700}</style>
 <h1>🛡️ Torque Guard</h1>
 ${HH.banner}
-<div class=kp><div><b>${st ? st.on.m10 || 0 : '–'}</b>🟢 online now</div><div><b>${tot.d || 0}</b>active 24h</div><div><b>${tot.n}</b>players</div>
+<div class=kp><div><b id=liveOn>${st ? st.on.m10 || 0 : '–'}</b>🟢 online now <small id=liveT>live</small></div><div><b id=liveD>${tot.d || 0}</b>active 24h</div><div><b>${tot.n}</b>players</div>
 <div><b style="color:#7dff8a">${eur(eur7.d)}</b>today</div><div><b style="color:#7dff8a">${eur(eur7.m)}</b>this month</div><div><b style="color:${openT ? '#ff8a80' : '#fff'}">${openT}</b>support open</div>
 <div><b style="color:${errs.length ? '#ffb74d' : '#fff'}">${errs.length}</b>game errors</div><div><b style="color:${nFlag ? '#ffd54a' : '#fff'}">${nFlag}</b>flagged</div><div><b>${nBan}</b>banned</div></div>
 <form class=c style="display:flex;gap:6px"><input type=hidden name=key value="${esc(env.ADMIN_KEY)}"><input name=q placeholder="🔎 player name" style="flex:1;padding:8px;border-radius:8px;border:0;font-size:15px"><button style="padding:8px 12px;border-radius:8px;border:0;background:#ffd54a;font-weight:bold">Search</button></form>
-<div class=chips>${chip('health', HH.title, HH.red ? '#ff5252' : '')}${chip('sup', '🆘 Support' + (openT ? ' (' + openT + ')' : ''), openT ? '#ff8a80' : '')}${chip('errs', '🐞 Errors' + (errs.length ? ' (' + errs.length + ')' : ''), errs.length ? '#ffb74d' : '')}${chip('gift', '🎁 Gift')}${chip('gcode', '🎟️ Codes')}${chip('mall', '📢 Mail all')}${chip('stats', '📊 Players')}${chip('prog', '🏁 Progress')}${chip('eco', '💎 Economy')}${chip('buys', '💳 Purchases')}${chip('quit', '🚪 Who quits')}${chip('bad', '⚠️ Cheaters')}${chip('ver', '📦 Versions')}${chip('integ', '🔒 Integrity')}${chip('ev', '📜 Events')}<a class=chip href="/admin/chat?key=${k}">💬 Chat</a></div>
+<div class=chips>${chip('health', HH.title, HH.red ? '#ff5252' : '')}${chip('sup', '🆘 Support' + (openT ? ' (' + openT + ')' : ''), openT ? '#ff8a80' : '')}${chip('errs', '🐞 Errors' + (errs.length ? ' (' + errs.length + ')' : ''), errs.length ? '#ffb74d' : '')}${chip('gcode', '🎟️ Codes')}${chip('stats', '📊 Players')}${chip('buys', '💳 Purchases')}${chip('bad', '⚠️ Cheaters')}<a class=chip href="/admin/chat?key=${k}">💬 Chat</a></div>
 ${SEC('sup', `🆘 Support (${tks.filter(t => !t.st).length} open)`, `${tks.length ? tks.map(t => { let I = {}; try { I = JSON.parse(t.info || '{}'); } catch (e) {}
   return `<div class=c style="${t.st ? 'opacity:.55' : 'border-color:#ff8a80'}"><b>${TC[t.cat] || t.cat}</b> · <a href="?key=${k}&p=${encodeURIComponent(t.pid)}"><b style="color:#fff">${esc(TN[t.pid] || I.name || '(no name)')}</b></a> <small>${d(t.t)} · v${I.cv || '?'} · ${esc(I.g || '')} · S${I.srv || '?'}</small><br>${esc(t.txt)}<br><small>${esc(String(I.ua || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 90))}</small>
   ${t.st === 1 ? `<br><small style="color:#7dff8a">✅ answered ${d(t.tr)}: ${esc(t.reply)}</small>` : t.st === 2 ? '<br><small>closed</small>' : `<form style="margin-top:6px"><input type=hidden name=key value="${esc(env.ADMIN_KEY)}"><input type=hidden name=tans value="${t.id}"><textarea name=msg rows=3 placeholder="Answer (goes to his MAIL)" style="width:100%;box-sizing:border-box;border-radius:8px;padding:6px"></textarea><button style="padding:6px 14px;border-radius:8px;border:0;background:#ffd54a;font-weight:800">SEND ANSWER</button> <a href="?key=${k}&tcls=${t.id}">close without answer</a></form>`}</div>`; }).join('') : '<div class=c>No messages 👍</div>'}`, openT > 0)}
 ${SEC('health', HH.title, HH.sec, HH.red)}
 ${SEC('errs', `🐞 Game errors (${errs.length})`, `${errs.length > 1 ? `<div class=c><a href="?key=${k}&efix=all">👍 mark ALL as done</a></div>` : ''}${errs.length ? errs.map(r => `<div class=c><a href="?key=${k}&efix=${encodeURIComponent(r.h)}" onclick="return confirm('Problem solved? The error will be hidden (it comes back by itself if a newer version still has it).')" style="float:right;padding:4px 10px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-weight:800">👍 DONE</a><span style="display:inline-block;padding:2px 8px;border-radius:8px;background:${r.fx ? '#c62828' : '#ef6c00'};color:#fff;font-weight:800;font-size:12px;margin-bottom:4px">${r.fx ? '↩️ CAME BACK after the fix' : '🔧 OPEN – to fix'}</span><br><b class=f>${r.n}×</b> <small>v${r.cv} · last ${d(r.t)} · first ${d(r.t0)}${r.gfx ? ' · ' + esc(r.gfx) : ''}</small><br>${esc(r.m)}<br><small>${esc(r.src)} · ${esc(String(r.ua || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 90))}</small>${r.st ? `<br><small style="font-family:monospace;color:#9fb3c8;word-break:break-all">📍 ${esc(r.st)}</small>` : ''}</div>`).join('') : '<div class=c>No errors 👍</div>'}`, errs.length > 0)}
-${SEC('gift', '🎁 Send a gift to one player', giftForm(env.ADMIN_KEY, ''))}
 ${SEC('gcode', '🎟️ Gift codes', await gcodeHtml(env))}
-${SEC('mall', '📢 Mail to ALL players', noH(bcastForm(env.ADMIN_KEY)).replace(/^<details[^>]*><summary>[\s\S]*?<\/summary>/, '').replace(/<\/details>$/, ''))}
 ${SEC('stats', '📊 Players per day', stats)}
-${SEC('prog', '🏁 Player progress', progH)}
-${SEC('eco', '💎 Economy – what the game gave', ecoH)}
 ${SEC('buys', '💳 Purchases', noH(buyH) || '<div class=c>No purchases yet.</div>')}
-${SEC('quit', '🚪 Where new players stop', noH(quitH))}
 ${SEC('bad', '⚠️ Flagged / banned (' + bad.length + ')', `<small>👻 = hidden (shadow): plays normally but is out of rankings, opponents and prizes. 🚨 Since v16-413 the bot NEVER bans by itself: score ≥ 100 with a PROOF or 2 kinds of signs → you get an alert in Discord #admin-alerts and YOU decide here (BAN or ✅). Points go down 10 a day with honest play.</small>${bad.map(p => { const r = lastR[p.pid], pv = r ? powLine(r) : '';
   return `<div class=c><b class="${p.banned ? 'b' : 'f'}">${p.banned ? '🚫 BANNED' : '⚠️ score ' + p.score}</b>${p.shadow ? ' 👻' : ''} · ${who(p.pid)} <small>${esc(p.pid).slice(0, 13)}…</small><br>${esc(p.reason)}<br><small>kinds: <b>${esc(p.sig || '–')}</b>${(p.sig || '').includes('proof') || (p.sig || '').split(',').length >= 2 ? ' (ban possible)' : ' (1 kind → no automatic ban)'} · flags: ${esc(p.flags)}</small><br>${pv ? pv + '<br>' : ''}<small>money ${p.money} · lv ${p.lv} · stage ${p.best} · last ${d(p.last)}</small><br><a href="?key=${k}&p=${encodeURIComponent(p.pid)}">📈 player card</a> · ${p.banned ? `<a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">✅ unban</a>` : `<a href="?key=${k}&ban=${encodeURIComponent(p.pid)}">🚫 ban</a> · <a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">clear</a>`}</div>`; }).join('') || '<div class=c>Nobody flagged 👍</div>'}` + `<h4 style="margin:10px 4px 2px">🔎 To check (no points, 3 days)</h4>${rv.map(e => `<div class=c><small>${d(e.t)} · ${esc(e.kind)} · ${e.pid !== '-' ? `<a href="?key=${k}&p=${encodeURIComponent(e.pid)}">${NM[e.pid] ? esc(NM[e.pid]) : esc(e.pid).slice(0, 10)}</a>` : ''}</small><br>${esc(e.detail)}</div>`).join('') || '<div class=c>Nothing 👍</div>'}`)}
-${SEC('ver', '📦 Game versions (7 days)', noH(verH))}
-${SEC('integ', '🔒 Play Integrity (' + (ig.g || 0) + ' OK of ' + (ig.n || 0) + ')', `<div class=c>${igr.map(r => `<b>${r.n}</b> × ${esc(r.r === 'app=PLAY_RECOGNIZED dev=MEETS_DEVICE_INTEGRITY lic=LICENSED · old or foreign token' ? '⏳ good phone, last check from before the v16-120 fix (app not opened since)' : r.r)}`).join('<br>') || 'no checks yet'}</div>
-<details class=c><summary>Last 15 checks</summary>${igl.map(r => `<small>${d(r.t)} · ${esc(r.pid).slice(0, 10)}</small> ${r.ok ? '✅' : '❌'} ${esc(r.err || `app=${r.app} dev=${r.dev || 'none'} lic=${r.lic}`)}`).join('<br>')}</details>`)}
-${SEC('launch', '🚀 Launch reset (before the Grand Release)', `<div class=c style="border-color:#ff525288">Everybody starts from 0 – saves, rankings, chat, Mail, events. Purchases are kept. Asks twice before doing anything.<br><a class=b style="background:#ff5252;color:#fff" href="?key=${k}&launch=1">🚀 Open the launch reset page</a></div>`)}
-${SEC('ev', '📜 Last events', `${ev.map(e => `<div class=c><small>${d(e.t)} · ${esc(e.kind)} · ${NM[e.pid] ? esc(NM[e.pid]) : esc(e.pid).slice(0, 10)}</small><br>${esc(e.detail)}</div>`).join('')}`)}`;
+<script>(function(){var K=${JSON.stringify(env.ADMIN_KEY)};function f(){if(document.hidden)return;fetch('/admin/live?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){document.getElementById('liveOn').textContent=j.on;document.getElementById('liveD').textContent=j.d;var t=new Date(j.t);document.getElementById('liveT').textContent='live · '+t.toLocaleTimeString('fr-FR')}).catch(function(){})}setInterval(f,5000);f();})()</script>`;
   return new Response(html, {headers:{'content-type':'text/html;charset=utf-8'}});
 }
