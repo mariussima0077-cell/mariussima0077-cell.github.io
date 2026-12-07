@@ -98,7 +98,8 @@ async function ensureG(env) {
     'ALTER TABLE players ADD COLUMN sig TEXT', 'ALTER TABLE players ADD COLUMN pw INTEGER DEFAULT 0', 'ALTER TABLE players ADD COLUMN dk TEXT',
     'ALTER TABLE snaps ADD COLUMN pw INTEGER DEFAULT 0',
     'ALTER TABLE players ADD COLUMN gv INTEGER DEFAULT 0',   // v16-275: game version + tutorial step (admin)
-    'ALTER TABLE players ADD COLUMN tu INTEGER DEFAULT -2']) { try { await db.prepare(q).run(); } catch (e) {} }
+    'ALTER TABLE players ADD COLUMN tu INTEGER DEFAULT -2',
+    'ALTER TABLE players ADD COLUMN cc TEXT']) { try { await db.prepare(q).run(); } catch (e) {} }
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS devs(dk TEXT, pid TEXT, t INTEGER, PRIMARY KEY(dk, pid))'),
     db.prepare('CREATE INDEX IF NOT EXISTS devs_pid ON devs(pid, t)'),
@@ -137,7 +138,7 @@ export default {
       if (url.pathname.startsWith('/api/') && req.method === 'POST') { let pid = ''; try { const b = await req.clone().json(); pid = b && b.pid ? String(b.pid).slice(0, 64) : ''; } catch (e) {}
         if (rlHit('i:' + (req.headers.get('cf-connecting-ip') || '-'), 1500) || (pid && rlHit('p:' + pid, 240))) return json({err:'slow'}, 429); }
       if (url.pathname === '/api/err' && req.method === 'POST') return json(await errReport(await req.json(), req, env));
-      if (url.pathname === '/api/report' && req.method === 'POST') return json(await report(await req.json(), env));
+      if (url.pathname === '/api/report' && req.method === 'POST') return json(await report(await req.json(), env, req.cf && req.cf.country));
       if (url.pathname === '/api/purchase' && req.method === 'POST') return json(await purchase(await req.json(), env));
       if (url.pathname.startsWith('/api/cloud/') && req.method === 'POST') { const op = url.pathname.slice(11), b = await req.json();
         if (op === 'save' && await isWiped(env, b && b.pid)) return json({err:'wiped', wipe:1});   // v16-215: the old save must not come back
@@ -156,8 +157,8 @@ export default {
       if (url.pathname === '/admin/live') { if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('no', {status:403});
         const n = Date.now(), r = await env.DB.prepare('SELECT SUM(last>?) on6, SUM(last>?) d1 FROM players').bind(n - 36e4, n - 864e5).first();
         // 7 dec 2026 (Marius: „să vedem și numele la jucători”): names of the players online now
-        const op = (await env.DB.prepare('SELECT pid FROM players WHERE last>? ORDER BY last DESC LIMIT 60').bind(n - 36e4).all()).results, ON = await pnames(env.DB, op.map(x => x.pid));
-        return new Response(JSON.stringify({on:r.on6 || 0, d:r.d1 || 0, t:n, names:op.map(x => ON[x.pid] || '(no name)')}), {headers:{'content-type':'application/json', 'cache-control':'no-store'}}); }
+        const op = (await env.DB.prepare('SELECT pid,cc FROM players WHERE last>? ORDER BY last DESC LIMIT 60').bind(n - 36e4).all()).results, ON = await pnames(env.DB, op.map(x => x.pid));
+        return new Response(JSON.stringify({on:r.on6 || 0, d:r.d1 || 0, t:n, names:op.map(x => (ON[x.pid] || '(no name)') + (x.cc ? ' ' + flagOf(x.cc).split(' ')[0] : ''))}), {headers:{'content-type':'application/json', 'cache-control':'no-store'}}); }
       if (url.pathname === '/admin') return admin(url, env);
       if (url.pathname === '/') return json({ok:true, name:'Torque Guard', time:Date.now()});
       if (url.pathname === '/api/health') return json(await healthApi(url, env));   // v16-318
@@ -172,7 +173,7 @@ export default {
 };
 
 // ------------------------------------------------------------------ report
-async function report(b, env) {
+async function report(b, env, cc) {
   const now = Date.now();
   if (!b || typeof b.pid !== 'string' || b.pid.length > 64 || !b.s) return {err:'bad'};
   if (b.pid.startsWith('tst_')) return {ok:true, test:1, serverTime:now};   // v16-91: owner's FULL TEST ACCOUNT – not judged, not stored
@@ -305,6 +306,8 @@ async function report(b, env) {
     ON CONFLICT(pid) DO UPDATE SET last=?2,ver=?3,app=?4,money=?5,sold=?6,xp=?7,vip=?8,lv=?9,best=?10,tk=?11,gtk=?12,heroes=?13,stars=?14,mythic=?15,score=?16,banned=?17,reason=COALESCE(?18,reason),flags=?19,bmax=?20,shadow=?21,sig=?22,pw=?23,dk=COALESCE(?24,dk)`)
     .bind(b.pid, now, b.v | 0, b.app | 0, (Math.round(+s.money) || 0), s.sold | 0, s.xp | 0, s.vip | 0, s.lv | 0, s.best | 0, s.tk | 0, s.gtk | 0, s.heroes | 0, s.stars | 0, s.mythic | 0, score, banned, why.length && pts ? why.join(' · ') : null, flags, bmax, shadow, [...kinds].join(',') || null, Math.round(pwLast) || 0, dk).run();
   if (b.gv) await db.prepare('UPDATE players SET gv=?, tu=? WHERE pid=?').bind(b.gv | 0, Number.isFinite(+b.tu) ? Math.max(-1, Math.min(999, +b.tu | 0)) : -2, b.pid).run();   // v16-275
+  // 7 dec 2026 (Marius: „din ce țară s-a conectat”): country of the last connection, from Cloudflare (2 letters, e.g. FR)
+  if (cc && /^[A-Z]{2}$/.test(cc)) await db.prepare('UPDATE players SET cc=? WHERE pid=?').bind(cc, b.pid).run();
   await db.prepare('INSERT INTO snaps(pid,t,money,lv,tk,vip,best,pw) VALUES(?,?,?,?,?,?,?,?)').bind(b.pid, now, (Math.round(+s.money) || 0), s.lv | 0, s.tk | 0, s.vip | 0, s.best | 0, Math.round(pwLast) || 0).run();
   if (pts) await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(b.pid, now, banned ? 'ban' : 'flag', why.join(' · ')).run();
   try { await ensureStats(env); await db.prepare('INSERT OR IGNORE INTO seen(day,pid) VALUES(?,?)').bind(parisDay(now), b.pid).run(); } catch (e) {}   // daily stats: who played on which day
@@ -648,6 +651,7 @@ function powLine(r) {
   return `<small>⚔️ team <b>${fmtN(r.pw)}</b> / stage ${lab} <b>${fmtN(r.ep)}</b> ${ic}${r.ms ? ` · ${(r.ms / 1000).toFixed(1)}s${r.ms < RCPT_MIN_MS ? ' ❌' : ''}` : ''}</small>`;
 }
 // v16-179: player names (online profile) for /admin – pid → name
+const flagOf = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 0x1F1A5 + x.charCodeAt(0))) + ' ' + c : '';
 async function pnames(db, pids) {
   const m = {}, u = [...new Set(pids.filter(x => x && x !== '-'))];
   try { for (let i = 0; i < u.length; i += 90) { const c = u.slice(i, i + 90);
@@ -1014,9 +1018,9 @@ async function admin(url, env) {
   return `<tr style="border-top:1px solid #ffffff14"><td>${x.slice(5)}</td><td><b>${st.dau[x] ?? '–'}</b></td><td>${st.fresh[x] || 0}</td><td>${r && r.n ? `${r.b}/${r.n} (${Math.round(100 * r.b / r.n)}%)` : '–'}</td><td>${r7 && r7.n ? `${r7.b}/${r7.n} (${Math.round(100 * r7.b / r7.n)}%)` : '–'}</td></tr>`; }).join('')}</table>
 <small>“Back next day” / “Back after 7 days” = new players of that day who opened the game again 1 day / 7 days later (good games: ~35% and ~15%).</small></div>`;
   // 7 dec 2026 (Marius: „la pagina admin adaugă să vedem și numele la jucători”): who played in the last 24 h, with names
-  const pl24 = (await db.prepare('SELECT pid,last,best,lv,vip,banned FROM players WHERE last>? ORDER BY last DESC LIMIT 150').bind(Date.now() - 864e5).all()).results, PN = await pnames(db, pl24.map(x => x.pid));
+  const pl24 = (await db.prepare('SELECT pid,last,best,lv,vip,banned,cc FROM players WHERE last>? ORDER BY last DESC LIMIT 150').bind(Date.now() - 864e5).all()).results, PN = await pnames(db, pl24.map(x => x.pid));
   const pT = t => new Date(t).toLocaleString('sv-SE', {timeZone:'Europe/Paris'}).slice(5, 16);
-  const plH = pl24.length ? `<div class=c><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#ffd54a;text-align:left"><th></th><th>Name</th><th>Stage</th><th>VIP</th><th>Last seen</th></tr>${pl24.map(x => `<tr style="border-top:1px solid #ffffff14"><td>${Date.now() - x.last < 36e4 ? '🟢' : ''}${x.banned ? '🚫' : ''}</td><td><a href="?key=${k}&p=${encodeURIComponent(x.pid)}">${PN[x.pid] ? `<b style="color:#fff">${esc(PN[x.pid])}</b>` : '<small>(no name)</small>'}</a></td><td>${x.best || 0}</td><td>${x.vip || 0}</td><td><small>${pT(x.last)}</small></td></tr>`).join('')}</table><small>🟢 = online now (seen in the last 6 min) · tap a name for the player card · last 24 h, max 150</small></div>` : '<div class=c>Nobody in the last 24 h.</div>';
+  const plH = pl24.length ? `<div class=c><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#ffd54a;text-align:left"><th></th><th>Name</th><th>Country</th><th>Stage</th><th>VIP</th><th>Last seen</th></tr>${pl24.map(x => `<tr style="border-top:1px solid #ffffff14"><td>${Date.now() - x.last < 36e4 ? '🟢' : ''}${x.banned ? '🚫' : ''}</td><td><a href="?key=${k}&p=${encodeURIComponent(x.pid)}">${PN[x.pid] ? `<b style="color:#fff">${esc(PN[x.pid])}</b>` : '<small>(no name)</small>'}</a></td><td>${flagOf(x.cc) || '<small>–</small>'}</td><td>${x.best || 0}</td><td>${x.vip || 0}</td><td><small>${pT(x.last)}</small></td></tr>`).join('')}</table><small>🟢 = online now (seen in the last 6 min) · tap a name for the player card · last 24 h, max 150</small></div>` : '<div class=c>Nobody in the last 24 h.</div>';
   const chip = (h, t, c) => `<a class=chip href="#${h}" onclick="var e=document.getElementById('${h}');if(e)e.open=true"${c ? ` style="border-color:${c}"` : ''}>${t}</a>`;
   const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Torque Guard</title>
 <style>body{font-family:system-ui;background:#0b1019;color:#eee;margin:0;padding:12px}h1{color:#ffd54a;font-size:22px;margin:4px 0 8px}.c{background:#141c2b;border:1px solid #e0a82e55;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}.b{color:#ff8a80}.f{color:#ffd54a}a{color:#9fd3ff}small{color:#9fb0c0}
