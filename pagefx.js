@@ -5,8 +5,9 @@
 (function(){
 'use strict';
 const SKIP = new Set(['sheet','bt','loader','updBox']);     // #sheet slides in by itself, the battle has its own start
-const MAXW = 700, SPIN = 150, FADE = 180;
+const MAXW = 2500, SPIN = 150, FADE = 180;   // v16-512: 0.7 s → 2.5 s – a page no longer appears with only its text (Marius: Idle Rewards / The Forge)
 const ready = new Set();                                    // picture URLs already decoded
+const keep = new Map();                                     // v16-512: the decoded pictures stay referenced (else the phone may drop the decoded copy → the page shows text first)
 const st = document.createElement('style');
 st.textContent = '.pgWait{opacity:0!important;pointer-events:none!important}'+
   '#pgSpin{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:99990;pointer-events:none;'+
@@ -37,7 +38,7 @@ function urls(el){
 function load(u){
   return new Promise(res => {
     const im = new Image(); im.decoding = 'async';
-    const ok = () => { ready.add(u); res(); };
+    const ok = () => { ready.add(u); keep.set(u, im); if(keep.size > 600) keep.delete(keep.keys().next().value); res(); };
     im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(()=>{}).then(ok); };
     im.onerror = ok; im.src = u;
   });
@@ -77,7 +78,10 @@ const WARM_X = ['shop/gk_g1','shop/gk_g2','shop/gk_g3','shop/gk_g4','shop/gk_g5'
   'ui/power','ui/node_gray','ui/node_gold','ui5/lock','ui8/win','ui3/gsum_h','ui10/bt_panel','ui10/hc_btn','ui10/hs_btn_bag','ui10/hs_btn_blue','ui10/hs_btn_gold',
   'ui12/role_tank','ui12/role_warrior','ui12/role_ranger','ui12/role_mage','ui12/role_support','ui13/gl_bolt','ui13/gl_horns','ui13/gl_skull','ui13/gl_swords','ui13/gl_bag',
   'ui13/st_atk','ui13/st_aspd','ui13/st_crit','ui13/st_hp','ui13/st_def','ui6/tw_arena','ui6/tw_h','ui6/tw_f0','ui6/tw_f1','ui6/tw_f2','ui6/tw_f3','ui6/tw_f4',
-  'ui6/tw_m0','ui6/tw_m1','ui6/tw_m2','ui6/tw_m3','ui6/tw_m4','ui6/tw_m5','ui2/bag_bl','ui2/heroes_b','ui2/heroes_bl','ui2/heroes_i','ui2/heroes_h'].map(n => 'img/' + n + '.webp');
+  'ui6/tw_m0','ui6/tw_m1','ui6/tw_m2','ui6/tw_m3','ui6/tw_m4','ui6/tw_m5','ui2/bag_bl','ui2/heroes_b','ui2/heroes_bl','ui2/heroes_i','ui2/heroes_h',
+  // v16-512: THE FORGE (its page is built only when opened → its pictures were never warmed)
+  'ui7/m_forge','forge/forge_bg','forge/stage','forge/golem','forge/panel','forge/card','forge/popup','forge/slot','forge/molten','forge/bp_1','forge/bp_2','forge/bp_3','forge/bp_4','forge/bp_5','forge/bp_6',
+  'forge/tool_m5_0','forge/tool_m5_1','forge/tool_m5_2','forge/tool_m5_3','forge/tool_m5_4','forge/tool_m5_5','forge/tool_m5_6','forge/tool_m5_7','forge/tool_m5_8','forge/tool_m5_9','forge/tool_m5_10','forge/tool_m5_11','nt/idle'].map(n => 'img/' + n + '.webp');
 function warm(){
   const L = document.getElementById('loader');
   if(L && !L.classList.contains('hide')){ setTimeout(warm, 1500); return; }
@@ -95,7 +99,8 @@ function warm(){
   }, 8000);
 }
 if(document.readyState === 'loading') addEventListener('DOMContentLoaded', warm); else warm();
-window.PAGEFX = {ready};
+let hidT = 0; document.addEventListener('visibilitychange', () => { if(document.hidden) hidT = Date.now(); else if(hidT && Date.now() - hidT > 30000) ready.clear(); });   // v16-512
+window.PAGEFX = {ready, load};
 })();
 
 // v16-113: AUTO-FIT TEXT. Marius: "verifică tot scrisul peste tot". A one-line text (name, number, button label)
