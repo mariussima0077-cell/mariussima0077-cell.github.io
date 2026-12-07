@@ -2053,6 +2053,7 @@ TE_LANG_LOAD({
 "Role Parts (Tank · Warrior · Ranger · Mage · Support) – you have #M · #M · #M · #M · #M": "ロールパーツ（タンク · 戦士 · レンジャー · 魔法使い · サポート）– 所持 #M · #M · #M · #M · #M",
 "Rolls in hard": "勢いよく転がる",
 "Rolls in like a brake disc": "ブレーキディスクのように転がる",
+"Ronin now moves at # fps too: a new sword slash, a new REDLINE SLASH skill animation, and a huge crescent of fire when he cuts through the enemy lines.": "Roninも# fpsで動くようになりました：新しい剣の斬撃、REDLINE SLASHの新しいスキルアニメーション、敵陣を斬り裂くときの巨大な炎の三日月。",
 "Ronin revs the turbo of his exhaust blade into the red zone and cuts one giant slash of fire through the enemy lines – #% damage to every enemy and BURN for #s.": "Roninは排気ブレードのターボをレッドゾーンまで回し、巨大な炎の斬撃で敵陣を切り裂く – すべての敵に#%ダメージ、#秒間BURN。",
 "Roof scoop": "ルーフスクープ",
 "Rotate your phone": "スマホを縦にしてください",

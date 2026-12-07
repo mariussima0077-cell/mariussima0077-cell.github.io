@@ -1,7 +1,7 @@
 # „60 fps” pentru eroii MYTHIC – metoda din Eternal Ascent (început 6 dec 2026)
 
 Marius (6 dec): „am făcut în Eternal ceva cu 60 fps … am nevoie de un erou din Torque cu aceeași chestie, mișcare, atac și skill” → „luăm eroii pe rând, deocamdată doar Mythic” → „facem mai mulți, după aceea vedem diferența”.
-**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta · v16-496 Anvil · v16-497 Shade** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
+**LIVE: v16-468 The Torque King + Lady Overdrive · v16-469 Ignis + Goliath · v16-470 Chroma · v16-472 Kilowatt · v16-476 Nova · v16-482 Vega · v16-487 Doc Volta · v16-496 Anvil · v16-497 Shade · v16-499 Ronin** (Marius: „e ok, poți băga pe live”) + OVERDRIVE dă STUN 2 s. Următorii eroi: build + live la fel.
 
 ## Cum intră un erou în joc (v16-468)
 `python3 tools/build_a60.py <id> <run_f> <atk_f> <skill_f> <fire_f> <scara_foc> <ck> [dash_de,la]` → `img/hero/a60_<id>.webp` (idle ×3 din foaia veche, run ×2, atac, skill), `img/hero/a60f_<id>.webp` (focul), `img/fx/wide60_<id>.webp` (intermediarele ultimate-ului) + JSON → `A60` / `WIDE60` în `battle.js` (lângă `AT16`). `a60Draw()` desenează idle / run / atac / cast (+ dash) din foaia nouă; HIT / KO / WIN / LEAP / post rămân pe foaia veche; LOWRES = tot vechi. `ck` = poziția unde se termină cast-ul (King, Ignis, Goliath 16, Lady 8); cadrele de efect goale (ex. domul Goliath 1-4) sunt sărite la cadraj (v16-469), `dash` = pozițiile țâșnirii (Lady 8,12).
@@ -35,7 +35,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16 → 4×4, mărit ×1.5) | ✅ #AV3 (trântirea 11) | ✅ #AV4 (inelul, scara 1.4, `FXFRONT=0.3` – inelul în față) | 23 → wide60 12 intermediare | ✅ LIVE v16-496 |
 | Shade (m5_8) | ✅ vechi (`m5_8_run.webp` 4×2, micșorat ×250/356) | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ✅ #SH4 (fum roșu + X, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-497 |
-| Ronin (m5_11) | ✅ vechi | ✅ #RN2 (lovitura 9) | ✅ #RN3 (tăietura 11) | ⏳ #RN4 trimis 7 dec | | ⏳ |
+| Ronin (m5_11) | ✅ vechi (`m5_11_run.webp` 4×2 micșorat ×0.6 înainte de tăiere, apoi ×1.248 ca atacul) | ✅ #RN2 (lovitura 9) | ✅ #RN3 (tăietura 11) | ✅ #RN4 (foc, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-499 |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
@@ -1354,7 +1354,7 @@ Rules for every cell:
 - NO slash trails, no fire arcs, no smoke, no sparks, no dust, no glow on the turbo (the effect is a separate sheet); only the small flame on the blade like the reference
 - check every frame: exactly 2 arms and 2 hands, only ONE sword
 ```
-### #RN4 – efectul skill-ului (turbo + tăietura uriașă de foc) pe negru (atașate: 1 = `preview/60fps/RN4_ref1_fire_style.png` = `img/sheets/ronin/m5_11_fx.webp` pe negru, 2 = `preview/60fps/RN4_ref2_position_guide.png` din #RN3) – 1024x1024 ⏳ trimis 7 dec
+### #RN4 – efectul skill-ului (turbo + tăietura uriașă de foc) pe negru (atașate: 1 = `preview/60fps/RN4_ref1_fire_style.png` = `img/sheets/ronin/m5_11_fx.webp` pe negru, 2 = `preview/60fps/RN4_ref2_position_guide.png` din #RN3) – 1024x1024 ✅ `img/sheets/a60/m5_11/RN4_skill_fire_16.png`
 Fumul gri nu se vede pe negru → fum roșu-portocaliu închis cu margini aprinse (ca la #SH4).
 ```
 #RN4 – RONIN – SKILL REDLINE SLASH FIRE EFFECT, 16 frames – Torque Empire

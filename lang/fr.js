@@ -2052,6 +2052,7 @@ TE_LANG_LOAD({
 "Role Parts (Tank · Warrior · Ranger · Mage · Support) – you have #M · #M · #M · #M · #M": "Pièces de rôle (Tank · Guerrier · Tireur · Mage · Soutien) – tu as #M · #M · #M · #M · #M",
 "Rolls in hard": "Arrive en roulant fort",
 "Rolls in like a brake disc": "Roule comme un disque de frein",
+"Ronin now moves at # fps too: a new sword slash, a new REDLINE SLASH skill animation, and a huge crescent of fire when he cuts through the enemy lines.": "Ronin bouge maintenant lui aussi à # fps : une nouvelle frappe d'épée, une nouvelle animation pour sa compétence REDLINE SLASH et un énorme croissant de feu quand il tranche les lignes ennemies.",
 "Ronin revs the turbo of his exhaust blade into the red zone and cuts one giant slash of fire through the enemy lines – #% damage to every enemy and BURN for #s.": "Ronin pousse le turbo de sa lame-échappement dans la zone rouge et tranche les lignes ennemies d'une gigantesque entaille de feu – #% de dégâts à chaque ennemi et BURN pendant #s.",
 "Roof scoop": "Prise d'air de toit",
 "Rotate your phone": "Tourne ton téléphone",
