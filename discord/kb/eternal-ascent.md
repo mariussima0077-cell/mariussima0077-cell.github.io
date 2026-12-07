@@ -63,3 +63,8 @@ New base hero ★1 (light armor, before Awakening) with new smooth 60 fps animat
 - Lumi the star owl has new smooth 60 fps animations: hovering, STAR ORB throw, and a new HEAL LIGHT animation when she heals.
 - Less lag: the game keeps in memory only the monsters of the current and next stages (mixed chapters used to load every monster), and monster images use about half the memory. If a player still feels lag, ask them their chapter and phone model and tell Marius.
 
+## Update v0.288 (7 Dec 2026)
+- Less lag: in mixed chapters (5, 10 and later) a stage or horde now has at most 4 kinds of monsters at once (all monsters still appear across the chapter).
+- If a stage's monsters are not ready yet, a short LOADING (three dots) shows under the STAGE banner for up to 2 seconds, so the monsters walk in smoothly.
+- The golem now stands a little lower (in front) than the hero: the monsters that fight the golem stand on its row in front of it, the others on the hero's row. When the golem is knocked out they all go back to the hero.
+
