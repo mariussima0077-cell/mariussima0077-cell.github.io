@@ -1576,6 +1576,37 @@ Rules for every cell:
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
 
+## MIXER COLOSSUS (`bmixer`, boss capitol) – referințe `preview/60fps/MX*_ref_Mixer_Colossus_*.png` (sursa `img/sheets/mon2/bmixer.webp`)
+Ca DOZER: fără INTRO / ENRAGE, skill = POUND. Planșe: #MX1 ATTACK, #MX2 SKILL.
+| Planșă | Stare |
+|---|---|
+| #MX1 ATTACK (pumn de beton, impact cadrul 9) | ⏳ trimis 7 dec |
+| #MX2 SKILL (impact cadrul 11) | ⏳ după #MX1 |
+
+### #MX1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/MX1_ref_Mixer_Colossus_attack.png`
+```
+#MX1 – MIXER COLOSSUS – ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, orange truck metal and gray concrete – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: huge golem built from a CEMENT MIXER TRUCK, an orange truck cabin as his head with glowing blue windows as eyes and orange warning lights on top, a big orange-and-white striped mixer DRUM as his belly, massive arms and legs made of cracked gray CONCRETE blocks, giant concrete fists, a chute on the right arm dripping wet gray cement, pipes and hoses on his back. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one heavy straight PUNCH with the left concrete fist, IN PLACE, facing LEFT, side view, like the old attack strip but smooth.
+1-2: standing (same as the reference)
+3-6: anticipation (slow) – he twists his body back, the fist pulled back beside the drum, shoulders turning, knees bending
+7-8: fast punch forward, the body turning, the arm extending
+9: IMPACT – the concrete fist fully extended forward-LEFT, arm straight, a burst of gray concrete dust and small chunks in front of the fist
+10-12: follow-through – he holds the punch, the dust spreads and fades
+13-16: smooth return to standing (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (only a small step forward in 7-12, then back)
+- the feet always on the same ground line at the bottom of each cell, full body, both fists and the warning lights inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
 ## TURBO WASP (`wasp`, mini-boss: TURBO / TOXIC / FROST / NEON / MAGMA WASP = aceeași foaie cu altă culoare) – referințe `preview/60fps/TB*_ref_Turbo_Wasp_*.png` (`tools/boss_ref.py wasp …`)
 Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.json`): mers/zbor (1), atac (2), skill (3), moarte (5). Planșe: #TB1 ATTACK, #TB2 SKILL; zborul și moartea doar dacă tot se văd sacadate după (cod nou în `boss16_build` pentru rândurile 1 și 5).
 | Planșă | Stare |
