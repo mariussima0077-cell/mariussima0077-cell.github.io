@@ -1356,6 +1356,37 @@ Rules for every cell:
 ```
 ### #RN4 – efectul skill-ului (tăietura de foc + turbo) pe negru – ⏳ după #RN3 (ghid de poziție din #RN3 cu `fx_position_guide.py`)
 
+## TURBO WASP (`wasp`, mini-boss: TURBO / TOXIC / FROST / NEON / MAGMA WASP = aceeași foaie cu altă culoare) – referințe `preview/60fps/TB*_ref_Turbo_Wasp_*.png` (`tools/boss_ref.py wasp …`)
+Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.json`): mers/zbor (1), atac (2), skill (3), moarte (5). Planșe: #TB1 ATTACK, #TB2 SKILL; zborul și moartea doar dacă tot se văd sacadate după (cod nou în `boss16_build` pentru rândurile 1 și 5).
+| Planșă | Stare |
+|---|---|
+| #TB1 ATTACK (înțepătura cu acul, impact cadrul 9) | ⏳ trimis 7 dec |
+| #TB2 SKILL (turbo albastru + țâșnire, impact cadrul 11) | ⏳ după #TB1 |
+
+### #TB1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/TB1_ref_Turbo_Wasp_attack.png`
+```
+#TB1 – TURBO WASP – BASIC ATTACK, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, metal and yellow-black stripes – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the monster, bottom strip = his OLD 8-frame attack, only as a guide for the motion). Do NOT redesign him: giant mechanical wasp, yellow-and-black striped metal body, big glowing blue eyes, curved antennae, sharp mandibles, a silver TURBOCHARGER in the middle of the body, a chrome exhaust pipe on the back puffing small white smoke, two big silver metal wings, six thin dark metal legs, and a long striped tail ending in a sharp glowing blue STINGER. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one fast STINGER STAB, flying IN PLACE, facing LEFT, side view, like the old attack strip but smooth. The wings are always beating (blurred a little).
+1-2: hovering (same as the reference)
+3-6: anticipation (slow) – he rises a little and pulls back, the tail curls forward under his body, stinger aimed down-left, legs pulled in
+7-8: fast dive forward-down, body tilting, tail swinging forward
+9: IMPACT – the tail fully thrust down-LEFT, stinger pointing at the enemy, body tilted, a short bright cyan swoosh arc along the stinger path
+10-12: follow-through – he holds the stab a moment, the swoosh fades
+13-16: smooth return to hovering (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the wasp centered on the same pivot point (he moves only a little up/down/forward)
+- the body always at about the same hover height in each cell, full body, wings, antennae and stinger inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
 ## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
 **Fond MAGENTA (#FF00FF)** – acidul e verde și s-ar fi șters cu fondul verde. Tăiere: `BG=mag python3 tools/boss16_cut.py <planșa> /tmp/c_X` (cheie magenta + despill doar pe margini), apoi ca la ceilalți: `boss16_build.py gtanker /tmp/c_AT1_attack /tmp/c_AT2_skill /tmp/c_AT3_intro /tmp/c_AT4_enrage` → `MSPR.gtanker.n16`, `mon60.py gtanker_16 gtanker` (MON60 injectat între `/*MON60*/` și `/*END*/`), `gtanker_x60` scos. Planșele: `img/sheets/a60/gtanker/`.
 | Planșă | Stare |
