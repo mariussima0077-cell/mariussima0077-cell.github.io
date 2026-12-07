@@ -1469,7 +1469,7 @@ Ca DOZER: fără INTRO / ENRAGE, `b:'titan'` → skill = POUND. Planșe: #HY1 AT
 | Planșă | Stare |
 |---|---|
 | #HY1 ATTACK (mușcătura triplă, impact cadrul 9) | ⏳ trimis 7 dec |
-| #HY2 SKILL (impact cadrul 11) | ⏳ după #HY1 |
+| #HY2 SKILL (jeturi de apă, impact cadrul 11) | ⏳ trimis 7 dec |
 
 ### #HY1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/HY1_ref_Fire_Engine_Hydra_attack.png`
 ```
@@ -1491,6 +1491,31 @@ Poses: one fast triple BITE, IN PLACE, facing LEFT, side view, like the old atta
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the truck body stays in place, only the necks and heads move a lot)
 - the feet always on the same ground line at the bottom of each cell, full body, all three heads and necks inside the cell, nothing cut off
+- exactly THREE dragon heads in every frame
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+### #HY2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/HY2_ref_Fire_Engine_Hydra_skill.png`
+```
+#HY2 – FIRE ENGINE HYDRA – SKILL (HIGH-PRESSURE BLAST), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, fire-truck red and chrome – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: huge four-legged FIRE TRUCK beast, red truck cabin with chrome grille and headlights as the front body, red and blue siren lights on top, yellow pipes and a water tank on the back, armored red legs with big claws, and THREE red mechanical DRAGON HEADS on long segmented hose necks, each head with horns, glowing yellow eyes and a brass nozzle in the mouth. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a charged triple WATER CANNON blast, IN PLACE, facing LEFT, side view, like the old skill strip but smooth.
+1-2: standing (same as the reference), sirens on
+3-6: charge (slow) – the sirens flash brighter, the hose necks swell with pressure, the three heads rise and aim forward-down, small white steam puffs from the nozzles
+7-8: the heads pull back a little, jaws wide open, a bright white-blue glow builds in the three nozzles – frame 8 is the strongest charge
+9-10: three powerful jets of white-blue WATER shoot out forward-down to the LEFT, getting longer
+11: IMPACT – the three water jets at full power hit the ground in front-LEFT, a big splash of water, white foam and spray bursting up
+12-13: the jets thin out, water drops and mist fall
+14-16: smooth return to standing, the necks back to the reference pose (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the truck body does NOT travel across the cell)
+- the feet always on the same ground line at the bottom of each cell, full body, all three heads, necks, the water jets and the splash inside the cell, nothing cut off
 - exactly THREE dragon heads in every frame
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
