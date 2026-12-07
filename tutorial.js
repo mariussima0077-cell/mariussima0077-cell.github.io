@@ -11,7 +11,7 @@ const POSE=k=>'img/shop/rosa_'+k+'.webp';
 
 // ---------- styles ----------
 const css=document.createElement('style');css.textContent=`
-#tut{position:fixed;inset:0;z-index:99990;pointer-events:none;font-family:inherit}
+#tut{position:fixed;inset:0;z-index:99990;pointer-events:none;font-family:inherit;animation:tutFd .3s ease-out}@keyframes tutFd{from{opacity:0}}
 #tut .tb{position:absolute;pointer-events:auto;background:transparent;touch-action:none}
 #tut .hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(4,8,14,.68);transition:left .25s,top .25s,width .25s,height .25s,opacity .2s}
 #tut .ring{position:absolute;border-radius:16px;border:3px solid #ffd54a;box-shadow:0 0 14px #ffb300,inset 0 0 10px rgba(255,213,74,.5);animation:tutR 1.1s ease-in-out infinite}
@@ -95,6 +95,7 @@ const S=[
 function upCost(){try{return X().upCost('service');}catch(e){return 0;}}
 
 // ---------- overlay ----------
+try{['img/shop/dlg_box.webp','img/shop/dlg_name.webp','img/shop/hand0.webp','img/shop/hand1.webp'].forEach(u=>{const im=new Image();im.src=u;if(im.decode)im.decode().catch(()=>{});});}catch(e){} // v16-510: the guide's box is ready before it appears
 const root=document.createElement('div');root.id='tut';root.innerHTML='<div class="hole"></div><div class="ring"></div><div class="hand"><img class="h0" src="img/shop/hand0.webp" alt=""><img class="h1" src="img/shop/hand1.webp" alt=""></div><div class="tb" id="tbT"></div><div class="tb" id="tbB"></div><div class="tb" id="tbL"></div><div class="tb" id="tbR"></div><div class="bub"><div class="pt"><img alt=""></div><div class="bx"><div class="nm"></div><div class="tx"></div><div class="bt"><button class="sk">SKIP TUTORIAL</button><span class="dots"></span><button class="nx">NEXT</button></div></div></div>';
 const hole=root.querySelector('.hole'),ring=root.querySelector('.ring'),hand=root.querySelector('.hand'),bub=root.querySelector('.bub'),tx=root.querySelector('.tx'),nx=root.querySelector('.nx'),sk=root.querySelector('.sk'),dots=root.querySelector('.dots');
 const ptI=root.querySelector('.pt img');let pose='';function setPose(k){if(k!==pose){pose=k;ptI.src=POSE(k);}}root.querySelector('.nm').innerHTML=GUIDE.name+'<small>'+GUIDE.role+'</small>';
@@ -134,6 +135,8 @@ function loop(){if(!running)return;requestAnimationFrame(loop);if(!cur)return;if
   let r=null;
   if(cur.w)r=worldRect(R[cur.w]());
   else if(cur.el){const e=cur.el();if(vis(e)){const b=e.getBoundingClientRect();r={left:b.left,top:b.top,width:b.width,height:b.height};}}
+  // v16-511: nothing moved since the last frame → no style writes (before: ~25 writes + a forced layout EVERY frame of the tutorial)
+  {const k=i+'|'+(r?Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height):'-')+'|'+t+'|'+innerWidth+'x'+innerHeight;if(k===loop.k)return;loop.k=k;}
   root.style.background='';const hidden=!!cur.hide;root.style.display=hidden?'none':'';
   bub.style.display=t?'':'none';
   if(r){const p=8;const L=r.left-p,T=r.top-p,Wd=r.width+p*2,H=r.height+p*2;

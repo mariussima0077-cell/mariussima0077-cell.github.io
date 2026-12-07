@@ -18,7 +18,9 @@ function bgRect(el,e,cb){var cs=getComputedStyle(el),m=/url\(["']?([^"')]+)/.exe
     var bp=cs.backgroundPosition.split(' '),px=function(v,free){return v.indexOf('%')>0?free*parseFloat(v)/100:parseFloat(v)||0;};
     cb({left:px(bp[0]||'50%',W-w),top:px(bp[1]||'50%',H-h),width:w,height:h});});}
 function put(el,r,d){if(getComputedStyle(el).position==='static')el.style.position='relative';var s=el.querySelector(':scope>.teLb');if(!s){s=document.createElement('span');s.className='teLb';s.setAttribute('data-notr','1');el.appendChild(s);}
-  var t=(window.__tr||String)(d[0]).replace(/ /g,'\u00a0').replace(/-/g,'\u2011'); // no-break: normal white-space keeps pagefx.js awayvar key=t+'|'+Math.round(r.left)+'|'+Math.round(r.top)+'|'+Math.round(r.width)+'|'+Math.round(r.height);if(s.__k===key)return;s.__k=key;
+  var t=(window.__tr||String)(d[0]).replace(/ /g,'\u00a0').replace(/-/g,'\u2011'); // no-break: normal white-space keeps pagefx.js away
+  // v16-511: the line below had been swallowed by the comment above → every label was rebuilt and measured EVERY second (CPU + page jank)
+  var key=t+'|'+Math.round(r.left)+'|'+Math.round(r.top)+'|'+Math.round(r.width)+'|'+Math.round(r.height);if(s.__k===key)return;s.__k=key;
   var w=r.width*d[3]/100,h=r.height*d[4]/100;
   s.style.cssText='position:absolute;pointer-events:none;z-index:2;display:flex;align-items:center;justify-content:center;white-space:normal;word-break:keep-all;overflow:visible;'+
     'left:'+(r.left+r.width*d[1]/100-w/2)+'px;top:'+(r.top+r.height*d[2]/100-h/2)+'px;width:'+w+'px;height:'+h+'px;'+
@@ -34,6 +36,7 @@ function one(id){var el=document.getElementById(id),d=LB[id];if(!el||!el.offsetP
 function all(){for(var id in LB)try{one(id);}catch(_){}}
 window.TE_LABELS=all;
 addEventListener('resize',function(){setTimeout(all,50);});
-setInterval(all,1000);
+// v16-511: every second only for the first 15 s (buttons appear / fonts load), then every 4 s – each check measures the buttons (layout)
+var t0=Date.now();(function tick(){if(!document.hidden)all();setTimeout(tick,Date.now()-t0<15000?1000:4000);})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(all,300);});else setTimeout(all,300);
 })();

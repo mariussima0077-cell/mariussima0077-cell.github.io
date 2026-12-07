@@ -1236,11 +1236,17 @@ function itemArtCv(s,r,set){if(set&&stOK(set,s)){const c=document.createElement(
   return itemArtCv0(s,r);}
 function itemArtCv0(s,r){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.lineJoin='round';x.lineCap='round';
   if(itOK(s)){if(r>=3){x.save();x.shadowColor=GGLOW[r];x.shadowBlur=r>=5?18:12;x.drawImage(ITIMG[s],10,10,108,108);x.restore();}x.drawImage(ITIMG[s],10,10,108,108);}else IDRAW[s](x,r);return c;}
-function itemIconURL(s,r,set){const key='it'+s+r+(set||'');if(ICC[key])return ICC[key];const ok=set?stOK(set,s):itOK(s);const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+// v16-511: the icon drawn while its picture is still loading is kept too (key+'~') – before, EVERY redraw of the HEROES / BAG page made
+// it again (toDataURL = slow), ~2 s frozen on a budget phone the first time a hero page opened. itWarm() prepares the bag's icons after start.
+function itemIconURL(s,r,set){const key='it'+s+r+(set||'');if(ICC[key])return ICC[key];const ok=set?stOK(set,s):itOK(s);if(!ok&&ICC[key+'~'])return ICC[key+'~'];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   const col=GG(r).c,dk=GG(r).d;const bg=x.createRadialGradient(64,58,6,64,64,96);bg.addColorStop(0,hexC(col,-.15));bg.addColorStop(.45,dk);bg.addColorStop(1,'#07090c');x.fillStyle=bg;x.fillRect(0,0,128,128);
   x.globalAlpha=.18;x.strokeStyle='#fff';x.lineWidth=10;for(let i=0;i<8;i++){x.save();x.translate(64,64);x.rotate(i/8*TAU+.2);x.beginPath();x.moveTo(0,0);x.lineTo(0,-100);x.stroke();x.restore();}x.globalAlpha=1;
   x.save();x.shadowColor='rgba(0,0,0,.75)';x.shadowOffsetY=4;x.shadowBlur=6;x.drawImage(itemArtCv(s,r,set),0,0);x.restore();
-  const u=c.toDataURL();if(ok)ICC[key]=u;return u;}
+  const kk=ok?key:key+'~',u=window.cvURL(c,(b,u0)=>{if(ICC[kk]===u0)ICC[kk]=b;});ICC[kk]=u;return u;}
+function itWarm(){try{const g=GR(),L=[],seen=new Set();for(const it of g.inv){const k=it.s+it.r+(it.set||'');if(seen.has(k))continue;seen.add(k);if(it.set)stImg(it.set,it.s);L.push(it);}
+  const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),50));let i=0,w=0;
+  const step=d=>{let n=0;while(i<L.length&&(n<1||d.timeRemaining()>6)){const it=L[i];if(it.set?stOK(it.set,it.s):itOK(it.s)){itemIconURL(it.s,it.r,it.set);i++;n++;}else if(++w>20){i++;}else{setTimeout(()=>ric(step),400);return;}}if(i<L.length)ric(step);};ric(step);}catch(e){}}
+(function itWarmGo(){const l=document.getElementById('loader');if(!l||!l.classList.contains('hide')||!window.__TE){setTimeout(itWarmGo,1500);return;}setTimeout(itWarm,3000);})();
 function itemCard(it,extra,cls,ss){const T=TE(),i=Math.min(6,it.r),r=T.FIN[i],p=T.FPL[i];
   return `<div class="gi ${cls||''}${it.r>=6?' asc':''}${it.set&&ss?' s'+ss:''}" data-it="${it.id}"${it.set&&ss==='On'?` style="--sc:${GG(it.r).c}"`:''}><div class="fc"><img class="ff" src="img/fr${i}.webp">${it.sr?gStars(it):''}<img class="fp" src="${itemIconURL(it.s,it.r,it.set)}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"><span class="fs" style="top:${p[0]}%;height:${p[1]}%">${gLvTxt(it)}</span>${it.set?`<img class="setB" src="${roleBadge(it.set,48)}" alt="SET">`:''}</div>${extra||''}</div>`;}
 
@@ -1340,7 +1346,7 @@ function crewPortrait(k){const c=document.createElement('canvas');c.width=c.heig
   return c;}
 const PIMG={};
 const TKI='<img src="img/ticket.webp" style="height:1.15em;vertical-align:-.25em" onerror="this.replaceWith(\'🎟\')">';
-function portraitURL(h){if(PIMG[h.id])return PIMG[h.id];PIMG[h.id]=h.crew?crewPortrait(+h.id.slice(4)).toDataURL():TE().portrait(h);return PIMG[h.id];}
+function portraitURL(h){if(!h.crew)return TE().portrait(h);const k=h.id;if(!PIMG[k])PIMG[k]=window.cvURL(crewPortrait(+h.id.slice(4)),(b,u)=>{if(PIMG[k]===u)PIMG[k]=b;});return PIMG[k];} // v16-511: portrait() keeps its own cache (now short blob: URLs)
 // returns a drawable picture (canvas, or an image once it has loaded) or null
 // v16-6: Marius' sprite sheets (4 frames × 6 rows: idle · walk · attack · skill · hurt/KO · win), cell 192 px
 // a = feet anchor, m = where the attack effect leaves the picture (both in 256-px cell coords)
@@ -3333,6 +3339,9 @@ function holdSheets(){const L=[];for(const u of B.heroes||[]){const d=u.spr;if(!
   if(MYFX[d.id])for(const k of MYFX[d.id])L.push([ATL,k]);if(LEGFX[d.id])L.push([ATL,'lfx_'+d.id]);if(WIDE60[d.id]&&!lo&&WIDE60I[d.id])L.push([WIDE60I[d.id],'b']);}
   const seen={};for(const m of B.mons||[]){const M=MON[m.t];if(!M||!M.sp||seen[M.sp])continue;seen[M.sp]=1;const d=MSPR[M.sp];if(d&&d.im)L.push([d,'im']);
     for(const id of[M.sp,M.sp+'_16']){const o=MON60I[id];if(o){if(o.m)L.push([o,'im']);if(o.x)L.push([o,'xi']);}}if(d&&d.n16&&d.n16.im)L.push([d.n16,'im']);}
+  // v16-511: the monsters of the NEXT waves and the VICTORY / DEFEAT pictures are prepared during LOADING too (before, they popped in mid-fight / at the end)
+  try{for(const w of (B.stage&&B.stage.w)||[])for(const t of w){const M=MON[t];if(!M||!M.sp||seen[M.sp])continue;seen[M.sp]=1;const d=msprLoad(M.sp);if(d&&d.im)L.push([d,'im']);if(d&&d.n16&&d.n16.im)L.push([d.n16,'im']);}}catch(e){}
+  if(!holdSheets.end){holdSheets.end=['ui2/victory','ui2/defeat','ui2/i_coins','ui9/essence','ui9/gparts','ui8/btn_blue_s','ui2/i_star1','ui2/i_forge'].map(n=>{const i=new Image();i.src='img/'+n+'.webp';if(i.decode)i.decode().catch(()=>{});return i;});}
   return L.filter(([o,k])=>o&&o[k]!==undefined&&!o[k+'bad']);}
 function holdOK(){if(!B||!B.heroes)return true;for(const [o,k] of holdSheets()){const v=o[k];if(!(v&&v.complete&&v.naturalWidth))return false;}return true;}
 function holdWarm(e){try{const v=e[0][e[1]];g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.02;g.drawImage(v,0,0,8,8,0,0,1,1);g.restore();}catch(x){}} // o planșă pe cadru (urcă pe placa video fără un cadru lung)
@@ -3448,7 +3457,7 @@ const NODEY=j=>PH-110-j*106-(j===BOSS_J?24:0);
 const chOpen=c=>CPX().best>=c*SPC&&(!HM||TE().G.cp.best>=(c+1)*SPC);
 function curCh(){const P=CPX();if(P.spc!==SPC){P.spc=SPC;P.ch=null;}let c=P.ch;if(c==null||c<0||c>=NCH||!chOpen(c)){c=Math.min(NCH-1,Math.floor(Math.min(P.best,NST-1)/SPC));while(c>0&&!chOpen(c))c--;}P.ch=c;return c;}
 // v15: new map look (from the player's picture) – dirt ground, junkyard props cut from the picture, metal road, metal stage pads
-const UIM={};function uim(n){if(UIM[n])return UIM[n];const i=new Image();i.onload=()=>{if(root.classList.contains('open')&&!$('bt').classList.contains('open')){clearTimeout(uim.t);uim.t=setTimeout(()=>drawPath(curCh()),60);}};i.src='img/ui/'+n+'.webp';return UIM[n]=i;}
+const UIM={};function uim(n){if(UIM[n])return UIM[n];bmpLoad(UIM,n,'img/ui/'+n+'.webp');UIM[n].addEventListener('load',()=>{if(root.classList.contains('open')&&!$('bt').classList.contains('open')){clearTimeout(uim.t);uim.t=setTimeout(()=>drawPath(curCh()),60);}});return UIM[n];} // v16-511: decoded off the game thread (bmpLoad) – the CAMPAIGN map froze ~0.4 s drawing them the first time
 const PROPS_L=['pr_crane','pr_cars','pr_redcar','pr_fence','pr_barrierL'],PROPS_R=['pr_shed','pr_barrels','pr_tires'];
 ['ground','pr_sign','pr_puddle','pr_tire1','pr_barrels2',...PROPS_L,...PROPS_R].forEach(uim);
 const PSC={pr_fence:.8,pr_shed:.95};
@@ -3714,7 +3723,9 @@ function popLvl(h){const T=TE(),G=T.G,id=h.id;if(T.isLinked&&T.isLinked(id)&&!(G
 let gPrev=null;   // v16-158: hero page preview of a hero you don't own (from Hero Collection)
 let gRet=null,gsel=null,gfil='all',gsalv=0,gsort='pow',gpgFrom='';
 function cleanGear(){const T=TE(),g=GR();for(const hid in g.eq){if(!T.G.h.own[hid]){delete g.eq[hid];continue;}for(const s in g.eq[hid])if(!itemById(g.eq[hid][s]))delete g.eq[hid][s];}slvSync();}
-function gHero(){if(gPrev&&TE().HB[gPrev])return TE().HB[gPrev];const L=myMechs();if(!L.length)return null;if(!gsel||!L.find(h=>h.id===gsel))gsel=L[0].id;return TE().HB[gsel];}
+function gHero(){if(gPrev&&TE().HB[gPrev])return TE().HB[gPrev];
+  {const T=TE(),h=gsel&&T.HB[gsel];if(h&&T.G.h.own[gsel]&&h.cat==='m'&&!h.soon)return h;} // v16-511: fast path – before, every frame of the hero page sorted ALL heroes by power (unitStats ×N) just to find the selected one
+  const L=myMechs();if(!L.length)return null;if(!gsel||!L.find(h=>h.id===gsel))gsel=L[0].id;return TE().HB[gsel];}
 function openGear(hid,si){cleanGear();if(hid)gsel=hid;tsi=si!=null?si:Math.min(CPX().best,NST-1);openTeam.render=renderGear;$('cpGear').classList.add('open');gpg='';renderGear();gPage(hid?'hero':'');$('gBody').scrollTop=0;}
 // v16-228 (Marius 23 nov): the red-dot TRAIL – every dot leads to the next dot and says WHAT to do (LV UP / GEAR)
 const GCAN={};function gearCan(h){try{const g=GR(),eq=g.eq[h.id]||{},sig=JSON.stringify(eq)+'|'+g.inv.length+'|'+g.inv.reduce((a,it)=>a+(it.lv||0)+it.r,0);const c=GCAN[h.id];if(c&&c.s===sig)return c.v;

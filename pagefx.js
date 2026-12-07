@@ -24,11 +24,15 @@ function urls(el){
   const add = u => { if(!u || u.startsWith('data:')) return; try{ u = new URL(u, location.href).href; }catch(e){ return; } if(!ready.has(u)) out.add(u); };
   const css = e => { const s = getComputedStyle(e);
     for(const v of [s.backgroundImage, s.borderImageSource]) if(v && v !== 'none'){ let m; RX.lastIndex = 0; while((m = RX.exec(v))) add(m[1]); } };
-  el.querySelectorAll('img').forEach(i => add(i.currentSrc || i.getAttribute('src')));
-  css(el);
-  const all = el.getElementsByTagName('*');
-  for(let i = 0; i < all.length && i < 350; i++) css(all[i]);
-  return [...out].slice(0, 60);
+  // v16-511: pages built inside a shadow root (the Shop) are checked too – before, their pictures popped in after the page appeared
+  const roots = [el]; el.querySelectorAll('*').forEach(e => { if(e.shadowRoot) roots.push(e.shadowRoot); });
+  css(el); let n = 0;
+  for(const r of roots){
+    r.querySelectorAll('img').forEach(i => add(i.currentSrc || i.getAttribute('src')));
+    const all = r.querySelectorAll('*');
+    for(let i = 0; i < all.length && n < 500; i++, n++) css(all[i]);
+  }
+  return [...out].slice(0, 80);
 }
 function load(u){
   return new Promise(res => {
@@ -66,6 +70,31 @@ new MutationObserver(ms => {
     show(el);
   }
 }).observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:['class'], attributeOldValue:true});
+// v16-511: IDLE WARM-UP. Marius: „să nu mai avem surprize la încărcări”. ~8 s after TAP TO PLAY, while the phone has nothing to do,
+// the pictures of the closed pages (their markup + CSS) and of the pages drawn later (Shop, hero page, towers) are decoded one by one
+// (off the game thread, never two at once, paused while a battle runs) → the FIRST opening of a page no longer waits / pops in.
+const WARM_X = ['shop/gk_g1','shop/gk_g2','shop/gk_g3','shop/gk_g4','shop/gk_g5','shop/gk_g6','shop/lk_l1','shop/lk_l2','shop/lk_l3','shop/lk_l4','shop/lk_l5','shop/pk_elite','shop/hm_h1',
+  'ui/power','ui/node_gray','ui/node_gold','ui5/lock','ui8/win','ui3/gsum_h','ui10/bt_panel','ui10/hc_btn','ui10/hs_btn_bag','ui10/hs_btn_blue','ui10/hs_btn_gold',
+  'ui12/role_tank','ui12/role_warrior','ui12/role_ranger','ui12/role_mage','ui12/role_support','ui13/gl_bolt','ui13/gl_horns','ui13/gl_skull','ui13/gl_swords','ui13/gl_bag',
+  'ui13/st_atk','ui13/st_aspd','ui13/st_crit','ui13/st_hp','ui13/st_def','ui6/tw_arena','ui6/tw_h','ui6/tw_f0','ui6/tw_f1','ui6/tw_f2','ui6/tw_f3','ui6/tw_f4',
+  'ui6/tw_m0','ui6/tw_m1','ui6/tw_m2','ui6/tw_m3','ui6/tw_m4','ui6/tw_m5','ui2/bag_bl','ui2/heroes_b','ui2/heroes_bl','ui2/heroes_i','ui2/heroes_h'].map(n => 'img/' + n + '.webp');
+function warm(){
+  const L = document.getElementById('loader');
+  if(L && !L.classList.contains('hide')){ setTimeout(warm, 1500); return; }
+  setTimeout(() => {
+    const list = new Set();
+    document.querySelectorAll('body > *').forEach(e => { if(e.id === 'loader' || e.id === 'bt' || e.classList.contains('open')) return; try{ urls(e).forEach(u => list.add(u)); }catch(x){} });
+    try{ const T = window.__TE, tm = (T && T.G && T.G.cp && T.G.cp.team) || []; tm.forEach(id => { if(typeof id === 'string' && /^m5_/.test(id)) list.add('img/hero/hd_' + id + '.webp'); }); }catch(x){}
+    WARM_X.forEach(u => list.add(u));
+    const q = [...list].map(u => { try{ return new URL(u, location.href).href; }catch(x){ return null; } }).filter(u => u && !ready.has(u));
+    const ric = window.requestIdleCallback || (f => setTimeout(f, 120));
+    const next = () => { if(!q.length) return;
+      if(window.__BATTLE_ON || document.hidden){ setTimeout(next, 2000); return; }
+      ric(() => load(q.shift()).then(() => setTimeout(next, 30)), {timeout: 3000}); };
+    next();
+  }, 8000);
+}
+if(document.readyState === 'loading') addEventListener('DOMContentLoaded', warm); else warm();
 window.PAGEFX = {ready};
 })();
 
@@ -120,6 +149,8 @@ window.__FIT = {all:()=>{ document.querySelectorAll('body > *').forEach(e=>q.add
 const ICN = {'💎':'img/ui/diamond.svg','💰':'img/ui2/i_cash.webp','💵':'img/ui2/i_cash.webp','🔒':'img/ui5/lock.webp','🔐':'img/ui5/lock.webp',
   '🔑':'img/ui2/i_key.webp','🗝':'img/ui2/i_key.webp','🏆':'img/gp/trophy.webp','🎟':'img/ticket.webp','🎫':'img/ticket.webp'};
 // typographic signs are kept (✓ ✕ ★ ➜ ▶ …) – they are drawn in the game's font, not as phone emoji
+// v16-510: the game icons that replace emoji are decoded once at start → the swap never shows an empty spot first
+try{ new Set(Object.values(ICN)).forEach(u => { const im = new Image(); im.decoding = 'async'; im.src = u; if(im.decode) im.decode().catch(()=>{}); }); }catch(e){}
 const KEEP = new Set(['✓','✔','✕','✖','★','☆','➜','▶','◀','▲','▼','►','◄','•','·','×','♥','✦','✧','⬆','⬇','↑','↓','→','←','©','®','™']);
 let RX; try { RX = /\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic}️?)*/gu; } catch(e) { return; }
 const SKIP = 'INPUT,TEXTAREA,SELECT,SCRIPT,STYLE,CANVAS,SVG,svg,#olMsgs .bub,[contenteditable],.noemo';

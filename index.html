@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="preload" href="assets/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/baloo.woff2" as="font" type="font/woff2" crossorigin>
+<head><style>html{background:#0b1420}</style><link rel="preload" href="img/loading.webp" as="fetch" crossorigin><link rel="preload" href="assets/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/baloo.woff2" as="font" type="font/woff2" crossorigin>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Torque Empire</title>
@@ -69,7 +69,7 @@ window.GFX=(()=>{const L=k=>{try{return localStorage.getItem(k);}catch(e){return
 @font-face{font-family:Game;src:url(assets/fonts/baloo.woff2) format('woff2');font-weight:100 799;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Game;src:url(assets/fonts/baloo-ext.woff2) format('woff2');font-weight:100 799;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Lilita;src:url(assets/fonts/lilita.woff2) format('woff2');font-display:swap} /* v16-120 UI11 game font (Lilita One, SIL OFL – assets/fonts/LILITA_OFL.txt) */
-html,body{margin:0;height:100%;background:#16202a;overflow:hidden;font-family:Game,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1420;overflow:hidden;font-family:Game,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;left:0;right:0;top:0;height:52px;display:flex;gap:6px;padding:8px 8px;box-sizing:border-box;justify-content:space-between;align-items:center;pointer-events:none;z-index:5;background:linear-gradient(#0d141bee,#0d141b99)}
 .pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 10px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1082,6 +1082,7 @@ body #side2{top:max(60px,calc(var(--hbw)/5.05 + 16px))}
 </style>
 </head>
 <body>
+<div id="loader"><canvas id="lcv"></canvas><div id="lpanel"></div></div><!-- v16-510: loader is the FIRST thing in the page → the HUD / buttons are never seen before it (flash at start) -->
 <canvas id="game"></canvas>
 <div id="fx"></div>
 <div id="hud"><div id="hudAv" class="av" aria-label="My profile"></div><div id="hudBar"><b id="hudNm"></b><i id="hudEd" aria-label="Change name"><img src="img/ui3/g_edit.webp" alt="" style="height:1.05em;width:auto;vertical-align:-.15em"></i><span id="hudVip"></span><b id="hudTt"></b><i id="hudSh"></i>
@@ -1107,6 +1108,7 @@ body #side2{top:max(60px,calc(var(--hbw)/5.05 + 16px))}
 body.mnO #mnBtn{box-shadow:0 0 0 1.5px #0a0f15,0 0 0 3px #ffd54a,0 0 0 4px #5e3d00,0 0 14px #ffb300}
 html body #side2{top:calc(max(60px,calc(var(--hbw)/5.05 + 16px)) + 70px)!important;right:6px!important;display:grid!important;grid-template-columns:repeat(2,52px);gap:12px 10px!important;padding:12px 10px 14px;background:rgba(10,15,22,.94);border:2px solid #e0aa25;border-radius:16px;z-index:30!important;visibility:hidden;transform:translateX(125%);transition:transform .16s ease-out,visibility 0s .16s;will-change:transform;pointer-events:none}
 html body.mnO #side2{visibility:visible;transform:none;transition:transform .16s ease-out;pointer-events:auto}
+#loader:not(.hide)~#side2{transition:none!important} /* v16-510: the closed menu no longer slides out over the loading screen */
 #side2 button>img{width:100%!important;height:auto!important;display:block}
 #side2 #vipBtn>small{display:block!important}
 #side2 #stBtn{background-image:url(img/ui10/settings.webp)!important;width:52px!important;height:52px!important}
@@ -1139,8 +1141,12 @@ setInterval(mnDot,1000);window.MENU={close,dot:mnDot};})();</script>
   <div id="shDesc"></div>
   <div id="shStats"></div>
 </div><button id="shBtn"></button></div>
-<div id="rotH"><i>📱</i><span>Rotate your phone</span><small>Torque Empire is played in portrait</small></div><div id="loader"><canvas id="lcv"></canvas><div id="lpanel"></div></div>
+<div id="rotH"><i>📱</i><span>Rotate your phone</span><small>Torque Empire is played in portrait</small></div>
 <script>
+// v16-511: a picture drawn by the game (gear icon, portrait…) was kept as a data: URL (~50 KB of text each). The BAG / HEROES pages
+// put one per card in their HTML → up to 8.5 MB of text to read on each redraw. cvURL() returns the data: URL now (needed at once) and
+// swaps the cache to a short blob: URL as soon as the browser has encoded it (off the game thread) – next redraws use the short one.
+window.cvURL=function(c,put,type){const u=c.toDataURL(type||'image/png');try{if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>{if(b)try{put(URL.createObjectURL(b),u);}catch(e){}},type||'image/png');}catch(e){}return u;};
 (()=>{
 "use strict";
 const cv=document.getElementById('game');
@@ -4343,7 +4349,7 @@ function portrait(h,sil){const key=h.id+(sil?'s':'');if(HPIC[h.id])return 'img/h
       g.fillStyle='#ff1744';g.beginPath();g.arc(64,24,3.5,0,7);g.fill();g.fillStyle='#40c4ff';g.beginPath();g.arc(51,28,2.5,0,7);g.arc(77,28,2.5,0,7);g.fill();}
     if(h.gr>=4){g.strokeStyle='#ffd54a';g.lineWidth=3;g.beginPath();g.arc(64,96,14,.15*Math.PI,.85*Math.PI);g.stroke();}
   }else{g.fillStyle='rgba(255,255,255,.18)';g.font='900 54px Game,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('?',64,66);}
-  return PCACHE[key]=cv2.toDataURL('image/png');}
+  return PCACHE[key]=cvURL(cv2,(b,u)=>{if(PCACHE[key]===u)PCACHE[key]=b;});}
 function shadeC(h,t){return h.startsWith('#')&&h.length===7?shade(h,t):h;}
 
 // ---------- summon ----------
@@ -5271,9 +5277,16 @@ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden
 // =================== LOADER ===================
 const lcv=$('lcv'),lg=lcv.getContext('2d');let lp=0,lready=false,lW=0,lH=0;
 function sizeLoader(){const d=Math.min(2,window.devicePixelRatio||1);lW=innerWidth;lH=innerHeight;lcv.width=Math.round(lW*d);lcv.height=Math.round(lH*d);lg.setTransform(d,0,0,d,0,0);}
-function drawLoader(t){
+// v16-510: no more plain text → picture jump at start. Until the picture is ready only a small gold ring turns on the dark screen,
+// then the picture fades in (0.35 s).
+let lImgT=-1;
+function drawLoader(t){const g=lg;
+  if(!IMG.loading.ok){g.fillStyle='#0b1420';g.fillRect(0,0,lW,lH);if(t>.3){const r=14,cx=lW/2,cy=lH*.82;g.lineWidth=3.5;g.strokeStyle='rgba(255,213,74,.22)';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.strokeStyle='#ffd54a';g.beginPath();g.arc(cx,cy,r,t*6,t*6+1.6);g.stroke();}return;}
+  if(lImgT<0)lImgT=t;const al=Math.min(1,(t-lImgT)/.35);
+  if(al<1){g.fillStyle='#0b1420';g.fillRect(0,0,lW,lH);g.globalAlpha=al;}
+  try{drawLoader0(t);}finally{g.globalAlpha=1;}}
+function drawLoader0(t){
   const L=IM.loading,g=lg;g.fillStyle='#0b1420';g.fillRect(0,0,lW,lH);
-  if(!IMG.loading.ok){g.fillStyle='#ffb300';g.font='900 28px Game,system-ui';g.textAlign='center';g.fillText('TORQUE EMPIRE',lW/2,lH/2-20);g.fillStyle='#fff';g.font='700 16px Game,system-ui';g.fillText(lready?'TAP TO PLAY':'Loading... '+Math.floor(lp)+'%',lW/2,lH/2+20);return;}
   let k=Math.max(lW/L.w,lH/L.h);let ox=(lW-L.w*k)/2;let oy=(lH-L.h*k)/2;if(oy<0)oy=Math.max(oy,lH-L.h*k);
   if(L.nobar){ // v16-459: new loading picture (5 Mythics, ChatGPT 3 dec) – tall phones show at least 86% of its width, the rest = night sky / garage floor colours
     k=Math.min(k,lW/(L.w*.86));ox=(lW-L.w*k)/2;oy=Math.min(0,(lH-L.h*k)/2);const ih=L.h*k;
@@ -5304,7 +5317,12 @@ function rrG(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.
 let asTouched=false;
 function startLoader(){
   sizeLoader();addEventListener('resize',sizeLoader);const t0=performance.now();
-  const assetsDone=()=>{if(!IMG.loading.ok)return false;if(!asTouched){asTouched=true;try{render();}catch(e){}}return Object.values(IMG).every(i=>!i.st||i._ok||i.bad);}; // v16-120: one hidden render() asks for exactly the pictures the map needs now
+  // v16-120: a hidden render() asks for exactly the pictures the map needs now.
+  // v16-510: it runs every 0.4 s while loading (the first one often came before the camera was placed → it asked for nothing and the
+  // buildings popped in 1-5 s AFTER tap to play), and the current picture of every built garage is asked for here, not 2.5 s after tap.
+  let asT=0;const assetsDone=()=>{if(!IMG.loading.ok)return false;const n=performance.now();
+    if(n-asT>400){asT=n;try{render();}catch(e){}if(!asTouched){asTouched=true;for(const id in GAR){try{if(G.lv[id]>0)void IMG['g_'+id+gTier(id)].ok;}catch(e){}}}}
+    return Object.values(IMG).every(i=>!i.st||i._ok||i.bad);};
   (function lf(now){if(started)return;const t=(now-t0)/1000;
     const cap=assetsDone()?100:88;lp=Math.min(cap,lp+.9);if(lp>=100&&!lready){lready=true;if(window.CLOUD){CLOUD.mountStart($('lpanel'));$('lpanel').classList.add('on');}}
     drawLoader(t);requestAnimationFrame(lf);})(t0);
