@@ -35,7 +35,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16 → 4×4, mărit ×1.5) | ✅ #AV3 (trântirea 11) | ✅ #AV4 (inelul, scara 1.4, `FXFRONT=0.3` – inelul în față) | 23 → wide60 12 intermediare | ✅ LIVE v16-496 |
 | Shade (m5_8) | ✅ vechi (`m5_8_run.webp` 4×2, micșorat ×250/356) | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ✅ #SH4 (fum roșu + X, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-497 |
-| Ronin (m5_11) | ✅ vechi | ⏳ #RN2 trimis 7 dec | #RN3 | #RN4 | | ⏳ |
+| Ronin (m5_11) | ✅ vechi | ⏳ #RN2 trimis 7 dec | ⏳ #RN3 trimis 7 dec | #RN4 | | ⏳ |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
@@ -1325,7 +1325,35 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, only ONE sword
 ```
 
-### #RN3 – SKILL CAST (REDLINE SLASH, tăietura cadrul 11) – 1024x1024 ⏳ după #RN2
+### #RN3 – SKILL CAST (REDLINE SLASH, tăietura cadrul 11) – 1024x1024 ⏳ trimis 7 dec (atașată: `preview/60fps/RN60_ref_Ronin.png`)
+Focul turbo-ului și tăietura uriașă de foc vin pe #RN4 – pe #RN3 doar eroul (ghemuit, turbo, tăietura pe 11).
+```
+#RN3 – RONIN – SKILL CAST (REDLINE SLASH), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, chibi-heroic proportions, bold dark outlines, rich cel shading, black-red-silver colors – exactly like the attached image.
+
+Use the attached image as the exact character reference. Do NOT redesign him: same samurai mechanic, spiky black hair in a high ponytail with a red tie, red headband with long red tails flowing back, small scar on the cheek, short black goatee, black-and-red samurai shoulder armor with silver trim, black outfit with red straps, a silver TURBOCHARGER on his belt, black-and-white checkered racing flag apron, torn red cloth, silver knee guard, black-red-silver boots, and ONE curved SWORD whose handle is a silver EXHAUST PIPE (blade edge glowing orange-hot with a small flame on it, same size in every frame), same chibi-heroic proportions in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: one giant charged sword slash IN PLACE (no forward travel), facing RIGHT, side view. He has exactly TWO arms and TWO hands in every frame and holds the ONE sword with both hands on the exhaust-pipe handle.
+Frames:
+1-2: ready stance (same as the reference), sword low in front
+3-5: he sinks into a deep low crouch and pulls the sword back along his hip, blade pointing behind him, like drawing a sword from a sheath, eyes fierce
+6-8: he stays in the deep crouch and twists his body further back, coiling like a spring, headband tails rising – frame 8 is the tightest, most coiled pose
+9-10: he explodes forward: body turning, sword starting to swing from behind him, front knee bending
+11: STRIKE – one huge horizontal slash all the way to the right, both arms fully extended forward, very deep wide lunge, sword pointing forward, headband tails and red cloth whipping forward
+12-13: he holds the deep lunge, sword extended forward
+14-15: he rises and brings the sword back to the ready position, cloth settling
+16: back to the ready stance of frame 1
+Small change from one frame to the next (except 10 → 11, the strike, which is fast).
+
+Rules for every cell:
+- same camera, same scale, character centered on the same pivot point
+- feet on the same baseline at the bottom of each cell, full body, the ponytail, headband tails and the whole sword inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- NO slash trails, no fire arcs, no smoke, no sparks, no dust, no glow on the turbo (the effect is a separate sheet); only the small flame on the blade like the reference
+- check every frame: exactly 2 arms and 2 hands, only ONE sword
+```
 ### #RN4 – efectul skill-ului (tăietura de foc + turbo) pe negru – ⏳ după #RN3 (ghid de poziție din #RN3 cu `fx_position_guide.py`)
 
 ## ACID TANKER (`gtanker`) – referințe `preview/60fps/AT*_ref_Acid_Tanker_*.png` (`tools/boss_ref.py`) – ✅ LIVE v16-488
