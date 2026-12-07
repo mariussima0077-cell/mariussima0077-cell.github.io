@@ -8,7 +8,7 @@
 (function(){
   var OPEN_AT = '2026-12-09T09:00:00+01:00';
   var LSg=function(k){try{return localStorage.getItem(k);}catch(e){return null;}};
-  var H = (typeof DEV_H!=='undefined') ? DEV_H : '';
+  var H = '8c6657646a1b238565301291ff80b48909c3bffdf73b274812a13040a6eb6458';   // = DEV_H in secure.js (inside its closure, not global) – only a SHA-256 hash, not the key
   if(H && (LSg('te_dev')===H || LSg('te_tacc')===H || LSg('te_gate')===H)) return;   // owner
   var T={
     en:['GRAND OPENING','The garage opens its doors in','days','h','min','s','Thank you for installing Torque Empire! Come back at the opening – free gifts are waiting.','Opening','Join our Discord','Opening (your time):'],
@@ -58,9 +58,10 @@
       +'<div class="ogK" id="ogK"><input id="ogI" type="password" autocomplete="off" placeholder="key"><button id="ogB">OK</button></div></div>';
     (document.body||document.documentElement).appendChild(box);
     // block every touch/click from reaching the game underneath
-    ['click','touchstart','touchend','pointerdown','pointerup','mousedown','wheel','keydown'].forEach(function(ev){box.addEventListener(ev,function(e){e.stopPropagation();},true);});
+    ['click','touchstart','touchend','pointerdown','pointerup','mousedown','wheel','keydown'].forEach(function(ev){box.addEventListener(ev,function(e){e.stopPropagation();},false);});
     // owner: tap the title 7 times → secret test key
-    var taps=0;box.querySelector('#ogH').addEventListener('click',function(){if(++taps>=7)box.querySelector('#ogK').style.display='flex';});
+    var taps=0,tapT=0;function tap(){var n=Date.now();if(n-tapT>2500)taps=0;tapT=n;if(++taps>=7){box.querySelector('#ogK').style.display='flex';var i=box.querySelector('#ogI');if(i)i.focus();}}
+    box.querySelector('#ogH').addEventListener('click',tap);box.querySelector('.ogBn').addEventListener('click',tap);
     box.querySelector('#ogB').addEventListener('click',function(){
       var v=(box.querySelector('#ogI').value||'').trim(); if(!v||!crypto.subtle||!H) return;
       crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){

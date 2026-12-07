@@ -267,7 +267,11 @@ export async function gcEnsure(db) { if (gcReady) return; await db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS gcodes(code TEXT PRIMARY KEY, dm INTEGER DEFAULT 0, tk INTEGER DEFAULT 0, gt INTEGER DEFAULT 0, ct INTEGER DEFAULT 0, dk INTEGER DEFAULT 0, lim INTEGER DEFAULT 0, used INTEGER DEFAULT 0, exp INTEGER DEFAULT 0, t INTEGER, msg TEXT, off INTEGER DEFAULT 0)'),
   db.prepare('CREATE TABLE IF NOT EXISTS gcuse(code TEXT, pid TEXT, t INTEGER, PRIMARY KEY(code,pid))'),
   db.prepare('CREATE TABLE IF NOT EXISTS gctry(pid TEXT, t INTEGER)'),
-  db.prepare('CREATE INDEX IF NOT EXISTS gctry_pid ON gctry(pid,t)')]); gcReady = true; }
+  db.prepare('CREATE INDEX IF NOT EXISTS gctry_pid ON gctry(pid,t)')]);
+  // 7 dec 2026 (Marius): launch coupon GRANDOPENING – created once by the server (INSERT OR IGNORE: changes made later in /admin are kept)
+  await db.prepare('INSERT OR IGNORE INTO gcodes(code,dm,tk,gt,ct,dk,lim,exp,t,msg) VALUES(?,?,?,?,?,?,?,?,?,?)').bind('GRANDOPENING', 1000, 20, 10, 10, 3, 0,
+    Date.UTC(2026, 11, 23, 8, 0, 0), Date.now(), 'Welcome to the Grand Opening of Torque Empire! Thank you for joining our Discord').run();
+  gcReady = true; }
 export async function adminGifts(env, pid, uid) {
   try { const db = env.DB; await agEnsure(db); let ag = (await db.prepare('SELECT id,dm,tk,gt,ct,dk,hc,msg FROM agift WHERE pid=? AND sent=0 ORDER BY id').bind(pid).all()).results;
     if (ag.some(g => agHc(g))) { const pl = await db.prepare('SELECT gv FROM players WHERE pid=?').bind(pid).first(); if (!pl || (pl.gv | 0) < HC_CV) ag = ag.filter(g => !agHc(g)); }   // v16-415: hero copies wait for the new game version
