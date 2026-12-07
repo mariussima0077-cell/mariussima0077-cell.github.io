@@ -1,18 +1,17 @@
-# 🚀 Torque Empire is now on Google Play! 🚀
+# 🚀 Torque Empire is OPEN! 🚀
 
-Hey @everyone! 👋 You can **install the game right now** and be ready for the opening:
+Hey everyone! 👋 Small change of plans 😄 We didn't want to make you wait until Wednesday: **the garage doors are open RIGHT NOW!** 🔓
 👉 https://play.google.com/store/apps/details?id=com.torqueempire.game
 
-🔒 The garage doors stay closed until the **GRAND OPENING**: you'll see a countdown in the game.
-🕘 **Opening:** <t:1796803200:F> (<t:1796803200:R>), shown in your own time zone.
+📲 Already installed and still seeing the countdown? Just **close the game and open it again**.
 
-🎟️ We are preparing a **special coupon** for our Discord community, posted here on launch day. Keep notifications on! 🔔
+🎟️ Your **Discord coupon** `GRANDOPENING` is waiting in #🎟️┃te-gift-codes: in the game go to **MAIL → 🎁 GIFT CODE**. Valid until December 31!
 
 💡 The search on Google Play can take a few days to find "Torque Empire", so use the link above.
 
-🇫🇷 Le jeu est déjà sur Google Play : installe-le maintenant ! Ouverture mercredi 9 décembre à 9h00 (heure de Paris). Un **coupon spécial** arrive ici le jour du lancement 🎁
-🇷🇴 Jocul e deja pe Google Play: instalează-l acum! Se deschide miercuri, 9 decembrie, la 9:00 (ora Parisului). Un **cupon special** vine aici în ziua lansării 🎁
-🇪🇸 ¡Ya está en Google Play: instálalo ahora! Abre el miércoles 9 de diciembre a las 9:00 (hora de París). Un **cupón especial** llegará aquí el día del lanzamiento 🎁
-🇧🇷 Já está no Google Play: instale agora! Abre na quarta-feira, 9 de dezembro, às 9h00 (horário de Paris). Um **cupom especial** chega aqui no dia do lançamento 🎁
+🇫🇷 Petit changement de programme 😄 Le jeu est **ouvert dès maintenant** ! Tu vois encore le compte à rebours ? Ferme et rouvre le jeu. Code `GRANDOPENING` → MAIL → 🎁 GIFT CODE 🎁
+🇷🇴 Mică schimbare de plan 😄 Jocul e **deschis de acum**! Vezi încă numărătoarea? Închide și redeschide jocul. Cod `GRANDOPENING` → MAIL → 🎁 GIFT CODE 🎁
+🇪🇸 Pequeño cambio de planes 😄 ¡El juego está **abierto desde ya**! ¿Aún ves la cuenta atrás? Cierra y vuelve a abrir el juego. Código `GRANDOPENING` → MAIL → 🎁 GIFT CODE 🎁
+🇧🇷 Pequena mudança de planos 😄 O jogo está **aberto a partir de agora**! Ainda vê a contagem? Feche e abra o jogo de novo. Código `GRANDOPENING` → MAIL → 🎁 GIFT CODE 🎁
 
 — *The Torque Empire Team*

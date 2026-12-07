@@ -28,6 +28,17 @@ for (const [tag, name] of [...text.matchAll(/\{@([^}]+)\}/g)]) {
   text = text.replace(tag, id ? `<@${id}>` : `@${name}`);
 }
 if (text.length > 2000) throw new Error(`text.md is ${text.length} chars (max 2000)`);
+// optional edit.txt = text to find in an earlier Torque Bot post of this channel → that post is EDITED (no new post, no ping)
+let needle = ''; try { needle = readFileSync(join(dir, 'edit.txt'), 'utf8').trim(); } catch {}
+if (needle) {
+  const me = await get('/users/@me'), ms = await get(`/channels/${ch.id}/messages?limit=100`);
+  const old = ms.find(m => m.author.id === me.id && m.content.includes(needle));
+  if (!old) throw new Error(`edit: no Torque Bot post with "${needle}" in #${ch.name}`);
+  const r = await fetch(`${API}/channels/${ch.id}/messages/${old.id}`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }) });
+  if (!r.ok) throw new Error(`PATCH -> ${r.status} ${await r.text()}`);
+  console.log(`Edited post ${old.id} in #${ch.name} ✅`); process.exit(0);
+}
 const pics = readdirSync(dir).filter(f => /\.(jpe?g|png|webp|gif|mp4)$/i.test(f)).sort();
 const fd = new FormData();
 fd.append('payload_json', JSON.stringify({
