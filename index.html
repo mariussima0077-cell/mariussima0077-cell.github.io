@@ -3986,7 +3986,7 @@ function renderPanel(){
   morph($('shStats'),h);
   const b=$('shBtn');$('shTitle').parentNode.dataset.lv=nu?'':lt?'LEVEL '+lt+' / '+MAXT:'NOT BUILT';if(nu){if(sheet.classList.contains('bldP')){b.style.display='';b.disabled=false;b.textContent='OK';}else b.style.display='none';return;}b.style.display='';
   if(lt>=MAXT){b.textContent='MAX LEVEL';b.disabled=true;}else if(locked){b.textContent='🔒 REPUTATION '+need+' NEEDED';b.disabled=true;}
-  else{b.innerHTML=(lt===0?'BUILD ':'UPGRADE ')+PKI(pk,'1.25em')+' '+nfmt(cost);b.disabled=!can;}
+  else{b.innerHTML='<span class="bL">'+(lt===0?'BUILD':'UPGRADE')+'</span> <span class="bC">'+PKI(pk)+'<b>'+nfmt(cost)+'</b></span>';b.disabled=!can;} // v16-518: same 2-line layout on every building (label / icon + cost), never wraps by accident
 }
 $('shBtn').onclick=()=>{if(sel==='vip'){closePanel();openDQ();return;}if(sel&&NOUP(sel)&&sheet.classList.contains('bldP')){closePanel();return;}if(!sel||NOUP(sel))return;const lv=G.lv[sel],lt=lvT(sel),pk=partOf(sel);if(lt>=MAXT||G.rep<BLD[sel].rep)return;const cost=PCOST(sel,lt+1);if(pkN(pk)<cost){toast(PKI(pk)+' Not enough '+PK_N[pk]+' ('+nfmt(pkN(pk))+' / '+nfmt(cost)+')',2400);return;}
   upk()[pk]-=cost;if(lv>=MAXLV){const g=xGain(sel);G.lx=G.lx||{};G.lx[sel]=lvX(sel)+1;qAdd('upgrade',1);save();lastPanelKey='';renderPanel();float(AV,300,'LEVEL '+(lt+1)+'!'+(g>0?'  '+xgTxt(g)+' pay':''),'#ffd54a');return;}
@@ -5515,6 +5515,13 @@ html body #toast .ti{display:inline-flex;align-items:center;gap:4px;white-space:
 .buy.own,#sheet .buy.own{border-image-source:url(img/ui8/btn_green_s.webp)!important;color:#fff!important;text-shadow:0 1px 0 #0008}
 #shBtn{--bh:50px;border-style:solid!important;border-color:transparent!important;border-width:0!important;border-image:url(img/ui8/btn_gold_s.webp) 0 100 fill/0 calc(var(--bh)*1.08) stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3a2300!important}
 #shBtn:disabled{border-image-source:url(img/ui8/btn_grey_s.webp)!important;color:#e8edf2!important}
+/* v16-518: building panel button – one fixed look for all buildings & languages */
+#sheet.bldP #shBtn{padding:0 calc(var(--bw)*34/1113);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;letter-spacing:.6px;color:#fff!important;text-shadow:0 2px 0 #7a3800,1px 0 0 #7a3800,-1px 0 0 #7a3800,0 -1px 0 #7a3800}
+#sheet.bldP #shBtn .bL{display:block;max-width:100%;white-space:nowrap;font-size:min(3.4vw,14px)}
+#sheet.bldP #shBtn .bC{display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:.22em;font-size:min(4.8vw,20px)}
+#sheet.bldP #shBtn .bC .tki{height:1.05em;width:auto;margin:0;vertical-align:0}#sheet.bldP #shBtn .bC b{font-weight:900}
+#sheet.bldP #shBtn:disabled{color:#f2f5f8!important;text-shadow:0 2px 0 #1b232c,1px 0 0 #1b232c,-1px 0 0 #1b232c,0 -1px 0 #1b232c}
+#shBtn .bC .tki{height:1.25em}
 #st .card{border-style:solid;border-color:transparent;border-width:16px;border-image:url(img/forge/panel.webp) 104 fill/16px stretch;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 2px}
 #gpPop .box{border-style:solid;border-color:transparent;border-width:20px;border-image:url(img/ui11/vip_card.webp) 96 fill/20px stretch;background:none!important;box-shadow:none!important;border-radius:0!important;padding:4px 6px!important}
 </style>
