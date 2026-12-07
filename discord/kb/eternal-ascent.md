@@ -68,3 +68,6 @@ New base hero ★1 (light armor, before Awakening) with new smooth 60 fps animat
 - If a stage's monsters are not ready yet, a short LOADING (three dots) shows under the STAGE banner for up to 2 seconds, so the monsters walk in smoothly.
 - The golem now stands a little lower (in front) than the hero: the monsters that fight the golem stand on its row in front of it, the others on the hero's row. When the golem is knocked out they all go back to the hero.
 
+## Update v0.289 (7 Dec 2026)
+New, livelier effects, sized to fit the hero: Lumi's HEAL LIGHT (starlight falls, a ring opens under the feet, sparkles rise – now also shown on the golem when it is healed), Lumi's RUNE SHIELD (a bubble of blue runes forms around the hero, stays while the shield lasts, then shatters), BLOODFIRE BERSERK (red flames rising around the hero) and INDOMITABLE SHIELD (a golden crest slams down and a golden dome covers the hero).
+
