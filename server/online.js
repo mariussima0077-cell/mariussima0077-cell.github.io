@@ -31,7 +31,7 @@ const EV_RATE = {hero:1500, gear:1500, crew:1500, dia:400000, dgr:300};   // v16
 const EV_CAP = {hero:30000, gear:30000, crew:30000, ess:1e15, dia:5e6, wheel:40000, key:480, cash:25, dgr:3000};   // v16-161: cash was missing (score became NaN) + DUNGEON RUSH
 // v16-193 (Marius 23 nov): TORQUE GRAND PRIX once per server – starts 3 days after the server opens, 28 days. Same dates in cloud.js SERVERS[].open.
 // At the launch reset: set SRV_OPEN[1] = launch day. New server → add its opening date here (and in cloud.js).
-const SRV_OPEN = {1: Date.UTC(2026, 10, 19, 17, 0, 0)}, GP_DELAY = 3 * DAY, GP_LEN = 28 * DAY, GP_CAP = 1000000, GP_MAX = 90 * DAY, GP_TAIL = 7 * DAY, GP_FINAL = 21 * DAY, GP_FINPTS = 55000;
+const SRV_OPEN = {1: Date.UTC(2026, 11, 9, 8, 0, 0)}, GP_DELAY = 3 * DAY, GP_LEN = 28 * DAY, GP_CAP = 1000000, GP_MAX = 90 * DAY, GP_TAIL = 7 * DAY, GP_FINAL = 21 * DAY, GP_FINPTS = 55000;
 // v16-228 (Marius 23 nov): NO TIME LIMIT – the Grand Prix stays open until 10 players finished ALL event missions (final = a Mythic AWAKENED I),
 // then 7 more days for everybody to claim the Road; safety cap 90 days. The CHAMPION missions open week by week → nobody can finish before day 22.
 const GP_PK = {gp1:['gp_silver','SILVER'], gp2:['gp_gold','GOLD'], gp3:['gp_plat','PLATINUM']};   // v16-196 PATRONS

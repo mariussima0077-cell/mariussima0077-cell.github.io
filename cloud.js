@@ -13,7 +13,7 @@ const API = () => window.SEC && SEC.api();
 // v16-44: game servers. Only S1 is open now. Each server = its own game; the cloud keeps one save per Google account per server.
 // ⚠️ Before opening S2: give each server its own local save key (SAVE_KEY+'_s2') – see NEXT_STEPS.md.
 const SERVERS = [
-  {id:1, n:'S1 · Torque City', st:'open', open:Date.UTC(2026,10,19,17)},   // v16-193 open = opening date (Grand Prix = open + 3 days) – same in server/online.js SRV_OPEN; set it again at the launch reset
+  {id:1, n:'S1 · Torque City', st:'open', open:Date.UTC(2026,11,9,8)},   // 9 dec 2026 09:00 Paris (launch) · v16-193 open = opening date (Grand Prix = open + 3 days) – same in server/online.js SRV_OPEN; set it again at the launch reset
   {id:2, n:'S2 · Nitro Bay',   st:'soon', open:0},
 ];
 let srv = +(LS('te_srv')||1); if(!SERVERS.find(x=>x.id===srv && x.st==='open')) srv = 1;
