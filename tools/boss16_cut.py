@@ -4,7 +4,7 @@
 Diferit de sheet_anim.py: bossii au efecte pe jos (foc, praf) care stricau alinierea după picioare.
 Aici: celula din planșă rămâne pivotul (ChatGPT ține boss-ul pe loc), x = centrul corpului din cadrul 1
 pe toate cadrele (aceeași poziție în celulă), y = baza pe fiecare rând al planșei (cea mai sus „talpă” din rând – efectele de jos nu o mută).
-Verde scos + despill (praful verzui). Ieșire: <out>/01..16.png (520×400, sol y=360) + check.png.
+FLY=1: zburători – aceeași bază pe toate rândurile (acul cozii nu e talpă). Verde scos + despill (praful verzui). Ieșire: <out>/01..16.png (520×400, sol y=360) + check.png.
 """
 import sys, os
 import numpy as np
@@ -33,7 +33,9 @@ bots = []
 for c in cells:
     m = c[..., 3] > 160; rows = np.where(m.sum(1) > m.shape[1] * .06)[0]; bots.append(rows.max() if len(rows) else c.shape[0] - 1)
 rowb = [min(bots[j * 4:j * 4 + 4]) for j in range(4)]           # baza pe rândul planșei (efectele de jos doar coboară „tălpile”)
+if os.environ.get('FLY'): rowb = [rowb[0]] * 4                  # zburători (Turbo Wasp, 7 dec): fără „tălpi” – poziția din celulă, aceeași pe toate rândurile
 CW, CH, BASE = 520, 400, 360
+if os.environ.get('FLY'): BASE = 250                                # zburătorii coboară sub „bază” (acul, praful) – loc dedesubt
 sheet = Image.new('RGB', (CW * 4, CH * 4), (28, 24, 36)); d = ImageDraw.Draw(sheet)
 cx0 = None
 for k, c in enumerate(cells):

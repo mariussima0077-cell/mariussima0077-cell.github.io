@@ -2363,6 +2363,7 @@ TE_LANG_LOAD({
 "TUESDAY": "MARDI",
 "TUNE # / #": "PRÉPA # / #",
 "TURBO CHIP": "PUCE TURBO",
+"TURBO WASP has brand-new smooth animations: stinger stab and charged TURBO STING. The same goes for TOXIC, FROST, NEON and MAGMA WASP. Shade also got a new run.": "TURBO WASP a de toutes nouvelles animations fluides : coup de dard et TURBO STING chargé. Pareil pour TOXIC, FROST, NEON et MAGMA WASP. Shade a aussi une nouvelle course.",
 "Taken from": "Pris à",
 "Takes −": "Subit −",
 "Tank Parts": "Pièces Tank",

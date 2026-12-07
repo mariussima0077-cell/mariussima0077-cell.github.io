@@ -1414,7 +1414,7 @@ Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.j
 | Planșă | Stare |
 |---|---|
 | #TB1 ATTACK (înțepătura cu acul, impact cadrul 9) | ✅ `img/sheets/a60/wasp/TB1_attack_16.png` |
-| #TB2 SKILL (turbo albastru + țâșnire, impact cadrul 11) | ⏳ trimis 7 dec |
+| #TB2 SKILL (turbo albastru + țâșnire, impact cadrul 11) | ✅ `img/sheets/a60/wasp/TB2_skill_16.png` – LIVE v16-503 |
 
 ### #TB1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/TB1_ref_Turbo_Wasp_attack.png`
 ```

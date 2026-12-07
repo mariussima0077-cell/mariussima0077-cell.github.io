@@ -2363,6 +2363,7 @@ TE_LANG_LOAD({
 "TUESDAY": "火曜日",
 "TUNE # / #": "チューン # / #",
 "TURBO CHIP": "ターボチップ",
+"TURBO WASP has brand-new smooth animations: stinger stab and charged TURBO STING. The same goes for TOXIC, FROST, NEON and MAGMA WASP. Shade also got a new run.": "TURBO WASPに新しいなめらかなアニメーション：針の突き刺しとチャージしたTURBO STING。TOXIC、FROST、NEON、MAGMA WASPも同様です。Shadeの走りも新しくなりました。",
 "Taken from": "移動元：",
 "Takes −": "被ダメージ−",
 "Tank Parts": "タンクパーツ",
