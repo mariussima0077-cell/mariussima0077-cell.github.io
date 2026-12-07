@@ -1413,8 +1413,8 @@ Rules for every cell:
 Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.json`): mers/zbor (1), atac (2), skill (3), moarte (5). Planșe: #TB1 ATTACK, #TB2 SKILL; zborul și moartea doar dacă tot se văd sacadate după (cod nou în `boss16_build` pentru rândurile 1 și 5).
 | Planșă | Stare |
 |---|---|
-| #TB1 ATTACK (înțepătura cu acul, impact cadrul 9) | ⏳ trimis 7 dec |
-| #TB2 SKILL (turbo albastru + țâșnire, impact cadrul 11) | ⏳ după #TB1 |
+| #TB1 ATTACK (înțepătura cu acul, impact cadrul 9) | ✅ `img/sheets/a60/wasp/TB1_attack_16.png` |
+| #TB2 SKILL (turbo albastru + țâșnire, impact cadrul 11) | ⏳ trimis 7 dec |
 
 ### #TB1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/TB1_ref_Turbo_Wasp_attack.png`
 ```
@@ -1436,6 +1436,31 @@ Poses: one fast STINGER STAB, flying IN PLACE, facing LEFT, side view, like the 
 Rules for every cell:
 - same camera, same scale, the wasp centered on the same pivot point (he moves only a little up/down/forward)
 - the body always at about the same hover height in each cell, full body, wings, antennae and stinger inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+
+### #TB2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/TB2_ref_Turbo_Wasp_skill.png`
+```
+#TB2 – TURBO WASP – SKILL (TURBO STING), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, metal and yellow-black stripes – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the monster, bottom strip = his OLD 8-frame skill, only as a guide for the motion). Do NOT redesign him: giant mechanical wasp, yellow-and-black striped metal body, big glowing blue eyes, curved antennae, sharp mandibles, a silver TURBOCHARGER in the middle of the body, a chrome exhaust pipe on the back puffing small white smoke, two big silver metal wings, six thin dark metal legs, and a long striped tail ending in a sharp glowing blue STINGER. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a charged TURBO STING, flying IN PLACE, facing LEFT, side view, like the old skill strip but smooth. The wings are always beating (blurred a little).
+1-2: hovering (same as the reference)
+3-6: charge (slow) – the turbocharger glows brighter and brighter blue and spins, cyan wind rings swirl around his body, he pulls back and up, tail curling forward
+7-8: the charge is full – the turbo glows bright cyan, cyan lightning crackles around him, body tense
+9-10: he shoots forward-down, body stretched, tail swinging forward, cyan wind streaks behind him
+11: IMPACT – the tail fully thrust down-LEFT, the stinger glowing bright cyan with a big cyan energy spike in front of it, a burst of white-gray dust under him
+12-13: follow-through – he holds the pose, the cyan glow and dust fade
+14-16: smooth return to hovering, the turbo back to normal (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the wasp centered on the same pivot point (he moves only a little up/down/forward)
+- the body always at about the same hover height in each cell, full body, wings, antennae, stinger and the effects inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no ground shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
