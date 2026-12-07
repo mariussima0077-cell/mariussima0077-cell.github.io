@@ -1164,7 +1164,7 @@ export async function selfTest(env) {
   await T('cup', async () => { const r = await call('cup'); return typeof r === 'string' ? r : 'Torque Cup: ' + (r.state || '?'); });
   await T('wb', async () => { const r = await call('wbrank'); return typeof r === 'string' ? r : (r.top || []).length + ' in the World Boss ranking'; });
   await T('mail', async () => { const r = await call('inbox'); return typeof r === 'string' ? r : 'OK'; });
-  await T('bots', async () => {   // v16-329: the 10 filler bots exist, climb and send Rail Wars trains
+  if (!BOTS_OFF) await T('bots', async () => {   // 7 dec: no check when the bots are switched off (BOTS_OFF) · v16-329: the 10 filler bots exist, climb and send Rail Wars trains
     const r = (await db.prepare("SELECT COUNT(*) n, MIN(best) a, MAX(best) z FROM prof WHERE substr(pid,1,4)='bot_'").first()) || {};
     const tr = (await db.prepare("SELECT COUNT(*) n FROM rwtrain t JOIN prof p ON p.uid=t.uid WHERE substr(p.pid,1,4)='bot_' AND t.t0>?").bind(Date.now() - DAY).first()) || {};
     if (!(r.n > 0)) throw new Error('no bots online (expected ' + BOT_MAX + ')');
