@@ -50,7 +50,7 @@ Gift codes for **Nova Loot** will be posted **here first**. 🔔 Keep notificati
 const norm = s => s.toLowerCase().replace(/\s/g, '');
 let ch = await api('GET', `/guilds/${GUILD}/channels`);
 for (const g of GAMES) {
-  const ann = ch.find(c => c.type === 0 && norm(c.name).endsWith(norm(`${g.p}-announcements`)));
+  const ann = ch.find(c => (c.type === 0 || c.type === 5) && norm(c.name).endsWith(norm(`${g.p}-announcements`)));
   if (!ann || !ann.parent_id) { console.log(`! ${g.name}: announcements channel not found – skipped`); continue; }
   const want = `🎟️┃${g.p}-gift-codes`;
   let gc = ch.find(c => c.type === 0 && norm(c.name).endsWith(norm(`${g.p}-gift-codes`)));
