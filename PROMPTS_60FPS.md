@@ -35,7 +35,7 @@ Demo luptă la 60 fps adevărat (ceas fals, cadru cu cadru): `python3 tools/batt
 | Doc Volta (m5_7) | ✅ #DV1b | ✅ vechi (at16) | ✅ #DV3 (tragerea 11) | ✅ #DV4 (cadrele 8-11 urcate pe vârful armei) | | ✅ LIVE v16-487 – tăiere cu `sheet_anim.py --keep-inner` |
 | Anvil (m5_9) | ✅ #AV1b | ✅ vechi (at16 → 4×4, mărit ×1.5) | ✅ #AV3 (trântirea 11) | ✅ #AV4 (inelul, scara 1.4, `FXFRONT=0.3` – inelul în față) | 23 → wide60 12 intermediare | ✅ LIVE v16-496 |
 | Shade (m5_8) | ✅ vechi (`m5_8_run.webp` 4×2, micșorat ×250/356) | ✅ #SH2 (X-ul 9) | ✅ #SH3 (X-ul 11) | ✅ #SH4 (fum roșu + X, scara 1.0) | fără planșă wide → neschimbat | ✅ LIVE v16-497 |
-| Ronin (m5_11) | ✅ vechi | ⏳ #RN2 trimis 7 dec | ⏳ #RN3 trimis 7 dec | #RN4 | | ⏳ |
+| Ronin (m5_11) | ✅ vechi | ✅ #RN2 (lovitura 9) | ✅ #RN3 (tăietura 11) | ⏳ #RN4 trimis 7 dec | | ⏳ |
 
 Planșele primite: `img/sheets/a60/<id>/` (m5_0, m5_1, m5_2, m5_3 complete; m5_6 Chroma: run/atac/skill primite 6 dec) (originalele lui Marius, nu le edita). Referințele: `preview/60fps/`.
 ⏭ Integrare (după ce strângem mai mulți): foi noi în `img/hero/` (run/atac/skill 60 fps + foc), `SPRD`/`AT16` din `battle.js` cu cadrele noi, `sw.js` + `sw_hash.py`, test budget_phone, apoi live doar cu OK. Dâra loviturii + scânteile de impact la ATTACK se adaugă din cod pe cadrul 9.
@@ -1296,7 +1296,7 @@ Rules for every cell:
 ## RONIN, THE EXHAUST BLADE (m5_11) – referință `preview/60fps/RN60_ref_Ronin.png` (din `img/sheets/ronin/m5_11_idle.webp`, cadrul 0)
 RUN-ul vechi e ok → planșe noi ATTACK + SKILL (+ efectul pe negru după #RN3). Arma = sabia curbă cu mâner de țeavă de eșapament, turbo la centură. Flacăra mică de pe lamă rămâne pe erou (ca idle/run vechi, la fel în toate cadrele); dâra loviturii, scânteile și fumul NU – dâra vine din cod (atac) sau din #RN4 (skill). Skill-ul REDLINE SLASH: ghemuit + turbo, o tăietură uriașă de foc pe cadrul 11.
 
-### #RN2 – ATTACK (tăietură, impact cadrul 9) – 1024x1024 ⏳ trimis 7 dec (atașată: `preview/60fps/RN60_ref_Ronin.png`)
+### #RN2 – ATTACK (tăietură, impact cadrul 9) – 1024x1024 ✅ `img/sheets/a60/m5_11/RN2_attack_16.png` (venit 1254×1254) (atașată: `preview/60fps/RN60_ref_Ronin.png`)
 ```
 #RN2 – RONIN – BASIC ATTACK, 16 frames – Torque Empire
 OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
@@ -1325,7 +1325,7 @@ Rules for every cell:
 - check every frame: exactly 2 arms and 2 hands, only ONE sword
 ```
 
-### #RN3 – SKILL CAST (REDLINE SLASH, tăietura cadrul 11) – 1024x1024 ⏳ trimis 7 dec (atașată: `preview/60fps/RN60_ref_Ronin.png`)
+### #RN3 – SKILL CAST (REDLINE SLASH, tăietura cadrul 11) – 1024x1024 ✅ `img/sheets/a60/m5_11/RN3_skill_16.png` (venit 1254×1254; 6-10 sabia trasă în spate, 11-12 tăietura în față) (atașată: `preview/60fps/RN60_ref_Ronin.png`)
 Focul turbo-ului și tăietura uriașă de foc vin pe #RN4 – pe #RN3 doar eroul (ghemuit, turbo, tăietura pe 11).
 ```
 #RN3 – RONIN – SKILL CAST (REDLINE SLASH), 16 frames – Torque Empire
@@ -1354,7 +1354,33 @@ Rules for every cell:
 - NO slash trails, no fire arcs, no smoke, no sparks, no dust, no glow on the turbo (the effect is a separate sheet); only the small flame on the blade like the reference
 - check every frame: exactly 2 arms and 2 hands, only ONE sword
 ```
-### #RN4 – efectul skill-ului (tăietura de foc + turbo) pe negru – ⏳ după #RN3 (ghid de poziție din #RN3 cu `fx_position_guide.py`)
+### #RN4 – efectul skill-ului (turbo + tăietura uriașă de foc) pe negru (atașate: 1 = `preview/60fps/RN4_ref1_fire_style.png` = `img/sheets/ronin/m5_11_fx.webp` pe negru, 2 = `preview/60fps/RN4_ref2_position_guide.png` din #RN3) – 1024x1024 ⏳ trimis 7 dec
+Fumul gri nu se vede pe negru → fum roșu-portocaliu închis cu margini aprinse (ca la #SH4).
+```
+#RN4 – RONIN – SKILL REDLINE SLASH FIRE EFFECT, 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 frames drawn side by side in one picture.
+Style: glossy painted 2D mobile game effect, roaring orange-yellow fire with white-hot cores, red-orange glowing edges, flying embers and small dark rocks – like the fire in the first attached image.
+IMPORTANT: any smoke must be DARK ORANGE-RED with glowing edges, NOT gray or black – it must be clearly visible on the black background.
+
+Image 1 = EFFECT STYLE: copy only the fire look (the curved fire crescent, the flames, the embers). Do NOT draw any character or sword.
+Image 2 = POSITION GUIDE: the gray shape in each numbered cell shows exactly where Ronin is in that frame. Draw the effect AROUND that shape, in the same cell and at the same scale. Inside the gray shape leave it BLACK (he is added later on top). Do NOT draw the gray shape and do NOT draw any person.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Effect, frame by frame (smooth change from one frame to the next):
+1-2: almost nothing – 2 or 3 tiny orange sparks at his belt (the turbo)
+3-5: a small orange-red glow spins at his belt (turbo revving), a few sparks and thin flame licks along the blade
+6-8: the blade (on the LEFT, behind him) is wrapped in growing roaring flames, the turbo glow at his belt gets brighter, embers swirl around him – frame 8 is the strongest charge
+9-10: a long trail of fire follows the blade as it swings from behind him, the flames stretch
+11: STRIKE – one HUGE curved crescent of fire slashes horizontally to the RIGHT in front of him, from his hands to the right edge of the cell, white-hot core, big burst of embers and small rocks
+12-13: the fire crescent breaks into flames and dark orange-red smoke, embers flying to the right
+14-15: only a few flames and embers on the ground on the right side, fading
+16: almost nothing – 2 or 3 tiny embers
+
+Rules for every cell:
+- the effect stays inside its own cell, nothing cut off
+- plain flat pure BLACK background (#000000), identical in all cells, no grid lines, no text, no numbers
+- only fire, light, smoke, embers and small rocks – no character, no sword, no objects
+```
 
 ## TURBO WASP (`wasp`, mini-boss: TURBO / TOXIC / FROST / NEON / MAGMA WASP = aceeași foaie cu altă culoare) – referințe `preview/60fps/TB*_ref_Turbo_Wasp_*.png` (`tools/boss_ref.py wasp …`)
 Nu are INTRO / ENRAGE (nu e boss de capitol). Rânduri sacadate (`mon60_report.json`): mers/zbor (1), atac (2), skill (3), moarte (5). Planșe: #TB1 ATTACK, #TB2 SKILL; zborul și moartea doar dacă tot se văd sacadate după (cod nou în `boss16_build` pentru rândurile 1 și 5).
