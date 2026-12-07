@@ -1526,7 +1526,7 @@ Ca DOZER: fără INTRO / ENRAGE, skill = POUND. Corpul e verde-măsliniu → în
 | Planșă | Stare |
 |---|---|
 | #KR1 ATTACK (biciul tentaculului, impact cadrul 9) | ⏳ trimis 7 dec |
-| #KR2 SKILL (impact cadrul 11) | ⏳ după #KR1 |
+| #KR2 SKILL (TRASH QUAKE, impact cadrul 11) | ⏳ trimis 7 dec |
 
 ### #KR1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/KR1_ref_Compactor_Kraken_attack.png`
 ```
@@ -1548,6 +1548,30 @@ Poses: one heavy TENTACLE WHIP, IN PLACE, facing LEFT, side view, like the old a
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (the truck body stays in place, only the tentacle moves a lot)
 - the tentacle feet always on the same ground line at the bottom of each cell, full body, the whole tentacle and the effects inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+### #KR2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/KR2_ref_Compactor_Kraken_skill.png`
+```
+#KR2 – COMPACTOR KRAKEN – SKILL (TRASH QUAKE), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, dirty olive-green metal, rust and brass – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: huge GARBAGE TRUCK monster, dull dirty OLIVE-GREEN truck body with a white recycling symbol, the front of the truck is a giant mouth with sharp yellowish teeth, angry glowing yellow eyes, orange warning lights on top, black garbage bags piled on the back, red tail lights, and several thick segmented metal TENTACLES (dark steel with brass bands) as legs and arms. Keep his body the same dull olive green as the reference, clearly darker than the bright background. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a huge charged GROUND SMASH with all tentacles, IN PLACE, facing LEFT, side view, like the old skill strip but smooth.
+1-2: standing (same as the reference), lights blinking
+3-6: charge (slow) – the warning lights flash bright orange, the giant mouth opens wide and roars, the body rises up on the tentacles, the garbage on the back shakes
+7-8: all front tentacles lift high in the air, body reared up – frame 8 is the highest point
+9-10: the tentacles and the body crash down fast
+11: IMPACT – all tentacles smash the ground at once, a big burst of orange sparks, dust and flying garbage (old tires, cans, scrap pieces) bursting up in front-LEFT
+12-13: garbage and dust fall back down, he stays low
+14-16: smooth return to standing (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- the rear tentacle feet always on the same ground line at the bottom of each cell, full body, all tentacles and the effects inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
