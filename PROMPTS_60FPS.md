@@ -1414,7 +1414,7 @@ Fără INTRO / ENRAGE separate (nu e în `MSPR.x`). `b:'titan'` → skill = POUN
 | Planșă | Stare |
 |---|---|
 | #DZ1 ATTACK (lama izbește solul, impact cadrul 9) | ⏳ trimis 7 dec |
-| #DZ2 SKILL (impact cadrul 11) | ⏳ după #DZ1 |
+| #DZ2 SKILL (GROUND SLAM, impact cadrul 11) | ⏳ trimis 7 dec |
 
 ### #DZ1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/DZ1_ref_Dozer_Behemoth_attack.png`
 ```
@@ -1436,6 +1436,30 @@ Poses: one heavy BLADE RAM, IN PLACE, facing LEFT, side view, like the old attac
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (only a small lunge forward in 7-12, then back)
 - the tracks always on the same ground line at the bottom of each cell, full body, horns, blade and smoke inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+### #DZ2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/DZ2_ref_Dozer_Behemoth_skill.png`
+```
+#DZ2 – DOZER BEHEMOTH – SKILL (GROUND SLAM), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, rusty yellow metal – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: huge four-legged bulldozer beast, rusty yellow armor plates, a big steel BULLDOZER BLADE as his jaw/face, three curved bone-white horns on the head, glowing orange eyes, a small driver cabin with glowing orange windows on his back, two black exhaust stacks puffing dark smoke, thick armored legs ending in TANK TRACKS. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a huge charged GROUND SLAM, IN PLACE, facing LEFT, side view, like the old skill strip but smooth.
+1-2: standing (same as the reference), smoke puffing
+3-6: charge (slow) – the engine revs: thick black smoke blasts from both stacks, the cabin windows and the eyes glow brighter orange, small sparks around the tracks
+7-8: he rears up high on his rear tracks, front tracks and blade lifted in the air, head up roaring – frame 8 is the highest point
+9-10: he crashes down, the front coming down fast
+11: IMPACT – the blade and front tracks smash into the ground at the front-LEFT, a big burst of orange sparks, flying rocks, dirt chunks and dust in front of him, the ground cracks
+12-13: dust and rocks fall, he stays low, the glow fades
+14-16: smooth return to standing (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- the rear tracks always on the same ground line at the bottom of each cell, full body, horns, blade, smoke and the effects inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
