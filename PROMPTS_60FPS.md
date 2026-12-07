@@ -1581,7 +1581,7 @@ Ca DOZER: fără INTRO / ENRAGE, skill = POUND. Planșe: #MX1 ATTACK, #MX2 SKILL
 | Planșă | Stare |
 |---|---|
 | #MX1 ATTACK (pumn de beton, impact cadrul 9) | ⏳ trimis 7 dec |
-| #MX2 SKILL (impact cadrul 11) | ⏳ după #MX1 |
+| #MX2 SKILL (CEMENT FLOOD, impact cadrul 11) | ⏳ trimis 7 dec |
 
 ### #MX1 – ATTACK – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/MX1_ref_Mixer_Colossus_attack.png`
 ```
@@ -1603,6 +1603,30 @@ Poses: one heavy straight PUNCH with the left concrete fist, IN PLACE, facing LE
 Rules for every cell:
 - same camera, same scale, the boss centered on the same pivot point (only a small step forward in 7-12, then back)
 - the feet always on the same ground line at the bottom of each cell, full body, both fists and the warning lights inside the cell, nothing cut off
+- plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
+- every frame is a different pose, the motion flows evenly from frame to frame
+```
+### #MX2 – SKILL – 1024x1024 (4×4, celule 256×256) – referință `preview/60fps/MX2_ref_Mixer_Colossus_skill.png`
+```
+#MX2 – MIXER COLOSSUS – SKILL (CEMENT FLOOD), 16 frames – Torque Empire
+OUTPUT: ONE single still PNG image 1024x1024 (a sprite sheet). NOT a GIF, NOT a video, NOT an animation file – all 16 poses drawn side by side in one picture.
+Style: glossy painted 2D mobile game art, bold dark outlines, rich cel shading, orange truck metal and gray concrete – exactly like the attached image.
+
+Use the attached image as the exact character reference (top = the boss, bottom strip = his OLD 8-frame skill, only as a guide for the motion and the effects). Do NOT redesign him: huge golem built from a CEMENT MIXER TRUCK, an orange truck cabin as his head with glowing blue windows as eyes and orange warning lights on top, a big orange-and-white striped mixer DRUM as his belly, massive arms and legs made of cracked gray CONCRETE blocks, giant concrete fists, a chute on the right arm dripping wet gray cement, pipes and hoses on his back. Same proportions and colors in every frame.
+
+Create ONE sprite sheet: a 4x4 grid (16 frames), all cells the same size, read left to right, top to bottom.
+Poses: a charged CEMENT FLOOD, IN PLACE, facing LEFT, side view, like the old skill strip but smooth.
+1-2: standing (same as the reference)
+3-6: charge (slow) – the striped drum spins faster and faster (the stripes turn), the warning lights flash, the eyes glow brighter blue, he lifts the chute arm and points it forward-down
+7-8: wet cement starts pouring from the chute, he leans forward, bracing
+9-10: a thick stream of wet gray CEMENT gushes out of the chute down to the ground in front of him, getting bigger
+11: IMPACT – the cement wave hits the ground at the front-LEFT and spreads out in a big heavy gray splash, with chunks and drops flying
+12-13: the stream thins, the gray cement puddle spreads and settles
+14-16: smooth return to standing, the drum slowing down (frame 16 = frame 1)
+
+Rules for every cell:
+- same camera, same scale, the boss centered on the same pivot point (the body does NOT travel across the cell)
+- the feet always on the same ground line at the bottom of each cell, full body, the chute, the cement stream and the splash inside the cell, nothing cut off
 - plain flat pure green background (#00FF00), identical in all cells, no grid lines, no text, no numbers, no shadows
 - every frame is a different pose, the motion flows evenly from frame to frame
 ```
