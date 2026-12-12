@@ -57,6 +57,7 @@ HEROES['m5_9'] = ('anvil', {'idle': 442, 'run': 389, 'attack': 412, 'skill': 370
 HEROES['m5_10'] = ('kilowatt', {'idle': 441, 'run': 405, 'attack': 444, 'skill': 412, 'hitko': 429, 'win': 435, 'fx': 300})   # v16-4xx KILOWATT, THE STORM BRAWLER (Mythic close-combat MAGE, class Elec, test account). REF = frame 1 hair-top → feet; skill = frame 8; attack = frames 1,3,5,8 of 16a + 10,12,14,16 of 16b
 HEROES['m5_11'] = ('ronin', {'idle': 435, 'run': 371, 'attack': 390, 'skill': 404, 'hitko': 404, 'win': 400, 'fx': 300})   # 29 nov RONIN, THE EXHAUST BLADE (Mythic WARRIOR, class Tuning, test account). REF = frame 1 hair-top → feet; attack sheet 1774x887 (8 frames)
 HEROES['m5_8'] = ('shade', {'idle': 349, 'run': 356, 'attack': 345, 'skill': 345, 'hitko': 385, 'win': 385, 'fx': 345})   # SHADE, THE GHOST RIDER
+HEROES['m6_0'] = ('divine', {'idle': 450, 'run': 350, 'attack': 357, 'skill': 360, 'hitko': 455, 'win': 442, 'fx': 330})   # 12 dec SERAPHINE, THE DAWN BLADE (first DIVINE, Muse sheets SE1-SE9; run/attack/skill/fx = 8 frames picked from the 4x4 sheets)
 HID = sys.argv[1] if len(sys.argv) > 1 else 'm5_0'
 SRC = 'img/sheets/%s/%s_%%s.webp' % (HEROES[HID][0], HID)
 ROWS = ['idle', 'run', 'attack', 'skill', 'hitko', 'win']
@@ -74,6 +75,7 @@ KEEPBLUE = {'m4_2', 'm4_3', 'm4_4', 'm5_4', 'm5_5', 'm5_6', 'm5_10'}   # v16-141
 GREENGLOW = {'m5_7'}
 PURPLEGLOW = {'m3_0', 'm3_1', 'm3_3', 'm3_5', 'm3_6'}   # v16-125 Nina: nitro smoke + rocket flame stay purple   # v16-113 Aria: neon swooshes + tornado haze → lilac, not grey
 
+KEEPBLUE.add('m6_0')
 def despill(a, n=''):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     gr = (g > r) | (g > b + (r - b) * .8)
@@ -191,6 +193,7 @@ def extend(c, mode=None):
 # v16-96: heroes whose poses / thrown weapons cross the 384-px columns (Rosa's wrench swooshes) → wide cells:
 # every picture part goes to the column its centre is in (no neighbour leaking, nothing cut at the column line)
 WIDE = {'m4_1': 90, 'm5_5': {'skill': 90, 'win': 90, 'attack': 90, 'hitko': 90, 'idle': 90}, 'm5_3': {'run': 90, 'attack': 90, 'hitko': 90, 'win': 90}, 'm5_2': {'run': 90, 'attack': 90, 'hitko': 90, 'win': 90}, 'm3_6': {'hitko': 90}, 'm3_0': {'attack': 90, 'hitko': 90}, 'm3_1': {'idle': 90, 'skill': 90, 'hitko': 90, 'win': 90, 'attack': 90}, 'm3_3': {'hitko': 90}, 'm3_5': {'hitko': 90, 'attack': 90}}   # v16-109 Ohm: only his KO sheet (lying body crosses the column line)
+EXT['m6_0'] = {(n, k): 'none' for n in ('idle', 'run', 'attack', 'skill', 'hitko', 'win', 'fx') for k in range(8)}
 def cells(n):
     im = np.asarray(Image.open(SRC % n).convert('RGB')).astype(float)
     a = despill(unmix(im), n).astype(np.float32)
