@@ -426,13 +426,9 @@ img.tki{height:1.25em;width:auto;vertical-align:-.3em;margin:0 .1em;filter:drop-
 .cmR b.up{color:#7CFC9A}.cmR b.dn{color:#ff6b6b}
 #team{position:fixed;inset:0;z-index:9;background:rgba(5,8,12,.9)!important;display:none;align-items:center;justify-content:center;flex-direction:row!important}
 #team.open{display:flex}
-#tmBox,#idlBox{position:relative;--u:.4px;background:url(img/team.webp) center/100% 100% no-repeat}
+#tmBox{position:relative;--u:.4px;background:url(img/team.webp) center/100% 100% no-repeat}
 #tmBox{background:#0b1220}#tmBox.tall{border-radius:0}
-#idlBox{background-image:url(img/nt/idle.webp)}
-#idlBox .idT{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none}
-#tmBox>*,#idlBox>*{position:absolute;box-sizing:border-box}
-#idl{position:fixed;inset:0;z-index:12;background:rgba(5,8,12,.8);display:none;align-items:center;justify-content:center}
-#idl.open{display:flex}
+#tmBox>*{position:absolute;box-sizing:border-box}
 .tmTk{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);color:#fff;font-weight:900;font-size:calc(var(--u)*34);text-shadow:0 2px 0 #000}
 .tmTk img{height:calc(var(--u)*44)}
 .tmTab.on{border-radius:calc(var(--u)*12);border:calc(var(--u)*4) solid #ffd21a;box-shadow:0 0 calc(var(--u)*18) #ffb300,inset 0 0 calc(var(--u)*14) #ffb30088}
@@ -1100,8 +1096,21 @@ body #side2{top:max(60px,calc(var(--hbw)/5.05 + 16px))}
 #home .hmGo small{font-size:11px;letter-spacing:1.5px;opacity:.75}#home .hmGo b{font-size:15px}#home .hmGo span{font-size:26px;font-style:italic;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #6d2a00,0 0 10px rgba(0,0,0,.4)}
 </style>
 <div id="fx"></div>
+<style>/* v17 (Marius 12 dec): NEW TOP BAR #HD1 (img/ui2/hud5.webp 1300x253, no money / REP / cars): name + pencil · VIP + title · 💎 Diamonds · ✨ Essence · Shop */
+#hud{height:calc(var(--hbw)/5.14 + 12px)}#hud #hudAv{height:calc(var(--hbw)/5.14 + 8px)}
+#hud #hudBar{aspect-ratio:1300/253;background-image:url(img/ui2/hud5.webp)}
+#hud #hudNm{left:4.2%;width:20.4%;top:17.3%;height:29.4%;font-size:21cqh;line-height:29.4cqh}
+#hud #hudEd{left:25%;width:4%;top:20%;height:25%}#hud #hudEd img{opacity:0}
+#hud #hudVip{left:3.4%;width:5.7%;top:52.6%;height:28.7%}
+#hud #hudTt{left:10.8%;width:18.4%;top:56.1%;height:23.5%;line-height:23.5cqh}
+#hud #dmH,#hud #essH{left:39%;width:41.5%;height:30%;transform:none;display:flex;align-items:center;justify-content:center;font:400 21cqh/1 Lilita,Game,system-ui;letter-spacing:.2px;overflow:hidden}
+#hud #dmH{top:15.5%;color:#bfefff}#hud #essH{top:50.8%;color:#f1d8ff;pointer-events:auto}
+#hud #hIc1,#hud #hIc2{left:32.6%;width:4.8%;height:auto;aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 1px 1px #000)}#hud #hIc1{top:19%}#hud #hIc2{top:54.5%}
+#hud #shopBtn{left:82.8%;width:14.4%;top:13.8%;height:68.5%}
+#hud #money,#hud #sold,#hud #repPill{display:none!important}
+</style>
 <div id="hud"><div id="hudAv" class="av" aria-label="My profile"></div><div id="hudBar"><b id="hudNm"></b><i id="hudEd" aria-label="Change name"><img src="img/ui3/g_edit.webp" alt="" style="height:1.05em;width:auto;vertical-align:-.15em"></i><span id="hudVip"></span><b id="hudTt"></b><i id="hudSh"></i>
-  <span id="dmH">0</span>
+  <span id="dmH">0</span><span id="essH">0</span><img id="hIc1" src="img/ui/diamond.svg" alt=""><img id="hIc2" src="img/ui9/essence.webp" alt="">
   <div id="shopBtn"></div>
 </div></div>
 <div id="toast"></div>
@@ -1139,7 +1148,7 @@ setInterval(mnDot,1000);window.MENU={close,dot:mnDot};})();</script>
 <div id="dq"><div id="dqBox"></div></div>
 <div id="sm"><div id="smBox"></div></div>
 <div id="team"><div id="tmBox"></div></div>
-<div id="idl"><div id="idlBox"></div></div>
+
 <div id="res"></div><div id="splash"></div>
 <div id="stg"></div>
 <div id="ros"><div class="rsTop"><button class="rsB" data-ro="back">↩</button><div class="rsTi"><b>MY CREW</b><small>WHO WORKS IN THE GARAGE · not the battle team</small></div><div class="rsTk" id="rsTk"></div><div id="rsTabsH"></div></div><div id="rsBody"></div></div>
@@ -1632,8 +1641,8 @@ const CTI='<img class="tki" src="img/cticket.webp">';
 // v16-37: DIAMONDS 💎 – earned only by playing (campaign, quests, Rep/VIP levels, mail). 100 💎 = 1 summon when tickets are missing (always asked first).
 const DMI='<img class="tki" src="img/ui/diamond.svg">', DM_SUM=100;
 function addDm(n,why){G.dm=(G.dm||0)+n;save();if(why)toast(DMI+' +'+n+' Diamonds · '+why,2800);}
-const TIK=c=>c==='c'?CTI:TKI;
-const tkN=c=>c==='c'?G.h.ct:G.h.tk;
+const TIK=c=>TKI;   // v17: Crew tickets gone
+const tkN=c=>G.h.tk;
 // name : specialty (mechanics only) : f = woman
 const ROSTER={
  m:[
@@ -1924,11 +1933,7 @@ function renderSm(){if(!smEl.classList.contains('open'))return;
   const pos=[[350,322,220],[180,356,176],[565,356,176],[32,396,146],[743,396,146]];
   [3,4,1,2,0].forEach(i=>{const x=top[i];if(!x)return;const p=pos[i];h+='<div class="smP" style="'+box(p[0],p[1],p[2],p[2])+'border-color:'+GRADES[x.gr].c+'">'+img(x)+'</div>';});
   // header
-  if(cr){h+='<img class="smH" src="img/ui3/csum_h.webp" alt="CREW SUMMON" style="'+box(0,0,921,307)+'">';
-    h+='<div data-a="back" style="'+box(20,36,95,95)+'border-radius:50%"></div>';
-    h+='<div class="smL smTop" data-a="tkinfo" style="'+box(735,54,165,50)+'pointer-events:auto">'+CTI+tkN('c')+'</div>';
-    h+='<div class="smL" style="'+box(300,248,320,48)+'"><small>DRIVERS + GUARDS</small></div>';}
-  else{h+='<img class="smH" src="img/ui4/hsum_h.webp" alt="HERO SUMMON" style="'+box(0,0,921,307)+'">';
+  {h+='<img class="smH" src="img/ui4/hsum_h.webp" alt="HERO SUMMON" style="'+box(0,0,921,307)+'">';
     h+='<div data-a="back" style="'+box(5,16,90,90)+'border-radius:50%"></div>';
     h+='<div class="smL smTop" data-a="tkinfo" style="'+box(737,39,163,46)+'pointer-events:auto">'+TKI+tkN('m')+'</div>';
     h+='<div class="smL" style="'+box(329,97,263,34)+'"><small style="font-size:'+U(19)+'">HEROES FOR BATTLES</small></div>';}
@@ -1997,14 +2002,14 @@ smEl.addEventListener('click',e=>{if(e.target===smEl){closeSummon();return;}cons
   else if(a==='tier'){const g=+t.dataset.g;if(g===6){toast('🔴 Red heroes are COMING SOON',2500);return;}popTier(smCat,g);}
   else if(a==='rates')popRates();
   else if(a==='hist')popHist();
-  else if(a==='coll'||a==='team'){openTeam(smCat==='c'?'d':smCat);}
+  else if(a==='coll'||a==='team'){openTeam(smCat);}
   else if(a==='sum')doSummon(+t.dataset.n);
   else if(a==='auto')popAuto();});
 function doSummon(n){
   if(n===1&&freeOK()){G.h.free=dayKey();showResults(summon(smCat,1),smCat,n);smKey='';renderSm();return;}
-  const have=Math.min(n,tkN(smCat)),need=(n-have)*DM_SUM,go=()=>{if(smCat==='c')G.h.ct-=have;else G.h.tk-=have;G.dm-=need;showResults(summon(smCat,n===10?11:1),smCat,n);smKey='';renderSm();};
+  const have=Math.min(n,tkN(smCat)),need=(n-have)*DM_SUM,go=()=>{G.h.tk-=have;G.dm-=need;showResults(summon(smCat,n===10?11:1),smCat,n);smKey='';renderSm();};
   if(!need){go();return;}
-  payAsk(have,n,TIK(smCat),(smCat==='c'?'Crew':'Recruit')+' Tickets',go);}
+  payAsk(have,n,TIK(smCat),'Recruit Tickets',go);}
 // v16-37: missing tickets are paid with diamonds – ONLY after the player says yes
 function payAsk(have,n,ic,name,go,popFn){const need=(n-have)*DM_SUM,dm=G.dm||0,P=popFn||(h=>pop(h,null,'dlgSk'));
   if(dm<need){P('<div class="pT">'+DMI+' Not enough</div><div class="pD">Summon ×'+n+' needs <b>'+n+'</b> '+ic+' '+name+'. You have <b>'+have+'</b>.<br>The missing '+(n-have)+' cost <b>'+need.toLocaleString()+'</b> '+DMI+' – you have <b>'+dm.toLocaleString()+'</b>.</div><div class="pD">'+DMI+' Diamonds come from campaign stages (bosses give the most), Daily Quest gifts, new Reputation and VIP levels.</div><button class="pB grey" data-p="x">OK</button>');return;}
@@ -2045,7 +2050,7 @@ function auStep(){if(!AU)return;const c=AU.c,have=auTk(c),dmCan=Math.floor(Math.
   const n=have+dmCan>=10?10:1,use=Math.min(n,have),need=(n-use)*DM_SUM;let got=[];
   try{if(c==='gear'){const GSx=auGS();if(!GSx||GSx.d().inv.length>=GSx.INV){AU.why='Gear bag full – SALVAGE';auEnd();return;}
       GSx.d().tk-=use;G.dm-=need;const r=GSx.sumQP(n);got=r.map(o=>({g:o.it.r,o}));r.forEach(o=>{if(o.sold)AU.sold++;});}
-    else{if(c==='c')G.h.ct-=use;else G.h.tk-=use;G.dm-=need;got=summon(c,n===10?11:1).map(o=>({g:HB[o.id].gr,o}));}
+    else{G.h.tk-=use;G.dm-=need;got=summon(c,n===10?11:1).map(o=>({g:HB[o.id].gr,o}));}
     AU.dmU+=need;}
   catch(e){console.error(e);AU.why='Stopped';auEnd();return;}
   got.forEach(x=>{AU.res.push(x);if(x.g>AU.best)AU.best=x.g;});AU.cnt+=got.length;
@@ -2127,9 +2132,9 @@ function popTickets(){const GTI='<img class="tki" src="img/gticket.webp">';popW(
   ['📅 Daily Check-in: '+TKI+' + '+GTI,TKI+' Daily Quest: +1 each · gifts +1 / +2 / +2 / +3','👑 Every new VIP level: a chest with '+TKI+' + '+GTI,TKI+' Campaign: +1 · mini-boss +3 · boss +5',DMI+' +100 for every campaign boss'].map(t=>'<div class="wR wTx"><span>'+t+'</span></div>').join(''));}   // v17 (12 dec): no Crew tickets, no Idle, no Reputation
 function popRates(){const P=G.h.pity[smCat];const pc=r=>(Math.round(r*10000)/100)+'%'; // v16-113: 2 decimals → Mythic 0.08% (was shown as 0.1%)
   const row=(i,pct,right)=>wRow(i,'<b style="color:'+GRADES[i].c+'">'+GRADES[i].n+'</b>',pct,right);
-  popW('SUMMON RATES','<div class="wS">'+CATS[smCat].n.toUpperCase()+(smCat==='c'?' · DRIVERS + GUARDS':'')+'</div>'+RATES.map((r,i)=>row(i,pc(r),heroesOf(smCat,i).length+' heroes')).join('')+
+  popW('SUMMON RATES','<div class="wS">'+CATS[smCat].n.toUpperCase()+'</div>'+RATES.map((r,i)=>row(i,pc(r),heroesOf(smCat,i).length+' heroes')).join('')+
   wRow(-1,LOCKI+' ???','—','coming soon')+
-  '<div class="wP"><div>💛 A <b>Legendary</b> is guaranteed every <b>'+PITY_L+'</b> summons (now: '+P.l+'/'+PITY_L+').</div>'+(smCat==='m'?'<div>❤️ Your <b>FIRST Mythic</b> is guaranteed after <b>'+PITY_M1+'</b> Hero summons, then a <b>Mythic</b> every <b>'+PITY_M+'</b> (now: '+(P.m||0)+'/'+pmOf(P)+') – it is the Mythic you chose with <b>WISH</b> (no wish = a random Mythic). A Mythic from luck also starts the count again.</div>':'')+'<div>'+DMI+' No tickets? <b>'+DM_SUM+' Diamonds = 1 summon</b> (1,000 = ×10). You are always asked first.</div><div>🔟 Summon ×10 gives <b>11</b> heroes.</div>'+(smCat==='c'?'<div>🎖️ Crew summon: first the grade is rolled (rates above), then one hero of that grade – every Driver and every Guard of that grade has the same chance.</div>':'')+'<div>📈 A hero you already own gets <b>+1</b> '+(smCat==='m'?'(up to <b>+'+MAXS+'</b>, <b style="color:#ffb300">Legendary</b> up to <b>+'+LEG_MAXS+'</b>; a <b style="color:#ff3b3b">Mythic</b> copy goes into <b>AWAKENING I → V</b>, 9 copies).':'(up to <b>+'+MAXS+'</b>, <b style="color:#ff3b3b">Mythic</b> up to <b>+'+MYTH_MAXC+'</b>).')+' Already at the max → <b>Common–Rare: '+ESI+' Essence</b>, <b>Epic: '+DMI+' 30</b>, <b>Legendary: '+DMI+' 150</b>, <b>Mythic: '+DMI+' 1,000</b>.</div><div>'+ESI+' Heroes level up (Lv 1 → '+LV_MAX+') with <b>Essence</b>, not with duplicates.</div></div><button class="wHist" onclick="window.__smHist()">📜 SUMMON HISTORY</button>');}
+  '<div class="wP"><div>💛 A <b>Legendary</b> is guaranteed every <b>'+PITY_L+'</b> summons (now: '+P.l+'/'+PITY_L+').</div>'+(smCat==='m'?'<div>❤️ Your <b>FIRST Mythic</b> is guaranteed after <b>'+PITY_M1+'</b> Hero summons, then a <b>Mythic</b> every <b>'+PITY_M+'</b> (now: '+(P.m||0)+'/'+pmOf(P)+') – it is the Mythic you chose with <b>WISH</b> (no wish = a random Mythic). A Mythic from luck also starts the count again.</div>':'')+'<div>'+DMI+' No tickets? <b>'+DM_SUM+' Diamonds = 1 summon</b> (1,000 = ×10). You are always asked first.</div><div>🔟 Summon ×10 gives <b>11</b> heroes.</div>'+'<div>📈 A hero you already own gets <b>+1</b> '+(smCat==='m'?'(up to <b>+'+MAXS+'</b>, <b style="color:#ffb300">Legendary</b> up to <b>+'+LEG_MAXS+'</b>; a <b style="color:#ff3b3b">Mythic</b> copy goes into <b>AWAKENING I → V</b>, 9 copies).':'(up to <b>+'+MAXS+'</b>, <b style="color:#ff3b3b">Mythic</b> up to <b>+'+MYTH_MAXC+'</b>).')+' Already at the max → <b>Common–Rare: '+ESI+' Essence</b>, <b>Epic: '+DMI+' 30</b>, <b>Legendary: '+DMI+' 150</b>, <b>Mythic: '+DMI+' 1,000</b>.</div><div>'+ESI+' Heroes level up (Lv 1 → '+LV_MAX+') with <b>Essence</b>, not with duplicates.</div></div><button class="wHist" onclick="window.__smHist()">📜 SUMMON HISTORY</button>');}
 window.__smHist=()=>popHist();
 // v16-161 (Marius): MYTHIC WISH – the Mythic pity (every PITY_M Hero summons) gives the Mythic you choose here
 function popWish(){const P=G.h.pity.m,L=heroesOf('m',5).filter(h=>!h.soon);
@@ -2291,59 +2296,11 @@ teamEl.addEventListener('click',e=>{if(e.target===teamEl){closeTeam();return;}co
     const cat=teamCat;fuseSel.forEach(id=>{const w=whereIs(id);if(w)delete G.h.as[w];delete G.h.own[id];});fuseSel=[];
     const r=gain(pick(heroesOf(cat,5)).id);G.h.hist.unshift({c:cat,id:r.id,r:r.r,t:Date.now()});save();heroRefresh();teamKey='';renderTeam();showResults([r],cat,0);resEl.querySelector('.resT').textContent='🧪 FUSION · MYTHIC '+CATS[cat].one.toUpperCase();resEl.querySelector('.resB').style.display='none';}});
 
-// ---------- idle rewards (my picture) — v11: also grows with the VIP level ----------
-const IDLE_BASE_H=6, IDLE_VIP_H=1, IDLE_TK_H=2; /* v16-161 (tester: "offline you get little"): 4h → 6h standard and idle money ×1.3 (IDLE_MON) */ const IDLE_MON=1.3; // v16-122: 4h standard + 1 h per VIP level (VIP 10 = 14h). VIP Pass does NOT boost hours
-const idleMax=()=>IDLE_BASE_H+IDLE_VIP_H*VLV+(S2()?SHOP2.idleH():0); // v16-75: VIP Pass Silver +1h / Gold +2h / Platinum +4h
-const idlEl=$('idl'),idlBox=$('idlBox');let idlKey='';
-// v17 (Marius 12 dec): no garages and no money – Idle gives Essence (main), tickets, Gear Points; grows with the campaign stage (ESS_U / GP_U)
+// v17 (Marius 12 dec): IDLE REWARDS removed (page, Quick Idle, chest). idleRate() stays: Essence/h used by other rewards (ciMoney)
 const ccR=()=>window.CC?CC.rates():{dm:0,tk:0,ct:0,gt:0,es:0,gp:0,mon:0};
-function idleRate(){return Math.max(1,Math.round((.5+(ccR().es||0))*ESS_U()*(1+VB('ess'))*(1+VB('idle'))));}   // Essence per hour
-function idleCalc(hrs){const C=ccR();return{hrs,tk:Math.floor(hrs/IDLE_TK_H)+Math.floor(hrs*C.tk),ct:Math.floor(hrs/(IDLE_TK_H*2))+Math.floor(hrs*C.ct),dm:Math.floor(hrs*C.dm),gt:Math.floor(hrs*C.gt),ess:Math.floor(hrs*idleRate()),gp:Math.floor(hrs*(.6+(C.gp||0))*GP_U()*(1+VB('gpi')))};}
-// v16-122: QUICK IDLE (VIP 1+: 1-3 a day) = 2 hours of Idle Rewards at once – the normal Idle chest keeps filling
-const qiLeft=()=>{const n=VP(VLV).qi;if(!n)return 0;if(!G.qi||G.qi.d!==dayK())return n;return Math.max(0,n-G.qi.n);};
-function quickIdle(){if(!qiLeft()){toast(VLV?'🎁 No Quick Idle left today – more with a higher VIP level':'👑 Quick Idle opens at VIP 1 (Daily Quests give VIP points)',2800);return;}
-  if(!G.qi||G.qi.d!==dayK())G.qi={d:dayK(),n:0};G.qi.n++;const I=idleCalc(2);G.h.tk+=I.tk;G.h.ct+=I.ct;if(I.dm)G.dm=(G.dm||0)+I.dm;if(I.gt)G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+I.gt;G.ess=(G.ess||0)+I.ess;G.gp=(G.gp||0)+I.gp;save();idlKey='';renderIdle();
-  toast('🎁 Quick Idle (2 h): '+(I.tk?TKI+' +'+I.tk+' · ':'')+ESI+' +'+nfmt(I.ess)+' · '+GPI+' +'+nfmt(I.gp)+' · '+qiLeft()+' left today',3200);}
-function idleNow(){const hrs=Math.min(idleMax(),Math.max(0,(SEC.now()-G.idle)/36e5));const C=ccR();return{hrs,tk:Math.floor(hrs/IDLE_TK_H)+Math.floor(hrs*C.tk),ct:Math.floor(hrs/(IDLE_TK_H*2))+Math.floor(hrs*C.ct),dm:Math.floor(hrs*C.dm),gt:Math.floor(hrs*C.gt),ess:Math.floor(hrs*idleRate()),gp:Math.floor(hrs*(.6+(C.gp||0))*GP_U()*(1+VB('gpi'))),full:hrs>=idleMax()};} // v16-129: + garage parts (role parts split at random, Builder Kit)
-const hm=h=>{const m=Math.floor(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
-function popIdle(welcome){idlKey='';fit(idlBox,1199,1312);idlEl.classList.add('open');renderIdle();}
-function closeIdle(){idlEl.classList.remove('open');}
-function renderIdle(){if(!idlEl.classList.contains('open'))return;const I=idleNow(),key=hm(I.hrs)+I.ess+I.tk+VLV+VSUB+'|'+I.dm+'|'+I.gt;if(key===idlKey)return;idlKey=key;
-  const vb=VB('idle');let h='';
-  h+='<div data-i="x" style="'+box(1078,38,100,100)+'"></div>';
-  h+='<div class="idBar" style="'+box(114,624,968,28)+'"><i style="width:'+Math.max(3,I.hrs/idleMax()*100)+'%"></i></div>';
-  h+='<div class="idTime" style="'+box(500,664,420,50)+'">'+hm(I.hrs)+' / '+idleMax()+'h'+(I.full?' <b>FULL</b>':'')+'</div>';
-  h+='<div class="idV gold" style="'+box(560,740,270,70)+'">'+ESI+' '+nfmt(I.ess)+'</div>';
-  h+='<div class="idV grn" style="'+box(860,740,265,70)+'">'+nfmt(idleRate())+'/h</div>';
-  h+='<div class="idV" style="'+box(560,836,270,70)+'">'+I.tk+'</div>';
-  {const tkh=1/IDLE_TK_H+(ccR().tk||0);/* v16-209: real rate = base 1/2h + Classic cars (tester Wazza4ever: "written 1, I get 2") */
-  h+='<div class="idV grn" style="'+box(860,836,265,70)+'">'+(tkh>=1?(Math.round(tkh*10)/10)+'/h':'1 every '+(Math.round(10/tkh)/10)+'h')+'</div>';}
-  h+='<div class="idClaim'+(I.hrs<.02?' off':'')+'" data-i="claim" style="'+box(178,948,846,140)+'">'+(I.hrs>=1?'<i class="rdd" style="right:3%;top:8%;width:16px;height:16px"></i>':'')+'</div>';
-  // v16-415 (Marius 29 nov: "the text at the bottom can't be read"): one line of extras (shrinks to fit, never wraps onto the info plate),
-  // the Classic-cars bonus moved into that line, the info text shorter → nothing overlaps QUICK IDLE any more
-  const cc=(I.dm||I.gt||ccR().dm)?' &nbsp;·&nbsp; 🏆 '+DMI+' <b>+'+(I.dm||0)+'</b>'+(I.gt?' '+GTI+' <b>+'+I.gt+'</b>':''):'';
-  h+='<div class="idEG fitx" style="'+box(130,1092,940,36)+'">'+GPI+' <b>+'+nfmt(I.gp)+'</b>'+(I.ct?' &nbsp;·&nbsp; '+CTI+' <b>+'+I.ct+'</b>':'')+cc+'</div>';
-  h+='<div class="idQI'+(qiLeft()?'':' off')+'" data-i="qi" style="'+box(330,1222,540,74)+'">🎁 QUICK IDLE 2h · '+(VLV?qiLeft()+' left':'VIP 1')+'</div>';
-  h+='<div class="idInfo fitx" style="'+box(292,1136,720,78)+'"><span>Essence per hour grows with your <b>campaign stage</b> and your <b class="v">👑 VIP level</b> · VIP '+VLV+': <b class="v">'+(vb?pctT(vb):'+0%')+'</b>'+(VSUB?' (Pass ×'+SUB_MULT+')':'')+'</span></div>';
-  // v-lang (26 nov): the picture has no text any more – titles / labels come from code, so every language works
-  const T=(x,y,w,h2,st,s)=>'<div class="idT" style="'+box(x,y,w,h2)+st+'">'+s+'</div>';
-  h+=T(330,34,540,92,'font:900 italic calc(var(--u)*78) Game,system-ui;color:#ffd23a;text-shadow:calc(var(--u)*3) calc(var(--u)*3) 0 #2a1500,calc(var(--u)*-2) calc(var(--u)*-2) 0 #2a1500,0 calc(var(--u)*7) calc(var(--u)*4) #000','IDLE REWARDS');
-  h+=T(170,150,860,96,'font:800 calc(var(--u)*37) Game,system-ui;color:#fff;text-shadow:0 calc(var(--u)*3) calc(var(--u)*4) #000;white-space:normal;line-height:1.15','Welcome back! While you were away your heroes kept fighting.');
-  h+=T(205,742,620,66,'font:800 calc(var(--u)*44) Game,system-ui;color:#fff;justify-content:flex-start;text-shadow:0 calc(var(--u)*3) 0 #000','Essence');
-  h+=T(210,838,620,66,'font:800 calc(var(--u)*44) Game,system-ui;color:#fff;justify-content:flex-start;text-shadow:0 calc(var(--u)*3) 0 #000','Recruit Tickets');
-  h+=T(515,962,470,96,'font:900 italic calc(var(--u)*68) Game,system-ui;color:#161208;letter-spacing:calc(var(--u)*2)','CLAIM');
-  morph(idlBox,h);fitTx(idlBox);}
-// v16-415: text boxes marked .fitx get a smaller font until they fit their box (phones with big minimum fonts / long translations)
-function fitTx(root){root.querySelectorAll('.fitx').forEach(e=>{e.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(e).fontSize)||12,n=0;
-  while(n++<30&&f>6&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)){f-=.5;e.style.setProperty('font-size',f+'px','important');}});}
-idlEl.addEventListener('click',e=>{if(e.target===idlEl){closeIdle();return;}const t=e.target.closest('[data-i]');if(!t)return;
-  if(t.dataset.i==='x')closeIdle();else if(t.dataset.i==='qi')quickIdle();else if(t.dataset.i==='claim'){if(idleNow().hrs<.02){toast('🧰 The chest is still empty – come back later',2500);return;}claimIdle();}});
-function claimIdle(){const I=idleNow();if(I.hrs<.02)return;gsfx('coin');G.h.tk+=I.tk;G.h.ct+=I.ct;if(I.dm)G.dm=(G.dm||0)+I.dm;if(I.gt)G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+I.gt;G.ess=(G.ess||0)+I.ess;G.gp=(G.gp||0)+I.gp;let ia=null;try{ia=window.CAMPAIGN&&CAMPAIGN.idleAsc?CAMPAIGN.idleAsc(I.hrs):null;}catch(e){}G.idle=SEC.now();qAdd('idle',1);if(window.EVT)EVT.q('idle',1);save();closeIdle();
-  {const P=[];if(I.tk)P.push(TKI+' +'+I.tk);if(I.ct)P.push(CTI+' +'+I.ct);if(I.dm)P.push(DMI+' +'+I.dm);if(I.gt)P.push(GTI+' +'+I.gt);P.push(ESI+' +'+nfmt(I.ess));P.push(GPI+' +'+nfmt(I.gp));
-   if(ia)P.push('✦ ASCENDED '+CAMPAIGN.itemName(ia)+'!');   /* v16-199: one chip per reward (the old line spilled out of the bar – Marius 23 nov) */
-   toast('<div class="tsH">🧰 IDLE REWARDS</div><div class="tsR">'+P.map(x=>'<span class="ti">'+x+'</span>').join('')+'</div>',ia?5500:4500);}}
+function idleRate(){return Math.max(1,Math.round((.5+(ccR().es||0))*ESS_U()));}   // Essence per hour
 $('smBtn').onclick=()=>openSummon();
-addEventListener('resize',()=>{if(smEl.classList.contains('open')){smSize();renderSm();}if(teamEl.classList.contains('open')){teamKey='';renderTeam();}if(idlEl.classList.contains('open'))fit(idlBox,1199,1312);});
+addEventListener('resize',()=>{if(smEl.classList.contains('open')){smSize();renderSm();}if(teamEl.classList.contains('open')){teamKey='';renderTeam();}});
 
 // v16-121: show what a hero in a building really gives (tester: "I don't see the impact of the heroes in the buildings")
 function heroBonTxt(k,h){const p=k.split('|'),sv=own(h.id).s,pc=v=>'+'+Math.round(v*100)+'%';let t=[];
@@ -2356,7 +2313,7 @@ heroRefresh();
 // =================== HUD ===================
 let lastM=-1,lastS=-1,lastX=-1,lastDm=-1;let lastVL=-1;{const lo=()=>{if(window.GFX&&GFX.eff==='low')$('hud').classList.add('hLow');else $('hud').classList.remove('hLow');};lo();setInterval(lo,3000);}setTimeout(()=>{window._hI=1;},4000);
 let lastV=-1,lastQ=-1;
-let lastTk=-1,lastIdle=-1;
+let lastTk=-1,lastEs=-1;$('essH').onclick=()=>popRes('ess');
 // v16-120: GRADUAL UNLOCK of the map buttons (Marius: a new player must not see everything at once). Battle, Heroes, Summon, Idle,
 // Quests, Check-in, Mail stay from the start (the tutorial uses them). Each button opens ONCE with a "NEW" toast (G.ul = already announced).
 const SIDE_UL=[{b:'nwBtn',n:'NEWS',st:3},{b:'vipBtn',n:'VIP',st:5},{b:'rkBtn',n:'RANK',st:10},{b:'evBtn',n:'EVENTS',st:15},{b:'chBtn',n:'CHAT',st:10}];   // v17: unlocked by campaign stage (no Reputation any more)
@@ -2371,7 +2328,7 @@ function dotLbl(){const S=(id,t)=>{const d=$(id);if(d&&d.dataset.t!==t)d.dataset
   S('rosDot','SWAP');S('evDot','CLAIM');S('ciDot','GIFT');S('nwDot','NEW');S('vipDot','GIFT');S('chDot','');}
 let hudN=0;function hud(){hudN++;if(hudN%30===1)sideLock();if(hudN%60===31){try{const c=$('cpDot');if(c){c.classList.toggle('on',!!(window.CAMPAIGN&&CAMPAIGN.todo&&CAMPAIGN.todo()));c.classList.toggle('ex',!!(window.CAMPAIGN&&CAMPAIGN.dgTodo&&CAMPAIGN.dgTodo()));}const v=$('vipDot');if(v)v.classList.toggle('on',!!(VLV&&(G.vipD!==dayK()||G.vipW!==weekK()))||vdpRd());dotLbl();}catch(e){}}if(hudN%120===61){const d=$('heDot');if(d)d.style.display=window.CAMPAIGN&&CAMPAIGN.heroDot&&CAMPAIGN.heroDot()?'block':'none';}{const n=G.h.tk+(G.h.ct||0);if(n!==lastTk){lastTk=n;const t=$('tkDot');t.style.display=n?'flex':'none';t.textContent=n>99?'99+':n;}}
   const vk=VLV*10+(VSUB?1:0)+'|'+SUB_MULT;if(vk!==lastV){lastV=vk;$('vipTxt').innerHTML='VIP '+VLV+(VSUB?'<b style="font-size:8px;margin-left:2px">×'+SUB_MULT+'</b>':'');}
-  if(VLV!==lastVL){lastVL=VLV;window.ONLINE&&ONLINE.hud&&ONLINE.hud();}const rq=dqReady();if(rq!==lastQ){lastQ=rq;const d=$('dqDot');d.style.display=rq?'flex':'none';d.textContent=rq;}if((G.dm||0)!==lastDm){lastDm=G.dm||0;$('dmH').textContent=fmt(lastDm).replace('$','');fitT($('dmH'));if(window._hI)hBump('dmH');}}
+  if(VLV!==lastVL){lastVL=VLV;window.ONLINE&&ONLINE.hud&&ONLINE.hud();}const rq=dqReady();if(rq!==lastQ){lastQ=rq;const d=$('dqDot');d.style.display=rq?'flex':'none';d.textContent=rq;}if((G.dm||0)!==lastDm){lastDm=G.dm||0;$('dmH').textContent=fmt(lastDm).replace('$','');fitT($('dmH'));if(window._hI)hBump('dmH');}{const e=Math.floor(G.ess||0);if(e!==lastEs){lastEs=e;$('essH').textContent=nfmt(e);fitT($('essH'));}}}
 
 // v16-141: NEXT GOAL removed + automatic notifications muted (Marius 21 nov)
 function autoToast(){}
@@ -2400,6 +2357,7 @@ function rwHtml(r){const a=[];if(r.m)a.push('💰 '+fmt(ciMoney(r.m)));if(r.mone
 function giveRw(r){try{SEC.rebase&&SEC.rebase();}catch(e){}/* 27 nov: Mail / rewards are never a 'ticket_jump' */let m=0;if(r.m)m+=ciMoney(r.m);if(r.money)m+=r.money;if(m)G.money+=m;if(r.tk)G.h.tk+=r.tk;if(r.gt||r.ct){G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+(r.gt||0)+(r.ct||0);}if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.rs&&window.RAID&&window.RAID.give)window.RAID.give(r.rs|0);/* v16-427 Raid Stones from the raid ranking Mail */if(r.ess)G.ess=(G.ess||0)+r.ess;if(r.gp)G.gp=(G.gp||0)+r.gp;if(r.pk){['tank','warrior','ranger','mage','support'].forEach(k=>pkAdd(k,r.pk.r||0));pkAdd('bk',r.pk.bk||0);}if(r.vipTo){G.vip=Math.max(G.vip||0,VIP_PTS[Math.min(VIP_MAX,r.vipTo)]);vipRefresh();if(G.vipC==null||G.vipC<VLV)G.vipC=VLV;}if(r.heroes){r.heroes.forEach(id=>{if(HB[id]&&!G.h.own[id])gain(id);});try{heroRefresh();}catch(e){}}if(r.hc){for(const id in r.hc){if(!HB[id])continue;const n=Math.min(50,r.hc[id]|0);for(let i=0;i<n;i++)gain(id);}try{heroRefresh();}catch(e){}}/* v16-415: hero copies from an admin gift */if(r.ascSet&&window.CAMPAIGN&&CAMPAIGN.giftAsc)for(const hid in r.ascSet)CAMPAIGN.giftAsc(hid,r.ascSet[hid]);return m;}
 // News: newest first. id must grow with every new entry (the red dot shows when there is an unread one).
 const NEWS=[
+ {id:209,d:'Dec 12, 2026',ic:'🚀',t:'BIG UPDATE: TORQUE EMPIRE IS NOW ALL ABOUT HEROES',l:['The garages are gone: no map, no cars, no money, no thieves, no Rail Wars – the game is now only heroes and battles, simpler and faster.','<b>NEW HOME</b>: your battle team runs on the road – tap <b>BATTLE</b> to continue the campaign.','<b>NEW TOP BAR</b>: Diamonds and Essence always in sight.','<b>SUMMON</b>: only HERO and GEAR summon now. Old Crew tickets you get from the Mail become Gear tickets.','<b>IDLE REWARDS</b> removed – new daily quest: <b>Summon 5 pieces of gear</b>.','VIP daily gifts: more Gear tickets instead of Crew tickets.']},
  {id:208,d:'Dec 7, 2026',ic:'⚡',t:'AUTO BEST IS BACK',l:['The AUTO BEST button is back on the HEROES page (next to POWER / GRADE): it puts your strongest heroes in the BATTLE TEAM, with a before / after check.']},
  {id:207,d:'Dec 7, 2026',ic:'💬',t:'JOIN OUR DISCORD',l:['New DISCORD button in the MENU: join the Torque Empire Discord for GIFT CODES, events and news about the next updates – and get 500 💎 + 10 Recruit, 10 Gear and 10 Crew tickets one time.','Tutorial fix: if you left the tutorial and started it again, the Summon ×10 and Gear ×10 steps no longer get stuck without tickets.']},
  {id:206,d:'Dec 7, 2026',ic:'🎞',t:'NEW BOSS ANIMATIONS',l:['DOZER BEHEMOTH, FIRE ENGINE HYDRA, COMPACTOR KRAKEN and MIXER COLOSSUS have brand-new smooth animations: new attacks and new skills (ground slam, water cannons, trash quake, cement flood).']},
@@ -2685,7 +2643,7 @@ function frame0(now){   // v17 (Marius 12 dec): no map any more – only the HUD
   const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw);
   if(!started||window.__BATTLE_ON){requestAnimationFrame(frame);return;}
   time+=dt;hud();if(window.HOME&&!mapCover())window.HOME.tick(dt,now);
-  panelT+=dt;if(panelT>.25){panelT=0;renderPanel();if(dqEl.classList.contains('open'))renderDQ();renderSm();renderTeam();renderIdle();
+  panelT+=dt;if(panelT>.25){panelT=0;renderPanel();if(dqEl.classList.contains('open'))renderDQ();renderSm();renderTeam();
     if((time|0)%5===0){dqCheck();if(VSUB!==subOn()||(S2()&&SUB_MULT!==SHOP2.mult()))vipRefresh();}}
   requestAnimationFrame(frame);
 }
@@ -2744,7 +2702,7 @@ function startLoader(){
   (function lf(now){if(started)return;const t=(now-t0)/1000;
     const cap=assetsDone()?100:88;lp=Math.min(cap,lp+.9);if(lp>=100&&!lready){lready=true;if(window.CLOUD){CLOUD.mountStart($('lpanel'));$('lpanel').classList.add('on');}}
     drawLoader(t);requestAnimationFrame(lf);})(t0);
-  $('loader').onclick=()=>{if(!lready||started||window.__UPD)return;$('loader').classList.add('hide');started=true;removeEventListener('resize',sizeLoader);setTimeout(()=>{lcv.width=lcv.height=1;try{IMG.loading.el=null;}catch(e){}},1500);/* v16-120: garages outside the screen get their current level picture a bit later *//* v16-115: free the loading canvas (~5 MB) */last=performance.now();/* v16-170: map hint removed (Marius: no notifications) */if(Date.now()-G.idle>6e5&&idleNow().hrs>.1)setTimeout(()=>popIdle(true),900);};
+  $('loader').onclick=()=>{if(!lready||started||window.__UPD)return;$('loader').classList.add('hide');started=true;removeEventListener('resize',sizeLoader);setTimeout(()=>{lcv.width=lcv.height=1;try{IMG.loading.el=null;}catch(e){}},1500);/* v16-120: garages outside the screen get their current level picture a bit later *//* v16-115: free the loading canvas (~5 MB) */last=performance.now();/* v16-170: map hint removed (Marius: no notifications) */};
 }
 // v16-72: what the tutorial (tutorial.js) needs from the map – camera, building areas, panel
 window.__TUTX={TOP:52,cam:()=>({x:0,y:0,z:1,vw:innerWidth,vh:innerHeight}),setCam:()=>{},rect:()=>null,sel:()=>sel,closePanel:()=>closePanel(),upCost:()=>0,upHave:()=>0,upGive:()=>0,TKI:()=>TKI};   // v17: no map
@@ -2764,7 +2722,7 @@ try{migr161();}catch(e){console.error(e);}
 function migr418(){if(G.m418)return;G.m418=1;for(const id in G.h.own){const h=HB[id],o=G.h.own[id];if(!h||!o||!isAwk(h)||!o.s)continue;const t=MYTH_CUM0.filter(c=>o.s>=c).length,x=o.s-(t?MYTH_CUM0[t-1]:0);
   o.s=t>=5?MYTH_CUM[4]:(t?MYTH_CUM[t-1]:0)+Math.min(x,MYTH_CUM[t]-(t?MYTH_CUM[t-1]:0)-1);}save();}
 try{migr418();}catch(e){console.error(e);}
-window.__TE={openMail:()=>xpOpen('mail'),MC_LV,MC_CH,MC_N,MC_ASC,MC_BOX,isMM,hMax,lvMC,ascMC,lvHave,ascHave,rebirthMC,MCI,hMaxS,sLbl,mTier,isAwk,ROM,sStars,awkNeed,awakenFx,LEG_MAXS,PITY_M,MYTH_CUM,ESS_Ui,GP_Ui,rebirthVal,rebirth,linkInfo,isLinked,linkSwap,linkSync,linkDirty,idleRate,PART_U,pkRoles,pkAdd,pkN,PKI,PK_K,PK_N,garB,lvT,GB,CLSG,MAXT,numDraw,numH,NUMF,VIP_EUR,VP,VLV:()=>VLV,vdpAdd,vdpS,vdpClaim,vdpRw,vdpRd,VDP_T,VIPI,VIP_PTS,addVip,vipDaily,vipWeekly,popRes,resHtml,openPanel,closePanel,SPLASH,srun,summon,smRefresh:()=>{smKey='';renderSm();},giveRw,HEROES,openSummon,openFuse:id=>{toast('🧪 Fusion is closed · Mythic heroes now come from Summon',2600);},canFuse:id=>false,lvOf,ascOf,lvCap,lvCost,ascCost,lvMul,heroLvK,expMul,expLv,ESS_U,GP_U,addEss,addGp,lvUp,ascend,skLv,ESI,GPI,nf:nfmt,hMaxS,mythT,LV_MAX,ASC_STEP,payAsk,DMI,DM_SUM,addDm,savePacks,FIN,FPL,fbox,starK,HB,ST,GRADES,SKINS,HAIRS,portrait,save,toast,fmt,addTickets,shade:shadeC,idleCalc,idleNow,G,PK,gain,heroRefresh,claimIdle,idleMax,vipRefresh,spd2:()=>!!(PK.spd2||PK.fdr||(S2()&&SHOP2.spd()>=3)),spdX:()=>(PK.spd2||PK.fdr||(S2()&&SHOP2.spd()>=3))?3:(S2()&&SHOP2.spd()>=2?2:0)};
+window.__TE={openMail:()=>xpOpen('mail'),MC_LV,MC_CH,MC_N,MC_ASC,MC_BOX,isMM,hMax,lvMC,ascMC,lvHave,ascHave,rebirthMC,MCI,hMaxS,sLbl,mTier,isAwk,ROM,sStars,awkNeed,awakenFx,LEG_MAXS,PITY_M,MYTH_CUM,ESS_Ui,GP_Ui,rebirthVal,rebirth,linkInfo,isLinked,linkSwap,linkSync,linkDirty,idleRate,PART_U,pkRoles,pkAdd,pkN,PKI,PK_K,PK_N,garB,lvT,GB,CLSG,MAXT,numDraw,numH,NUMF,VIP_EUR,VP,VLV:()=>VLV,vdpAdd,vdpS,vdpClaim,vdpRw,vdpRd,VDP_T,VIPI,VIP_PTS,addVip,vipDaily,vipWeekly,popRes,resHtml,openPanel,closePanel,SPLASH,srun,summon,smRefresh:()=>{smKey='';renderSm();},giveRw,HEROES,openSummon,openFuse:id=>{toast('🧪 Fusion is closed · Mythic heroes now come from Summon',2600);},canFuse:id=>false,lvOf,ascOf,lvCap,lvCost,ascCost,lvMul,heroLvK,expMul,expLv,ESS_U,GP_U,addEss,addGp,lvUp,ascend,skLv,ESI,GPI,nf:nfmt,hMaxS,mythT,LV_MAX,ASC_STEP,payAsk,DMI,DM_SUM,addDm,savePacks,FIN,FPL,fbox,starK,HB,ST,GRADES,SKINS,HAIRS,portrait,save,toast,fmt,addTickets,shade:shadeC,G,PK,gain,heroRefresh,vipRefresh,spd2:()=>!!(PK.spd2||PK.fdr||(S2()&&SHOP2.spd()>=3)),spdX:()=>(PK.spd2||PK.fdr||(S2()&&SHOP2.spd()>=3))?3:(S2()&&SHOP2.spd()>=2?2:0)};
 setTimeout(()=>{try{linkSync();}catch(e){}},4000); // v16-375 TORQUE LINK: clean the save once after start
 $('cpBtn').onclick=()=>{closePanel();if(window.CAMPAIGN)(window.CAMPAIGN.hub||window.CAMPAIGN.open)();};
 // v17 (Marius 12 dec): HOME = your battle team runs on an endless road (img/home/road.webp = 768×1024 tile that loops left-right, #HM1)
