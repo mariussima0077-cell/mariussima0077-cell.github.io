@@ -1,3 +1,23 @@
+# ⚠️ RAMURA `fara-garaje` – TORQUE EMPIRE FĂRĂ GARAJE (12 dec 2026) · NIMIC LIVE ÎNCĂ
+> Marius (12 dec): „scoatem tot ce ține de garaje… păstrăm doar dungeons, eroii, battle, events… să fie mai ușor”. Tot lucrul e pe ramura **`fara-garaje`**, NU pe `main`. **Nu se pune live** până nu spune Marius.
+> Jocul e scos de pe Google Play (9 dec), 0 jucători → reset liber.
+
+**GATA (pe ramură):**
+- `index.html`: scoase harta (motorul de mașini/clădiri/hoți), garajele, spălătoria/benzinăria/fabrica/Rail Terminal, Collection Garage, BANII ($), venitul/h, piesele de garaj, REP din HUD, MY CREW, butoanele HD/zoom, pachetele VIP Truck + VIP Crew Boost. Rămân stub-uri mici (`lvX`, `pkAdd`, `garB`… = 0) pentru siguranță.
+- Idle = **Essence** (principal) + bilete + Gear Points, crește cu stage-ul (`idleRate`).
+- Daily Quests = doar eroi/bătălii (`QPOOL`: win, sum, lvl, idle, tower, dungeon, arena, WB). Butoanele laterale se deblochează după stage (`SIDE_UL`), nu după REP.
+- **HOME provizoriu** (`#home`, `window.HOME`): fundalul capitolului (img/bbg) care se mișcă încet + buton ⚔ BATTLE. Canvas-ul `#game` e ascuns.
+- Șterse: `classic.js`, `street.js` (Rail Wars + Street Shop), `dyno.js` (Dyno Test + Tuning Chips). `sw.js` FILES actualizat.
+- Alte chaturi (aceeași ramură): `battle.js` + `tutorial.js` curățate; `shop2.js`, `events.js`, `grandprix.js`, `secure.js`, `online.js`, `server/` curățate (fără deploy Cloudflare).
+- Test emulare (telefon 360×800): pornire → HOME → Idle → Quests → Campaign, 0 erori de pagină. Lint: `bash /home/claude/bin/lintmain.sh` (scriptul e în chat; refă-l: eslint no-undef pe scriptul mare din index.html).
+
+**URMEAZĂ (în ordine):**
+1. **CREW SUMMON – ȘTERS DE TOT** (Marius 12 dec: „crew summon delete tot”): categoria `'c'` din Summon (eroii `cat:'g'` gardieni + `cat:'d'` șoferi), biletele de crew `G.h.ct` / `CTI` peste tot (index.html ~24+36 locuri, battle.js, shop2.js, events.js, grandprix.js, ci7.js, forge.js, raid.js, tutorial.js, online.js, server/worker.js + server/online.js). Biletele de crew din recompense → bilete de erou sau diamante. ATENȚIE: în `battle.js` `h.crew` / `ROLE.crew` = alți „crew” (ajutoare în luptă) – verifică înainte să ștergi.
+2. **HOME cu eroii care aleargă prin bătălii** (animațiile de alergare există deja) + prompt ChatGPT pentru fundal (verifică întâi dimensiunea).
+3. Bara HUD nouă (fără bani/REP) – **Marius: „refacem bara dar nu acum”**. Poza Idle nouă (cufăr cu Essence, fără monede/mașină).
+4. Curățenie cod mort de garaj (CONFIG: `BLD`, `SPEED`, `JOBS`, CSS `#ros`, `#sheet` clădiri…), traduceri (`lang/`), mini-ghiduri tutorial noi.
+5. Abia la final, cu OK-ul lui Marius: `const V` + `CV`, `tools/sw_hash.py`, teste, merge în `main`.
+
 > 7 dec 2026: **v16-516 – AUTO BEST înapoi pe pagina HEROES** (Marius: „nu mai avem auto pentru a echipa echipa cea mai bună”): din v16-452 caseta BATTLE TEAM (cu AUTO BEST și EDIT TEAM) era ascunsă pe HEROES și ecranul echipei nu mai avea intrare. Acum butonul verde ⚡ AUTO BEST stă lângă POWER / GRADE (`#gSort`, `data-g="best"` → `popAutoBest`, CONFIRM salvează `G.cp.team` + toast). Testat EN + FR (încape), echipa schimbată corect, 0 erori. NEWS id 208.
 > 7 dec 2026: **v16-518 – butonul CONSTRUIRE/UPGRADE din panoul clădirii arată la fel peste tot** (Marius: „toate sunt diferite de la building la building… și arată urât” – textul + costul se rupeau pe 2 rânduri la întâmplare, în dreapta, maro pe maro). Acum `#shBtn` în `.bldP` = 2 rânduri fixe centrate: `.bL` eticheta / `.bC` iconița piesei + cost, text alb cu contur maro (gri: contur închis). Verificat pe toate cele 15 clădiri în FR, fără erori. **Lipsesc:** nimic.
 > 7 dec 2026: **v16-515 – buton DISCORD în MENU** (Marius: „jocul e live, trebuie o iconiță de Discord să le zici să intre, îi așteaptă coduri”): `#dcBtn` primul în meniul din dreapta (cu „!” până îl apasă – `G.dcSeen`, punctul roșu de pe MENU vine singur) → `ONLINE.discord()` (fereastra RECOMPENSĂ DISCORD: JOIN + GET REWARD). Iconiță TEMPORARĂ `img/nt/ui3/s_dc.webp` (s_chat recolorat); textul DISCORD din `lang/labels.js`. NEWS id 207. ✅ v16-517: iconița #DC1 a lui Marius pusă (`img/nt/ui3/s_dc.webp` 130×146, original `img/sheets/dc/DC1_orig.png`). **Lipsesc:** nimic.
