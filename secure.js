@@ -6,20 +6,20 @@
 const API = 'https://torque-guard.torqueempirehelp.workers.dev';            // e.g. 'https://torque-guard.YOURNAME.workers.dev'
 const SALT = 'tE-v15-9c41f7';  // also set the same value as SAVE_SALT in the server
 // SKUs = product IDs you create in Play Console (Monetize → Products)
-const SKU = {car:'vip_car', vip:'vip_mechanic', spd2:'battle_speed_x2', sub:'vip_pass_monthly', dg:'dungeon_pass_30d',
+// fara-garaje (Marius 12 dec 2026): vip_car, vip_mechanic and rail_pass_monthly are no longer used by the game
+const SKU = {spd2:'battle_speed_x2', sub:'vip_pass_monthly', dg:'dungeon_pass_30d',
   // v16-75 new Shop (shop2.js): Platinum subscription, one-time packs, consumable diamonds, campaign funds
   plat:'vip_pass_platinum', p1:'pack_starter', p2:'pack_rookie', p3:'pack_pro', p4:'pack_elite', p5:'pack_master', p6:'pack_legend', p7:'pack_titan',
   d1:'diamonds_300', d2:'diamonds_800', d3:'diamonds_1700', d4:'diamonds_3600', d5:'diamonds_9500', d6:'diamonds_20000',
   fn:'fund_normal', fh:'fund_hard',
   dia:'vip_pass_diamond', fdr:'founder_pass',
-  rail:'rail_pass_monthly',
   gp1:'gp_silver', gp2:'gp_gold', gp3:'gp_plat',
   g1:'gear_epic', g2:'gear_leg_half', g3:'gear_leg_full', g4:'gear_mythic', g5:'gear_asc_duo', g6:'gear_asc_full',
   l1:'launch_spark', l2:'launch_hero', l3:'launch_gear', l4:'launch_crate', l5:'launch_legend'};   // v16-462 LAUNCH OFFERS – one-time, NOT consumable   // v16-430 (29 nov): GEAR OFFERS – one-time, NOT consumable (to create in Play Console)   // v16-192: Torque Grand Prix packs (one-time, grandprix.js)   // v16-155: Rail Pass (subscription 4.99, Rail Wars)   // v16-122: Diamond Pass (subscription 14.99) · Founder Pass (one-time 4.99)
 // v16-122 (Marius): every purchase gives VIP points – price in € × VIP_EUR (index.html, 20 points per €)
-const EURO = {car:5.99, vip:3.99, spd2:2.99, sub:5.99, dg:2.99, plat:9.99, p1:.99, p2:2.99, p3:5.99, p4:9.99, p5:19.99, p6:49.99, p7:99.99, d1:1.99, d2:4.99, d3:9.99, d4:19.99, d5:49.99, d6:99.99, fn:9.99, fh:9.99, dia:14.99, fdr:4.99, rail:4.99, gp1:4.99, gp2:9.99, gp3:19.99, g1:1.99, g2:4.99, g3:9.99, g4:19.99, g5:49.99, g6:99.99, l1:.99, l2:4.99, l3:9.99, l4:19.99, l5:49.99};
+const EURO = {spd2:2.99, sub:5.99, dg:2.99, plat:9.99, p1:.99, p2:2.99, p3:5.99, p4:9.99, p5:19.99, p6:49.99, p7:99.99, d1:1.99, d2:4.99, d3:9.99, d4:19.99, d5:49.99, d6:99.99, fn:9.99, fh:9.99, dia:14.99, fdr:4.99, gp1:4.99, gp2:9.99, gp3:19.99, g1:1.99, g2:4.99, g3:9.99, g4:19.99, g5:49.99, g6:99.99, l1:.99, l2:4.99, l3:9.99, l4:19.99, l5:49.99};
 function vipBuy(k){ try{ const t=T(); if(!t||!t.addVip||!EURO[k]) return; const n=Math.round(EURO[k]*(t.VIP_EUR||20)); rebase(); t.addVip(n); try{ t.vdpAdd&&t.vdpAdd(EURO[k]); }catch(e){} rebase(); t.toast('👑 +'+n+' VIP points',2500); }catch(e){} }
-const SUBS = k => k==='sub'||k==='plat'||k==='dia'||k==='rail';                    // subscriptions
+const SUBS = k => k==='sub'||k==='plat'||k==='dia';                    // subscriptions
 const CONS = k => k==='dg'||/^d\d$/.test(k)||/^gp\d$/.test(k);   // v16-194: Grand Prix packs = consumable → can be bought again on every server (grandprix.js keeps gpN_s<server>)                // consumables (can be bought again) // v16-63: dg = DUNGEON PASS, consumable (30 days per purchase, no renewal)
 const PLAY = 'https://play.google.com/billing';
 
@@ -93,18 +93,13 @@ setInterval(()=>{ const dp = performance.now()-p0, dd = Date.now()-d0; p0 = perf
   clockCheck(); }, 5000);
 clockCheck();
 
-// ---------- value sanity (money / tickets can't jump more than the game can pay) ----------
+// ---------- value sanity (tickets / VIP can't jump more than the game can pay) – fara-garaje: no garage money any more ----------
 let last = null;
 const rebase = () => { last = null; };   // v16-75: after a purchase the jump is allowed
 function sane(){
   const t=T(); if(!t||!t.G) return; const G=t.G;
-  const lvSum = Object.values(G.lv).reduce((a,b)=>a+b,0) + Object.values(G.lx||{}).reduce((a,b)=>a+b,0)*.5;   // v16-129: extra levels (11-100) earn +2% each
-  const cur = {m:G.money, tk:G.h.tk, gt:(G.gear&&G.gear.tk)||0, vip:G.vip, t:performance.now()};
+  const cur = {tk:G.h.tk, gt:(G.gear&&G.gear.tk)||0, vip:G.vip, t:performance.now()};
   if(last){ const dt=Math.max(1,(cur.t-last.t)/1000);
-    // very generous ceilings: 40× the best possible income of these levels
-    const ps = 40*172*Math.pow(1.0168,lvSum);   // 40× the best possible income per second at these levels
-    const capM = 600*ps + ps*dt + (t.idleNow?t.idleNow().money:0);
-    if(cur.m - last.m > capM) flag('money_jump');
     if(cur.tk - last.tk > 60 + dt/60) flag('ticket_jump');
     if(cur.gt - last.gt > 80 + dt/60) flag('gear_ticket_jump');
     if(cur.vip - last.vip > 400 && !PID.startsWith('160672a2')) flag('vip_jump');   // v16-71: gift VIP 20 from Marius is not cheating
@@ -114,14 +109,14 @@ function sane(){
 setInterval(sane, 3000);
 
 // ---------- v16-104: memory-edit guard (GameGuardian / Cheat Engine) ----------
-// money, diamonds, tickets and VIP points get a hidden coded copy that only the game itself updates.
+// diamonds, tickets and VIP points get a hidden coded copy that only the game itself updates.
 // A memory editor changes the number but not the coded copy → 'mem_edit' (the game can never make them differ).
 const K0 = (Math.random()*4294967295)>>>0, K1 = (Math.random()*4294967295)>>>0;
 const gF = new Float64Array(1), gU = new Uint32Array(gF.buffer);
 // v16-157 HONEYPOT: a plain copy of every guarded number (as a double AND as an int) – a memory scanner finds it next to the
 // real value and changes it too. The game never writes these copies except through put() → a different copy = memory editor.
 // v16-157 LEDGER: how much of each resource the game GAVE since the last report (only increases; sent to the server)
-const GAIN = {}; const LKEY = {money:'m', dm:'dm', vip:'vip', tk:'tk', ct:'ct'};
+const GAIN = {};
 function guard(o, k, lk){
   if(!o) return; const d = Object.getOwnPropertyDescriptor(o, k);
   if(d && d.get && d.get.__te) return; if(d && (d.get || d.set || d.configurable===false)) return;
@@ -139,7 +134,7 @@ const BAIT = {gems:0, coins:0, premium:false, unlockAll:false, godMode:false};
 function bait(G){ if(!G.xtra || typeof G.xtra!=='object'){ G.xtra = Object.assign({}, BAIT); return; }
   for(const k in BAIT) if(G.xtra[k]!==undefined && G.xtra[k]!==BAIT[k]){ flag('honeypot'); G.xtra = Object.assign({}, BAIT); return; }
   for(const k in BAIT) if(G.xtra[k]===undefined) G.xtra[k] = BAIT[k]; }
-const GUARDS = G => [[G,'money','m'],[G,'dm','dm'],[G,'vip','vip'],[G.h,'tk','tk'],[G.h,'ct','ct'],[G.gear,'tk','gtk']];
+const GUARDS = G => [[G,'dm','dm'],[G,'vip','vip'],[G.h,'tk','tk'],[G.gear,'tk','gtk']];
 function memCheck(){
   const t=T(); if(!t||!t.G||!t.G.h) return;
   for(const [o,k,lk] of GUARDS(t.G)){ if(!o) continue; const d = Object.getOwnPropertyDescriptor(o,k);
@@ -159,7 +154,7 @@ async function report(force){
   if(!force && Date.now()-lastRep < 5*60e3) return; lastRep = Date.now();
   const G=t.G, own=Object.keys(G.h.own||{});
   const body = {pid:PID, v:15, cv:163, app:STORE_BUILD?1:0, t:Date.now(),
-    s:{money:Math.round(G.money), sold:G.sold, xp:G.xp, vip:G.vip, lv:Object.keys(G.lv).reduce((a,k)=>a+(k==="rail"?0:G.lv[k]),0), best:G.cp?G.cp.best:0,
+    s:{xp:G.xp||0, vip:G.vip, best:G.cp?G.cp.best:0,   // fara-garaje: no money / cars sold / building levels any more
        tk:G.h.tk, gtk:(G.gear&&G.gear.tk)||0, heroes:own.length, stars:own.reduce((a,id)=>a+(G.h.own[id].s||0),0), mythic:own.filter(id=>t.HB[id]&&t.HB[id].gr===5).length},
     flags:[...flags], pids:PIDS,
     gv:window.TE_CV|0, tu:G.tut?(G.tutK?99+G.tutK:200):(G.tutS==null?-1:G.tutS|0),   // v16-275: game version + tutorial step (admin: where players stop)
@@ -184,7 +179,7 @@ function wipe(){
   const KEEP = ['torqueEmpire_packs','torqueEmpire_test','torqueEmpire_test_s','te_dk','te_hd','te_gfx','te_tier','te_dev','te_tacc','te_tacc_w','te_tpid','te_pids','te_twa'];
   try{ const ks = []; for(let i=0;i<localStorage.length;i++) ks.push(localStorage.key(i));
     for(const k of ks) if(k && (k.startsWith('te_') || k.startsWith('torqueEmpire')) && !KEEP.includes(k)) localStorage.removeItem(k); }catch(e){}
-  // v16-218 (Marius, 23 nov 2026): RESET also removes the VIP Passes (Silver / Gold / Platinum / Diamond). The other packs stay (VIP mechanic, VIP car, speed…).
+  // v16-218 (Marius, 23 nov 2026): RESET also removes the VIP Passes (Silver / Gold / Platinum / Diamond). The other packs stay (speed, Founder…).
   try{ const pk = JSON.parse(localStorage.getItem('torqueEmpire_packs')||'{}')||{}; for(const k of ['sil','sub','plat','dia']) delete pk[k];
     localStorage.setItem('torqueEmpire_packs', JSON.stringify(pk)); }catch(e){}
   const d=document.createElement('div');

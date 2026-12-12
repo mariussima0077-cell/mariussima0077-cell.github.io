@@ -18,7 +18,7 @@ const HI=id=>'img/hero/'+(/^m\d_\d+$/.test(id||'')?id:'m0_0')+'.webp';
 const gradeOf=id=>{const m=/^[mdg](\d)_/.exec(id||'');return m?+m[1]:0;};
 const dur=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return h>=24?Math.floor(h/24)+'d '+h%24+'h':h?h+'h '+String(m).padStart(2,'0')+'m':m+'m '+String(s).padStart(2,'0')+'s';};
 // v16-88: CV = this game version (number). The server refuses older versions (MIN_CV in server/online.js) → window 'UPDATE REQUIRED'.
-const CV=518;window.TE_CV=CV;
+const CV=519;window.TE_CV=CV;
 // v16-261 (Marius, 23 nov 2026: „server de rezervă în caz de orice”): if the online server cannot be reached 3 times in a row,
 // a small pill at the top says so (no internet / server maintenance) – the game keeps working offline, the progress stays on the phone and syncs later.
 let NETF=0;function netPill(on){let d=document.getElementById('netPill');
@@ -43,20 +43,20 @@ function needUpd(){if(document.getElementById('updNeed'))return;const d=document
     navigator.serviceWorker.getRegistration().then(r=>{if(!r){go();return;}navigator.serviceWorker.addEventListener('controllerchange',go);r.update().then(()=>{if(!r.installing&&!r.waiting)go();}).catch(go);setTimeout(go,8000);}).catch(go);};}
 
 // ------------------------------------------------------------------ titles, frames, leagues
-const TT={gpc:['t5','GP CHAMPION','Grand Prix: #1 to finish all missions'],gpp:['t5','GP PODIUM','Grand Prix: #2-3 to finish all missions'],gpf:['t4','GP FINISHER','Grand Prix: Top 10 to finish all missions'],vip10:['t5','VIP LEGEND','Reach VIP 10'],vip5:['t3','VIP STAR','Reach VIP 5'],fdr:['t5','FOUNDER','Founder Pass (Shop)'],rail:['t4','RAIL BARON','Rail Pass active (Shop)'],king:['t5','TORQUE KING','Be #1 of the campaign on your server'],cup:['t5','CUP CHAMPION','Win a Weekend Cup'],leg:['t4','ARENA LEGEND','Reach LEGEND in the Arena'],glad:['t4','ARENA GLADIATOR','Reach GOLD in the Arena'],awl:['t5','ARENA WARLORD','Arena Shop (2,000 medals)'],
- boss:['t3','BOSS SLAYER','Reach campaign stage 3-21'],gear:['t3','GEAR GURU','Own a Legendary gear item'],speed:['t2','SPEED DEMON','Reach Reputation 10'],chat:['t2','GARAGE TALKER','Write 100 chat messages'],wr:['t1','WRENCH MASTER','Reach campaign stage 2-11'],rook:['t0','ROOKIE','Start the game'],
+const TT={gpc:['t5','GP CHAMPION','Grand Prix: #1 to finish all missions'],gpp:['t5','GP PODIUM','Grand Prix: #2-3 to finish all missions'],gpf:['t4','GP FINISHER','Grand Prix: Top 10 to finish all missions'],vip10:['t5','VIP LEGEND','Reach VIP 10'],vip5:['t3','VIP STAR','Reach VIP 5'],fdr:['t5','FOUNDER','Founder Pass (Shop)'],king:['t5','TORQUE KING','Be #1 of the campaign on your server'],cup:['t5','CUP CHAMPION','Win a Weekend Cup'],leg:['t4','ARENA LEGEND','Reach LEGEND in the Arena'],glad:['t4','ARENA GLADIATOR','Reach GOLD in the Arena'],awl:['t5','ARENA WARLORD','Arena Shop (2,000 medals)'],
+ boss:['t3','BOSS SLAYER','Reach campaign stage 3-21'],gear:['t3','GEAR GURU','Own a Legendary gear item'],chat:['t2','GARAGE TALKER','Write 100 chat messages'],wr:['t1','WRENCH MASTER','Reach campaign stage 2-11'],rook:['t0','ROOKIE','Start the game'],
  // v16-174: 12 new titles (Marius: more titles on the profile) – kept forever once reached (G.ttl)
  sky:['t5','SKY BREAKER','Reach floor 500 in Torque Tower'],awk:['t5','AWAKENED','Awaken a Mythic hero'],bhunt:['t4','BOSS HUNTER','Claim the last World Boss reward of a day'],dgm:['t4','DUNGEON MASTER','Reach floor 50 in all 4 Dungeons'],
- trny:['t4','TRAIN TYCOON','Send 100 trains in Rail Wars'],raid:['t4','RAIL RAIDER','Win 50 train attacks in Rail Wars'],hard:['t4','HARDCORE','Reach HARD MODE stage 4-10'],coll:['t3','COLLECTOR','Own 10 classic cars in the Collection Garage'],
- lucky:['t3','LUCKY STAR','Own a Mythic hero'],twr:['t3','TOWER CLIMBER','Reach floor 100 in Torque Tower'],gty:['t3','GARAGE TYCOON','Get a building to level 50'],daily:['t2','DAILY GRINDER','Check in 30 days']};
-const TORD=['gpc','gpp','gpf','fdr','rail','king','cup','awl','sky','awk','leg','bhunt','dgm','trny','raid','hard','glad','coll','lucky','twr','gty','boss','gear','speed','daily','chat','wr','rook'];
+ hard:['t4','HARDCORE','Reach HARD MODE stage 4-10'],   // fara-garaje (12 dec 2026): Rail Wars + Collection Garage titles removed
+ lucky:['t3','LUCKY STAR','Own a Mythic hero'],twr:['t3','TOWER CLIMBER','Reach floor 100 in Torque Tower'],daily:['t2','DAILY GRINDER','Check in 30 days']};
+const TORD=['gpc','gpp','gpf','fdr','king','cup','awl','sky','awk','leg','bhunt','dgm','hard','glad','lucky','twr','boss','gear','daily','chat','wr','rook'];
 const GPB={gpc:1,gpp:2,gpf:3};   // v16-230: Grand Prix Top 10 badges (Marius' pictures) in front of the title
 const tt=k=>{const x=TT[k]||TT.rook;return `<i class="tt ${x[0]}">${GPB[k]?`<img src="img/gp/top${GPB[k]}.webp" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:2px">`:''}${x[1]}</i>`;};
 // v16-228 Grand Prix Top 10 name colours: 1 gold (#1) · 2 silver (#2-3) · 3 purple (#4-10)
 const nmc=p=>p&&p.nc?`<span class="gpN gpN${p.nc|0}">${esc(p.name)}</span>`:esc(p&&p.name);
 (function(){try{const st=document.createElement('style');st.textContent='.gpN1{background:linear-gradient(90deg,#fff3a8,#ffbf1a,#fff8d0,#ffbf1a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gpNs 2.4s linear infinite;font-weight:900}.gpN2{color:#dfe7ef!important;text-shadow:0 0 6px #b8c7d6;font-weight:900}.gpN3{color:#c99bff!important;text-shadow:0 0 6px #8a4dff;font-weight:900}@keyframes gpNs{to{background-position:-250% 0}}';document.head.appendChild(st);}catch(e){}})();
-const FR=[[0,'Common','Free'],[1,'Uncommon','Reputation 5'],[2,'Rare','VIP 3'],[3,'Epic','Arena GOLD or Arena Shop'],[4,'Legendary','VIP 7 or Arena DIAMOND'],[5,'Mythic','Arena LEGEND or a Cup win'],[7,'Founder','Founder Pass (Shop)'],[8,'VIP 10','Reach VIP 10'],
- [9,'Rail Baron','Win 50 train attacks in Rail Wars'],[10,'Tower Climber','Reach floor 300 in Torque Tower'],[11,'Boss Hunter','Claim the last World Boss reward of a day'],[12,'Dungeon Master','Reach floor 50 in all 4 Dungeons'],[13,'Collector','Own all 12 classic cars'],[14,'Awakened','Awaken a Mythic hero'],[15,'Grand Prix','Grand Prix TOP 3 (one-time event)']];   // v16-174: 6 new frames (Marius' pictures, img/fr9-14)   // v16-122: 8 = VIP 10 frame (Marius' picture, img/fr8)
+const FR=[[0,'Common','Free'],[1,'Uncommon','Reach campaign stage 1-30'],[2,'Rare','VIP 3'],[3,'Epic','Arena GOLD or Arena Shop'],[4,'Legendary','VIP 7 or Arena DIAMOND'],[5,'Mythic','Arena LEGEND or a Cup win'],[7,'Founder','Founder Pass (Shop)'],[8,'VIP 10','Reach VIP 10'],
+ [10,'Tower Climber','Reach floor 300 in Torque Tower'],[11,'Boss Hunter','Claim the last World Boss reward of a day'],[12,'Dungeon Master','Reach floor 50 in all 4 Dungeons'],[14,'Awakened','Awaken a Mythic hero'],[15,'Grand Prix','Grand Prix TOP 3 (one-time event)']];   // v16-174: 6 new frames (Marius' pictures, img/fr9-14)   // v16-122: 8 = VIP 10 frame (Marius' picture, img/fr8)
 //   // v16-122: 7 = FOUNDER (img/fr7 – 6 is the Ascended gear frame)
 const LG=[['BRONZE','#ffd8b0','#d0864a','#5a2a08','#e07a3a'],['SILVER','#ffffff','#b8c4d2','#4a5462','#7fd0ff'],['GOLD','#fffbe6','#ffc23a','#6a3a00','#ff3b3b'],['PLATINUM','#e8fffb','#5fe0c8','#0a4a44','#3fa7ff'],['DIAMOND','#e8f4ff','#5aa8ff','#0a2a6a','#c35cff'],['LEGEND','#fff1d0','#ff5a3c','#5a0a0a','#ffd54a']];
 let bid=0;
@@ -428,7 +428,7 @@ const top=(ic,t,sub)=>`<div class="top"><div class="ttl">${ICON[ic]}<h1>${t}<sma
 const root=document.createElement('div');root.id='onl';
 root.innerHTML=SVGDEFS+`
 <section class="scr skn sk-rank" id="olRank"><div class="skH"><img class="hi" src="img/ui2/rank_h.webp" alt=""><div id="olPod"></div>${top('trophy','BATTLE RANKING','LIVE · YOUR SERVER')}</div><div class="skB">
-  <div class="tabs" id="olRkT"><b data-by="best" class="on">CAMPAIGN</b><b data-by="pow">POWER</b><b data-by="lv">GARAGE</b></div>
+  <div class="tabs" id="olRkT"><b data-by="best" class="on">CAMPAIGN</b><b data-by="pow">POWER</b></div>
   <div class="o-sub"><span class="live">LIVE</span><span id="olUpd"></span></div>
   <div class="body" id="olRkB"></div><div class="pin" id="olRkMe"></div></div></section>
 <section class="scr skn sk-chat" id="olChat"><div class="skH"><img class="hi" src="img/ui2/chat_h.webp" alt="">${top('chat','WORLD CHAT','AUTO-TRANSLATE')}</div><div class="skB">
@@ -449,15 +449,15 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 // ------------------------------------------------------------------ state
 let ME=null,inboxN=0,chatLast=+(LS('te_chat_seen')||0),chatSrvLast=0,cur='',open_=false,polls={},rkBy='best',rkPrev={},chCh='w',chSince=0,chList=[],arTab='fight',arData=null;
 let autoTr=LS('te_tr')!=='0';const mutes=new Set(JSON.parse(LS('te_mutes')||'[]'));
-function unlocksLocal(){const G=T()&&T().G;if(!G)return [];const o=[],b=G.cp?G.cp.best:0;if(b>=40)o.push('wr');if(b>=80)o.push('boss');if((G.rep||0)>=10)o.push('speed');if((G.rep||0)>=5)o.push('f1');if(T().PK&&T().PK.fdr)o.push('fdr');if(T().PK&&(+T().PK.rail||0)>Date.now())o.push('rail');
+function unlocksLocal(){const G=T()&&T().G;if(!G)return [];const o=[],b=G.cp?G.cp.best:0;if(b>=40)o.push('wr');if(b>=80)o.push('boss');if(b>=30)o.push('f1');   /* fara-garaje: no Reputation – Uncommon frame = stage 1-30 */if(T().PK&&T().PK.fdr)o.push('fdr');
   if(G.gear&&(G.gear.inv||[]).some(it=>it.r>=4))o.push('gear');
   // v16-174: new titles – once reached they stay (G.ttl is saved with the game)
   try{const X=G.ttl||(G.ttl={}),ok=(k,c)=>{if(c)X[k]=1;},tw=(G.tw&&G.tw.b)||0,own=(G.h&&G.h.own)||{},t=T();
-    ok('trny',((G.st&&G.st.ar)||0)>=100);ok('raid',((G.st&&G.st.w)||0)>=50);ok('twr',tw>=100);ok('sky',tw>=500);
+    ok('twr',tw>=100);ok('sky',tw>=500);
     ok('dgm',!!G.dg&&['vault','mine','forge','lab'].every(k=>((G.dg.b||{})[k]||0)>=50));ok('bhunt',!!G.wb&&(G.wb.cl||[]).includes(G.wb.tv===2?11:5));
-    ok('coll',!!G.cc&&(G.cc.own||[]).length>=10);ok('hard',!!G.cph&&(G.cph.best||0)>=100);ok('daily',!!G.ci&&(G.ci.n||0)>=30);
+    ok('hard',!!G.cph&&(G.cph.best||0)>=100);ok('daily',!!G.ci&&(G.ci.n||0)>=30);
     ok('lucky',Object.keys(own).some(k=>/^m5_/.test(k)));ok('awk',!!t.mTier&&Object.keys(own).some(k=>/^m5_/.test(k)&&t.mTier((own[k]||{}).s||0)>=1));
-    ok('tw3',tw>=300);ok('call',!!G.cc&&(G.cc.own||[]).length>=12);ok('gty',Math.max(0,...Object.values(G.lv||{}).map(v=>+v||0))>=50);for(const k in X)if(X[k])o.push(k);}catch(e){}
+    ok('tw3',tw>=300);for(const k of ['trny','raid','coll','call','gty'])delete X[k];for(const k in X)if(X[k])o.push(k);}catch(e){}
   return o;}
 // v16-82: G.vip = VIP POINTS; the server and the profile need the VIP LEVEL (0-10 since v16-122)
 // v16-122: VIP badge pictures (img/vip/v1-10) next to names; -1 = the player hides his VIP
@@ -466,8 +466,8 @@ function vipLv(G){const P=typeof VIP_PTS!=='undefined'?VIP_PTS:null,v=G&&G.vip||
 async function sync(){
   const t=T(),c=C();if(!t||!t.G||!c||!c.arenaTeam||!PID())return;
   let team=[];try{team=c.arenaTeam();}catch(e){}
-  const G=t.G,lv=Object.values(G.lv||{}).reduce((a,b)=>a+b,0)+Object.values(G.lx||{}).reduce((a,b)=>a+b,0);
-  const r=await call('sync',{srv:window.CLOUD?CLOUD.srv():1,lang:LANG,s:{best:G.cp?G.cp.best:0,vip:vipLv(G),rep:G.rep||0,lv},team,unl:unlocksLocal(),pids:window.SEC&&SEC.pids?SEC.pids():undefined,icon:LS('te_icon')||undefined,annId});
+  const G=t.G;   // fara-garaje (12 dec 2026): no building levels any more
+  const r=await call('sync',{srv:window.CLOUD?CLOUD.srv():1,lang:LANG,s:{best:G.cp?G.cp.best:0,vip:vipLv(G)},team,unl:unlocksLocal(),pids:window.SEC&&SEC.pids?SEC.pids():undefined,icon:LS('te_icon')||undefined,annId});
   if(r.ok){ME=r.me;hudAv();inboxN=r.inbox;if(r.inbox>0&&(!srvList||srvList.length!==r.inbox))srvInbox().catch(()=>{});   // v16-454: MAIL shows them
     chatSrvLast=r.chatLast;arenaTk=r.arenaTk;if(r.gp0)LS('te_gp0_'+(window.CLOUD?CLOUD.srv():1),String(r.gp0));if(r.gp1)LS('te_gp1_'+(window.CLOUD?CLOUD.srv():1),String(r.gp1));if(r.pat&&window.GPX&&GPX.pat)GPX.pat(r.pat);if(r.ann)annGot(r.ann);if(r.gpch)LS('te_gpch_'+(window.CLOUD?CLOUD.srv():1),JSON.stringify(r.gpch));dots();if(open_)hdr();}
   return r;}
@@ -506,7 +506,7 @@ async function loadRank(first){
   const r=await call('rank',{by:rkBy});const B=$('olRkB');
   if(!r.ok){if(first)B.innerHTML=`<div class="empty">📶 Could not reach the server.<br>Check your internet and try again.</div>`;return;}
   $('olUpd').textContent=`${r.total} player${r.total===1?'':'s'} · ${new Date(r.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
-  const val=p=>rkBy==='best'?stLab(p.best):rkBy==='pow'?PWh+' '+fmtN(p.pow):'🏗️ '+p.lv;
+  const val=p=>rkBy==='best'?stLab(p.best):PWh+' '+fmtN(p.pow);
   const subv=p=>rkBy==='best'?PWh+' '+fmtN(p.pow):'⚔️ '+stLab(p.best);
   const L=r.list;
   // v16-47: top 3 stand on the podium of Marius' ranking page (header)
@@ -594,10 +594,10 @@ async function loadArena(){const B=$('olArB');if(LS('te_aleg')==='1'){LS('te_ale
 const AMh='<img class="tki" src="img/arena/am_medal.webp" alt="">',AM_DAILY=[20,30,45,60,80,100];
 const DGNm={vault:'Cash Vault',mine:'Scrap Mine',forge:'Gear Forge',lab:'Essence Lab'};
 let asData=null;
-const asIc=k=>k==='tk'?'img/ticket.webp':k==='gt'?'img/gticket.webp':k==='ct'?'img/cticket.webp':k[0]==='k'&&k[1]==='_'?'img/dg/k_'+k.slice(2)+'.webp':k==='ess'?'img/ui9/essence.webp':k==='bk'?'img/ui12/pk_bk.webp':k==='leg'?'img/arena/am_chest2.webp':k==='agf'?'img/ui3/on_arena.webp':'img/ui/ic_arena.webp';
-function asReal(rw){const t=T()||{},o={};for(const k in rw){if(k==='essU')o.ess=Math.round(rw[k]*(t.ESS_U?t.ESS_U():300));else if(k==='bkU')o.pk={r:0,bk:Math.round(rw[k]*300*(t.PART_U?t.PART_U():1))};else if(k==='keys'||k==='leg'||k==='unl'||k==='am')o[k]=rw[k];else o[k]=rw[k];}return o;}
-function asName(k,rw){const r=asReal(rw);return {tk:'Recruit Ticket',gt:'Gear Ticket',ct:'Crew Ticket',ess:fmtN(r.ess||0)+' Essence',bk:fmtN(r.pk?r.pk.bk:0)+' Builder Kit',leg:'Legendary Hero (choose)',agf:'Gladiator Frame',awl:'Title ARENA WARLORD'}[k]||(k[0]==='k'?(DGNm[k.slice(2)]||'Dungeon')+' Key':k);}
-function rwLine(rw){const r=asReal(rw),a=[];if(r.dm)a.push(DMh+' '+r.dm);if(r.tk)a.push(TKh+' '+r.tk);if(r.gt)a.push(GTh+' '+r.gt);if(r.ct)a.push(CTh+' '+r.ct);if(r.am)a.push(AMh+' '+r.am);
+const asIc=k=>k==='tk'?'img/ticket.webp':k==='gt'?'img/gticket.webp':k[0]==='k'&&k[1]==='_'?'img/dg/k_'+k.slice(2)+'.webp':k==='ess'?'img/ui9/essence.webp':k==='leg'?'img/arena/am_chest2.webp':k==='agf'?'img/ui3/on_arena.webp':'img/ui/ic_arena.webp';
+function asReal(rw){const t=T()||{},o={};for(const k in rw){if(k==='essU')o.ess=Math.round(rw[k]*(t.ESS_U?t.ESS_U():300));else if(k==='keys'||k==='leg'||k==='unl'||k==='am')o[k]=rw[k];else o[k]=rw[k];}return o;}
+function asName(k,rw){const r=asReal(rw);return {tk:'Recruit Ticket',gt:'Gear Ticket',ess:fmtN(r.ess||0)+' Essence',leg:'Legendary Hero (choose)',agf:'Gladiator Frame',awl:'Title ARENA WARLORD'}[k]||(k[0]==='k'?(DGNm[k.slice(2)]||'Dungeon')+' Key':k);}
+function rwLine(rw){const r=asReal(rw),a=[];if(r.dm)a.push(DMh+' '+r.dm);if(r.tk)a.push(TKh+' '+r.tk);if(r.gt)a.push(GTh+' '+r.gt);if(r.am)a.push(AMh+' '+r.am);
   if(r.keys)for(const k in r.keys)a.push('<img class="tki" src="img/dg/k_'+k+'.webp" alt=""> '+r.keys[k]);return a.join(' · ');}
 function asGive(rw){const t=T();if(!t)return;const r=asReal(rw);if(r.keys&&window.DGK)for(const k in r.keys)DGK.add(k,r.keys[k]);
   const g={};['dm','tk','gt','ct','ess','pk'].forEach(k=>{if(r[k])g[k]=r[k];});if(Object.keys(g).length&&t.giveRw)t.giveRw(g);
@@ -690,17 +690,17 @@ $('olCupB').addEventListener('click',async e=>{const b=e.target.closest('[data-r
 // ------------------------------------------------------------------ PROFILE
 function myHeroes(){const t=T();if(!t)return [];const G=t.G,o=[];for(const id in G.h.own){const h=t.HB[id];if(h&&h.cat==='m'&&!h.soon)o.push(h);}o.sort((a,b)=>b.gr-a.gr||(G.h.own[b.id].s||0)-(G.h.own[a.id].s||0));return o;}
 function renderProf(){const B=$('olPrB');if(!ME){B.innerHTML='<div class="empty">Loading…</div>';return;}
-  const u=new Set(ME.unl||[]),G=T().G,vip=vipLv(G),rep=G.rep||0;
-  const fOk=f=>f===0||(f===1&&(rep>=5||u.has('f1')))||(f===2&&vip>=3)||(f===3&&(u.has('glad')||u.has('agf')))||(f===4&&(vip>=7||u.has('dia')))||(f===5&&(u.has('leg')||u.has('cup')))||(f===7&&(u.has('fdr')||!!(T().PK&&T().PK.fdr)))||(f===8&&vip>=10)||[[9,'raid'],[10,'tw3'],[11,'bhunt'],[12,'dgm'],[13,'call'],[14,'awk']].some(x=>x[0]===f&&u.has(x[1]))||(f===15&&(u.has('gpc')||u.has('gpp')));
+  const u=new Set(ME.unl||[]),G=T().G,vip=vipLv(G);
+  const fOk=f=>f===0||(f===1&&u.has('f1'))||(f===2&&vip>=3)||(f===3&&(u.has('glad')||u.has('agf')))||(f===4&&(vip>=7||u.has('dia')))||(f===5&&(u.has('leg')||u.has('cup')))||(f===7&&(u.has('fdr')||!!(T().PK&&T().PK.fdr)))||(f===8&&vip>=10)||[[10,'tw3'],[11,'bhunt'],[12,'dgm'],[14,'awk']].some(x=>x[0]===f&&u.has(x[1]))||(f===15&&(u.has('gpc')||u.has('gpp')));
   const tOk=k=>k==='rook'||u.has(k);
   const H=myHeroes();
   $('olPrH').innerHTML=`${hdrAv(ME.icon,ME.frame)}<div class="pnm"><b>${esc(ME.name)}</b><button class="edit" data-a="name">✏️</button></div><div class="ptt">${tt(ME.title)}</div><div class="pid">${flag(ME.cc)} · ID ${ME.uid} · S${window.CLOUD?CLOUD.srv():1}</div><div class="pvip">${vip?vipB(vip)+' <b>VIP '+vip+'</b>':''}<button class="hvB" data-a="hv">${ME.hv?'🙈 VIP HIDDEN':'👁 VIP VISIBLE'}</button><small>${ME.hv?'Others do not see your VIP level':'Tap to hide your VIP level from others'}</small></div>
-    <div class="pst s1">CAMPAIGN<b>⚔️ ${stLab(ME.best)}</b></div><div class="pst s2">TEAM POWER<b>${PWh} ${fmtN(ME.pow)}</b></div><div class="pst s3">GARAGE · CUP<b>🏗️ ${ME.lv} · 🏆 ${ME.cupw||0}</b></div>`;
+    <div class="pst s1">CAMPAIGN<b>⚔️ ${stLab(ME.best)}</b></div><div class="pst s2">TEAM POWER<b>${PWh} ${fmtN(ME.pow)}</b></div><div class="pst s3">TORQUE CUP<b>🏆 ${ME.cupw||0}</b></div>`;
   B.innerHTML=`   ${gpPrize(ME)}${u.has('gpc')?'<div class="btns" style="margin:8px 0"><div class="shine" data-a="rain">💎 DIAMOND RAIN · 1× A DAY</div></div>':''}${/^Mechanic\d+$/.test(ME.name)?`<div class="btns" style="margin-bottom:10px"><div class="shine" data-a="name">✏️ CHOOSE YOUR PLAYER NAME (FREE)</div></div>`:''}
    <h3>ICON · YOUR HEROES</h3><div class="grid" id="olIc">${H.map(h=>ring(h.id,h.id===ME.icon?'sel':'').replace('<div ','<div data-ic="'+h.id+'" ')).join('')||'<small style="color:#8fa0b4">Summon heroes to use them as your icon.</small>'}</div>
    <h3>FRAME</h3><div class="frames">${FR.map(f=>`<div class="${f[0]===ME.frame?'sel':''} ${fOk(f[0])?'':'o-lock'}" data-fr="${f[0]}"><div class="av">${avf(ME.icon,f[0])}</div><small>${f[1]}<br>${fOk(f[0])?(f[0]===ME.frame?'✅ in use':'tap to use'):'🔒 '+f[2]}</small></div>`).join('')}</div>
    <h3>TITLE</h3><div class="tlist">${TORD.map(k=>`<div class="${k===ME.title?'sel':''} ${tOk(k)?'':'o-lock'}" data-tt="${k}">${tt(k)}<span>${TT[k][2]}</span><b>${tOk(k)?(k===ME.title?'✅':''):'🔒'}</b></div>`).join('')}</div>
-   <h3>REWARDS</h3><div class="tlist"><div data-dc="1" style="border-color:#5865F2">💬 DISCORD REWARD<span>Join our Discord: <b style="color:#ffd54a">500 💎 + 10 Recruit + 10 Gear + 10 Crew tickets</b> · gift codes &amp; news about the next updates</span><b>›</b></div><div data-gc="1">🎁 GIFT CODE<span>Type a code from our Discord – the reward comes in your MAIL</span><b>›</b></div></div>
+   <h3>REWARDS</h3><div class="tlist"><div data-dc="1" style="border-color:#5865F2">💬 DISCORD REWARD<span>Join our Discord: <b style="color:#ffd54a">500 💎 + 10 Recruit + 20 Gear tickets</b> · gift codes &amp; news about the next updates</span><b>›</b></div><div data-gc="1">🎁 GIFT CODE<span>Type a code from our Discord – the reward comes in your MAIL</span><b>›</b></div></div>
    <h3>HELP & SUPPORT</h3><div class="tlist"><div data-help="1">🆘 WRITE TO US<span>A bug, a purchase, your account or an idea – we answer in your MAIL</span><b>›</b></div></div>
    <h3>SETTINGS</h3><div class="tlist"><div data-stg="1">⚙️ SETTINGS<span>Music, sound effects, graphics and language</span><b>›</b></div></div>
    <div class="o-note">Your name, icon, frame and title are shown to other players in the ranking, chat and Arena.<br>Player ID ${ME.uid} · <u data-a="mutes">muted players (${mutes.size})</u></div>`;}
@@ -737,7 +737,7 @@ function imgReady(d){const bx=d.querySelector('.box');if(!bx)return;d.style.visi
   const im=[...d.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0);
   Promise.race([Promise.all(im),new Promise(r=>setTimeout(r,700))]).then(()=>{d.style.visibility='';bx.style.animation='';});}
 // v16-416 Grand Prix prizes on the profile: TROPHY #1 (champion) + LEGEND CAR “1 of 1” with his name (TOP 1-3) – nc 1 gold / 2 silver
-const gpPrize=p=>{const n=p&&p.nc|0;if(!n||n>2||!window.GPX)return '';return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0 2px">${n===1?'<img src="img/gp/trophy.webp" alt="" style="height:58px;filter:drop-shadow(0 0 8px #ffd54a)">'+GPX.lcar(p.name):''}</div><small style="display:block;color:#ffd54a;font:800 10px Game,system-ui">${n===1?'🏆 GRAND PRIX CHAMPION · TROPHY #1':'🏁 GRAND PRIX PODIUM'}</small>`;};
+const gpPrize=p=>{const n=p&&p.nc|0;if(!n||n>2||!window.GPX)return '';return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0 2px">${n===1?'<img src="img/gp/trophy.webp" alt="" style="height:58px;filter:drop-shadow(0 0 8px #ffd54a)">':''}</div><small style="display:block;color:#ffd54a;font:800 10px Game,system-ui">${n===1?'🏆 GRAND PRIX CHAMPION · TROPHY #1':'🏁 GRAND PRIX PODIUM'}</small>`;};
 async function viewProfile(uid){const r=await call('view',{uid});if(!r.ok){toast('⚠️ Could not load the profile');return;}const p=r.p;
   const d=modal(`<div class="av" style="width:110px;height:118px;margin:0 auto">${avf(p.icon,p.frame)}</div><h4 style="margin:4px 0">${flag(p.cc)} ${onD(p)}${nmc(p)}</h4><div>${tt(p.title)}</div>${gpPrize(p)}
    <div class="stats" style="margin-top:10px;text-align:left"><div>Campaign<b>⚔️ ${stLab(p.best)}</b></div><div>Team power<b>${PWh} ${fmtN(p.pow)}</b></div><div>Arena<b>${p.arena?p.arena.tier.name:'—'}</b></div><div>VIP · Cup wins<b>${p.vip<0?'🙈':p.vip} · 🏆 ${p.cupw}</b></div></div>
@@ -785,7 +785,7 @@ function helpForm(){let cat='bug';
 const DC_INV='https://discord.gg/KGAJNc7Wcb',DC_APP='1575053906189361185',DC_RED='https://mariussima0077-cell.github.io/discord/link.html';
 const extOpen=u=>{try{const w=window.open(u,'_blank');if(!w)location.href=u;}catch(e){location.href=u;}};
 function dcForm(){if(!API()){toast('📶 Needs an internet connection');return;}
-  const d=modal(`<h4>💬 DISCORD REWARD</h4><div id="dcSt" style="margin:6px 0 10px;font:800 15px Game,system-ui;color:#ffd54a">500 💎 + 10 Recruit + 10 Gear + 10 Crew tickets</div>
+  const d=modal(`<h4>💬 DISCORD REWARD</h4><div id="dcSt" style="margin:6px 0 10px;font:800 15px Game,system-ui;color:#ffd54a">500 💎 + 10 Recruit + 20 Gear tickets</div>
     <p style="margin:0 0 10px;line-height:1.45">Follow us on Discord for <b>GIFT CODES</b>, events and news about the <b>next updates</b>!</p>
     <div style="text-align:left;line-height:1.5;margin:0 0 12px"><b>1.</b> Join the Torque Empire Discord server.<br><b>2.</b> Come back and tap <b>GET REWARD</b> – log in with Discord, we check that you joined.<br><b>3.</b> The reward arrives in your <b>MAIL</b>. One time per account.</div>
     <div class="ok" style="flex-wrap:wrap"><button class="btn" data-m="join" style="background:#5865F2;color:#fff">1 · JOIN DISCORD</button><button class="btn" data-m="get">2 · GET REWARD</button></div>`,b=>{
@@ -822,7 +822,6 @@ function playFight(r,replay){
   U.forEach((u,i)=>{u.mhp=u.hp0>0?u.hp0:Math.max(1,kos.has(i)?taken[i]-healed[i]:(taken[i]-healed[i])*1.35+1);u.hp=u.mhp;u.en=0;});
   U.forEach(u=>{if(C()&&C().hasSpr&&C().hasSpr(u.id))C().pose(g,u.id,'idle',0,0,-999,-999,1,1);});
   F={r,U,t:-2.0,i:0,pop:[],fx:[],shake:0,white:0,sk:null,spd:+(LS('te_aspd')||2),done:false,replay,proj:[],v2:A2ON()};
-  if(r.kind==='train'&&!open_){root.classList.add('open');F.trOpen=1;}   // v16-146 RAIL WARS: the fight layer lives inside the hub
   const me=r.me||{},th=r.them||{};
   $('olVs').innerHTML=`<div class="side a"><div class="av">${avf(me.icon,me.frame)}</div><div>${flag(me.cc)} ${esc(me.name||'You')}<small>${PWh} ${fmtN(me.pow||0)}</small></div></div><div class="side b"><div>${flag(th.cc)} ${esc(th.name||'Rival')} ${th.bot?'<span class="ai" style="font-size:10px">AI</span>':''}<small>${PWh} ${fmtN(th.pow||0)}</small></div><div class="av">${avf(th.icon,th.frame)}</div></div><div class="mid">VS</div>`;
   $('olVs').style.display='flex';$('olRes').classList.remove('on','lose');$('olFx').classList.remove('end');$('olFx').classList.add('on');$('olSpd').textContent='×'+F.spd+' ⏩';
@@ -846,10 +845,10 @@ function applyEv(e,instant){const U=F.U,a=U[e.a];if(!a)return;
     if(instant)go();else setTimeout(go,delay*1000/F.spd);});}
 function finish(){if(F.done)return;F.done=true;const r=F.r;F.U.forEach(u=>{if(!u.dead&&u.side===(r.win?0:1)){u.ps='win';u.pt=0;u.hx=0;}});
   setTimeout(()=>{if(!F)return;const R=$('olRes'),t=r.tier;R.classList.toggle('lose',!r.win);
-    R.innerHTML=`<div class="rr"></div>${t?`<div class="o-rb">${badge(t.lg,t.div||'★')}</div>`:''}<h2>${r.win?'VICTORY!':'DEFEAT'}</h2>${r.kind==='train'&&!F.replay?(r.rwH||''):F.replay?'<div class="pts" style="color:#9fe3ff;text-shadow:none;font-size:16px">REPLAY</div>':`<div class="pts" id="olPts">${r.da>0?'+':''}0 pts</div>`}
+    R.innerHTML=`<div class="rr"></div>${t?`<div class="o-rb">${badge(t.lg,t.div||'★')}</div>`:''}<h2>${r.win?'VICTORY!':'DEFEAT'}</h2>${F.replay?'<div class="pts" style="color:#9fe3ff;text-shadow:none;font-size:16px">REPLAY</div>':`<div class="pts" id="olPts">${r.da>0?'+':''}0 pts</div>`}
      ${t&&!F.replay?`<div class="lg"><div class="o-bar"><i style="width:${tierPct(t,r.pts-r.da)}%"></i></div><small>${t.name} · ${r.pts} pts</small></div>`:''}
      ${r.rw&&!F.replay?`<div class="rw2">${r.rw.dm?`<div>${DMh} +${r.rw.dm}</div>`:''}${r.rw.tk?`<div>${TKh} +${r.rw.tk} Recruit</div>`:''}${r.rw.am?`<div>${AMh} +${r.rw.am} Medals</div>`:''}</div>`:''}${window.TE_BSTATS_LOG?'<button class="btn" id="olBst" style="margin-bottom:6px;background:linear-gradient(#3a2a08,#1c1404);color:#ffd54a;border:2px solid #ffd54a">BATTLE STATS</button>':''}<button class="btn" id="olCont">CONTINUE</button>`;
-    R.classList.add('on');$('olFx').classList.add('end');if(!F.replay&&r.kind!=='train'){let n=0;const tgt=r.da,st=Math.sign(tgt)||1;const iv=setInterval(()=>{n+=st;const e=$('olPts');if(e)e.textContent=(tgt>0?'+':'')+n+' pts';if(n===tgt||!F)clearInterval(iv);},40);
+    R.classList.add('on');$('olFx').classList.add('end');if(!F.replay){let n=0;const tgt=r.da,st=Math.sign(tgt)||1;const iv=setInterval(()=>{n+=st;const e=$('olPts');if(e)e.textContent=(tgt>0?'+':'')+n+' pts';if(n===tgt||!F)clearInterval(iv);},40);
       setTimeout(()=>{const b=R.querySelector('.lg .o-bar i');if(b)b.style.width=tierPct(t,r.pts)+'%';},500);}
     {const bb=$('olBst');if(bb)bb.onclick=()=>window.TE_BSTATS_LOG(r);} /* v16-351 */$('olCont').onclick=()=>{const bo=document.getElementById('bsOv');if(bo)bo.classList.remove('open');const tro=F&&F.trOpen,oe=r.onEnd;$('olFx').classList.remove('on');cancelAnimationFrame(fRaf);F=null;window.__BATTLE_ON=false;if(tro){root.classList.remove('open');}if(oe){try{oe();}catch(e){}return;}if(cur==='olArena'){arData=null;loadArena();}};},1100);}
 let crowd=null;
