@@ -95,6 +95,6 @@ window.TE_LANG_LOAD=function(D){
   function start(){watch(document.body);}
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 };
-document.write('<script src="/preview/fg/32414df/lang/imgs.js?v=1"><\/script>');
-document.write('<script src="/preview/fg/32414df/lang/'+L+'.js?v=1"><\/script>');
+document.write('<script src="/preview/fg/d93991b/lang/imgs.js?v=1"><\/script>');
+document.write('<script src="/preview/fg/d93991b/lang/'+L+'.js?v=1"><\/script>');
 })();
