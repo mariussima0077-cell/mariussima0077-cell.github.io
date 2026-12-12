@@ -4077,7 +4077,7 @@ function gsummon(n,paid,q){const T=TE(),g=GSD();   // q = quiet (v16-237 AUTO SU
     g.hist.unshift({s:it.s,r,t:Date.now()});if(svAuto(it)){sold+=salvageV(it);salvPkGive([it]);res.push({it,sold:1,auto:1});}else if(g.inv.length>=GHARD_()){sold+=salvageV(it);res.push({it,sold:1});}else{g.inv.push(it);res.push({it});}} // v16-221 (Marius): AUTO SALVAGE also works on GEAR SUMMON
   ascBrag(res.map(x=>x.it),'gsum');
   if(TS&&TS.hid){try{res.filter(x=>x.it.tut&&!x.sold).forEach(x=>{delete x.it.tut;equip(TS.hid,x.it);});}catch(e){}}   // v16-292: the set goes straight onto the Legendary
-  g.hist.length=Math.min(g.hist.length,60);if(sold)T.G.gp=(T.G.gp||0)+sold;if(window.EVT){EVT.add('gear',cnt);EVT.q('sum',cnt);}T.save();gsBadge();if(!q)renderGSum();if(T.smRefresh)T.smRefresh();if(q)return res;gsResults(res,n,sold);}
+  g.hist.length=Math.min(g.hist.length,60);if(sold)T.G.gp=(T.G.gp||0)+sold;if(window.EVT){EVT.add('gear',cnt);EVT.q('sum',cnt);}try{window.TEQ&&TEQ('gear',cnt);}catch(e){}T.save();gsBadge();if(!q)renderGSum();if(T.smRefresh)T.smRefresh();if(q)return res;gsResults(res,n,sold);}
 function gsBadge(){const b=$('cpGSB');if(b)b.innerHTML='<span>'+GTKI.replace('1.15em','1.3em')+' <b>'+GSD().tk+'</b></span><small>SUMMON</small>';}
 function gsTiles(){const T=TE(),ex=['tool','helm','vest','glove','boots','chip'];
   return GS_RATE.map((p,r)=>{const i=r,fr=T.FIN[i],pl=T.FPL[i];return `<div class="gsT" data-r="${r}"><div class="fc"><img class="ff" src="img/fr${i}.webp"><img class="fp" src="${itemIconURL(ex[(r+gsTick)%6],r)}" style="left:${fr[0]}%;top:${fr[1]}%;width:${fr[2]}%;height:${fr[3]}%"><span class="fs" style="top:${pl[0]}%;height:${pl[1]}%">${p}%</span></div><b style="color:${T.GRADES[r].c}">${GS_NAMES[r]}</b></div>`;}).join('');}

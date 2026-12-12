@@ -13,7 +13,7 @@ const T=()=>window.__TE,$=id=>document.getElementById(id);
 const ON=()=>!!(window.SEC&&SEC.TEST_ACC);
 const srv=()=>{try{return window.CLOUD&&CLOUD.srv?CLOUD.srv():1;}catch(e){return 1;}};
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-const RW=[{dm:300,tk:10},{gt:10,ct:10},{dm:500,tk:15},{leg:1},{tk:20,gt:15},{dm:1000,ct:20},{myth:1}];
+const RW=[{dm:300,tk:10},{gt:20},{dm:500,tk:15},{leg:1},{tk:20,gt:15},{dm:1000,tk:20},{myth:1}];
 const DMI='<img class="c7i" src="img/ui/diamond.svg" alt="">',TKI='<img class="c7i" src="img/ticket.webp" alt="">',CTI='<img class="c7i" src="img/cticket.webp" alt="">',GTI='<img class="c7i" src="img/gticket.webp" alt="">';
 function S(){const G=T().G;if(!G.ci7)G.ci7={};const k='s'+srv();if(!G.ci7[k])G.ci7[k]={n:0,day:'',pk:null,got:null};return G.ci7[k];}
 function ready(){if(!ON())return false;const s=S();return s.n<7&&s.day!==dk();}
