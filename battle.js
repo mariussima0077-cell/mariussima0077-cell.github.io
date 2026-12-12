@@ -956,10 +956,9 @@ const MON_SETX=1.3; // v16-246 (Marius): every piece is a set piece now → all 
 const T6K=i=>i<30?1:i>=90?1.2:1+.2*(i-30)/60; // v16-377 (Marius 27 nov): 6th hero in the team (+~20% power) → monsters +20%, ramped in stages 30-90 (the start stays as it was)
 const stageMul0=i=>T6K(i)*MON_SETX*stageMulB(i)*GK(i)*TRK(i)*PK(i)*(TE().expMul?TE().expMul(i):1); // v16-99: monsters follow the hero level the game expects at this stage
 const stageMulB=i=>{if(i<20)return Math.pow(1.1,i);for(let k=1;k<SMK.length;k++){const [a,va]=SMK[k-1],[b,vb]=SMK[k];if(i<=b)return va*Math.pow(vb/va,(i-a)/(b-a));}return SMK[SMK.length-1][1];};
-// v16-73: battles gave ~20× more money than the garage at the start (all buildings LV4 in 20 min) → CP_MON
-const CP_MON=.25; // v16-99: .35→.25 – gear does not cost money any more (Gear Parts), money is only for the garage
-const REWARDX=i=>{const r=REWARD(i);if(!HM)return r;const o={};for(const k in r)o[k]=typeof r[k]==='number'?Math.round(r[k]*HARD_RW/(k==='money'?10:1))*(k==='money'?10:1):r[k];return o;};
-const REWARD=i=>{const s=STAGES[i];return {money:Math.round(CP_MON*(i<20?250*Math.pow(1.2,i):250*Math.pow(1.2,19)*Math.pow(1+(i-19)*.05,1.5))/10)*10,tk:s.boss?7:s.mini?4:1,gtk:s.boss?7:s.mini?4:1,ct:s.boss?4:s.mini?2:0,dm:s.boss?140:s.mini?45:10};}; // v16-203: 30-stage chapters – boss / mini rewards up so every 30 stages give 1.5× of the old 20
+// fara-garaje: no more money ($) – the garages are gone, battles never give cash
+const REWARDX=i=>{const r=REWARD(i);if(!HM)return r;const o={};for(const k in r)o[k]=typeof r[k]==='number'?Math.round(r[k]*HARD_RW):r[k];return o;};
+const REWARD=i=>{const s=STAGES[i];return {tk:s.boss?7:s.mini?4:1,gtk:s.boss?7:s.mini?4:1,ct:s.boss?4:s.mini?2:0,dm:s.boss?140:s.mini?45:10};}; // v16-203: 30-stage chapters – boss / mini rewards up so every 30 stages give 1.5× of the old 20
 const sLabel=i=>(HM?'H ':'')+(STAGES[i].c+1)+'-'+(STAGES[i].j+1);
 
 // ---------------------------------------------------------------- GEAR (works only in battles)
@@ -1031,12 +1030,11 @@ const gLvTxt=it=>{const l=it._lv||iLvOf(it);return l?`<i style="font-style:norma
 const GMS_LIST=()=>{const o=[];for(let l=5;l<=GLV_MAX;l+=5)o.push([l,GMS_MM[l]?'Main stat ×'+GMS_MM[l].toFixed(2):'Extra stats +'+(GMS_SK*100).toFixed(1)+'%']);return o;}; // +12% of the base value per level (Lv 50 = ×6.9)
 const itemName=it=>it.set&&SETS[it.set]?SETS[it.set].p[GSLOT.indexOf(GS[it.s])]:GNAMES[it.s][it.r];
 const upCost=it=>Math.round(150*Math.pow(it.r+1,1.6)*Math.pow(1.4,Math.min(it.lv,10)-1)*Math.pow(1.08,Math.max(0,it.lv-10))/10)*10;
-// v16-129: salvage also gives GARAGE PARTS – set pieces give the parts of their class's role, other gear a random role
-const SALV_PK=[10,20,40,80,150,300,600],SALV_ES=[.02,.04,.08,.15,.3,.6,1.2]; // v16-251 (Marius): salvage also gives a little hero ESSENCE (× the Essence of one stage)
-function salvPk(list){const T=TE(),U=T.PART_U?T.PART_U():1,EU=T.ESS_U?T.ESS_U():0,o={};for(const it of list){const n=Math.round(SALV_PK[Math.min(6,it.r)]*(1+U/10));o.ess=(o.ess||0)+EU*SALV_ES[Math.min(6,it.r)];
-  if(it.set&&CLS2ROLE[it.set])o[CLS2ROLE[it.set]]=(o[CLS2ROLE[it.set]]||0)+n;else{const q=T.pkRoles?T.pkRoles(n):{};for(const k in q)o[k]=(o[k]||0)+q[k];}}return o;}
-function salvPkGive(list){const T=TE(),o=salvPk(list);o.ess=Math.max(o.ess>0?1:0,Math.round(o.ess||0));if(!o.ess)delete o.ess;if(o.ess)T.G.ess=(T.G.ess||0)+o.ess;if(T.pkAdd)for(const k in o)if(k!=='ess')T.pkAdd(k,o[k]);return o;}
-const pkTxt=o=>{const T=TE();return Object.keys(o).map(k=>(k==='ess'?T.ESI:T.PKI?T.PKI(k):'')+' +'+T.nf(o[k])).join(' ');};
+// fara-garaje: salvage no longer gives garage parts – only Gear Parts + a little Essence
+const SALV_ES=[.02,.04,.08,.15,.3,.6,1.2]; // v16-251 (Marius): salvage also gives a little hero ESSENCE (× the Essence of one stage)
+function salvPk(list){const T=TE(),EU=T.ESS_U?T.ESS_U():0,o={};for(const it of list)o.ess=(o.ess||0)+EU*SALV_ES[Math.min(6,it.r)];return o;}
+function salvPkGive(list){const T=TE(),o=salvPk(list);o.ess=Math.max(o.ess>0?1:0,Math.round(o.ess||0));if(!o.ess)delete o.ess;if(o.ess)T.G.ess=(T.G.ess||0)+o.ess;return o;}
+const pkTxt=o=>{const T=TE();return o.ess?T.ESI+' +'+T.nf(o.ess):'';};
 const salvageV=it=>Math.max(1,Math.round(4*Math.pow(it.r+1,1.8)*(1+(it.sr||0)))); // v16-99: salvage gives GEAR PARTS (= old money ÷ 10)
 const gpCost0=it=>Math.max(1,Math.round(upCost(it)/10)); // v16-99 cost per piece (v16-280: only for the refund of old upgrades)
 // v16-280 (Marius 24 nov): SLOT UPGRADES – the +1 … +50 belongs to the hero's SLOT (g.slv[hero][slot]), not to the piece ("classic" system).
@@ -1300,8 +1298,8 @@ function bondTxt(u,t,c){if(!B.sim)num(u.x,headY(u)-26*S,t,c||'#ffd54a',1);}
 function bondHit(T,p){if(T.dead||p<=0)return;let l=p;if(T.shield>0){const s=Math.min(T.shield,l);T.shield-=s;l-=s;}T.hp-=l;T.bsT=(T.bsT||0)+p;T.flash=1;if(T.hp<=0)kill(T);}
 function teamRoles(tl){const have=new Set(tl.filter(Boolean).map(bRoleOf).filter(Boolean));return {have,n:have.size,bon:TR_BON[have.size]||0};}
 function rTag(h,sz){const k=bRoleOf(h);if(!k)return '';const r=BROLE[k];return `<span class="rTag" style="--rc:${r.c}"><img src="${RLI(k)}" style="width:${sz||'1.35em'};height:${sz||'1.35em'}">${r.n}</span>`;}
-function unitStats(h,ov){const R=ROLE[roleOf(h)],m=h.crew?.85:GMUL[h.gr]*(TE().starK?TE().starK(stars(h),h.gr):1+.2*stars(h))*(TE().heroLvK?TE().heroLvK(h.id):1)/* v16-99: × hero level + ascension */;let b=ZB;if(!h.crew){const its=heroGear(h.id,ov),g1=gearBon(its,h.id),g2=setBon(h,its),g3=collBon();b={};for(const k in g1)b[k]=g1[k]+g2[k]+g3[k];const cc=window.CC&&CC.battleB?CC.battleB():0;if(cc){b.atk+=cc;b.hp+=cc;}const dy=window.TDYNO&&TDYNO.bon?TDYNO.bon(h):null;if(dy)for(const k in dy)b[k]=(b[k]||0)+dy[k];} // v16-129: Classic Collection cars → +ATK & HP for every hero
-  const gk=h.crew||!TE().garB?1:1+TE().garB(clsOf(h)); // v16-129: the garage that trains this class (LV 1-100) → +ATK & HP
+function unitStats(h,ov){const R=ROLE[roleOf(h)],m=h.crew?.85:GMUL[h.gr]*(TE().starK?TE().starK(stars(h),h.gr):1+.2*stars(h))*(TE().heroLvK?TE().heroLvK(h.id):1)/* v16-99: × hero level + ascension */;let b=ZB;if(!h.crew){const its=heroGear(h.id,ov),g1=gearBon(its,h.id),g2=setBon(h,its),g3=collBon();b={};for(const k in g1)b[k]=g1[k]+g2[k]+g3[k];} // fara-garaje: no more Classic Collection / Dyno (Tuning Chips) bonus
+  const gk=1; // fara-garaje: garages no longer train heroes (garB removed)
   const MR=Object.assign({},MYTH_RNG[h.id]||{});{const K=MYTH_RK[h.id];if(K){MR.hp=(MR.hp||1)*(K.hp||1);MR.def=(MR.def||1)*(K.def||1);MR.atk=K.atk||1;}} // v16-141: Mythic rangers · v16-349: Mythic role stats
   const FM=!h.crew&&window.TFORGE&&TFORGE.mul?TFORGE.mul(h):null; // v16-388 (Marius 27 nov): SIGNATURE TOOL of the Mythic + TOOL COLLECTION → × ATK/HP/DEF/skill damage
   return {hp:Math.round(R.hp*m*gk*(1+b.hp/100)*(MR.hp||1)*(FM?FM.hp:1)),atk:R.atk*m*gk*(1+b.atk/100)*(MR.atk||1)*(FM?FM.atk:1),def:R.def*(h.crew?1:1+h.gr*.12)*(1+b.def/100)*(MR.def||1)*(FM?FM.def:1),mv:R.mv,rng:MR.rng||R.rng,as:R.as*(MR.as||1)/(1+softCap(b.aspd,60,150)/100),crit:Math.min(CRIT_CAP,R.crit+b.crit/100),cdm:CRIT_DM+softCap(b.cdmg||0,150,300)/100,eg:1,sd:(1+softCap(b.en,80,200)/100)*(!h.crew&&(bRoleOf(h)==='mage'||bRoleOf(h)==='support')?RB_MAGE:1)*(FM?FM.sd:1),b};} // v16-299 (Marius 24 nov): 'en' = SKILL DAMAGE now (skills hit harder), no faster ultimate any more
@@ -2198,7 +2196,7 @@ function fxAura(u){const col=ROLECOL[u.role]||'#ffb300',x=u.x,y=fy(u.d),h=dsc(u.
 
 // ---------------------------------------------------------------- v16-235 MINI BOSS + ENRAGE (Marius 23 nov: "38 M team beats 107 M monsters – the monsters need some brains")
 // Every battle compares the monsters' POWER with your team's POWER (B.pw0, with NEVER GIVE UP / NITRO). Only in the CAMPAIGN (Normal + Hard),
-// TORQUE TOWER and CLASS TOWERS – never in Dungeons, World Boss, Arena or Rail Wars. If YOUR team is stronger nothing happens (upgrades always help).
+// TORQUE TOWER and CLASS TOWERS – never in Dungeons, World Boss or Arena. If YOUR team is stronger nothing happens (upgrades always help).
 //  monsters > ×1.3 your power → when the LAST wave drops under 50% HP a MINI BOSS joins (HP / attack grow with the gap)
 //  monsters > ×2   your power → ENRAGE: at 70% of the last wave every monster hits harder and faster, and the mini boss comes right then
 // Winning with a mini boss on the field = a small Essence bonus.
@@ -3351,7 +3349,7 @@ function holdSheets(){const L=[];for(const u of B.heroes||[]){const d=u.spr;if(!
     for(const id of[M.sp,M.sp+'_16']){const o=MON60I[id];if(o){if(o.m)L.push([o,'im']);if(o.x)L.push([o,'xi']);}}if(d&&d.n16&&d.n16.im)L.push([d.n16,'im']);}
   // v16-511: the monsters of the NEXT waves and the VICTORY / DEFEAT pictures are prepared during LOADING too (before, they popped in mid-fight / at the end)
   try{for(const w of (B.stage&&B.stage.w)||[])for(const t of w){const M=MON[t];if(!M||!M.sp||seen[M.sp])continue;seen[M.sp]=1;const d=msprLoad(M.sp);if(d&&d.im)L.push([d,'im']);if(d&&d.n16&&d.n16.im)L.push([d.n16,'im']);}}catch(e){}
-  if(!holdSheets.end){holdSheets.end=['ui2/victory','ui2/defeat','ui2/i_coins','ui9/essence','ui9/gparts','ui8/btn_blue_s','ui2/i_star1','ui2/i_forge'].map(n=>{const i=new Image();i.src='img/'+n+'.webp';if(i.decode)i.decode().catch(()=>{});return i;});}
+  if(!holdSheets.end){holdSheets.end=['ui2/victory','ui2/defeat','ui9/essence','ui9/gparts','ui8/btn_blue_s','ui2/i_star1','ui2/i_forge'].map(n=>{const i=new Image();i.src='img/'+n+'.webp';if(i.decode)i.decode().catch(()=>{});return i;});}
   return L.filter(([o,k])=>o&&o[k]!==undefined&&!o[k+'bad']);}
 function holdOK(){if(!B||!B.heroes)return true;for(const [o,k] of holdSheets()){const v=o[k];if(!(v&&v.complete&&v.naturalWidth))return false;}return true;}
 function holdWarm(e){try{const v=e[0][e[1]];g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.02;g.drawImage(v,0,0,8,8,0,0,1,1);g.restore();}catch(x){}} // o planșă pe cadru (urcă pe placa video fără un cadru lung)
@@ -3409,7 +3407,7 @@ function bStats(L,labels){L=L||(B&&B.heroes||[]).filter(u=>u.hero);if(!L.length)
     k2.map(([q,n,c])=>`<div class="bsB"><span>${n}</span><div><i style="width:${Math.round((u[q]||0)/mx[q]*100)}%;background:${c}"></i></div><b>${f(u[q])}</b></div>`).join('')+`</div></div>`;}).join('');};
   let o=document.getElementById('bsOv');if(!o){o=document.createElement('div');o.id='bsOv';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.bsX'))o.classList.remove('open');});}
   o.innerHTML=`<div class="bsBox"><div class="bsH">BATTLE STATS</div>${sides.map(block).join('')}<button class="bsX">CLOSE</button></div>`;o.classList.add('open');}
-// v16-351: ARENA / RAIL WARS (online.js) – stats from the server fight log: e={a:attacker,h:[[target,dmg(<0 = heal),col,ko]]}
+// v16-351: ARENA (online.js) – stats from the server fight log: e={a:attacker,h:[[target,dmg(<0 = heal),col,ko]]}
 function bStatsLog(r){try{const HB=TE().HB||{},U=[...r.ta.map(u=>({...u,side:0})),...r.td.map(u=>({...u,side:1}))].map(u=>({h:HB[u.id]||{id:u.id,n:u.n||'?',gr:u.gr||0,sp:u.role},side:u.side,bsD:0,bsT:0,bsH:0,bsS:0,dead:false}));
   r.log.forEach(e=>{const a=U[e.a];(e.h||[]).forEach(h=>{const t=U[h[0]];if(!t)return;if(h[1]<0){if(a)a.bsH+=-h[1];}else{t.bsT+=h[1];if(a&&a.side!==t.side)a.bsD+=h[1];}if(h[3])t.dead=true;});});
   bStats(U,['YOUR TEAM','RIVAL']);}catch(e){console.warn(e);}}
@@ -3419,18 +3417,17 @@ function bsBtn(){const b=document.getElementById('cpRes');const o0=document.getE
 function finish(win,retreat){running=false;cancelAnimationFrame(raf);if(B.tw)return twFinish(win,retreat);const T=TE(),G=T.G,si=B.si,S0=STAGES[si];
   const P=CPX();if(!B.sim&&si===P.best){if(win)delete P.stuck;else if(!P.stuck||P.stuck.si!==si)P.stuck={si,t:Date.now()};}
   let html='';const lab=sLabel(si);
-  if(win){const st=B.deaths===0?3:B.deaths<=2?2:1;const first=si>=P.best;const R=REWARDX(si);const money=first?R.money:Math.round(R.money*.25/10)*10,tk=first?R.tk:0;
-    G.money+=money;if(first)P.best=si+1;P.stars[si]=Math.max(P.stars[si]||0,st);if(first&&!B.sim&&!B.tw&&window.SEC&&SEC.rcpt)SEC.rcpt({si,h:HM,ms:Date.now()-(B.w0||Date.now()),pw:B.pw0,sp:B.spd});
+  if(win){const st=B.deaths===0?3:B.deaths<=2?2:1;const first=si>=P.best;const R=REWARDX(si);const tk=first?R.tk:0;
+    if(first)P.best=si+1;P.stars[si]=Math.max(P.stars[si]||0,st);if(first&&!B.sim&&!B.tw&&window.SEC&&SEC.rcpt)SEC.rcpt({si,h:HM,ms:Date.now()-(B.w0||Date.now()),pw:B.pw0,sp:B.spd});
     const drops=[];const big=S0.boss||S0.mini;const n=first?(S0.boss?2:1):(big||Math.random()<.4?1:0);for(let k=0;k<n;k++)drops.push(dropItem(S0.oc,big));
     let sold=0;drops.forEach(d=>{if(d.sold){sold+=d.sold;G.gp=(G.gp||0)+d.sold;}});
     const gtk=first?R.gtk:0;if(gtk)GSD().tk+=gtk;
     const ct=first?R.ct:0,dmw=first?R.dm:0;if(ct)G.h.ct+=ct;if(dmw)G.dm=(G.dm||0)+dmw;
     const hk=HM?HARD_RW:1,ess=Math.round(T.ESS_U()*(first?(S0.boss?4:S0.mini?1.5:.5):.1)*hk),gpw=Math.round(T.GP_U()*(first?(S0.boss?3.75:S0.mini?2:1):.25)*hk);G.ess=(G.ess||0)+ess;G.gp=(G.gp||0)+gpw;if(window.EVT)EVT.q('win',1);if(window.TEQ)TEQ('win',1);
-    const PU=T.PART_U?T.PART_U():1,pkr=T.pkRoles?T.pkRoles(PU*(first?(S0.boss?195:S0.mini?100:50):5)*hk):{},pkb=Math.round(PU*(first?(S0.boss?199:S0.mini?100:52):4)*hk);if(T.pkAdd){for(const k in pkr)T.pkAdd(k,pkr[k]);T.pkAdd('bk',pkb);} // v16-129: garage parts from stages // v16-99 // v16-37: bosses give Crew Tickets + Diamonds
     T.save();if(tk)T.addTickets(tk,'Campaign '+lab);
     const chDone=first&&S0.boss&&S0.c<NCH-1;
     // v16-47: Marius' VICTORY page – stars on the emblem (missing ones greyed), rewards in the 4 slots
-    const rws=[[`<img src="img/ui2/i_coins.webp">`,T.fmt(money)],[T.ESI,'+'+T.nf(ess)],[T.GPI,'+'+T.nf(gpw)]];if(tk)rws.push([TKI,'+'+tk]);if(gtk)rws.push([GTKI,'+'+gtk]);if(ct)rws.push(['<img src="img/cticket.webp">','+'+ct]);if(dmw)rws.push([T.DMI,'+'+dmw]);if(T.PKI){for(const k in pkr)rws.push([T.PKI(k),'+'+T.nf(pkr[k])]);if(pkb)rws.push([T.PKI('bk'),'+'+T.nf(pkb)]);}
+    const rws=[[T.ESI,'+'+T.nf(ess)],[T.GPI,'+'+T.nf(gpw)]];if(tk)rws.push([TKI,'+'+tk]);if(gtk)rws.push([GTKI,'+'+gtk]);if(ct)rws.push(['<img src="img/cticket.webp">','+'+ct]);if(dmw)rws.push([T.DMI,'+'+dmw]);
     html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY">${[0,1,2].map(k=>k<st?'':`<i class="stx s${k}"></i>`).join('')}
       <div class="rsL">STAGE ${lab} · ${S0.n.toUpperCase()}<small>${first?'FIRST CLEAR REWARDS':'REPLAY REWARD'}</small></div>
       ${rws.slice(0,4).map((r,k)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][k]}%">${r[0]}<b>${T.numH?T.numH(r[1],'gold',1.15):r[1]}</b></div>`).join('')}
@@ -3545,7 +3542,7 @@ $('cpTk').innerHTML=TKI+' '+G.h.tk;const c=curCh(),C=CHAP[c];
 // v16-74: NORMAL / HARD switch on the campaign map (HARD opens after normal chapter 1)
 function hmBtn(){let b=$('cpHM');if(!b){b=document.createElement('button');b.id='cpHM';$('cpTop').appendChild(b);
     b.onclick=()=>{const T=TE(),G=T.G;if(!hardOK()){T.toast('🔒 HARD MODE opens after NORMAL chapter 1 (stage 1-'+SPC+')',2600);return;}
-      HM=HM?0:1;G.cp.hm=HM;T.save();showMap();if(HM&&!G.cp.hmSeen){G.cp.hmSeen=1;T.save();popW('HARD MODE','<div style="padding:4px 2px;line-height:1.45">The same chapters with <b style="color:#ff5252">much stronger monsters</b> – and <b style="color:#7CFC9A">×'+HARD_RW+' rewards</b> (money, tickets, diamonds).<br><br>HARD chapter N opens when you clear NORMAL chapter N.</div>');}};}
+      HM=HM?0:1;G.cp.hm=HM;T.save();showMap();if(HM&&!G.cp.hmSeen){G.cp.hmSeen=1;T.save();popW('HARD MODE','<div style="padding:4px 2px;line-height:1.45">The same chapters with <b style="color:#ff5252">much stronger monsters</b> – and <b style="color:#7CFC9A">×'+HARD_RW+' rewards</b> (Essence, tickets, diamonds).<br><br>HARD chapter N opens when you clear NORMAL chapter N.</div>');}};}
   b.className=HM?'on':'';const ok=hardOK(),I=(f,c)=>'<img src="img/shop/'+f+'.webp" alt=""'+(c?' class="'+c+'"':'')+'>'; // v16-80: Marius' NORMAL / HARD tabs
   b.innerHTML=I(HM?'hm_n0':'hm_n1')+(!ok?I('hm_h0'):I('hm_h1',HM?'':'off'));}
 function chList(){const T=TE(),G=T.G,cur=curCh();let h=`<div class="pT">${IMGI(glyphURL('swords','#ffcc80'),'1em','-.12em')} ALL CHAPTERS</div><div class="pD">${ACTS.length} acts × 5 worlds · ${NCH} chapters · ${NST} stages</div><div class="chL">`;
@@ -3566,7 +3563,7 @@ function openCard(i){cbgPre(i);const T=TE(),G=T.G,PX=CPX(),s=STAGES[i],C=CHAP[s.
   const tp=teamPower(curTeamList()),ep=enemyPower(i);
   const col=tp>=ep*1.15?'#66bb6a':tp>=ep*.85?'#ffb300':'#ff5252';const big=s.boss||s.mini;
   // v16-49: stage card = Marius' battle-prep picture (img/ui3/prep.webp): title plate, 3 enemy windows, VS power bar, 4 reward boxes, 5 team boxes, BACK + FIGHT
-  const rws=[['<img src="img/ui3/v_coins.webp" alt="" style="height:1.75em;width:auto">',T.fmt(first?R.money:Math.round(R.money*.25/10)*10)]];
+  const rws=[[T.ESI.replace(/height:[^;"]+/,'height:1.6em'),'+'+T.nf(Math.round(T.ESS_U()*(first?(s.boss?4:s.mini?1.5:.5):.1)*(HM?HARD_RW:1)))]]; // fara-garaje: Essence in the first box (was money)
   if(first){rws.push([TKI.replace('1.15em','1.6em')+(R.ct?'<img src="img/cticket.webp" style="height:1.2em;margin-left:-.5em;vertical-align:-.1em">':''),'+'+R.tk+(R.ct?' / +'+R.ct:'')]);rws.push([T.DMI.replace(/height:[^;"]+/,'height:1.5em'),'+'+R.dm]);}
   rws.push([IMGI(itemIconURL('tool',s.boss?5:big?4:3),'1.75em'),first?(s.boss?'2 ★':big?'1 ★':'×1'):(big?'×1':'40%')]);
   const tm=curTeamList();
@@ -3584,16 +3581,16 @@ function openCard(i){cbgPre(i);const T=TE(),G=T.G,PX=CPX(),s=STAGES[i],C=CHAP[s.
   tl.forEach(t=>{const d=document.createElement('div');d.className='mon'+(MON[t].boss?' bossm':'');d.appendChild(monPreview(t));const l=document.createElement('div');l.textContent=MON[t].n;d.appendChild(l);mc.appendChild(d);});
   $('cpCard').classList.add('open');$('cpCardBox').onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a==='close')$('cpCard').classList.remove('open');if(a==='heroes'){openGear(null,i);}if(a==='sweep'){cpSweep(i);openCard(i);return;}if(a==='team'){$('cpCard').classList.remove('open');gRet=()=>openCard(i);openGear(null,i);}if(a==='fight'){const T=TE();if(!T.G.cp.team||!T.G.cp.team.length){T.G.cp.team=curTeamList().map(h=>h.id);T.save();}$('cpCard').classList.remove('open');safeStart(i,teamHeroes());}};}
 
-// v16-122: SWEEP (VIP 4+) – a stage you already won gives its REPLAY rewards at once (money 25%, gear chance, Essence, Gear Parts)
+// v16-122: SWEEP (VIP 4+) – a stage you already won gives its REPLAY rewards at once (gear chance, Essence, Gear Parts)
 const cpSwOK=()=>{try{const T=TE();return !!(T.VP&&T.VP(T.VLV()).sweep);}catch(e){return false;}};
 // v16-279 (Marius 24 nov): max 5 SWEEPs a day (was unlimited → endless Essence / gear / quest wins)
 const SW_MAX=5,swDay=()=>new Date(window.SEC&&SEC.now?SEC.now():Date.now()).toISOString().slice(0,10),swLeft=()=>{const G=TE().G;return G.swD===swDay()?Math.max(0,SW_MAX-(G.swN|0)):SW_MAX;};
 function cpSweep(si){const T=TE(),G=T.G,P=CPX();if(!cpSwOK()){T.toast('👑 SWEEP opens at VIP 4',2400);return;}if(si>=P.best)return;
   if(!swLeft()){T.toast('⚡ SWEEP: '+SW_MAX+' / '+SW_MAX+' used today – back tomorrow',2600);return;}if(G.swD!==swDay()){G.swD=swDay();G.swN=0;}G.swN=(G.swN|0)+1;
-  const S0=STAGES[si],R=REWARDX(si),money=Math.round(R.money*.25/10)*10;G.money+=money;
+  const S0=STAGES[si];
   const big=S0.boss||S0.mini,drops=[];if(big||Math.random()<.4)drops.push(dropItem(S0.oc,big));drops.forEach(d=>{if(d.sold)G.gp=(G.gp||0)+d.sold;});
   const ess=Math.round(T.ESS_U()*.1),gpw=Math.round(T.GP_U()*.25);G.ess=(G.ess||0)+ess;G.gp=(G.gp||0)+gpw;if(window.EVT)EVT.q('win',1);if(window.TEQ)TEQ('win',1);T.save();
-  T.toast('⚡ SWEEP '+sLabel(si)+': '+T.fmt(money)+' · '+T.ESI+' +'+T.nf(ess)+' · '+T.GPI+' +'+T.nf(gpw)+(drops.length?' · '+itemName(drops[0].it):''),2600);}
+  T.toast('⚡ SWEEP '+sLabel(si)+': '+T.ESI+' +'+T.nf(ess)+' · '+T.GPI+' +'+T.nf(gpw)+(drops.length?' · '+itemName(drops[0].it):''),2600);}
 
 // ---------------------------------------------------------------- shared popup + before/after helpers
 // v16-53: info window (Marius' frame, CSS .winSk in index.html)
@@ -3731,7 +3728,7 @@ function popLvl(h){const T=TE(),G=T.G,id=h.id;if(T.isLinked&&T.isLinked(id)&&!(G
   if(TAL[id]){const tl=talLvOf(lv),TA=TAL[id];x+=`<div class="talB"><div class="talH"><img src="img/ui9/tal_${id}.webp" onerror="this.style.display='none'" alt=""><b>TALENT · ${TA.n}</b>${tl?` <span>${['','I','II','III'][tl]}</span>`:''}</div><div class="talD">${TA.d(TA.v[Math.max(0,tl-1)])}</div><div class="talP">${TAL_LV.map((l,k)=>`<i class="${tl>k?'on':lv<l&&(k===0||tl===k)?'nx':''}">${['I','II','III'][k]} · Lv ${l} · ${Math.round(TA.v[k]*100)}%${tl>k?' ✓':''}</i>`).join('')}</div></div>`;}
   if(T.isMM(id))x+=`<div class="pD" style="text-align:left">${T.MCI} <b>MYTHIC HEROES → Lv 400</b>: after Lv 300 levels and 5 <b>Core Ascensions</b> cost <b>Mythic Core</b> (+0.4% all stats a level, +4% and +1 skill level each Core Ascension). Mythic Core comes from duplicates of heroes at their max (rare – a Mythic duplicate gives ${T.MC_N[5]}).</div>`;
   const geq=Object.keys(GR().eq[id]||{}).length;if(lv>1||a>0||geq)x+=`<button class="cpGo red" data-p="hreb" data-h="${id}" style="margin:6px auto 2px">♻ REBIRTH</button>`;
-  x+=`<div class="pD" style="text-align:left">${T.ESI} <b>Essence</b> comes from Idle Rewards, campaign stages, Torque Tower, Class Towers, all Dungeons, the Essence event and duplicates of maxed heroes. Levels work in every battle and a little in the garage (+0.1% per level).</div><button class="cpGo alt" data-p="x">CLOSE</button>`;
+  x+=`<div class="pD" style="text-align:left">${T.ESI} <b>Essence</b> comes from Idle Rewards, campaign stages, Torque Tower, Class Towers, all Dungeons, the Essence event and duplicates of maxed heroes. Levels work in every battle.</div><button class="cpGo alt" data-p="x">CLOSE</button>`;
   pop(x);}
 
 // ---------------------------------------------------------------- GEAR page (separate page · gear works only in battles)
@@ -3801,9 +3798,9 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   if(!h){$m('gMain').innerHTML=`<div class="gEmpty">You have no mechanic heroes yet.<br><br>${TKI} Summon your first heroes – they fight and wear gear.</div>`;$m('gStats').innerHTML='';$m('gBtns').innerHTML='';$m('gInfo').innerHTML='';$m('gHName').innerHTML='';renderBag(null);if(gpg==='hero')gPage('');if(gpg==='coll')renderColl();return;}
   const eq=g.eq[h.id]||{};const HSK_=setKeyOf(h,heroGear(h.id));const slotBox=sl=>{const it=itemById(eq[sl.k]),lv=SLV(h.id,sl.k),tr=slvTier(lv);return `<div class="gsl q-${sl.k}" data-s="${sl.k}">${it?itemCard(it,'','',it.set?(it.set===HSK_?'On':'Off'):''):''}${lv>1?`<b class="slvB${tr>=10?' mx':''}" style="--c:${SLV_COL[tr]}">+${lv}</b>`:''}</div>`;}; // v16-280: slot + in the corner, a new colour every +5 // v16-240 (Marius): set piece on the right class glows all the time
   const st=unitStats(h),st0=unitStats(h,{tool:null,helm:null,vest:null,glove:null,boots:null,chip:null});
-  $m('gMain').innerHTML=GSLOT.map(slotBox).join('')+(hasSpr(h.id)?'':`<div class="gPor">${T.fbox(h,0,stars(h))}</div>`)+(T.SPLASH&&T.SPLASH[h.id]?'<button class="gArt2" data-g="art">🖼<small>ART</small></button>':'')+(window.TFORGE&&TFORGE.on()&&h.gr===5&&!h.crew&&!gPrev&&!(window.TDYNO&&TDYNO.on())?TFORGE.slot(h.id):''); // v16-403: with TUNING on (test account) the tool + chips live in the TUNING bar under SKILLS
+  $m('gMain').innerHTML=GSLOT.map(slotBox).join('')+(hasSpr(h.id)?'':`<div class="gPor">${T.fbox(h,0,stars(h))}</div>`)+(T.SPLASH&&T.SPLASH[h.id]?'<button class="gArt2" data-g="art">🖼<small>ART</small></button>':'')+(window.TFORGE&&TFORGE.on()&&h.gr===5&&!h.crew&&!gPrev?TFORGE.slot(h.id):''); // fara-garaje: no TUNING bar any more → the Signature Tool always here // v16-403: with TUNING on (test account) the tool + chips live in the TUNING bar under SKILLS
   $m('gHName').innerHTML=`<b style="color:${gcol(h)}">${h.n} <em>${SL(h,1)}</em></b><small style="color:#e2c6ff;font-weight:900">Lv ${T.lvOf(h.id)}/${T.lvCap(h.id)}${T.ascOf(h.id)?' · <img class="ascI" src="img/ui9/asc_badge.webp" alt="Ascension"> ASC '+T.ascOf(h.id):''} · SKILL ${T.skLv(h.id)}</small><small>${IMGI(roleBadge(clsOf(h)),'1.3em','-.3em')} ${T.GRADES[h.gr||0]?T.GRADES[h.gr||0].n+' · ':''}${ROLE[clsOf(h)].n}${h.gr===5?' '+awkLine(h,1):''}</small>${rTag(h)}<small class="rBon" style="display:block;color:#9fe8ff;font-weight:800;font-size:.78em">${roleBonTxt(h)}</small><div class="gPow">${IMGI(PWU,'1.2em','-.22em')} ${pow(h).toLocaleString()}</div>`;
-  $m('gInfo').innerHTML=hsPanel(h)+(window.TDYNO&&TDYNO.on()&&!h.crew?TDYNO.bar(h):''); // v16-403 (Marius 28 nov): separate bar for the new content (Signature Tool + Tuning Chips) // v16-303 (Marius 25 nov): hero page = skills, gear, stats only – SKILLS panel (4 fixed frames for all heroes); set info only in the gear popup
+  $m('gInfo').innerHTML=hsPanel(h); // fara-garaje: Dyno / Tuning Chips bar removed (v16-403) // v16-303 (Marius 25 nov): hero page = skills, gear, stats only – SKILLS panel (4 fixed frames for all heroes); set info only in the gear popup
   $m('gStats').innerHTML=STROWS.map(([ic,n,f,fmt])=>{const a=f(st0),b=f(st),d=b-a;return `<div><span>${IMGI(glyphURL(ic,'#ffcc80'),'1.15em','-.25em')} ${n}</span><b>${fmt(b)}</b><em>${Math.abs(d)>1e-6?'+'+String(fmt(d)).replace('+',''):''}</em></div>`;}).join('');
   const inT=team.includes(h.id);
   const lvRdy=T.lvOf(h.id)<T.lvCap(h.id)&&T.lvHave(T.lvOf(h.id))>=T.lvCost(T.lvOf(h.id))||T.lvOf(h.id)===T.lvCap(h.id)&&T.lvCap(h.id)<T.hMax(h.id)&&T.ascHave(T.ascOf(h.id))>=T.ascCost(T.ascOf(h.id));
@@ -3879,7 +3876,7 @@ const svAuto=it=>{const g=GR();return !!g.asv&&it.r<6&&svGG()[it.r];};
 function svFx(n,sum){const T=TE(),b=$('svGo');try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}const o=document.createElement('div');o.className='svFx';o.innerHTML=`<img src="img/ui2/i_scrap.webp"><b>+${GPN(sum)}</b><small>${n} item${n>1?'s':''} salvaged</small>`;$('gSalv').appendChild(o);setTimeout(()=>o.remove(),1700);}
 function renderSalv(){const T=TE(),svG=svGG();const L=svList(),A=svPick=svList(1);let sum=0;A.forEach(it=>sum+=salvageV(it));
   $m('svSlots').innerHTML=Array.from({length:20},(_,k)=>{const it=L[k];return `<div class="svS" style="left:${[8.5,25.6,42.7,59.6,76.7][k%5]}%;top:${[33.7,44.3,54.9,65.4][k/5|0]}%">${it?`<div data-sx="${it.id}">${itemCard(it)}</div>`:''}</div>`;}).join('');
-  $m('svInfo').innerHTML=`<div class="svT">${A.length?`<b>${A.length}</b> item${A.length>1?'s':''} · <b class="g">+${GPN(sum)}</b> <small style="color:#ffd54a">+ garage parts + ${TE().ESI} Essence</small>`:'Nothing to salvage'}</div><div class="svC">${T.GRADES.slice(0,6).map((gr,i)=>`<b data-sv="${i}" class="${svG[i]?'on':''}" style="--c:${gr.c}">${gr.n.toUpperCase()}</b>`).join('')}</div>`;
+  $m('svInfo').innerHTML=`<div class="svT">${A.length?`<b>${A.length}</b> item${A.length>1?'s':''} · <b class="g">+${GPN(sum)}</b> <small style="color:#ffd54a">+ ${TE().ESI} Essence</small>`:'Nothing to salvage'}</div><div class="svC">${T.GRADES.slice(0,6).map((gr,i)=>`<b data-sv="${i}" class="${svG[i]?'on':''}" style="--c:${gr.c}">${gr.n.toUpperCase()}</b>`).join('')}</div>`;
   $('svGo').innerHTML=A.length?`SALVAGE ALL ${A.length}`:'—';$('svGo').classList.toggle('dis',!A.length);
   $m('svHelp').innerHTML=`<div class="gNote">${IMGI('img/ui2/i_scrap.webp','1.3em','-.35em')} Gear that a hero wears is never salvaged. <b>Tap the grades</b> to choose what goes in (saved) · tap an item to keep it${svSkip.size?` · <u data-g="svReset">show kept items (${svSkip.size})</u>`:''}</div><button class="svAuto${GR().asv?' on':''}" data-g="svAuto">AUTO SALVAGE · ${GR().asv?'ON':'OFF'}<small>new gear of the chosen grades (campaign + Gear Summon) is salvaged at once · set pieces never</small></button>`;}
 function cmpForHero(h,ov,xp,xc){return cmpBlock(unitStats(h),unitStats(h,ov),pow(h),pow(h,ov),xp,xc);}
@@ -4000,11 +3997,10 @@ $('cpGear').addEventListener('click',e=>{const rf=e.target.closest('[data-rf]');
   if(el.dataset.g==='sback'){gPage('bag');return;}
   if(el.dataset.g==='svReset'){svSkip.clear();renderSalv();return;}
   if(el.dataset.g==='salvGo'){const L=svPick||[];if(!L.length)return;let sum=0;L.forEach(it=>sum+=salvageV(it));
-    pop(`<div class="pT">${IMGI('img/ui2/i_scrap.webp','1.4em','-.4em')} Salvage ${L.length} item${L.length>1?'s':''}?</div><div class="gDrop">${L.map(it=>itemCard(it)).join('')}</div><div class="pD">You get <b style="color:#ffd54a">+${T.fmt(sum)}</b>. Salvaged gear is gone forever.</div><button class="cpGo" data-p="svok">✓ SALVAGE</button><button class="cpGo alt" data-p="x">CANCEL</button>`);return;}
+    pop(`<div class="pT">${IMGI('img/ui2/i_scrap.webp','1.4em','-.4em')} Salvage ${L.length} item${L.length>1?'s':''}?</div><div class="gDrop">${L.map(it=>itemCard(it)).join('')}</div><div class="pD">You get <b style="color:#ffd54a">+${GPN(sum)}</b>. Salvaged gear is gone forever.</div><button class="cpGo" data-p="svok">✓ SALVAGE</button><button class="cpGo alt" data-p="x">CANCEL</button>`);return;}
   if(el.dataset.g==='hsum'){if(T.openSummon){const sm=document.getElementById('sm');if(sm)sm.style.zIndex=30;T.openSummon('m');}return;}
   if(el.dataset.g==='art'){const h=gHero();if(h&&window.showSplash)showSplash(h.id);return;}
   if(el.dataset.g==='tool'){const h=gHero();if(h&&window.TFORGE)TFORGE.tool(h.id);return;}
-  if(el.dataset.g==='tune'){const h=gHero();if(h&&window.TDYNO)TDYNO.hero(h.id,el.dataset.s);return;} // v16-398 · v16-403 slot from the TUNING bar
   if(el.dataset.sk!==undefined){hsPop(gHero(),el.dataset.sk);return;}
   if(el.dataset.g==='lvl'){const h=gHero();if(h)popLvl(h);return;}
   if(el.dataset.g==='tedit'){heroTeamEdit();return;}
@@ -4131,7 +4127,7 @@ function renderGSum(){const T=TE(),g=GSD(),p=g.pity,dm=T.G.dm||0;gsSize();
 function gsResults(res,n,sold,hd){const T=TE(),best=Math.max(...res.map(o=>o.it.r));
   let x=`<h2 style="color:${GG(best).c}">${best>=5?'MYTHIC GEAR!':best>=4?'LEGENDARY GEAR!':'GEAR SUMMONED'}</h2>${hd||`<div class="sub">${res.length} item${res.length>1?'s':''}${n===10?' · +1 BONUS':''}</div>`}
    <div class="gsRes">${res.map((o,k)=>`<div class="gsR r${o.it.r}" style="animation-delay:${k*.12}s">${itemCard(o.it,`<i style="color:${GG(o.it.r).c}">${GG(o.it.r).n}</i><i>${itemName(o.it)}</i>${o.auto?'<i style="color:#9ff0a8">auto salvaged</i>':o.sold?'<i style="color:#ff8a80">bag full – sold</i>':''}`)}</div>`).join('')}</div>
-   ${sold?`<div class="sub">${res.some(o=>o.auto)?'AUTO SALVAGE':'Bag full ('+GINV_()+')'} – salvaged for ${GPN(sold)} + garage parts + Essence</div>`:''}
+   ${sold?`<div class="sub">${res.some(o=>o.auto)?'AUTO SALVAGE':'Bag full ('+GINV_()+')'} – salvaged for ${GPN(sold)} + Essence</div>`:''}
    <div class="cpRow"><button class="cpGo${GSD().tk+Math.floor((TE().G.dm||0)/TE().DM_SUM)<n?' dis':''}" data-p="gsAgain" data-n="${n}" style="white-space:nowrap;overflow:hidden;padding:0 12px 0 22px">AGAIN ×${n} ${GTKI}</button><button class="cpGo alt" data-p="gsGear">${IMGI(glyphURL('bag','#ffd9b0'))} EQUIP</button></div><button class="cpGo alt" data-p="x">CLOSE</button>`;
   pop(x);}
 function gsRates(){const T=TE();popW('SUMMON RATES','<div class="wS">GEAR · FOR BATTLES ONLY</div>'+GS_RATE.map((p,r)=>wRowB(r,'<b style="color:'+GG(r).c+'">'+GS_NAMES[r]+'</b>',p+'%',(r>=6?'+'+GLV_MAX+' · ★20':'+'+GLV_MAX)+(GSUBN[r]?' · +'+GSUBN[r]+' stat'+(GSUBN[r]>1?'s':''):''))).join('')+
@@ -4167,15 +4163,15 @@ function twFloor(f){const R=seeded(5003+f*97),pk=a=>a[Math.floor(R()*a.length)],
   const fe=Math.min(f,500),eq=Math.min(NST-1,Math.round(fe<=300?3+fe*3.2:963+(fe-300)*2.68)); // v16-161: floors 1-300 unchanged, 301-500 climb to stage ~1499 · v16-312: 501+ keep the stage of floor 500
   const mul=stageMul0(eq)*(boss?.78:mini?.9:1)*(mod>=0?.92:1)*EGK(EG.tw,fe,300,500)*NC_X(fe,50,300)*(f>500?Math.pow(TW_UP,f-500):1); // v16-161: endgame ramp floors 300-500
   return {f,w,mod,eq,mul,boss,mini,st:{n:'FLOOR '+f+(mod>=0?' · '+TW_MOD[mod].n:''),bio:18,w,boss,mini}};}
-const EGI=r=>{const T=TE(),a=[];if(r.ess)a.push(T.ESI+' '+T.nf(r.ess));if(r.gp)a.push(T.GPI+' '+T.nf(r.gp));if(r.pk&&T.PKI)for(const k in r.pk)a.push(T.PKI(k)+' '+T.nf(r.pk[k]));return a;}; // v16-99
-const giveEG=r=>{const G=TE().G;if(r.ess)G.ess=(G.ess||0)+r.ess;if(r.gp)G.gp=(G.gp||0)+r.gp;if(r.pk&&TE().pkAdd)for(const k in r.pk)TE().pkAdd(k,r.pk[k]);}; // v16-129: + garage parts
-function twRew(f0){const F=twFloor(f0),f=Math.min(f0,500),r={money:REWARD(F.eq).money,dm:5+2*Math.floor(f/100),tk:0,gtk:0,ct:0}; // v16-312: floors 501-1000 pay like floor 500 (no bigger rewards) // v16-161 (Marius): every reward grows with the floor
-  if(f0%5===0)r.tk=2+Math.floor(f/150);if(f0%10===0){r.dm=Math.round((100+f/5)/10)*10;r.gtk=3+Math.floor(f/150);r.ct=1+Math.floor(f/200);}if(f0%50===0)r.dm+=f0>500?400:400+f;const T=TE(),x=f0%10===0?3:1;r.ess=Math.round(.8*x*T.ESS_Ui(F.eq));r.gp=Math.round(x*T.GP_Ui(F.eq));r.pk={bk:Math.round((130+20*f)*x)};return r;} // v16-129: Torque Tower → Builder Kit · v16-161: Essence / Gear Parts by the floor's stage (not yours)
+const EGI=r=>{const T=TE(),a=[];if(r.ess)a.push(T.ESI+' '+T.nf(r.ess));if(r.gp)a.push(T.GPI+' '+T.nf(r.gp));return a;}; // v16-99
+const giveEG=r=>{const G=TE().G;if(r.ess)G.ess=(G.ess||0)+r.ess;if(r.gp)G.gp=(G.gp||0)+r.gp;}; // fara-garaje: no garage parts / money
+function twRew(f0){const F=twFloor(f0),f=Math.min(f0,500),r={dm:5+2*Math.floor(f/100),tk:0,gtk:0,ct:0}; // v16-312: floors 501-1000 pay like floor 500 (no bigger rewards) // v16-161 (Marius): every reward grows with the floor
+  if(f0%5===0)r.tk=2+Math.floor(f/150);if(f0%10===0){r.dm=Math.round((100+f/5)/10)*10;r.gtk=3+Math.floor(f/150);r.ct=1+Math.floor(f/200);}if(f0%50===0)r.dm+=f0>500?400:400+f;const T=TE(),x=f0%10===0?3:1;r.ess=Math.round(.8*x*T.ESS_Ui(F.eq));r.gp=Math.round(x*T.GP_Ui(F.eq));return r;} // v16-161: Essence / Gear Parts by the floor's stage (not yours)
 const twG=()=>{const G=TE().G;if(!G.tw)G.tw={b:0};return G.tw;};
 const twOK=()=>TE().G.cp.best>=TW_UNLOCK;
 const TWA={};function twArenaImg(){const k=B&&B.tw&&B.tw.rd&&window.RAID&&RAID.arena()?'rd':B&&B.tw&&B.tw.wb?'wb':B&&B.tw&&B.tw.dg?'dg_'+B.tw.dg:'im';if(!TWA[k]){TWA[k]=new Image();TWA[k].decoding='async';TWA[k].src=k==='rd'?RAID.arena():k==='wb'?'img/wb/wb_arena.webp':k.startsWith('dg_')?'img/dg/bt_'+k.slice(3)+'.webp':'img/ui6/tw_arena.webp';}return TWA[k];}
 function twPower(f){const F=twFloor(f);let p=0;F.w.forEach(w=>w.forEach(t=>{const M=MON[t];p+=(M.hp*.25+M.atk*6+M.def*4)*F.mul;}));return Math.round(p/F.w.length*1.05*(F.mod>=0?1.12:1));}
-function twRewHtml(r,big){const T=TE(),a=EGI(r);if(r.dm)a.push(T.DMI+' '+r.dm);if(r.gtk)a.push(GTKI+' '+r.gtk);if(r.tk)a.push(TKI+' '+r.tk);if(r.ct)a.push('<img src="img/cticket.webp" alt=""> '+r.ct);if(big)a.push('<img src="img/ui2/i_coins.webp" alt=""> '+T.fmt(r.money));return '<span class="twRw">'+a.join(' &nbsp;')+'</span>';}
+function twRewHtml(r,big){const T=TE(),a=EGI(r);if(r.dm)a.push(T.DMI+' '+r.dm);if(r.gtk)a.push(GTKI+' '+r.gtk);if(r.tk)a.push(TKI+' '+r.tk);if(r.ct)a.push('<img src="img/cticket.webp" alt=""> '+r.ct);return '<span class="twRw">'+a.join(' &nbsp;')+'</span>';}
 const twMap=()=>TALL.map(1024,1786,[[1100,1]]);
 function twSize(){const b=$('twBox');if(!b)return;TALL.size(b,twMap());}
 addEventListener('resize',()=>{if($('tw').classList.contains('open'))twRender();});
@@ -4224,8 +4220,8 @@ function anxTower(can,go){const G=TE().G;const show=()=>{const on=G.cp.autoNext!
   start();return ()=>{G.cp.autoNext=G.cp.autoNext===false;TE().save();start();};}
 function twFinish(win,retreat){if(B.tw&&B.tw.demo){const cb=B.tw.cb,trn=B.tw.trn,L=B.heroes.filter(u=>u.hero);close();try{cb&&cb(win);}catch(e){}if(trn)setTimeout(()=>bStats(L),300); /* v16-351: Training Room → BATTLE STATS */return;}{const F0=B.tw||{};if(window.TEQ&&!retreat&&!F0.rd&&(win||F0.wb))TEQ(F0.wb?'wb':F0.dg?'dg':'tower',1);}   // v16-238: daily quests
   if(B.tw.rd)return rdFinish(win,retreat);if(B.tw.fg)return fgFinish(win,retreat);if(B.tw.wb)return wbFinish(win,retreat);if(B.tw.dg)return dgFinish(win,retreat);if(B.tw.ct)return ctFinish(win,retreat);const T=TE(),G=T.G,t=twG(),F=B.tw,f=F.f;let html;
-  if(win&&f===t.b+1){const r=twRew(f);t.b=f;G.money+=r.money;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;if(r.ct)G.h.ct+=r.ct;T.save();if(r.tk)T.addTickets(r.tk,'Tower floor '+f);
-    const rws=[[`<img src="img/ui2/i_coins.webp">`,T.fmt(r.money)],[T.DMI,'+'+r.dm]];if(r.pk&&T.PKI)for(const q in r.pk)rws.push([T.PKI(q),'+'+T.nf(r.pk[q])]);if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.tk)rws.push([TKI,'+'+r.tk]);if(r.ct)rws.push(['<img src="img/cticket.webp">','+'+r.ct]);
+  if(win&&f===t.b+1){const r=twRew(f);t.b=f;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;if(r.ct)G.h.ct+=r.ct;T.save();if(r.tk)T.addTickets(r.tk,'Tower floor '+f);
+    const rws=[[T.ESI,'+'+T.nf(r.ess)],[T.DMI,'+'+r.dm],[T.GPI,'+'+T.nf(r.gp)]];if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.tk)rws.push([TKI,'+'+r.tk]);if(r.ct)rws.push(['<img src="img/cticket.webp">','+'+r.ct]);
     html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY"><div class="rsL">TORQUE TOWER · FLOOR ${f}<small>${f>=TW_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
       ${rws.slice(0,4).map((q,k)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][k]}%">${q[0]}<b>${q[1]}</b></div>`).join('')}
       <div class="rsU">${rws.length>4?rws.slice(4).map(q=>q[0]+' '+q[1]).join(' · ')+' · ':''}Record: floor ${t.b} / ${TW_N}</div></div>
@@ -4268,7 +4264,7 @@ const twCss=document.createElement('style');twCss.textContent=`
 .twGo{font-size:calc(var(--u)*44)}
 .twRw img{height:1.35em!important;width:auto!important;vertical-align:-.3em}.twMP{display:flex;align-items:center;gap:10px;text-align:left}.twMP img{width:44px;height:44px;flex:none}.twGo span{font-size:.6em}
 `;document.head.appendChild(twCss);
-// button on the garage map (left menu, under ARENA)
+// Tower button in the side menu (under ARENA) – only if that menu still exists
 function twBtn(){const sd=$('side');if(!sd||$('twBtn'))return;const b=document.createElement('button');b.id='twBtn';b.innerHTML='<img src="img/ui6/tw_ic.webp" alt="Tower">';b.onclick=()=>twOpen();
   const ar=$('arBtn'),cp=$('cpBtn'),ref=ar||cp;if(ref&&ref.nextSibling)sd.insertBefore(b,ref.nextSibling);else sd.appendChild(b);}
 setTimeout(twBtn,0);setTimeout(()=>{const b=$('twBtn'),ar=$('arBtn');if(b&&ar&&ar.nextSibling!==b)ar.parentNode.insertBefore(b,ar.nextSibling);else twBtn();},1500);
@@ -4304,7 +4300,7 @@ const HUBM=[
 // script /tools/widebn.py idea) and cut in 3 like the others (L / R = title block and frame end in px of the 1100×143 picture)
 HUBM.push({k:'forge',im:'m_forge',sh:143,cx:560});
 if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'raid',im:'m_raidw',sh:143,cx:470,L:16,R:269}); // v16-408 SERVER RAID – only the owner's test account until the Grand Release
-if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'dyno',im:'m_dynow',sh:143,cx:790,L:444,R:20}); // v16-398 (Marius 28 nov): DYNO GARAGE – only the owner's test account until the Grand Release // v16-392: THE FORGE for everybody (Marius 27 nov), opens at chapter 5 (stage 121)
+// fara-garaje: DYNO GARAGE tab removed (v16-398) // v16-392: THE FORGE for everybody (Marius 27 nov), opens at chapter 5 (stage 121)
 const FG_UNLOCK=120,fgOK=()=>TE().G.cp.best>=FG_UNLOCK||!!(window.SEC&&SEC.TEST_ACC); // v16-60: WORLD BOSS in place of COMING SOON (Marius' banner, shown whole)
 const HUB_L=395,HUB_R=46,HUB_W=1012;
 // v16-415 (no-flash rule): the tab pictures are decoded once in advance
@@ -4320,14 +4316,13 @@ function hubTodo(){const o={};try{
   if(wbOK()){const w=wbG();o.boss=wbKeys()>0||(w.dmg>0&&WB_TIER.some((q,i)=>wbTierSt(i)===1));}
   if(dgOK())o.dg=DG_K.some(k=>dgDay(k)>0);
   if(window.TFORGE&&TFORGE.on())o.forge=TFORGE.todo();
-  if(window.TDYNO&&TDYNO.on())o.dyno=TDYNO.todo();
   if(window.RAID&&RAID.on())o.raid=RAID.todo();
   if(arOK())o.arena=!!(window.ONLINE&&ONLINE.arTk&&ONLINE.arTk()>0);
  }catch(e){}return o;}
 function hubRender(){const T=TE(),G=T.G;tallBox('hubBox');const TD=hubTodo();
   let h=tallBg()+'<button class="cpB hubBk" data-hb="back" style="'+gbx(18,18,96,96)+'">↩</button>';
   const st={camp:'STAGE '+sLabel(Math.min(G.cp.best,NST-1)),arena:arOK()?'PvP · ONLINE':'🔒 STAGE '+sLabel(AR_UNLOCK),tower:twOK()?'FLOOR '+Math.min(TW_N,twG().b+1)+' / '+TW_N:'🔒 STAGE '+sLabel(TW_UNLOCK),
-    class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),dyno:window.TDYNO&&TDYNO.sub?TDYNO.sub():'',raid:window.RAID&&RAID.sub?RAID.sub():'',
+    class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),raid:window.RAID&&RAID.sub?RAID.sub():'',
     boss:wbOK()?WBOSS[wbCur()].n+' · KEYS '+wbKeys()+'/'+wbKMax():'🔒 STAGE '+sLabel(WB_UNLOCK-1),
     dg:dgOK()?'KEYS '+DG_K.reduce((a,k)=>a+dgDay(k),0)+'/'+DG_K.length*dgMax()+((t=>t?' +'+t:'')(DG_K.reduce((a,k)=>a+dgBon(k),0))):'🔒 STAGE '+sLabel(DG_UNLOCK)};
   const chS=HX>320&&window.GPX&&GPX.champ&&GPX.champ()?320:0, // v16-416: GRAND PRIX CHAMPION golden statue at the bottom (only when the phone has the extra height)
@@ -4343,7 +4338,6 @@ function hubIn(){const hb=$('hubBox');if(!hb)return;hb.classList.remove('hin');v
 function hubOpen(){HM=0;rootOn();HUBS.from=0;hubEl.classList.add('open');hubRender();hubIn();}
 function hubClose(){hubEl.classList.remove('open');close();}
 function hubGo(k){if(k==='back'){hubClose();return;}
-  if(k==='dyno'){if(window.TDYNO)TDYNO.open();return;}
   if(k==='raid'){if(window.RAID)RAID.open();return;}
   if(k==='forge'){if(!fgOK()){TE().toast('🔒 THE FORGE opens after campaign stage '+sLabel(FG_UNLOCK),2600);return;}if(window.TFORGE)TFORGE.open();return;}
   if(k==='soon'){TE().toast('🔒 New battle modes are coming soon!',2200);return;}
@@ -4390,15 +4384,15 @@ function ctFloor(k,f){const ci=CT_K.indexOf(k),R=seeded(7001+ci*1009+f*97),pk=a=
   return {f,ct:k,w,mod,eq,mul,boss,mini,st:{n:ROLE[k].n.toUpperCase()+' '+f+(mod>=0?' · '+TW_MOD[mod].n:''),bio:18,w,boss,mini}};}
 const CT_GR=f=>f<=30?2:f<=60?3:f<=90?4:f<=300||f>500?5:6;const ctSetF=f=>f<=100?f%5===0:f<=300?f%20===0:f<=500?f>=350&&(f-350)%30===0:f%50===0; // v16-312: 501-1000 = a MYTHIC set piece every 50th floor (never Ascended) // v16-161 (Marius): 101-300 a MYTHIC set piece every 20 floors (10) · 350, 380 … 500 = the 6 pieces of an ASCENDED set
 const ctSlot=f=>f<=100?f/5-1:f<=300?(f-100)/20-1:f<=500?(f-350)/30:(f-500)/50-1;
-function ctRew(k,f0){const F=ctFloor(k,f0),f=Math.min(f0,500),r={money:Math.round(REWARD(F.eq).money*.5/10)*10,dm:3+Math.floor(f/100),gtk:0,set:null}; // v16-312: 501-1000 pay like floor 500
-  if(f0>500){if(ctSetF(f0))r.set={s:GSLOT[ctSlot(f0)%6].k,r:CT_GR(f0)};if(f0%10===0){r.dm=Math.round((50+f/10)/5)*5;r.gtk=1+Math.floor(f/200);}const T=TE();r.ess=Math.round(.5*T.ESS_Ui(F.eq));r.gp=Math.round(.6*T.GP_Ui(F.eq));r.pk={[CLS2ROLE[k]]:Math.round((100+20*f)*(f0%10===0?2:1))};return r;} // v16-161 (Marius): every reward grows with the floor
-  if(ctSetF(f))r.set={s:GSLOT[ctSlot(f)%6].k,r:CT_GR(f)};if(f%10===0){r.dm=Math.round((50+f/10)/5)*5;r.gtk=1+Math.floor(f/200);}if(f%50===0)r.dm+=200+Math.round(f/2);const T=TE(),x=f>100&&f%5===0&&!ctSetF(f)?2:1;r.ess=Math.round(.5*x*T.ESS_Ui(F.eq));r.gp=Math.round(.6*x*T.GP_Ui(F.eq));r.pk={[CLS2ROLE[k]]:Math.round((100+20*f)*(f%10===0||x>1?2:1))};return r;} // v16-129: Class Tower → the parts of its class · v16-161: Essence / Gear Parts by the floor's stage; floors 101+ every 5th floor without a set piece give ×2
+function ctRew(k,f0){const F=ctFloor(k,f0),f=Math.min(f0,500),r={dm:3+Math.floor(f/100),gtk:0,set:null}; // v16-312: 501-1000 pay like floor 500
+  if(f0>500){if(ctSetF(f0))r.set={s:GSLOT[ctSlot(f0)%6].k,r:CT_GR(f0)};if(f0%10===0){r.dm=Math.round((50+f/10)/5)*5;r.gtk=1+Math.floor(f/200);}const T=TE();r.ess=Math.round(.5*T.ESS_Ui(F.eq));r.gp=Math.round(.6*T.GP_Ui(F.eq));return r;} // v16-161 (Marius): every reward grows with the floor
+  if(ctSetF(f))r.set={s:GSLOT[ctSlot(f)%6].k,r:CT_GR(f)};if(f%10===0){r.dm=Math.round((50+f/10)/5)*5;r.gtk=1+Math.floor(f/200);}if(f%50===0)r.dm+=200+Math.round(f/2);const T=TE(),x=f>100&&f%5===0&&!ctSetF(f)?2:1;r.ess=Math.round(.5*x*T.ESS_Ui(F.eq));r.gp=Math.round(.6*x*T.GP_Ui(F.eq));return r;} // v16-161: Essence / Gear Parts by the floor's stage; floors 101+ every 5th floor without a set piece give ×2
 function ctPower(k,f){const F=ctFloor(k,f);let p=0;F.w.forEach(w=>w.forEach(t=>{const M=MON[t];p+=(M.hp*.25+M.atk*6+M.def*4)*F.mul;}));return Math.round(p/F.w.length*1.05*(F.mod>=0?1.12:1));}
 const ctPool=k=>myMechs().filter(h=>clsOf(h)===k); // v16-246: Mythic heroes go into the tower of their class
 function ctTeam(k){const P=ctPool(k),tm=curTeamList().map(h=>h.id),a=P.filter(h=>tm.includes(h.id));return [...a,...P.filter(h=>!tm.includes(h.id)).sort((x,y)=>pow(y)-pow(x))].slice(0,TMAX);} // v16-110: automatic (BATTLE TEAM heroes of this class first, then the strongest)
 const GRC=['#b0bec5','#66bb6a','#42a5f5','#ab47bc','#ffb300','#ff3d3d','#2ef3ff'];
 function ctSetHtml(s){return '<img src="img/ui4/st_'+s.k+'_'+s.s+'.webp" alt="" style="border-radius:4px;background:'+GRC[s.r]+'55;box-shadow:0 0 0 2px '+GRC[s.r]+'">';}
-function ctRewHtml(k,r,big){const T=TE(),a=EGI(r);if(r.set)a.push(ctSetHtml({k,s:r.set.s,r:r.set.r}));if(r.dm)a.push(T.DMI+' '+r.dm);if(r.gtk)a.push(GTKI+' '+r.gtk);if(big)a.push('<img src="img/ui2/i_coins.webp" alt=""> '+T.fmt(r.money));return '<span class="twRw">'+a.join(' &nbsp;')+'</span>';}
+function ctRewHtml(k,r,big){const T=TE(),a=EGI(r);if(r.set)a.push(ctSetHtml({k,s:r.set.s,r:r.set.r}));if(r.dm)a.push(T.DMI+' '+r.dm);if(r.gtk)a.push(GTKI+' '+r.gtk);return '<span class="twRw">'+a.join(' &nbsp;')+'</span>';}
 function ctDaysTxt(k){return CT_DAYS[k].map(d=>DAYN[d]).join(' · ')+' · SUN';}
 // list of the 6 towers
 function ctRenderList(){const t=ctG(),d=ctDay();tallBox('ctBox');
@@ -4455,10 +4449,10 @@ function ctGo(k,direct){const t=ctG();if(t[k]>=CT_N)return;if(!ctOpenK(k)){TE().
   if(!ctPool(k).length){TE().toast('You have no '+ROLE[k].n+' heroes yet – summon some!',2600);return;}
   const f=t[k]+1;CTS.k=k;ctEl.classList.remove('open');const F=ctFloor(k,f);safeStart(F.eq,ctTeam(k),F);}
 function ctFinish(win,retreat){const T=TE(),G=T.G,t=ctG(),F=B.tw,k=F.ct,f=F.f;let html;
-  if(win&&f===t[k]+1){const r=ctRew(k,f);t[k]=f;G.money+=r.money;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;
+  if(win&&f===t[k]+1){const r=ctRew(k,f);t[k]=f;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;
     let setTxt='';if(r.set){const g=GR(),it=newItem(r.set.s,r.set.r,k);ascBrag([it],'tower');if(g.inv.length>=GHARD_()&&r.set.r<6){ /* v16-161: an ASCENDED piece is never salvaged – it goes into the bag even when it is full */const v=salvageV(it);G.gp=(G.gp||0)+v;setTxt='BAG FULL → '+GPN(v);}else{g.inv.push(it);setTxt=itemName(it);}}
     T.save();
-    const rws=[[`<img src="img/ui2/i_coins.webp">`,T.fmt(r.money)],[T.DMI,'+'+r.dm]];if(r.pk&&T.PKI)for(const q in r.pk)rws.push([T.PKI(q),'+'+T.nf(r.pk[q])]);if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.set)rws.push([ctSetHtml({k,s:r.set.s,r:r.set.r}),'SET']);
+    const rws=[[T.ESI,'+'+T.nf(r.ess)],[T.DMI,'+'+r.dm],[T.GPI,'+'+T.nf(r.gp)]];if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.set)rws.push([ctSetHtml({k,s:r.set.s,r:r.set.r}),'SET']);
     html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY"><div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>${f>=CT_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
       ${rws.slice(0,4).map((q,i)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][i]}%">${q[0]}<b>${q[1]}</b></div>`).join('')}
       <div class="rsU">${setTxt?'New set piece: <b>'+setTxt+'</b> · ':''}Record: floor ${t[k]} / ${CT_N}</div></div>
@@ -4529,11 +4523,7 @@ $('cpChN').onclick=()=>chList();
 $('cpBack').onclick=()=>{if(!backToHub())close();};$('cpPrev').onclick=()=>chGo(-1);$('cpNext').onclick=()=>chGo(1);$('cpGearB').onclick=()=>openGear();
 // v15: GEAR title is the player's picture
 $('cpGearB').innerHTML=IMGI(glyphURL('bag','#ffd54a'),'1.25em','-.3em')+'<small>HEROES</small>';
-// v16-20: mini hero on the garage map (same sprite sheet as in battle). an: idle · walk · work · cel, or a row number (drivers). hgt = height on the map.
-function mini(X,id,an,t,x,y,hgt,face,ph){const d=SPRD[id];if(!sprOK(d))return false;const R=d.R||[0,1,2,3,4,5];
-  const num=typeof an==='number',row=num?R[an]:an==='walk'?R[1]:an==='work'?R[2]:an==='cel'?R[5]:R[0],N=d.v8?8:4,fps=(num?[4,9,11,6,5,4][an]:an==='walk'?9:an==='work'?6:4)*N/4,c=Math.floor(t*fps+(ph||0)*3)%N;
-  const k=hgt/215;X.save();X.translate(x,y);X.scale(face<0?-1:1,1);
-  sprBlit(X,d,row,c,k);X.restore();return true;}
+// fara-garaje: mini() (heroes drawn working in the garages on the map, v16-20) removed
 
 // v16-45: ARENA (online PvP) – the battle team as numbers for the server (stats incl. gear) + a pose drawer for the arena fight
 function arenaTeam(){const L=curTeamList().filter(Boolean),tb=1+teamRoles(L.filter(h=>!h.crew)).bon;return L.map(h=>{const s=unitStats(h),R=ROLE[roleOf(h)];if(!h.crew&&tb>1){s.hp=Math.round(s.hp*tb);s.atk*=tb;} // v16-136: TEAM ROLES bonus also in the Arena
@@ -4798,14 +4788,13 @@ const wbCss=document.createElement('style');wbCss.textContent=`
 .wbRes .cpRow{margin-top:10px}
 `;document.head.appendChild(wbCss);
 // ---------------------------------------------------------------- v16-63: DUNGEONS (Marius' pictures in img/dg/, cut by tools/dg_cut.py)
-// 4 dungeons · 100 floors each (v16-176, was 30) · 2 free keys a day per dungeon (DUNGEON PASS: +2 keys and SWEEP, 30 days, real money).
+// 3 dungeons (fara-garaje: was 4, CASH VAULT gave only cash) · 100 floors each (v16-176, was 30) · 2 free keys a day per dungeon (DUNGEON PASS: +2 keys and SWEEP, 30 days, real money).
 // Rewards are FIXED and never diamonds or tickets (Play: the pass is paid → nothing random, nothing that buys a summon):
-//  CASH VAULT = cash · SCRAP MINE = one gear piece (slot in a fixed order) · GEAR FORGE = one SET piece (class + slot in a fixed order)
+//  (CASH VAULT = cash – removed with the garages, fara-garaje) · SCRAP MINE = one gear piece (slot in a fixed order) · GEAR FORGE = one SET piece (class + slot in a fixed order)
 //  NITRO LAB = NITRO BOOST (+HP & attack for 3 h in Campaign / Torque Tower / Class Towers – not Arena, Cup, World Boss or Dungeons).
 // A key is used only when you WIN (a defeat costs nothing). Gear stats come from a seeded generator → the same item every time.
-const DG_K=['vault','mine','forge','lab'],DG_N=1000,DG_UP=1.0035,DG_UNLOCK=15,DG_FREE=2,DG_PASS=2,DG_DAYS=30,DG_NIT_H=3,DG_PRICE='€2.99';
-const DG={vault:{n:'CASH VAULT',c:'#ffd54a',pool:['hubcap','horn','wiper','imp','gearbox','goblin'],mini:'crusher',boss:'titan',r:'CASH',d:'Lots of cash – for buildings, gear upgrades and classic cars.'},
- mine:{n:'SCRAP MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Tool → Helmet → … ). Deeper floors = higher grade.'},
+const DG_K=['mine','forge','lab'],DG_N=1000,DG_UP=1.0035,DG_UNLOCK=15,DG_FREE=2,DG_PASS=2,DG_DAYS=30,DG_NIT_H=3,DG_PRICE='€2.99';
+const DG={mine:{n:'SCRAP MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Tool → Helmet → … ). Deeper floors = higher grade.'},
  forge:{n:'GEAR FORGE',c:'#ffab40',pool:['canister','turbo','brute','wraith','imp','scorp'],mini:'magma',boss:'wyrm',r:'SET PIECES',d:'One SET piece every win. Class and slot change in a fixed order. Deeper floors = higher grade.'},
  lab:{n:'NITRO LAB',c:'#64d8ff',pool:['battery','drone','bat','snake','airbag','moth'],mini:'neonc',boss:'omega',r:'NITRO BOOST',d:'NITRO BOOST: +HP & +attack for '+DG_NIT_H+' hours in Campaign, Torque Tower and Class Towers (not Arena, Cup, World Boss).'}};
 const DGS={k:null,sel:0,ret:0};
@@ -4843,7 +4832,7 @@ function dgFloor(k,f){const D=DG[k],ki=DG_K.indexOf(k),R=seeded(9001+ki*1013+f*8
   if(boss)w=[mk(n),[cl(D.boss)]];else if(mini)w=[mk(n),[cl(D.mini),one(),one()]];else w=[mk(n),mk(Math.min(5,n+(f%2)))];
   const eq=dgEq(f),mul=stageMul0(eq)*(boss?.78:mini?.9:1)*.9/Math.sqrt(PK(eq))*DG_X(f)*DG_HARD*NC_X(f,1,30); // v16-190 (Marius): dungeons stronger // v16-161 (Marius 13:19: "dungeons a bit easier"): Dungeons take only half of the new PK increase
   return {dg:k,f,w,mod:-1,eq,mul,boss,mini,st:{n:D.n+' · FLOOR '+f,bio:18,w,boss,mini}};}
-function dgRew(k,f){const m=REWARD(dgEq(f)).money,g=dgG(),r={money:Math.round(m*(k==='vault'?5:.6)*DG_RX(f)/10)*10};
+function dgRew(k,f){const g=dgG(),r={};
   if(k==='mine')r.gear={s:GSLOT[g.c.mine%6].k,r:DG_GR.mine(f)};
   if(k==='forge'){const c=g.c.forge;r.gear={s:GSLOT[c%6].k,r:DG_GR.forge(f),set:CT_K[Math.floor(c/6)%6]};}
   if(k==='lab')r.nitro=DG_NIT(f);const T=TE();r.ess=Math.round(.8*T.ESS_U()*DG_RM(f));r.gp=Math.round(T.GP_U()*(k==='mine'?3:k==='forge'?1:.5)*DG_RM(f));return r;} // v16-99: every dungeon also gives Essence + Gear Parts
@@ -4851,12 +4840,11 @@ const dgItHtml=q=>'<img src="'+itemIconURL(q.s,q.r,q.set)+'" alt="" style="borde
 function dgRewHtml(k,f,big){const T=TE(),r=dgRew(k,f),a=EGI(r);
   if(r.gear)a.push(dgItHtml(r.gear)+' <b style="color:'+GRC[r.gear.r]+'">'+GG(r.gear.r).n.toUpperCase()+(r.gear.set?' SET':'')+'</b>');
   if(r.nitro)a.push('<img src="img/dg/k_lab.webp" alt=""> +'+r.nitro+'% · '+DG_NIT_H+'h');
-  if(k==='vault'||big)a.push('<img src="img/ui2/i_coins.webp" alt=""> '+T.fmt(r.money));
   return '<span class="twRw">'+a.join(' &nbsp;')+'</span>';}
 function dgItem(q){const o=Math.random;Math.random=seeded(424242+GR().nid*31);try{return newItem(q.s,q.r,q.set);}finally{Math.random=o;}}
 function dgAddNitro(p){const g=dgG(),now=Date.now(),on=g.nt>now,cap=now+12*36e5;
   if(on&&g.np>p){g.nt=Math.min(cap,g.nt+DG_NIT_H*36e5*p/g.np);return;}g.np=p;g.nt=Math.min(cap,(on?g.nt:now)+DG_NIT_H*36e5);}
-function dgGive(k,f){const T=TE(),G=T.G,g=dgG(),r=dgRew(k,f),rws=[['<img src="img/ui2/i_coins.webp">',T.fmt(r.money)],[T.ESI,T.nf(r.ess)],[T.GPI,T.nf(r.gp)]];let txt='+'+T.fmt(r.money)+' · '+T.ESI+' +'+T.nf(r.ess)+' · '+T.GPI+' +'+T.nf(r.gp);G.money+=r.money;giveEG(r);
+function dgGive(k,f){const T=TE(),G=T.G,g=dgG(),r=dgRew(k,f),rws=[[T.ESI,T.nf(r.ess)],[T.GPI,T.nf(r.gp)]];let txt=T.ESI+' +'+T.nf(r.ess)+' · '+T.GPI+' +'+T.nf(r.gp);giveEG(r);
   if(r.gear){const it=dgItem(r.gear),gr=GR();ascBrag([it],'dg');g.c[k]++;const gn=GG(r.gear.r).n.toUpperCase();
     if(gr.inv.length>=GHARD_()){const v=salvageV(it);G.gp=(G.gp||0)+v;rws.push([dgItHtml(r.gear),'BAG FULL']);txt+=' · bag full → '+GPN(v);}else{gr.inv.push(it);rws.push([dgItHtml(r.gear),gn]);txt+=' · '+itemName(it)+' ('+gn+')';}}
   if(r.nitro){dgAddNitro(r.nitro);rws.push(['<img src="img/dg/k_lab.webp">','+'+r.nitro+'%']);txt+=' · NITRO +'+r.nitro+'% for '+DG_NIT_H+'h';}
@@ -4878,7 +4866,7 @@ function dgRenderList(){const T=TE(),g=dgG(),M=dgMap(),bx=$('dgBox');TALL.size(b
   h+='<div class="dgPB" data-dg="pass" style="'+gbx(232,292,560,123)+'"><img src="img/dg/b_pass.webp" alt="DUNGEON PASS"></div>';
   h+='<div class="dgPS" style="'+gbx(162,420,700,50)+'"><span>'+(dgPass()?'<b>ACTIVE</b> · '+Math.ceil((TE().PK.dg-Date.now())/864e5)+' days left · '+dgMax()+' keys a day + SWEEP':'Free: <b>'+DG_FREE+' keys</b> a day per dungeon · used only when you win')+'</span></div>';
   GYM=null;const y0=M.top(490),y1=M.top(1100)-40,grid=y1-y0>1300,cw=grid?Math.min(420,((y1-y0-60)/2)*.4417):240,ch=cw/.4417; // tall phone → 2×2 bigger cards
-  DG_K.forEach((k,i)=>{const D=DG[k],ky=dgKeys(k),x=grid?512+(i%2?14:-14-cw):14+i*252,y=grid?y0+(y1-y0-2*ch-60)/2+Math.floor(i/2)*(ch+60):y0+(y1-y0-ch)*.35;
+  DG_K.forEach((k,i)=>{const D=DG[k],ky=dgKeys(k),x=grid?(i===DG_K.length-1&&i%2===0?512-cw/2:512+(i%2?14:-14-cw)):14+i*252+(4-DG_K.length)*126,y=grid?y0+(y1-y0-2*ch-60)/2+Math.floor(i/2)*(ch+60):y0+(y1-y0-ch)*.35;
     h+='<div class="dgC" data-dk="'+k+'" style="'+'left:'+GSU(x)+';top:'+GSU(y)+';width:'+GSU(cw)+';height:'+GSU(ch)+';--cs:'+(cw/240)+'"><img src="img/dg/c_'+k+'.webp" alt="'+D.n+'"><div class="dgCP"><b>FLOOR '+Math.min(DG_N,g.b[k]+1)+'<i>/'+DG_N+'</i></b><span><img src="img/dg/k_'+k+'.webp" alt="">'+dgDay(k)+'/'+dgMax()+(dgBon(k)?'<b class="dgBn">+'+dgBon(k)+'</b>':'')+'</span></div><div class="dgCR" style="color:'+D.c+'">'+D.r+'</div>'+(ky?'<em></em><i class="rdx ex" style="right:4%;top:2%"></i>':'')+'</div>';});
   const nt=dgNitTxt();GYM=M;
   h+='<div class="dgBar" style="'+gbx(62,1110,900,115)+'"><img src="img/dg/bar.webp" alt=""><span>'+(nt?'<img src="img/dg/k_lab.webp" alt=""> <b>'+nt+'</b> · ':'')+'New keys in <b>'+dgLeft()+'</b> · rewards are fixed</span></div>';
@@ -4910,9 +4898,9 @@ function dgPower(k,f){const F=dgFloor(k,f);let p=0;F.w.forEach(w=>w.forEach(t=>{
 function dgOpen(k){if(!dgOK()){TE().toast('🔒 DUNGEONS open after campaign stage '+sLabel(DG_UNLOCK),2600);return;}
   rootOn();DGS.k=k||null;if(k)DGS.sel=0;dgEl.classList.add('open');dgRender();}
 function dgClose(){dgEl.classList.remove('open');DGS.k=null;if(!backToHub())close();}
-function dgInfo(){const T=TE();let x='<div class="wS">HOW IT WORKS</div><div class="wP"><div>4 dungeons · <b>'+DG_N+' floors</b> each · a boss every 10th floor.</div><div><b>'+DG_FREE+' free keys</b> a day in EVERY dungeon. A key is used <b>only when you win</b>.</div><div>Keys you do not use <b>stay</b> – they stack up day after day (also the keys from packs and the Key Roulette).</div><div>Win a floor to open the next one. You can replay any floor you reached.</div><div>Floors <b>31-100</b> are much harder – and pay much more: <b style="color:#ff6b6b">MYTHIC</b> gear from floor 61, NITRO up to +30%, more Essence and Gear Parts, <b>×2</b> cash, Essence and Gear Parts on boss floors 40, 50 … 100.</div><div>Floors <b>101-1000</b>: very hard, the last floors are for the future · rewards like floor 100, <b style="color:#ff6b6b">MYTHIC</b> gear every 50th floor.</div><div>Rewards are <b>fixed</b> – nothing is random. Dungeons never give diamonds or tickets.</div></div>';
+function dgInfo(){const T=TE();let x='<div class="wS">HOW IT WORKS</div><div class="wP"><div>'+DG_K.length+' dungeons · <b>'+DG_N+' floors</b> each · a boss every 10th floor.</div><div><b>'+DG_FREE+' free keys</b> a day in EVERY dungeon. A key is used <b>only when you win</b>.</div><div>Keys you do not use <b>stay</b> – they stack up day after day (also the keys from packs and the Key Roulette).</div><div>Win a floor to open the next one. You can replay any floor you reached.</div><div>Floors <b>31-100</b> are much harder – and pay much more: <b style="color:#ff6b6b">MYTHIC</b> gear from floor 61, NITRO up to +30%, more Essence and Gear Parts, <b>×2</b> cash, Essence and Gear Parts on boss floors 40, 50 … 100.</div><div>Floors <b>101-1000</b>: very hard, the last floors are for the future · rewards like floor 100, <b style="color:#ff6b6b">MYTHIC</b> gear every 50th floor.</div><div>Rewards are <b>fixed</b> – nothing is random. Dungeons never give diamonds or tickets.</div></div>';
   DG_K.forEach(k=>{const D=DG[k];x+='<div class="wS">'+D.n+'</div><div class="wP twMP"><img src="img/dg/k_'+k+'.webp" alt=""><span>'+D.d+'</span></div>';
-    x+='<div class="wP">'+[1,10,20,30].map(f=>'Floor '+f+': '+dgRewHtml(k,f,k!=='vault')).join('<br>')+'</div>';});
+    x+='<div class="wP">'+[1,10,20,30].map(f=>'Floor '+f+': '+dgRewHtml(k,f,1)).join('<br>')+'</div>';});
   x+='<div class="wS">DUNGEON PASS · '+DG_PRICE+' · '+DG_DAYS+' DAYS</div><div class="wP"><div>+'+DG_PASS+' keys a day in every dungeon ('+(DG_FREE+DG_PASS)+' instead of '+DG_FREE+').</div><div>SWEEP: finish a floor you already cleared in one tap.</div><div>No automatic renewal.</div></div>';
   popW('DUNGEONS',x);}
 function dgPassWin(){const on=dgPass(),d=on?Math.ceil((TE().PK.dg-Date.now())/864e5):0,u=n=>'calc(var(--u)*'+n+')',b=(x,y,w,hh)=>'left:'+u(x)+';top:'+u(y)+';width:'+u(w)+';height:'+u(hh)+';';
@@ -4997,16 +4985,12 @@ const dgCss=document.createElement('style');dgCss.textContent=`
 `;document.head.appendChild(dgCss);
 // v16-91 (Marius): FULL TEST ACCOUNT (owner only, SEC.TEST_ACC) – everything unlocked / maxed, hidden from all rankings on the server
 // v16-332 (Marius 25 nov): the FULL test account is topped up to the CURRENT best at EVERY start (not only the first time):
-// every hero (new ones too) at max stars / max level (Mythic Lv 400 + Core Ascensions) · buildings LV 100 · Ascended ★20 class gear ·
+// every hero (new ones too) at max stars / max level (Mythic Lv 400 + Core Ascensions) · Ascended ★20 class gear ·
 // campaign normal + hard cleared · lots of every currency. Only ever raises things, never lowers them.
 function testFill(){const T=TE(),G=T.G;let ch=!G.tacc;const up=(o,k,v)=>{if(!((o[k]||0)>=v)){o[k]=v;ch=true;}};
-  const g=GR();G.money=Math.max(G.money||0,1e10);G.dm=Math.max(G.dm||0,1e6);G.h.tk=Math.max(G.h.tk||0,10000);G.h.ct=Math.max(G.h.ct||0,10000);g.tk=Math.max(g.tk||0,10000);
+  const g=GR();G.dm=Math.max(G.dm||0,1e6);G.h.tk=Math.max(G.h.tk||0,10000);G.h.ct=Math.max(G.h.ct||0,10000);g.tk=Math.max(g.tk||0,10000);
   G.ess=Math.max(G.ess||0,1e12);G.gp=Math.max(G.gp||0,1e10);G.mc=Math.max(G.mc||0,1e6);
-  const pk=G.upk||(G.upk={});['tank','warrior','ranger','mage','support','bk'].forEach(k=>pk[k]=Math.max(pk[k]||0,1e7));
-  G.tacc=1;G.tut=1;G.t99=1;G.m99=1;up(G,'vip',28000);up(G,'xp',179900);up(G,'rep',30);up(G,'sold',5000);
-  // buildings: LV 10 + 90 extra levels = LV 100 (the ones that can be upgraded)
-  const NOUPB=['collection','export','yard','race','car','rep','shop','vip','inc'],MT=100;G.lx=G.lx||{};
-  Object.keys(G.lv).forEach(k=>{if(NOUPB.includes(k))return;up(G.lv,k,10);up(G.lx,k,MT-10);});
+  G.tacc=1;G.tut=1;G.t99=1;G.m99=1;up(G,'vip',28000);up(G,'xp',179900);
   // heroes: every hero in the game (also the ones added later), max stars, max level, every ascension
   T.HEROES.forEach(h=>{if(h.soon)return;const o=G.h.own[h.id]||(G.h.own[h.id]={s:0,lv:1,a:0}),mx=T.hMax?T.hMax(h.id):300;
     up(o,'s',T.hMaxS?T.hMaxS(h):(h.gr===5?20:50));up(o,'lv',mx);up(o,'a',Math.floor(mx/20)-1);if(!G.h.disc[h.id]){G.h.disc[h.id]=1;ch=true;}});
@@ -5069,7 +5053,7 @@ function trainRoom(){if(!(window.SEC&&SEC.TEST_ACC))return;const T=TE(),HB=T.HB;
 function trainFight(){const T=TE(),team=TRN.ids.map(heroOf).filter(Boolean),si=TRN.si,S0=STAGES[si];team.forEach(h=>{const dd=sprOf(h);if(dd)sprLoad(dd);});
   const F={demo:1,trn:1,cb:()=>trainRoom(),f:0,w:S0.w,mod:-1,eq:si,mul:stageMul(si)*stEase(si),st:{n:'TRAINING · '+sLabel(si),bio:S0.bio,w:S0.w,boss:S0.boss}};
   root.classList.add('open');window.__BATTLE_ON=true;safeStart(si,team,F);}
-window.CAMPAIGN={heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gpg!=='hero')return null;const h=gHero();return h?{id:h.id,n:h.n,p:pow(h)}:null;}catch(e){return null;}},inFight:()=>{const b=$('bt');return !!(b&&b.classList.contains('open'));},fgOK:()=>fgOK(),fgGo,fgL:()=>wbLayer(),fmtD:n=>fmtD(n),gRefresh:()=>{try{if($('cpGear').classList.contains('open'))renderGear();}catch(e){}},ustats:h=>unitStats(typeof h==='string'?TE().HB[h]:h),demoFight,trainRoom,tutSetFor:id=>{const h=TE().HB[id];const k=h?clsOf(h):'';return SETS[k]?k:SETK[0];},todo:()=>{const o=hubTodo();return o.boss||o.dg||o.arena;},dgTodo:()=>!!hubTodo().dg,peekGear,peekSkill,roleOfId:id=>{const h=TE().HB[id];return h?ROLE[clsOf(h)].n:'';},giftAsc:(hid,set)=>{const g=GR();GSLOT.forEach(sl=>{const it=newItem(sl.k,6,set);g.inv.push(it);equip(hid,it);});TE().save();},freeMem,idleAsc:h=>idleAsc(h),itemName:it=>itemName(it),heroes:()=>{if(!root.classList.contains('open')){open();collHome=1;}openGear();},heroDot:()=>{try{return curTeamList().some(h=>h&&heroWhy(h));}catch(e){return false;}},heroWhy:()=>{try{const a=[...new Set(curTeamList().map(heroWhy).filter(Boolean))];return a.length>1?'×'+a.length:a[0]||'';}catch(e){return '';}},hubWhy:()=>{const o=hubTodo();return o.dg?'':o.boss?'BOSS':o.arena?'FIGHT':'';},gs:{guide:()=>gearGuide(),d:GSD,sum:n=>gsummon(n),sumQ:n=>gsummon(n,0,1),sumQP:n=>gsummon(n,1,1),res:(r,n,s,hd)=>gsResults(r,n,s,hd),rates:()=>gsRates(),icon:(sl,r)=>itemIconURL(sl,r),RATE:GS_RATE,PITY:GS_PITY.l,PITYM:GS_PITY.m,get INV(){return GINV_();},GTKI,bag:()=>gsBag()},spr:id=>SPRD[id]||null,gearSum:()=>{if(!root.classList.contains('open')){open();gsHome=1;}if(!$('cpGear').classList.contains('open'))openGear();openGSum();},openColl:()=>{if(!root.classList.contains('open')){open();collHome=1;}if(!$('cpGear').classList.contains('open'))openGear();gPage('coll');},passives:pasOf,skill:h=>skOf(h),roleName:h=>ROLE[clsOf(h)].n,open,close,openGear,mini,arenaTeam,pose,hasSpr,sLabel:i=>sLabel(Math.max(0,Math.min(NST-1,i))),NST:()=>NST,heroOf,portraitURL,teamPower:()=>teamPower(curTeamList().filter(Boolean)),best:()=>TE().G.cp.best,tower:()=>twOpen(),hub:()=>hubOpen(),classTowers:k=>ctOpen(k),worldBoss:()=>wbOpen(),dungeons:k=>dgOpen(k),wbReady:()=>{try{return wbReady();}catch(e){return false;}}};
+window.CAMPAIGN={heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gpg!=='hero')return null;const h=gHero();return h?{id:h.id,n:h.n,p:pow(h)}:null;}catch(e){return null;}},inFight:()=>{const b=$('bt');return !!(b&&b.classList.contains('open'));},fgOK:()=>fgOK(),fgGo,fgL:()=>wbLayer(),fmtD:n=>fmtD(n),gRefresh:()=>{try{if($('cpGear').classList.contains('open'))renderGear();}catch(e){}},ustats:h=>unitStats(typeof h==='string'?TE().HB[h]:h),demoFight,trainRoom,tutSetFor:id=>{const h=TE().HB[id];const k=h?clsOf(h):'';return SETS[k]?k:SETK[0];},todo:()=>{const o=hubTodo();return o.boss||o.dg||o.arena;},dgTodo:()=>!!hubTodo().dg,peekGear,peekSkill,roleOfId:id=>{const h=TE().HB[id];return h?ROLE[clsOf(h)].n:'';},giftAsc:(hid,set)=>{const g=GR();GSLOT.forEach(sl=>{const it=newItem(sl.k,6,set);g.inv.push(it);equip(hid,it);});TE().save();},freeMem,idleAsc:h=>idleAsc(h),itemName:it=>itemName(it),heroes:()=>{if(!root.classList.contains('open')){open();collHome=1;}openGear();},heroDot:()=>{try{return curTeamList().some(h=>h&&heroWhy(h));}catch(e){return false;}},heroWhy:()=>{try{const a=[...new Set(curTeamList().map(heroWhy).filter(Boolean))];return a.length>1?'×'+a.length:a[0]||'';}catch(e){return '';}},hubWhy:()=>{const o=hubTodo();return o.dg?'':o.boss?'BOSS':o.arena?'FIGHT':'';},gs:{guide:()=>gearGuide(),d:GSD,sum:n=>gsummon(n),sumQ:n=>gsummon(n,0,1),sumQP:n=>gsummon(n,1,1),res:(r,n,s,hd)=>gsResults(r,n,s,hd),rates:()=>gsRates(),icon:(sl,r)=>itemIconURL(sl,r),RATE:GS_RATE,PITY:GS_PITY.l,PITYM:GS_PITY.m,get INV(){return GINV_();},GTKI,bag:()=>gsBag()},spr:id=>SPRD[id]||null,gearSum:()=>{if(!root.classList.contains('open')){open();gsHome=1;}if(!$('cpGear').classList.contains('open'))openGear();openGSum();},openColl:()=>{if(!root.classList.contains('open')){open();collHome=1;}if(!$('cpGear').classList.contains('open'))openGear();gPage('coll');},passives:pasOf,skill:h=>skOf(h),roleName:h=>ROLE[clsOf(h)].n,open,close,openGear,arenaTeam,pose,hasSpr,sLabel:i=>sLabel(Math.max(0,Math.min(NST-1,i))),NST:()=>NST,heroOf,portraitURL,teamPower:()=>teamPower(curTeamList().filter(Boolean)),best:()=>TE().G.cp.best,tower:()=>twOpen(),hub:()=>hubOpen(),classTowers:k=>ctOpen(k),worldBoss:()=>wbOpen(),dungeons:k=>dgOpen(k),wbReady:()=>{try{return wbReady();}catch(e){return false;}}};
 // v16-280: VIP set box – 6 pieces of one class set, grade r, into the bag (not equipped)
 CAMPAIGN.sets=()=>SETK.map(k=>({k,n:SETS[k].n,c:SETCOL[k],cls:({engine:'Engine',tuning:'Tuning',inspect:'Inspection',service:'Service',paint:'Body & Paint',elec:'Electronics'})[k]||k}));
 CAMPAIGN.giftSet=(set,r)=>{const g=GR();const L=GSLOT.map(sl=>newItem(sl.k,r,set));L.forEach(it=>g.inv.push(it));TE().save();return L;};
