@@ -98,7 +98,6 @@ SPEC.update({
                 [dict(box=(x0, 540, x0 + 142, 568), t='LEGENDARY', fill='plate', st='cream', h=.6, ol=.1) for x0 in (155, 445, 729)] +
                 [dict(box=(616, 762, 786, 792), t='RANDOM1', fill='plate', st='white', h=.62, ol=.1),
                  dict(box=(612, 794, 790, 842), t='MYTHIC', fill='plate', st='gold', it=.1, h=.72)],
- 'ui4/sum_bg.webp': [dict(box=(c - 74, 850, c + 74, 884), t=k, fill='plate', st='r%d' % i, h=.62, ol=.12) for i, (c, k) in enumerate(zip((124, 282, 438, 590, 744, 900), RAR))],
  'ui5/gsum_bg.webp': [dict(box=(c - 72, 834, c + 72, 868), t=k, fill='plate', st='r%d' % i, h=.62, ol=.12) for i, (c, k) in enumerate(zip((138, 296, 450, 598, 742, 896), RAR))],
  'ui5/gsum_bg2.webp': [dict(box=(c - 62, 846, c + 62, 872), t=k, fill='plate', st='r%d' % i, h=.62, ol=.12) for i, (c, k) in enumerate(zip((116, 250, 382, 514, 646, 776, 910), RAR))],
 })

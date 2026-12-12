@@ -203,7 +203,7 @@ span.numP{display:inline-flex;align-items:flex-end;white-space:nowrap;line-heigh
 .smRib{transform:rotate(43deg);font-size:calc(var(--u)*22);color:#fff}
 .smTi{border-radius:calc(var(--u)*12);overflow:hidden;pointer-events:none}.smTi img{width:100%;height:100%;object-fit:cover;display:block}.smTi img.sil{filter:brightness(.35)}
 .smTi i{position:absolute;left:0;right:0;bottom:0;font:900 calc(var(--u)*17) Game,system-ui;font-style:normal;color:#fff;background:#8a0012cc;text-align:center;letter-spacing:calc(var(--u)*1)}
-.smPl{font-size:calc(var(--u)*22);pointer-events:auto}.smTab{gap:calc(var(--u)*6);font-size:calc(var(--u)*25)}.smTab img{height:1.35em;width:auto}.smTab.on{color:#ffd54a;text-shadow:0 calc(var(--u)*2) 0 #000,0 0 calc(var(--u)*12) #ffb300}.smTab:not(.on){opacity:.8}
+.smPl{font-size:calc(var(--u)*22);pointer-events:auto}.smRar{font-size:calc(var(--u)*19);text-shadow:0 calc(var(--u)*2) 0 #000,0 0 calc(var(--u)*4) #000;letter-spacing:.02em}.smTab{gap:calc(var(--u)*6);font-size:calc(var(--u)*25)}.smTab img{height:1.35em;width:auto}.smTab.on{color:#ffd54a;text-shadow:0 calc(var(--u)*2) 0 #000,0 0 calc(var(--u)*12) #ffb300}.smTab:not(.on){opacity:.8}
 .smDm{background:url(img/ui5/coin.webp) 0 0/100% 100% no-repeat;font-size:calc(var(--u)*24);font-style:normal}
 .smFu{pointer-events:none;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*3) #000)}
 .smCol{flex-direction:column;gap:calc(var(--u)*4);color:#3a1d00;text-shadow:0 calc(var(--u)*2) 0 #fff7;font-size:calc(var(--u)*40)}.smCol small{color:#5a3300;font-size:.6em;font-style:normal;letter-spacing:calc(var(--u)*1)}
@@ -1085,10 +1085,12 @@ body #side2{top:max(60px,calc(var(--hbw)/5.05 + 16px))}
 <body>
 <div id="loader"><canvas id="lcv"></canvas><div id="lpanel"></div></div><!-- v16-510: loader is the FIRST thing in the page → the HUD / buttons are never seen before it (flash at start) -->
 <canvas id="game" style="display:none"></canvas>
-<div id="home"><div class="hmBg" id="hmBg"></div><div class="hmShade"></div><button class="hmGo" id="hmGo"><small>CAMPAIGN</small><b id="hmSt">STAGE 1-1</b><span>⚔ BATTLE</span></button></div>
+<div id="home"><div id="hmRd"></div><canvas id="hmCv"></canvas><div class="hmShade"></div><button class="hmGo" id="hmGo"><small>CAMPAIGN</small><b id="hmSt">STAGE 1-1</b><span>⚔ BATTLE</span></button></div>
 <style>/* v17 (Marius 12 dec 2026): provisional HOME screen – the garage map is gone. Next: heroes running through the battles. */
 #home{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b1420}
-#home .hmBg{position:absolute;inset:-4% -12%;background:center/cover no-repeat;animation:hmPan 26s ease-in-out infinite alternate;will-change:transform}
+#home #hmRd{position:absolute;left:0;top:0;height:100%;background-repeat:repeat-x;background-position:0 0;will-change:transform;animation:hmRoad var(--hmT,6s) linear infinite}
+@keyframes hmRoad{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1px*var(--hmW,600)),0,0)}}
+#home #hmCv{position:absolute;left:0;top:60%;width:100%;height:30%;display:block;will-change:transform}
 @keyframes hmPan{from{transform:translateX(-5%) scale(1.04)}to{transform:translateX(5%) scale(1.04)}}
 #home .hmShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,14,.55),rgba(5,8,14,0) 28%,rgba(5,8,14,0) 62%,rgba(5,8,14,.8))}
 #home .hmGo{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:220px;padding:10px 26px 12px;border:0;border-radius:18px;
@@ -1935,11 +1937,11 @@ function renderSm(){if(!smEl.classList.contains('open'))return;
   // grade panel
   h+='<div class="smL" style="'+box(256,690,410,55)+'">AVAILABLE '+(cr?'CREW':'HEROES')+'</div><div data-a="rates" style="'+box(805,684,68,68)+'border-radius:50%"></div>';
   TILE2.forEach((x,i)=>{const L=pool.filter(z=>z.gr===i),d=L.find(z=>G.h.disc[z.id]),hh=d||L[0];
+    h+='<div class="smL smRar" style="'+box(x-72,915,144,30)+'color:'+GRADES[i].c+'">'+GRADES[i].n.toUpperCase()+'</div>';
     h+='<div class="smTi" style="'+box(x-50,792,100,100)+'">'+(hh?img(hh,d?0:1):'')+'</div>'+'<div data-a="tier" data-g="'+i+'" style="'+box(x-64,778,128,172)+'"></div>';});
   // v16-89 (Marius): the 3 plates are the 3 summons – HERO · CREW · GEAR (Rate Info stays on the (i) button of the grade panel, History inside Rate Info)
-  [['m','HERO',47,254],['g','GEAR',621,254]].forEach(([k,n,x,w])=>{const on=k===smCat;
-    h+='<div class="smL smPl smTab'+(on?' on':'')+'" data-a="cat" data-c="'+(k==='g'?'gear':k)+'" style="'+box(x,1022,w,59)+'">'+(k==='g'?'<img src="img/gticket.webp" alt="">':TKI)+n+smTkB(k)+'</div>';});
-  h+='<div class="smL smPl smTab" data-a="rates" style="'+box(335,1022,251,59)+'">RATES</div>';
+  [['m','HERO',52,384],['g','GEAR',488,384]].forEach(([k,n,x,w])=>{const on=k===smCat;   // v17: #SB2 background = 2 plates (HERO · GEAR)
+    h+='<div class="smL smPl smTab'+(on?' on':'')+'" data-a="cat" data-c="'+(k==='g'?'gear':k)+'" style="'+box(x,1022,w,57)+'">'+(k==='g'?'<img src="img/gticket.webp" alt="">':TKI)+n+smTkB(k)+'</div>';});
   // summon buttons
   h+='<div class="smL smBig" data-a="sum" data-n="1" style="'+box(40,1110,408,133)+'pointer-events:auto">SUMMON ×1<span>'+TIK(smCat)+' 1</span>'+(tkN(smCat)>=1&&tkN(smCat)<10?'<i class="rdd" style="right:6%;top:10%"></i>':'')+'</div>';
   h+='<div class="smL smBig gold" data-a="sum" data-n="10" style="'+box(469,1105,372,138)+'pointer-events:auto">SUMMON ×10<span>'+TIK(smCat)+' 10</span>'+(tkN(smCat)>=10?'<i class="rdd" style="right:6%;top:10%"></i>':'')+'</div>';
@@ -2765,13 +2767,24 @@ try{migr418();}catch(e){console.error(e);}
 window.__TE={openMail:()=>xpOpen('mail'),MC_LV,MC_CH,MC_N,MC_ASC,MC_BOX,isMM,hMax,lvMC,ascMC,lvHave,ascHave,rebirthMC,MCI,hMaxS,sLbl,mTier,isAwk,ROM,sStars,awkNeed,awakenFx,LEG_MAXS,PITY_M,MYTH_CUM,ESS_Ui,GP_Ui,rebirthVal,rebirth,linkInfo,isLinked,linkSwap,linkSync,linkDirty,idleRate,PART_U,pkRoles,pkAdd,pkN,PKI,PK_K,PK_N,garB,lvT,GB,CLSG,MAXT,numDraw,numH,NUMF,VIP_EUR,VP,VLV:()=>VLV,vdpAdd,vdpS,vdpClaim,vdpRw,vdpRd,VDP_T,VIPI,VIP_PTS,addVip,vipDaily,vipWeekly,popRes,resHtml,openPanel,closePanel,SPLASH,srun,summon,smRefresh:()=>{smKey='';renderSm();},giveRw,HEROES,openSummon,openFuse:id=>{toast('🧪 Fusion is closed · Mythic heroes now come from Summon',2600);},canFuse:id=>false,lvOf,ascOf,lvCap,lvCost,ascCost,lvMul,heroLvK,expMul,expLv,ESS_U,GP_U,addEss,addGp,lvUp,ascend,skLv,ESI,GPI,nf:nfmt,hMaxS,mythT,LV_MAX,ASC_STEP,payAsk,DMI,DM_SUM,addDm,savePacks,FIN,FPL,fbox,starK,HB,ST,GRADES,SKINS,HAIRS,portrait,save,toast,fmt,addTickets,shade:shadeC,idleCalc,idleNow,G,PK,gain,heroRefresh,claimIdle,idleMax,vipRefresh,spd2:()=>!!(PK.spd2||PK.fdr||(S2()&&SHOP2.spd()>=3)),spdX:()=>(PK.spd2||PK.fdr||(S2()&&SHOP2.spd()>=3))?3:(S2()&&SHOP2.spd()>=2?2:0)};
 setTimeout(()=>{try{linkSync();}catch(e){}},4000); // v16-375 TORQUE LINK: clean the save once after start
 $('cpBtn').onclick=()=>{closePanel();if(window.CAMPAIGN)(window.CAMPAIGN.hub||window.CAMPAIGN.open)();};
-// v17: provisional HOME screen (background of your current chapter + BATTLE button)
-window.HOME=(()=>{let t=0,lk='',lb='';const bgK=c=>{const k=c%5;return k===0?(c%10<5?'junkyard':'desert'):['','toxic','frozen','neon','volcano'][k];};
-  function upd(){const b=(G.cp&&G.cp.best)||0,c=Math.floor(b/30),k=bgK(c)+(window.GFX&&GFX.eff==='low'?'_low':'');
-    if(k!==lk){lk=k;$('hmBg').style.backgroundImage='url(img/bbg/bg_'+k+'.webp)';}
-    let L='';try{L=window.CAMPAIGN&&CAMPAIGN.sLabel?CAMPAIGN.sLabel(Math.max(0,b)):'';}catch(e){}L='STAGE '+(L||(c+1)+'-'+(b%30+1));if(L!==lb){lb=L;$('hmSt').textContent=L;}}
+// v17 (Marius 12 dec): HOME = your battle team runs on an endless road (img/home/road.webp = 768×1024 tile that loops left-right, #HM1)
+window.HOME=(()=>{let t=0,lb='',ids='',U=[],T=0,W=0,H=0,CH=0,dpr=1;const cv=$('hmCv'),g=cv.getContext('2d'),rd=$('hmRd');
+  // the road scrolls with a CSS animation (cheap, done by the compositor); the canvas only holds the heroes (the lower 30% of the screen)
+  const SRC=window.GFX&&GFX.eff==='low'?'img/home/road_low.webp':'img/home/road.webp';
+  // places on the road (x = part of the screen width, y = feet, part of the screen height): 3 in front, 3 behind
+  const SLOT=[[.62,.815],[.38,.815],[.86,.815],[.50,.765],[.74,.765],[.26,.765]],TOP=.6;
+  function size(){const w=innerWidth,h=innerHeight;if(w===W&&h===H)return;W=w;H=h;dpr=Math.min(1.5,window.devicePixelRatio||1);CH=h*.3;
+    cv.width=Math.round(w*dpr);cv.height=Math.round(CH*dpr);const tw=Math.round(h*768/1024);   // tile = 768×1024 shown at the screen height
+    rd.style.width=(w+tw)+'px';rd.style.backgroundImage='url('+SRC+')';rd.style.backgroundSize=tw+'px '+h+'px';rd.style.setProperty('--hmW',tw);rd.style.setProperty('--hmT',(tw/(h*.16)).toFixed(2)+'s');}
+  function team(){const C=window.CAMPAIGN;if(!C||!C.homeUnits)return;const k=((G.cp&&G.cp.team)||[]).join(',');if(k===ids&&U.length)return;ids=k;U=C.homeUnits();}
+  function upd(){const b=(G.cp&&G.cp.best)||0,c=Math.floor(b/30);
+    let L='';try{L=window.CAMPAIGN&&CAMPAIGN.sLabel?CAMPAIGN.sLabel(Math.max(0,b)):'';}catch(e){}L='STAGE '+(L||(c+1)+'-'+(b%30+1));if(L!==lb){lb=L;$('hmSt').textContent=L;}team();}
+  function draw(dt){size();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+    const C=window.CAMPAIGN;if(!C||!C.homeDraw||!U.length)return;g.setTransform(dpr,0,0,dpr,0,-TOP*H*dpr);const sc=H/860;   // hero size follows the screen height
+    const o=U.map((u,i)=>[u,SLOT[i%SLOT.length]]).sort((a,b)=>a[1][1]-b[1][1]);   // the ones behind first
+    for(const [u,s] of o){u.wph+=dt*10.5;u.sx=s[0]*W;u.sy=s[1]*H+Math.sin(T*1.3+u.k)*1.5;u.sc=sc;C.homeDraw(g,u,T);}}
   $('hmGo').onclick=()=>{closePanel();if(window.CAMPAIGN)(window.CAMPAIGN.open||window.CAMPAIGN.hub)();};
-  upd();return{tick(dt){t+=dt;if(t>1.5){t=0;upd();}}};})();
+  size();upd();return{tick(dt){t+=dt;T+=dt;if(t>1.5){t=0;upd();}draw(Math.min(dt,.05));}};})();
 // v16-110 (Marius: "one icon for the battle team"): HEROES = battle team for ALL battles + every hero (gear, level up, skills)
 $('heBtn').onclick=()=>{closePanel();if(window.CAMPAIGN&&CAMPAIGN.heroes)CAMPAIGN.heroes();};
 startLoader();requestAnimationFrame(frame);
