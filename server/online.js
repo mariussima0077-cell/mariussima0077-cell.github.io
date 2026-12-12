@@ -1,6 +1,6 @@
 import {EP_N, EP_H} from './ept.js';   // v16-167: bot teams follow the enemy power of their stage
 // TORQUE ONLINE – part of the Torque Guard bot (Cloudflare Worker + D1). v16-45
-//   • profiles (name / icon / frame / title)      • live battle ranking per server (campaign · power · garage)
+//   • profiles (name / icon / frame / title)      • live battle ranking per server (campaign · power)
 //   • world chat with automatic translation (Cloudflare Workers AI, free daily quota) + bad-word filter, report, admin delete/mute
 //   • ARENA: async PvP against other players' defense teams (the fight is decided HERE, the game only plays the animation)
 //   • TORQUE CUP: weekly knock-out tournament of the best 64 Arena players (rounds every 3 h, run by the cron)
@@ -26,9 +26,9 @@ const DAILY = [[30,1],[50,1],[80,2],[120,2],[160,3],[220,4]];          // arena 
 // v16-157 (Marius): prizes (Arena daily/season, Cup, World Boss, events) only for players NOT hidden (shadow) and NOT under check (score < 50)
 // v16-60 WORLD BOSS: weekly damage ranking (week = Monday 00:00 UTC), rewards by mail for the top 100 – same table as WB_RANK in battle.js
 // v16-99: TIME EVENTS (3 days each, 2 tracks at the same time) – the same schedule is in events.js
-const EV_E0 = Date.UTC(2026, 10, 20), EV_DUR = 3 * DAY, EV_TRK = {A:['hero','gear','crew','dgr'], B:['ess','dia','wheel','key','cash']};   // v16-120 KEY ROULETTE · v16-129 CASH ROULETTE (added at the END → events 0-3 stay the same)
+const EV_E0 = Date.UTC(2026, 10, 20), EV_DUR = 3 * DAY, EV_TRK = {A:['hero','gear','crew','dgr'], B:['ess','dia','wheel','key']};   // v16-120 KEY ROULETTE · fara-garaje (Marius 12 dec 2026): CASH ROULETTE removed (same list as events.js)
 const EV_RATE = {hero:1500, gear:1500, crew:1500, dia:400000, dgr:300};   // v16-330: max score per hour of event (summons / diamonds spent / dungeon floors)
-const EV_CAP = {hero:30000, gear:30000, crew:30000, ess:1e15, dia:5e6, wheel:40000, key:480, cash:25, dgr:3000};   // v16-161: cash was missing (score became NaN) + DUNGEON RUSH
+const EV_CAP = {hero:30000, gear:30000, crew:30000, ess:1e15, dia:5e6, wheel:40000, key:480, dgr:3000};   // v16-161: cash was missing (score became NaN) + DUNGEON RUSH
 // v16-193 (Marius 23 nov): TORQUE GRAND PRIX once per server – starts 3 days after the server opens, 28 days. Same dates in cloud.js SERVERS[].open.
 // At the launch reset: set SRV_OPEN[1] = launch day. New server → add its opening date here (and in cloud.js).
 const SRV_OPEN = {1: Date.UTC(2026, 11, 9, 8, 0, 0)}, GP_DELAY = 3 * DAY, GP_LEN = 28 * DAY, GP_CAP = 1000000, GP_MAX = 90 * DAY, GP_TAIL = 7 * DAY, GP_FINAL = 21 * DAY, GP_FINPTS = 55000;
@@ -44,8 +44,8 @@ const GP_TT = pos => pos === 1 ? 'gpc' : pos <= 3 ? 'gpp' : 'gpf';   // titles G
 const ncOf = u => { const s = String(u || ''); return /(^|,)gpc(,|$)/.test(s) ? 1 : /(^|,)gpp(,|$)/.test(s) ? 2 : /(^|,)gpf(,|$)/.test(s) ? 3 : 0; };
 const GP_FIN = [[1,1,{dm:10000,tk:30,gt:20,key:10}],[2,2,{dm:6000,tk:20,gt:10}],[3,3,{dm:5000,tk:15,gt:10}],[4,10,{dm:2500,tk:10,gt:5}]];   // v16-228
 const EV_RW = [[1,1,2000,20],[2,3,1500,15],[4,10,1000,10],[11,50,500,5],[51,100,250,3]];
-const EV_TKK = {hero:'tk', gear:'gt', crew:'ct', ess:'tk', dia:'tk', wheel:null, key:null, cash:'tk', dgr:'tk'};
-const EV_NAME = {hero:'Hero Summon Festival', gear:'Gear Summon Forge', crew:'Crew Summon Rally', ess:'Essence Rush', dia:'Diamond Spree', wheel:'Lucky Wheel', key:'Key Roulette', cash:'Cash Roulette', dgr:'Dungeon Rush'};
+const EV_TKK = {hero:'tk', gear:'gt', crew:'ct', ess:'tk', dia:'tk', wheel:null, key:null, dgr:'tk'};
+const EV_NAME = {hero:'Hero Summon Festival', gear:'Gear Summon Forge', crew:'Crew Summon Rally', ess:'Essence Rush', dia:'Diamond Spree', wheel:'Lucky Wheel', key:'Key Roulette', dgr:'Dungeon Rush'};
 const evIdx = t => Math.floor((t - EV_E0) / EV_DUR), evKind = (tr, i) => EV_TRK[tr][((i % EV_TRK[tr].length) + EV_TRK[tr].length) % EV_TRK[tr].length];
 const WB_RW = [[1,1,{dm:1500,tk:15,gt:10}],[2,3,{dm:1000,tk:10,gt:6}],[4,10,{dm:600,tk:6,gt:4}],[11,50,{dm:300,tk:3,gt:2}],[51,100,{dm:150,tk:2,gt:1}]];
 const WB_DAY = 6;        // max hits per UTC day (3 keys per local day → up to 6 in one UTC day around midnight)
@@ -59,11 +59,11 @@ const SEASON_RW = [[150,3],[300,5],[500,8],[800,12],[1200,16],[2000,25]];
 // v16-212 (Marius 23 nov): ARENA MEDALS – the Arena's own currency, kept HERE on the server (arena.med), spent in the ARENA SHOP.
 // win +10 · loss +3 · daily mail by league · season-end mail by league (the mail gives 'am', added to arena.med when the mail is claimed)
 const AM_WIN = 10, AM_LOSS = 3, AM_DAILY = [20,30,45,60,80,100], AM_SEASON = [100,200,350,500,750,1000];
-// shop: [key, price, weekly limit (0 = none), limit group, reward] – rewards are abstract, the game turns them into items (essU/bkU = by progress)
+// shop: [key, price, weekly limit (0 = none), limit group, reward] – rewards are abstract, the game turns them into items (essU = by progress) · fara-garaje: Builder Kit removed
 // NO diamonds, NO Mythic, NO Mythic Core (Marius). 'leg' = 1 Legendary hero of your choice, once a MONTH. 'agf'/'awl' = cosmetics, once forever.
 const ASHOP = [['tk',120,10,'',{tk:1}],['gt',120,10,'',{gt:1}],['ct',100,10,'',{ct:1}],
   ['k_vault',150,5,'k',{keys:{vault:1}}],['k_mine',150,5,'k',{keys:{mine:1}}],['k_forge',150,5,'k',{keys:{forge:1}}],['k_lab',150,5,'k',{keys:{lab:1}}],
-  ['ess',80,10,'',{essU:1}],['bk',100,10,'',{bkU:1}],['leg',5000,0,'',{leg:1}],['agf',3000,0,'',{unl:'agf'}],['awl',2000,0,'',{unl:'awl'}]];
+  ['ess',80,10,'',{essU:1}],['leg',5000,0,'',{leg:1}],['agf',3000,0,'',{unl:'agf'}],['awl',2000,0,'',{unl:'awl'}]];
 // milestones: wins in the current season (weekly) → reward; reset every season
 const AMILE = [[3,{dm:50}],[7,{tk:2}],[12,{am:100}],[20,{dm:150,gt:2}],[30,{keys:{vault:1,forge:1}}],[45,{am:300}],[60,{dm:300,tk:5,gt:5}]];
 const CUP_RW = {1:{dm:2000,tk:50,t:'Champion'}, 2:{dm:1200,tk:30,t:'Final'}, 4:{dm:800,tk:20,t:'Semi-final'}, 8:{dm:500,tk:15,t:'Quarter-final'}, 16:{dm:300,gt:10,t:'Round of 16'}, 32:{dm:150,gt:5,t:'Round of 32'}, 64:{dm:80,gt:3,t:'Round of 64'}};
@@ -225,7 +225,7 @@ const isTst = pid => String(pid || '').startsWith('tst_');   // v16-91: owner's 
 async function profOf(env, pid) { return pid && typeof pid === 'string' ? env.DB.prepare('SELECT * FROM prof WHERE pid=?').bind(pid.slice(0, 64)).first() : null; }
 async function isShadow(env, pid) { try { const r = await env.DB.prepare('SELECT shadow FROM players WHERE pid=?').bind(pid).first(); return !!(r && r.shadow); } catch (e) { return false; } }   // v16-157
 async function isBanned(env, pid) { const r = await env.DB.prepare('SELECT banned FROM players WHERE pid=?').bind(pid).first(); return !!(r && r.banned); }
-const unlocks = p => new Set([...(p.unl || '').split(','), ...(p.cunl || '').split(','), ...((p.vip | 0) >= 5 ? ['vip5'] : []), ...((p.vip | 0) >= 10 ? ['vip10'] : []), ...(RP(p) ? ['rail'] : [])].filter(Boolean));   // v16-155: RAIL BARON title while the Rail Pass is active   // v16-122: VIP titles
+const unlocks = p => new Set([...(p.unl || '').split(','), ...(p.cunl || '').split(','), ...((p.vip | 0) >= 5 ? ['vip5'] : []), ...((p.vip | 0) >= 10 ? ['vip10'] : [])].filter(Boolean));   // fara-garaje: RAIL BARON (Rail Pass) removed   // v16-155: RAIL BARON title while the Rail Pass is active   // v16-122: VIP titles
 async function addUnl(env, uid, k) { const p = await env.DB.prepare('SELECT unl FROM prof WHERE uid=?').bind(uid).first(); if (!p) return;
   const s = new Set((p.unl || '').split(',').filter(Boolean)); if (s.has(k)) return; s.add(k); await env.DB.prepare('UPDATE prof SET unl=? WHERE uid=?').bind([...s].join(','), uid).run(); }
 // v16-162 (22 nov 2026, Marius): personal DIAMOND gift, sent ONCE as an inbox Mail (at the anti-cheat check-in or at the online sync,
@@ -340,9 +340,9 @@ async function annList(env, srv, since) {   // the last big announcements of thi
   return rows.reverse().map(r => { let k = {}; try { k = JSON.parse(r.tr || '{}').k || {}; } catch (e) {} return {id:r.id, uid:r.uid, t:r.t, txt:r.txt, k}; });
 }
 // frames: 0 free · 1 Rep 5 · 2 VIP 3 · 3 Arena GOLD · 4 VIP 7 or Arena DIAMOND · 5 Arena LEGEND or a Cup win
-function frameOk(p, f) { const u = unlocks(p); return f === 0 || (f === 1 && (p.rep >= 5 || u.has('f1'))) || (f === 2 && p.vip >= 3) || (f === 3 && (u.has('glad') || u.has('agf'))) || (f === 4 && (p.vip >= 7 || u.has('dia'))) || (f === 5 && (u.has('leg') || u.has('cup'))) || (f === 7 && u.has('fdr')) || (f === 8 && (p.vip | 0) >= 10) || (f === 9 && u.has('raid')) || (f === 10 && u.has('tw3')) || (f === 11 && u.has('bhunt')) || (f === 12 && u.has('dgm')) || (f === 13 && u.has('call')) || (f === 14 && u.has('awk')) || (f === 15 && (u.has('gpc') || u.has('gpp'))); }   // v16-416: 15 = GRAND PRIX frame (TOP 1-3)   // v16-122: 8 = VIP 10 frame   // v16-122: 7 = FOUNDER (Founder Pass)
-const NEWT = ['sky','awk','bhunt','dgm','trny','raid','hard','coll','lucky','twr','gty','daily'];   // v16-174: 12 new titles (claimed by the game, like wr/boss/speed)
-const TITLES = ['rook','wr','boss','gear','speed','chat','glad','leg','cup','king','fdr','vip5','vip10','rail','awl','gpc','gpp','gpf', ...NEWT];   // v16-228: + GP CHAMPION / GP PODIUM / GP FINISHER (Grand Prix Top 10)   // v16-212: + ARENA WARLORD (Arena Shop)   // v16-122: + FOUNDER (was missing here) + VIP STAR / VIP LEGEND
+function frameOk(p, f) { const u = unlocks(p); return f === 0 || (f === 1 && (p.rep >= 5 || u.has('f1'))) || (f === 2 && p.vip >= 3) || (f === 3 && (u.has('glad') || u.has('agf'))) || (f === 4 && (p.vip >= 7 || u.has('dia'))) || (f === 5 && (u.has('leg') || u.has('cup'))) || (f === 7 && u.has('fdr')) || (f === 8 && (p.vip | 0) >= 10) || (f === 10 && u.has('tw3')) || (f === 11 && u.has('bhunt')) || (f === 12 && u.has('dgm')) || (f === 14 && u.has('awk')) || (f === 15 && (u.has('gpc') || u.has('gpp'))); }   // v16-416: 15 = GRAND PRIX frame (TOP 1-3)   // v16-122: 8 = VIP 10 frame   // v16-122: 7 = FOUNDER (Founder Pass)
+const NEWT = ['sky','awk','bhunt','dgm','hard','lucky','twr','daily'];   // fara-garaje (12 dec 2026): trny / raid (Rail Wars), coll (Collection), gty (garage) removed   // v16-174: 12 new titles (claimed by the game, like wr/boss/speed)
+const TITLES = ['rook','wr','boss','gear','speed','chat','glad','leg','cup','king','fdr','vip5','vip10','awl','gpc','gpp','gpf', ...NEWT];   // v16-228: + GP CHAMPION / GP PODIUM / GP FINISHER (Grand Prix Top 10)   // v16-212: + ARENA WARLORD (Arena Shop)   // v16-122: + FOUNDER (was missing here) + VIP STAR / VIP LEGEND
 function titleOk(p, k) { return k === 'rook' || unlocks(p).has(k); }
 
 // ------------------------------------------------------------------ ARENA FIGHT (decided by the server, seeded → the same fight can be replayed)
@@ -485,73 +485,7 @@ async function replay(env, id) {
   return {ok:true, id:h.id, kind:h.kind, win:res.win, log:res.log, dur:res.dur, ta:pubTeam(ta), td:pubTeam(td), me:pa ? pub(pa) : {name:h.an, icon:ta[0] && ta[0].id, frame:0}, them:pd ? pub(pd) : {name:h.dn, icon:td[0] && td[0].id, frame:0, bot:1}, da:h.da};
 }
 
-// ------------------------------------------------------------------ v16-146 RAIL WARS (Marius, 21 nov 2026)
-// Your full train (grade COMMON…MYTHIC, rolled in the game from the Car Wash / Gas Station / Car Factory levels) is SENT: 30 min on the way.
-// Other players on the same server may attack it (the fight = arena simulation vs. your battle team, decided HERE). A won attack steals 20 %
-// of what is still on the train; a train can be robbed at most 2 times. Per day (UTC): 3 trains sent, 5 attacks. The tokens are Street Tokens.
-const RW_SEND = 3, RW_ATK = 5, RW_TRIP = 30 * 60e3, RW_HITS = 2, RW_STEAL = .2, RW_MAXTOK = 20000, RW_CARS = 10, RW_MYTH = 2;   // v16-330: 10 cars = Rail Terminal LV4 (RART in index.html)
-// v16-155 RAIL PASS (Marius 22 nov 2026, 4.99 €/month, rail_pass_monthly): +1 train a day, +2 attacks a day, a robbed train loses only half
-const RP = p => !!p && (+p.rp || 0) > Date.now();
-const rwSendMax = p => RW_SEND + (RP(p) ? 1 : 0), rwAtkMax = p => RW_ATK + (RP(p) ? 2 : 0);
-// v16-415 (Marius 29 nov): after the free trains of the day, max 2 MORE trains bought with diamonds (the game takes the 💎, like the name change)
-const RW_XTRA = 2, RW_XDM = [200, 300];
-async function rwDayRow(env, p, now) { const day = dayKey(now); let d = await env.DB.prepare('SELECT * FROM rwday WHERE uid=?').bind(p.uid).first();
-  if (!d) { await env.DB.prepare('INSERT INTO rwday(uid,day,s,a) VALUES(?,?,0,0)').bind(p.uid, day).run(); d = {uid:p.uid, day, s:0, a:0}; }
-  else if (d.day !== day) { await env.DB.prepare('UPDATE rwday SET day=?, s=0, a=0 WHERE uid=?').bind(day, p.uid).run(); d = {uid:p.uid, day, s:0, a:0}; }
-  return d; }
-async function rwView(env, p, now) {
-  const db = env.DB, d = await rwDayRow(env, p, now);
-  const mine = (await db.prepare('SELECT id,g,tok,cars,t0,t1,hits,lost FROM rwtrain WHERE uid=? AND done=0 ORDER BY id').bind(p.uid).all()).results;
-  const hits = (await db.prepare('SELECT h.t,h.win,h.steal,h.an,t.g FROM rwhit h JOIN rwtrain t ON t.id=h.tid WHERE t.uid=? AND h.t>? ORDER BY h.t DESC LIMIT 15').bind(p.uid, now - 2 * DAY).all()).results;
-  const targets = (await db.prepare(`SELECT t.id,t.g,t.tok,t.lost,t.cars,t.t1,t.hits,p.uid,p.name,p.icon,p.frame,p.cc,p.pow,p.title FROM rwtrain t JOIN prof p ON p.uid=t.uid LEFT JOIN players pl ON pl.pid=p.pid
-    WHERE t.srv=? AND t.uid<>? AND t.done=0 AND t.t1>? AND t.hits<? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>'tst_'
-    AND NOT EXISTS(SELECT 1 FROM rwhit h WHERE h.tid=t.id AND h.uid=?) ORDER BY RANDOM() LIMIT 8`).bind(p.srv, p.uid, now + 60e3, RW_HITS, p.uid).all()).results;
-  return {ok:true, now, sends:Math.max(0, rwSendMax(p) - d.s), atks:Math.max(0, rwAtkMax(p) - d.a), sendMax:rwSendMax(p), xleft:Math.max(0, RW_XTRA - Math.max(0, d.s - rwSendMax(p))), xmax:RW_XTRA, xdm:RW_XDM, atkMax:rwAtkMax(p), rp:RP(p) ? +p.rp : 0, trip:RW_TRIP, steal:RW_STEAL, hitMax:RW_HITS,
-    mine, hits, targets:targets.map(t => ({id:t.id, g:t.g, left:t.tok - t.lost, cars:t.cars, t1:t.t1, hits:t.hits, who:pub(t)}))};
-}
-async function railWars(env, p, op, b) {
-  const db = env.DB, now = Date.now();
-  if (op === 'rw') return rwView(env, p, now);
-  if (op === 'rwsend') {
-    let g = b.g | 0, tok = b.tok | 0; const cars = b.cars | 0; if (g < 0 || g > 5 || tok < 1 || tok > RW_MAXTOK || cars < 1 || cars > RW_CARS) return {err:'bad'};
-    // v16-330 ANTI-HACK: the coins can be at most what this grade and these cars give in the game (RW_TOK × cars / 4, ×1.3 Rail Pass);
-    // max RW_MYTH Mythic trains a day (the best legal chance is ~16 % with 2 refreshes) → more = sent as Legendary + an event for /admin
-    let down = 0; if (g === 5 && !isTst(p.pid) && (await db.prepare('SELECT COUNT(*) n FROM rwtrain WHERE uid=? AND g=5 AND t0>?').bind(p.uid, now - DAY).first()).n >= RW_MYTH) {
-      g = 4; down = 1; try { await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(p.pid, now, 'rwcap', 'Rail Wars: more than ' + RW_MYTH + ' MYTHIC trains in 24 h → sent as LEGENDARY').run(); } catch (e) {} }
-    const tmax = Math.ceil(RW_TOK_B[g] * cars / 4 * 1.3) + 1; if (tok > tmax) { if (!isTst(p.pid) && !down) try { await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(p.pid, now, 'rwcap', `Rail Wars: ${tok} coins asked, max ${tmax} (grade ${g}, ${cars} cars)`).run(); } catch (e) {} tok = tmax; }
-    const d = await rwDayRow(env, p, now), paid = !!b.dm; if (d.s >= rwSendMax(p) + (paid ? RW_XTRA : 0)) return {err:'no_sends'};
-    if (!paid && d.s >= rwSendMax(p)) return {err:'no_sends'};
-    if ((await db.prepare('SELECT COUNT(*) n FROM rwtrain WHERE uid=? AND done=0 AND t1>?').bind(p.uid, now).first()).n >= rwSendMax(p) + RW_XTRA) return {err:'no_sends'};
-    await db.prepare('UPDATE rwday SET s=s+1 WHERE uid=?').bind(p.uid).run();
-    await db.prepare('INSERT INTO rwtrain(uid,srv,g,tok,cars,t0,t1) VALUES(?,?,?,?,?,?,?)').bind(p.uid, p.srv, g, tok, cars, now, now + RW_TRIP).run();
-    return rwView(env, p, now);
-  }
-  if (op === 'rwclaim') {
-    const t = await db.prepare('SELECT * FROM rwtrain WHERE id=? AND uid=?').bind(b.id | 0, p.uid).first(); if (!t || t.done) return {err:'bad'};
-    if (t.t1 > now) return {err:'not_yet'};
-    const r = await db.prepare('UPDATE rwtrain SET done=1 WHERE id=? AND done=0').bind(t.id).run(); if (!(r.meta && r.meta.changes)) return {err:'bad'};
-    return {ok:true, id:t.id, g:t.g, tok:Math.max(0, t.tok - t.lost), lost:t.lost, hits:t.hits};
-  }
-  if (op === 'rwatk') {
-    const d = await rwDayRow(env, p, now); if (d.a >= rwAtkMax(p)) return {err:'no_atks'};
-    const t = await db.prepare('SELECT * FROM rwtrain WHERE id=?').bind(b.id | 0).first();
-    if (!t || t.done || t.uid === p.uid || t.srv !== p.srv || t.t1 <= now || t.hits >= RW_HITS) return {err:'gone'};
-    if (await db.prepare('SELECT 1 FROM rwhit WHERE tid=? AND uid=?').bind(t.id, p.uid).first()) return {err:'gone'};
-    const ta = JSON.parse(p.team || '[]'); if (!ta.length) return {err:'no_team'};
-    const dp = await db.prepare('SELECT * FROM prof WHERE uid=?').bind(t.uid).first(); if (!dp) return {err:'gone'};
-    const td = JSON.parse(dp.team || '[]'), seed = (Math.random() * 4294967295) >>> 0, res = td.length ? arenaSim(ta, td, seed) : {win:1, log:[], dur:0};
-    let steal = res.win && !isTst(p.pid) ? Math.floor((t.tok - t.lost) * RW_STEAL * (RP(dp) ? .5 : 1)) : 0;   // v16-155: Rail Pass owner loses half
-    const shd = await isShadow(env, p.pid);   // v16-157: a hidden (shadow) attacker – the owner of the train sees nothing and loses nothing
-    const ins = await db.prepare('INSERT OR IGNORE INTO rwhit(tid,uid,t,win,steal,an) VALUES(?,?,?,?,?,?)').bind(t.id, p.uid, now, res.win && !shd ? 1 : 0, shd ? 0 : steal, p.name).run();
-    if (!(ins.meta && ins.meta.changes)) return {err:'gone'};
-    await db.prepare('UPDATE rwday SET a=a+1 WHERE uid=?').bind(p.uid).run();
-    if (res.win && !shd) { const u = await db.prepare('UPDATE rwtrain SET hits=hits+1, lost=lost+? WHERE id=? AND hits<? AND done=0').bind(steal, t.id, RW_HITS).run(); if (!(u.meta && u.meta.changes)) steal = 0; }   
-    const hid = (await db.prepare('INSERT INTO ahist(srv,t,kind,a,d,an,dn,win,da,dd,seed,ta,td) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id')
-      .bind(p.srv, now, 'train', p.uid, t.uid, p.name, dp.name, res.win, steal, -steal, seed, JSON.stringify(ta), JSON.stringify(td)).first()).id;
-    return {ok:true, kind:'train', id:hid, win:res.win, log:res.log, dur:res.dur, ta:pubTeam(ta), td:pubTeam(td), me:pub(p), them:pub(dp), steal, g:t.g, atks:Math.max(0, rwAtkMax(p) - d.a - 1)};
-  }
-  return {err:'bad'};
-}
+// fara-garaje (Marius 12 dec 2026): RAIL WARS removed (trains, attacks, Rail Pass). The old tables rwtrain / rwday / rwhit stay in the database, unused.
 
 // ------------------------------------------------------------------ CUP (weekly knock-out)
 const nextPow2 = n => { let k = 1; while (k < n) k *= 2; return k; };
@@ -695,7 +629,7 @@ async function rewardsTick(env) {
   for (const r of (await db.prepare('SELECT srv, uid FROM prof p WHERE substr(p.pid,1,4)<>\'tst_\' AND best=(SELECT MAX(best) FROM prof q WHERE q.srv=p.srv AND substr(q.pid,1,4)<>\'tst_\') GROUP BY srv').all()).results) await addUnl(env, r.uid, 'king');
   await db.prepare('DELETE FROM chat WHERE t<?').bind(now - 7 * DAY).run();
   await db.prepare('DELETE FROM ahist WHERE t<?').bind(now - 14 * DAY).run();
-  await db.prepare('DELETE FROM rwtrain WHERE t1<?').bind(now - 3 * DAY).run(); await db.prepare('DELETE FROM rwhit WHERE t<?').bind(now - 3 * DAY).run();   // v16-146
+  try { await db.prepare('DELETE FROM rwtrain').run(); await db.prepare('DELETE FROM rwhit WHERE t<?').bind(now - 3 * DAY).run(); } catch (e) {}   // fara-garaje: old Rail Wars trains out (rwhit kept 3 days for the name history)
   await db.prepare('DELETE FROM inbox WHERE (got=1 AND t<?) OR t<?').bind(now - 7 * DAY, now - 60 * DAY).run();
   try { await db.prepare('DELETE FROM gctry WHERE t<?').bind(now - 2 * DAY).run(); } catch (e) {}   // v16-320
 }
@@ -712,22 +646,6 @@ export async function onlineCron(env) { await ensure(env);
 // They NEVER attack (no Arena attacks, no Rail Wars, no chat, no spending) and NEVER get prizes (the prize queries skip 'bot_'). They stay Arena opponents.
 // Old bots (normal names, v<3) are removed. When there are BOT_REAL active real players, about one bot a day goes away.
 const BOT_MAX = 10, BOT_V = 3, BOT_REAL = 30, BOT_REAL_ST = 150, BOT_AUTO_OFF = false;
-// v16-329 (Marius 25 nov: „trebuie să-i pui și la Rail Wars să trimită, să avem ce ataca”): every bot sends its 3 trains a day (RW_SEND) at its own
-// hours (UTC), the train grade grows with its stage. The bots never attack and never claim (the train just ends; the cleanup removes it after 3 days).
-const BOT_RW_H = [[1, 9, 17], [3, 11, 19], [5, 13, 21], [7, 15, 23]], RW_TOK_B = [60, 100, 160, 250, 400, 650];
-const botRwG = (stage, r) => Math.min(5, Math.max(0, (stage < 60 ? 0 : stage < 150 ? 1 : stage < 400 ? 2 : stage < 900 ? 3 : 4) + (r < .3 ? 1 : 0) - (r > .85 ? 1 : 0)));
-async function botTrain(db, b, pl, stage, now) {
-  const hrs = BOT_RW_H[(pl.seed | 0) % 4], h = new Date(now).getUTCHours() + new Date(now).getUTCMinutes() / 60 - ((pl.seed | 0) % 50) / 60;
-  const due = hrs.filter(x => h >= x).length; if (!due) return;
-  const day = dayKey(now); let d = await db.prepare('SELECT * FROM rwday WHERE uid=?').bind(b.uid).first();
-  if (!d) { await db.prepare('INSERT INTO rwday(uid,day,s,a) VALUES(?,?,0,0)').bind(b.uid, day).run(); d = {s:0}; }
-  else if (d.day !== day) { await db.prepare('UPDATE rwday SET day=?, s=0, a=0 WHERE uid=?').bind(day, b.uid).run(); d = {s:0}; }
-  if ((d.s | 0) >= Math.min(due, RW_SEND)) return;
-  if (await db.prepare('SELECT 1 FROM rwtrain WHERE uid=? AND done=0 AND t1>?').bind(b.uid, now).first()) return;   // one train on the way at a time
-  const g = botRwG(stage, Math.random()), cars = 4 + Math.floor(Math.random() * 5), tok = Math.round(RW_TOK_B[g] * cars / 4);
-  await db.prepare('UPDATE rwday SET s=s+1 WHERE uid=?').bind(b.uid).run();
-  await db.prepare('INSERT INTO rwtrain(uid,srv,g,tok,cars,t0,t1) VALUES(?,?,?,?,?,?,?)').bind(b.uid, 1, g, tok, cars, now, now + RW_TRIP).run();
-}
 const rkCache = new Map();   // 27 nov: ranking cache (srv|by → {t, rows, tot})
 let botSeen = 0;   // v16-222: the ranking also makes the bots (once per 10 min per server copy), so they appear without waiting for the cron
 const BOT_NAMES = ['LugNutLarry','ClutchNorris','WD40Wendy','BrakeDancer','MufflerMike','TireKicker','DuctTapeDave','PistonPanda','CaptainCarb','NoBrakesNed',
@@ -771,17 +689,16 @@ async function botTick(env) {
       const plan = {v:BOT_V, seed, t0:now, sp:+bRnd(.7, 1.3).toFixed(2), d0:+bRnd(0, 2).toFixed(2)}, stage = botStage(plan), team = fillTeam(stage, seed);
       const pid = 'bot_' + seed.toString(36) + now.toString(36) + k;
       await db.prepare(`INSERT INTO prof(pid,srv,name,nlow,icon,cc,lang,vip,rep,best,bday,bd0,pow,lv,team,t,created,cunl,bot) VALUES(?,1,?,?,?,?,'en',?,?,?,?,?,?,?,?,?,?,'',?)`)
-        .bind(pid, name, name.toLowerCase(), team[0].id, bPick(BOT_CC), Math.random() < .3 ? 1 : 0, 1, stage, dayKey(now), stage, teamPow(team), 14 + Math.round(stage * .6), JSON.stringify(team), now, now, JSON.stringify(plan)).run();
+        .bind(pid, name, name.toLowerCase(), team[0].id, bPick(BOT_CC), Math.random() < .3 ? 1 : 0, 1, stage, dayKey(now), stage, teamPow(team), 0, JSON.stringify(team), now, now, JSON.stringify(plan)).run();
       const p = await profOf(env, pid);
       await db.prepare('INSERT OR IGNORE INTO arena(uid,srv,season,pts,w,l,tk,tkt,opp,peak,t) VALUES(?,1,?,?,0,0,0,?,?,?,0)').bind(p.uid, seasonOf(now), START_PTS, now, '[]', START_PTS).run(); } }
   for (const b of bots) {   // climb forever at a free-player pace, only while "online"
     const pl = plOf(b);
-    try { const c0 = await db.prepare('SELECT best FROM prof WHERE uid=?').bind(b.uid).first(); if (c0) await botTrain(db, b, pl, Math.max(c0.best | 0, botStage(pl)), now); } catch (e) { console.log('botTrain', e && e.message); }   // v16-329: trains even when „offline”
     await db.prepare('UPDATE arena SET season=?, pts=?, peak=?, w=0, l=0, opp=? WHERE uid=? AND season<>?').bind(seasonOf(now), START_PTS, START_PTS, '[]', b.uid, seasonOf(now)).run();   // new Arena season → bots stay opponents
     const hs = (((pl.seed | 0) + Math.floor(now / HOUR)) * 2654435761) >>> 0; if (hs % 100 >= 40) continue;   // online ~40% of the hours, in sessions
     const cur = await db.prepare('SELECT best, bday, bd0 FROM prof WHERE uid=?').bind(b.uid).first(); if (!cur) continue;
     const stage = Math.max(cur.best | 0, botStage(pl)), team = fillTeam(stage, pl.seed), dk = dayKey(now), bd0 = cur.bday === dk ? cur.bd0 : cur.best;
-    await db.prepare('UPDATE prof SET best=?, bday=?, bd0=?, pow=?, lv=?, team=?, icon=?, t=? WHERE uid=?').bind(stage, dk, bd0, teamPow(team), Math.min(1400, 14 + Math.round(stage * .6)), JSON.stringify(team), team[0].id, now, b.uid).run();
+    await db.prepare('UPDATE prof SET best=?, bday=?, bd0=?, pow=?, lv=?, team=?, icon=?, t=? WHERE uid=?').bind(stage, dk, bd0, teamPow(team), 0, JSON.stringify(team), team[0].id, now, b.uid).run();
   }
 }
 
@@ -846,15 +763,11 @@ export async function online(op, b, env) {
   if (op === 'sync') {
     if (await isBanned(env, b.pid)) return {banned:1};
     const srv = Math.max(1, Math.min(99, b.srv | 0 || 1)), s = b.s || {}, best = num((b.s || {}).best, 0, 3000) | 0, team = await capTeam(env, b.pid, cleanTeam(b.team), best), lang = String(b.lang || 'en').slice(0, 12);
-    const vip = vipLvOf(await db.prepare('SELECT vip FROM players WHERE pid=?').bind(b.pid).first().then(r => r && r.vip, () => 0)), rep = num(s.rep, 0, 30) | 0, lv = num(s.lv, 0, 1400) | 0, pw = teamPow(team);   // v16-129: garage levels go to 100 (14 buildings → 1400)
+    const vip = vipLvOf(await db.prepare('SELECT vip FROM players WHERE pid=?').bind(b.pid).first().then(r => r && r.vip, () => 0)), rep = num(s.rep, 0, 30) | 0, lv = 0, pw = teamPow(team);   // fara-garaje (12 dec 2026): no garages → no building levels (column kept, always 0)
     const cl = Array.isArray(b.unl) ? b.unl : [];
     // v16-122: FOUNDER only with a purchase Google confirmed (purchases table) – the test account (tst_…) may claim it
     const fdr = cl.includes('fdr') && (String(b.pid).startsWith('tst_') || !!(await db.prepare("SELECT 1 FROM purchases WHERE sku='founder_pass' AND state='ok' AND pid IN (" + [b.pid, ...(Array.isArray(b.pids) ? b.pids : [])].slice(0, 6).map(() => '?').join(',') + ") LIMIT 1").bind(b.pid, ...(Array.isArray(b.pids) ? b.pids : []).slice(0, 5).map(String)).first()));
-    // v16-155: RAIL PASS only with a subscription Google confirmed and not yet ended (test account: 1 day while it says so)
-    const ids = [b.pid, ...(Array.isArray(b.pids) ? b.pids : []).slice(0, 5).map(String)];
-    const rpx = !cl.includes('rail') ? 0 : String(b.pid).startsWith('tst_') ? now + DAY
-      : (((await db.prepare("SELECT MAX(expiry) e FROM purchases WHERE sku='rail_pass_monthly' AND state='ok' AND pid IN (" + ids.map(() => '?').join(',') + ")").bind(...ids).first()) || {}).e || 0);
-    const cunl = cl.filter(k => ['wr','boss','gear','speed','f1','tw3','call', ...NEWT].includes(k) || (k === 'fdr' && fdr)).join(',');
+    const cunl = cl.filter(k => ['wr','boss','gear','speed','f1','tw3', ...NEWT].includes(k) || (k === 'fdr' && fdr)).join(',');
     const icon = String(b.icon || (team[0] && team[0].id) || 'm0_0').replace(/[^a-z0-9_]/g, '').slice(0, 12), dk = dayKey(now);
     let prevT = -1;
     if (!p) {
@@ -870,7 +783,7 @@ export async function online(op, b, env) {
       p = await profOf(env, b.pid);
     }
     if (prevT >= 0 && now - prevT > ENTRY_GAP && unlocks(p).has('gpc') && !(await isShadow(env, b.pid))) await annAdd(env, p, `👑 GRAND PRIX CHAMPION ${p.name} entered the server! 👑`, {kind:'entry'});   // v16-416
-    if ((+p.rp || 0) !== rpx) { await db.prepare('UPDATE prof SET rp=? WHERE uid=?').bind(rpx, p.uid).run(); p.rp = rpx; }   // v16-155
+    if (+p.rp) { await db.prepare('UPDATE prof SET rp=0 WHERE uid=?').bind(p.uid).run(); p.rp = 0; }   // fara-garaje: Rail Pass gone
     if (team.length) await db.prepare('INSERT OR IGNORE INTO arena(uid,srv,season,pts,w,l,tk,tkt,opp,peak,t) VALUES(?,?,?,?,0,0,?,?,?,?,0)').bind(p.uid, p.srv, seasonOf(now), START_PTS, ARENA_TK, now, '[]', START_PTS).run();
     await giftDm(env, b.pid, p.uid);   // v16-162
     const inbox = (await db.prepare('SELECT COUNT(*) n FROM inbox WHERE uid=? AND got=0').bind(p.uid).first()).n;
@@ -917,7 +830,7 @@ export async function online(op, b, env) {
   if (op === 'ann') return {ok:true, list:await annList(env, p.srv, b.since)};
   if (op === 'rank') {
     if (now - botSeen > 6e5) { botSeen = now; try { await botTick(env); } catch (e) { console.log('botTick', e && e.message); } }
-    const by = ['best','pow','lv'].includes(b.by) ? b.by : 'best';
+    const by = ['best','pow'].includes(b.by) ? b.by : 'best';   // fara-garaje: no GARAGE ranking
     // 27 nov (D1 alert): the page asks every 10 s per player → the top 100 + total are kept 60 s per server copy; my rank from the list when I'm in it
     const ck = p.srv + '|' + by, hit = rkCache.get(ck);
     if (hit && now - hit.t < 60e3) { const i = hit.rows.findIndex(r => r.uid === p.uid);
@@ -961,11 +874,7 @@ export async function online(op, b, env) {
   if (op === 'refresh') { const a = await arenaRow(env, p); a.opp = JSON.stringify(await findOpp(env, p, a)); await saveArena(env, a); return {ok:true, opp:await oppView(env, p, a)}; }
   if (op === 'fight') { if (await isBanned(env, b.pid)) return {banned:1}; return fight(env, p, b); }
   if (op === 'ashop' || op === 'abuy' || op === 'amile') { if (await isBanned(env, b.pid)) return {banned:1}; return arenaShop(env, p, op, b); }   // v16-212
-  if (op === 'stbuy') {   // v16-169: Street Shop purchase log (shown on the player card in /admin, kind 'stshop'); max 60 a day
-    const k = String(b.k || '').replace(/[^a-z0-9_]/gi, '').slice(0, 12), pr = b.p | 0, left = b.left | 0; if (!k) return {err:'bad'};
-    if ((await db.prepare("SELECT COUNT(*) n FROM events WHERE pid=? AND kind='stshop' AND t>?").bind(b.pid, now - DAY).first()).n >= 60) return {ok:true};
-    await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(b.pid, now, 'stshop', `Street Shop: ${k}${(b.n | 0) > 1 ? ' ×' + (b.n | 0) : ''} −${pr} (left ${left})`).run(); return {ok:true}; }
-  if (op === 'rw' || op === 'rwsend' || op === 'rwatk' || op === 'rwclaim') { if (await isBanned(env, b.pid)) return {banned:1}; return railWars(env, p, op, b); }   // v16-146
+  // fara-garaje (12 dec 2026): Street Shop log (stbuy) and RAIL WARS (rw / rwsend / rwatk / rwclaim) removed → {err:'not found'} below
   if (op === 'atop') {
     const season = seasonOf(now);
     const rows = (await db.prepare(`SELECT a.pts, a.w, a.l, p.* FROM arena a JOIN prof p ON p.uid=a.uid LEFT JOIN players pl ON pl.pid=p.pid WHERE a.srv=? AND a.season=? AND COALESCE(pl.banned,0)=0 AND COALESCE(pl.shadow,0)=0 AND substr(p.pid,1,4)<>'tst_' ORDER BY a.pts DESC LIMIT 100`).bind(p.srv, season).all()).results;
@@ -1166,9 +1075,8 @@ export async function selfTest(env) {
   await T('mail', async () => { const r = await call('inbox'); return typeof r === 'string' ? r : 'OK'; });
   if (!BOTS_OFF) await T('bots', async () => {   // 7 dec: no check when the bots are switched off (BOTS_OFF) · v16-329: the 10 filler bots exist, climb and send Rail Wars trains
     const r = (await db.prepare("SELECT COUNT(*) n, MIN(best) a, MAX(best) z FROM prof WHERE substr(pid,1,4)='bot_'").first()) || {};
-    const tr = (await db.prepare("SELECT COUNT(*) n FROM rwtrain t JOIN prof p ON p.uid=t.uid WHERE substr(p.pid,1,4)='bot_' AND t.t0>?").bind(Date.now() - DAY).first()) || {};
     if (!(r.n > 0)) throw new Error('no bots online (expected ' + BOT_MAX + ')');
-    return r.n + ' bots · stages ' + r.a + '-' + r.z + ' · ' + (tr.n | 0) + ' Rail Wars trains in 24 h'; });
+    return r.n + ' bots · stages ' + r.a + '-' + r.z; });
   await T('rank', async () => { const r = await call('rank'); return typeof r === 'string' ? r : (r.list || []).length + ' players in the ranking'; });
   return out;
 }

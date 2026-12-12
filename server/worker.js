@@ -34,7 +34,7 @@ const FLAG_PTS = {edited_save:60, speed_hack:45, money_jump:35, ticket_jump:30, 
 // ------------------------------------------------------------------ v16-157 SMARTER GUARD (Marius, 22 nov 2026)
 // Every warning belongs to a KIND of sign. An automatic BAN needs score ≥ BAN_AT AND (a PROOF or 2 different kinds).
 // One kind only (e.g. only 'campaign too fast') → SHADOW (hidden): the player keeps playing but is out of every ranking,
-// Arena / Rail Wars opponent list and prize – he does not see it, so he does not make a new account. Marius decides in /admin.
+// Arena opponent list and prize – he does not see it, so he does not make a new account. Marius decides in /admin.
 const SHADOW_AT = 60;
 const KIND = {mem_edit:'proof', honeypot:'proof', unpaid_pack:'proof', impossible:'proof', edited_save:'save', speed_hack:'speed', clock_back:'clock',
   money_jump:'econ', ticket_jump:'econ', gear_ticket_jump:'econ', vip_jump:'econ'};
@@ -118,15 +118,16 @@ async function ensureG(env) {
 }
 export {ensureG};   // v16-104: memory editor (GameGuardian…) · pack used without a purchase confirmed by Google (Lucky Patcher…)
 // v16-104: pack key in the game → product ID in Play Console (same as SKU in secure.js; consumables are not checked)
-const PACK_SKU = {car:'vip_car', vip:'vip_mechanic', spd2:'battle_speed_x2', sub:'vip_pass_monthly', plat:'vip_pass_platinum',
+// fara-garaje (Marius 12 dec 2026): vip_car, vip_mechanic, rail_pass_monthly no longer used by the game
+const PACK_SKU = {spd2:'battle_speed_x2', sub:'vip_pass_monthly', plat:'vip_pass_platinum',
   p1:'pack_starter', p2:'pack_rookie', p3:'pack_pro', p4:'pack_elite', p5:'pack_master', p6:'pack_legend', p7:'pack_titan', fn:'fund_normal', fh:'fund_hard',
-  dia:'vip_pass_diamond', fdr:'founder_pass', rail:'rail_pass_monthly',
+  dia:'vip_pass_diamond', fdr:'founder_pass',
   g1:'gear_epic', g2:'gear_leg_half', g3:'gear_leg_full', g4:'gear_mythic', g5:'gear_asc_duo', g6:'gear_asc_full',
   l1:'launch_spark', l2:'launch_hero', l3:'launch_gear', l4:'launch_crate', l5:'launch_legend'};   // v16-462 LAUNCH OFFERS   // v16-430 (29 nov): GEAR OFFERS   // v16-122 (Grand Prix packs gp1-3 are consumable since v16-194 → not checked here)
 const json = (o, s=200) => new Response(JSON.stringify(o), {status:s, headers:{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'content-type'}});
 
 // best possible income per second at a total building level (same model as the game, ×40 safety margin)
-const capPerSec = lv => 40 * 172 * Math.pow(1.0168, lv);
+// fara-garaje (12 dec 2026): capPerSec (garage income cap) removed – no garage money any more
 
 export default {
   async fetch(req, env) {
@@ -229,17 +230,15 @@ async function report(b, env, cc) {
       await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(b.pid, now, 'dual', 'same account on 2 phones at the same time (info only)').run(); }
   const bmaxOld = old ? Math.max(old.bmax || 0, old.best || 0) : 0, bmax = Math.max(bmaxOld, s.best | 0);
   // 2) impossible numbers
-  if (s.mythic > 40 ||  /* v16-161: was 10. 27 nov (Adi banned in a loop after 10,000 gift tickets): today 10 Mythic heroes + 2 drivers + 2 guards = 14 → a full collection was 'impossible'. Now 40 / 300 = room for future heroes */ s.heroes > 300 || s.stars > s.heroes * 50 || s.lv > 140 || s.best > 3000 || s.money < 0) { pts += 100; kinds.add('proof'); why.push('impossible_values'); }
+  if (s.mythic > 40 ||  /* v16-161: was 10. 27 nov (Adi banned in a loop after 10,000 gift tickets): today 10 Mythic heroes + 2 drivers + 2 guards = 14 → a full collection was 'impossible'. Now 40 / 300 = room for future heroes */ s.heroes > 300 || s.stars > s.heroes * 50 || s.best > 3000) {   /* fara-garaje: no money / building levels any more */ pts += 100; kinds.add('proof'); why.push('impossible_values'); }
   // 3) compared with the last report
   if (old) {
     const dt = Math.max(1, (now - old.last) / 1000);
     // v16-157: 2 phones on the same account report in turn → compare with the HIGHEST value of the last 24 h, not with the
     // other phone's lower number (that made fake jumps). A cheater gains nothing by faking a 2nd phone: the rules still apply.
-    if (dual) { const mx = await db.prepare('SELECT MAX(money) money, MAX(tk) tk, MAX(vip) vip, MAX(lv) lv FROM snaps WHERE pid=? AND t>?').bind(b.pid, now - 864e5).first();
-      if (mx) for (const f of ['money', 'tk', 'vip', 'lv']) old[f] = Math.max(old[f] || 0, mx[f] || 0); }
-    const ps = capPerSec(Math.max(s.lv, old.lv));
-    const capMoney = 600 * ps + ps * dt + 22 * 3600 * ps / 20;   // v16-122: + 3 Quick Idle (2 h each)     // + a full idle chest (max 14h at VIP 10)
-    if (s.money - old.money > capMoney) add(40, 'econ', `money +${Math.round(s.money - old.money)} in ${Math.round(dt)}s`);
+    if (dual) { const mx = await db.prepare('SELECT MAX(tk) tk, MAX(vip) vip FROM snaps WHERE pid=? AND t>?').bind(b.pid, now - 864e5).first();
+      if (mx) for (const f of ['tk', 'vip']) old[f] = Math.max(old[f] || 0, mx[f] || 0); }
+    // fara-garaje (Marius 12 dec 2026): no garage money any more → the money check is gone
     // v16-122: purchases give VIP points (1 € = 20) → allow 2,100 per confirmed purchase since the last report
     const nb = old ? ((await db.prepare("SELECT COUNT(*) n FROM purchases WHERE pid=? AND state='ok' AND t>?").bind(b.pid, old.last - 6e5).first()) || {n:0}).n : 0;
     // v16-143: a confirmed purchase may bring up to 450 tickets (TITAN PACK)
@@ -255,11 +254,8 @@ async function report(b, env, cc) {
     // +42 on 22 nov) and with the FASTEST fight possible (AUTO NEXT + ×3 ≈ 1 stage per 4.7 s). Faster than that is impossible.
     const gain = bmax - bmaxOld;
     if (gain > 10 + dt / STAGE_MIN_S) add(40, 'speed', `campaign +${gain} stages in ${Math.round(dt)}s (faster than the fastest fight)`);
-    // v16-150 (server): since v16-129 garages are upgraded with PARTS (LV1-10 = 40-350 parts, ~350 parts per new stage at stage 100,
-    // + the parts gift for old saves) → +30 levels in one session is normal. Old rule (12 + 1 per 10 min, 30 pts) flagged honest testers.
-    // Now: only a huge jump (most of the map at once) and only 15 pts (never a ban by itself; max total is ~140).
-    if (s.lv - old.lv > 45 + dt / 120) add(15, 'prog', `buildings +${s.lv - old.lv} levels`);
-    if (s.sold < old.sold || s.xp < old.xp) { /* new save / reinstall – allowed, just note it */ why.push('progress_reset'); }
+    // fara-garaje: no building levels / cars sold any more (the 'buildings +N levels' rule is gone)
+    if ((s.xp | 0) < (old.xp | 0)) { /* new save / reinstall – allowed, just note it */ why.push('progress_reset'); }
   }
   // 4) v16-157 BATTLE RECEIPTS: team power vs. the monsters of that stage + duration of the fight
   let pwLast = old ? old.pw || 0 : 0;
@@ -317,28 +313,18 @@ async function report(b, env, cc) {
 // ------------------------------------------------------------------ the bot: runs every 10 minutes
 async function scan(env) {
   const db = env.DB, now = Date.now(), day = 864e5;
-  // a) 24-hour check: total money earned over a day must be possible with the player's buildings
+  // a) 24-hour check: VIP points over a day (fara-garaje, 12 dec 2026: the garage money part is gone)
   // 27 nov (D1 rows_read alert): the 24h money/VIP check reads ~288 snaps per active player – once an HOUR is enough (was every 10 min = 6× the reads)
   const hourly = new Date(now).getUTCMinutes() < 10;
   const rows = hourly ? (await db.prepare('SELECT pid,lv,score,banned,sig,shadow FROM players WHERE last>? AND banned=0').bind(now - day).all()).results : [];
   for (const p of rows) {
-    const r = await db.prepare('SELECT MIN(t) t0, MAX(t) t1, MIN(money) m0, MAX(money) m1, MIN(vip) v0, MAX(vip) v1 FROM snaps WHERE pid=? AND t>?').bind(p.pid, now - day).first();
+    const r = await db.prepare('SELECT MIN(t) t0, MAX(t) t1, MIN(vip) v0, MAX(vip) v1 FROM snaps WHERE pid=? AND t>?').bind(p.pid, now - day).first();
     if (!r || !r.t0) continue;
     const dt = (r.t1 - r.t0) / 1000, why = [];
     // v16-276 (Wazza4ever 24 nov): the snapshots mix ALL phones of one account (app + browser, different saves) → a jump between
     // two phones looked like "+480 VIP in 24 h" while the game really gave 165. Now the LEDGER (what the game really gave, today +
     // yesterday) must ALSO be too high – a phone switch alone is never a flag.
-    const lg2 = (await db.prepare('SELECT SUM(m) m, SUM(vip) v FROM ledg WHERE pid=? AND day>=?').bind(p.pid, parisDay(now - day)).first()) || {};
-    // 27 nov (Adi, false alarm): the old cap (income × time / 4) forgot what the game really pays on top of the buildings:
-    // extra levels 11-100 (+2 % each, not in 'lv'), Classic Collection bonus, the idle chest + 3 Quick Idle and money from Mail.
-    // A short play window (few snapshots) made the cap tiny → one idle claim = flag. Now: ×3 for the bonuses, 2 full idle
-    // chests, Mail money ×3, and the LEDGER (today + yesterday) is compared with a cap for its own window (up to 48 h).
-    const ps24 = capPerSec(p.lv);
-    let mailM = 0; try { const pr = await db.prepare('SELECT uid FROM prof WHERE pid=?').bind(p.pid).first();
-      if (pr) for (const m of (await db.prepare('SELECT rw FROM inbox WHERE uid=? AND got=1 AND t>?').bind(pr.uid, now - 2 * day).all()).results) { const w = JSON.parse(m.rw || '{}'); mailM += +(w.m || 0) + +(w.money || 0); } } catch (e) {}
-    const extra = 2 * 22 * 3600 * ps24 / 20 + 3 * mailM + 5e7;
-    const capM = 3 * ps24 * dt / 4 + extra, capL = 3 * ps24 * 2 * 86400 / 4 + extra;
-    if (r.m1 - r.m0 > capM && (lg2.m || 0) > capL) why.push('24h money too high');
+    const lg2 = (await db.prepare('SELECT SUM(vip) v FROM ledg WHERE pid=? AND day>=?').bind(p.pid, parisDay(now - day)).first()) || {};
     const nb24 = ((await db.prepare("SELECT COUNT(*) n FROM purchases WHERE pid=? AND state='ok' AND t>?").bind(p.pid, now - day).first()) || {n:0}).n;   // v16-122
     const capV = 400 + nb24 * 2100;
     if (r.v1 - r.v0 > capV && (lg2.v || 0) > capV && !isGift(p.pid)) why.push('24h VIP points too high');
@@ -429,7 +415,7 @@ async function scan(env) {
 //   lic  = LICENSED → installed from Google Play by this Google account
 // Mode = variable INTEGRITY in wrangler.toml: 'log' (only written down, shown on /admin) or 'enforce'
 // (online modes + cloud save only for players with a good result in the last 3 days; the browser and old apps are refused).
-const INTEG_OPS = ['sync', 'fight', 'refresh', 'wbhit', 'rdhit', 'evsc', 'gpsc', 'gpfin', 'say', 'prof', 'rwsend', 'rwatk', 'rwclaim', 'gcode', 'dlink', 'stbuy', 'abuy', 'ashop', 'claim', 'brag', 'rain', 'rainget'];   // v16-330: + Rail Wars, gift codes, Discord, shops, mail
+const INTEG_OPS = ['sync', 'fight', 'refresh', 'wbhit', 'rdhit', 'evsc', 'gpsc', 'gpfin', 'say', 'prof', 'gcode', 'dlink', 'abuy', 'ashop', 'claim', 'brag', 'rain', 'rainget'];   // v16-330: + gift codes, Discord, shops, mail · fara-garaje: Rail Wars + Street Shop removed
 let integReady = false;
 // daily stats (/admin): one row per player per day (Paris time), kept 90 days
 let statsReady = false;
@@ -697,12 +683,12 @@ async function playerCard(url, env, pid) {
 <style>body{font-family:system-ui;background:#0b1019;color:#eee;margin:0;padding:12px}h1{color:#ffd54a;font-size:20px}h3{margin:14px 0 4px}.c{background:#141c2b;border:1px solid #e0a82e55;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}a{color:#9fd3ff}small{color:#9fb0c0}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:3px 2px;border-top:1px solid #ffffff14;text-align:left}</style>
 <a href="/admin?key=${k}">← back</a><h1>📈 ${nm ? `${esc(nm)}</h1><small>${esc(pid)}</small>` : `Player ${esc(pid.slice(0, 13))}…</h1><small>no name yet (no online profile)</small>`}
 <div class=c>${p.banned ? '🚫 <b style="color:#ff8a80">BANNED</b>' : `⚠️ score <b>${p.score}</b>`}${p.shadow ? ` · 👻 hidden${p.shadow === 2 ? ' (by you)' : ''}` : ''} · kinds: <b>${esc(p.sig || '–')}</b><br>${esc(p.reason || '')}<br>
-<small>first seen ${d(p.first)} · last ${d(p.last)} · app ${p.app ? 'Play' : 'browser'} · stage ${p.best} (best ever ${Math.max(p.bmax || 0, p.best)}) · buildings lv ${p.lv} · heroes ${p.heroes} (${p.mythic} Mythic)</small><br>
+<small>first seen ${d(p.first)} · last ${d(p.last)} · app ${p.app ? 'Play' : 'browser'} · stage ${p.best} (best ever ${Math.max(p.bmax || 0, p.best)}) · heroes ${p.heroes} (${p.mythic} Mythic)</small><br>
 ${p.banned ? `<a href="?key=${k}&unban=${encodeURIComponent(pid)}">✅ unban</a>` : `<a href="?key=${k}&ban=${encodeURIComponent(pid)}">🚫 ban</a> · <a href="?key=${k}&unban=${encodeURIComponent(pid)}">clear</a> · ${p.shadow ? `<a href="?key=${k}&unshadow=${encodeURIComponent(pid)}">👁️ show again</a>` : `<a href="?key=${k}&shadow=${encodeURIComponent(pid)}">👻 hide (shadow)</a>`}`}</div>
 ${await moneyCard(env, pid, p)}${await giftList(db, pid)}<div class=c><a href="?key=${k}&reset=${encodeURIComponent(pid)}" style="color:#ff8a80;font-weight:bold">🔄 RESET – start from 0</a> <small>(asks first)</small></div>
 <h3>🛡️ Battle team (last online sync)</h3><div class=c>${tmHtml}</div>
 <small>Charts: last 7 days. Honest = a line that climbs smoothly. Cheat = a vertical jump.</small>
-${chart('🏁 Campaign stage', S.map(r => [r.t, r.best]), '#ffd54a')}${chart('⚔️ Team power', S.filter(r => r.pw > 0).map(r => [r.t, r.pw]), '#ff8a65', true)}${chart('💰 Money (log)', S.map(r => [r.t, r.money]), '#66bb6a', true)}${chart('🎟️ Tickets', S.map(r => [r.t, r.tk]), '#9fd3ff')}${chart('🏗️ Buildings level', S.map(r => [r.t, r.lv]), '#ce93d8')}
+${chart('🏁 Campaign stage', S.map(r => [r.t, r.best]), '#ffd54a')}${chart('⚔️ Team power', S.filter(r => r.pw > 0).map(r => [r.t, r.pw]), '#ff8a65', true)}${chart('🎟️ Tickets', S.map(r => [r.t, r.tk]), '#9fd3ff')}
 <h3>⚔️ Battle receipts (new stages won)</h3><div class=c>${rc.length ? `<table><tr><th>when</th><th>stage</th><th>team</th><th>monsters</th><th></th><th>time</th></tr>${rc.map(r => { const ratio = r.ep / Math.max(1, r.pw);
   return `<tr><td>${d(r.t).slice(6)}</td><td>${r.h ? 'H ' : ''}${Math.floor(r.si / 30) + 1}-${r.si % 30 + 1}</td><td>${fmtN(r.pw)}</td><td>${fmtN(r.ep)}</td><td>${ratio > POWER_BAD ? '❌' : ratio > POWER_NOTE ? '⚠️' : '✅'}</td><td>${(r.ms / 1000).toFixed(1)}s${r.ms && r.ms < RCPT_MIN_MS ? '❌' : ''} ×${r.sp}</td></tr>`; }).join('')}</table>` : '<small>none yet (needs the new game version)</small>'}</div>
 <h3>📒 Ledger – what the game gave (per day)</h3><div class=c>${lg.length ? `<table><tr><th>day</th><th>💎</th><th>🎟️</th><th>crew</th><th>gear</th><th>VIP</th></tr>${lg.map(r => `<tr><td>${r.day.slice(5)}</td><td>${fmtN(r.dm)}</td><td>${fmtN(r.tk)}</td><td>${fmtN(r.ct)}</td><td>${fmtN(r.gtk)}</td><td>${fmtN(r.vip)}</td></tr>`).join('')}</table>` : '<small>none yet</small>'}</div>
@@ -974,7 +960,7 @@ async function admin(url, env) {
   if (q) { let rs = []; try { rs = (await db.prepare('SELECT pid,name,best,lv,t FROM prof WHERE nlow LIKE ? ORDER BY t DESC LIMIT 30').bind('%' + q + '%').all()).results; } catch (e) {}
     const e2 = s => String(s ?? '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
     return new Response(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Search</title><style>body{font-family:system-ui;background:#0b1019;color:#eee;margin:0;padding:12px}.c{background:#141c2b;border:1px solid #e0a82e55;border-radius:12px;padding:10px;margin:8px 0;font-size:14px}a{color:#9fd3ff}small{color:#9fb0c0}</style>
-<a href="/admin?key=${k}">← back</a><h2>🔎 “${e2(q)}”</h2>${rs.map(r => `<div class=c><a href="?key=${k}&p=${encodeURIComponent(r.pid)}"><b>${e2(r.name)}</b></a><br><small>${e2(r.pid)} · stage ${r.best} · lv ${r.lv}</small></div>`).join('') || '<div class=c>nobody with this name</div>'}`, {headers:{'content-type':'text/html;charset=utf-8'}}); }
+<a href="/admin?key=${k}">← back</a><h2>🔎 “${e2(q)}”</h2>${rs.map(r => `<div class=c><a href="?key=${k}&p=${encodeURIComponent(r.pid)}"><b>${e2(r.name)}</b></a><br><small>${e2(r.pid)} · stage ${r.best}</small></div>`).join('') || '<div class=c>nobody with this name</div>'}`, {headers:{'content-type':'text/html;charset=utf-8'}}); }
   const del = url.searchParams.get('delete');          // "Delete my data" e-mail: /admin?key=…&delete=PLAYER_ID (first 8 characters are enough)
   if (del && del.length >= 8) { await ensureCloud(env); const like = del + '%';
     await db.prepare('DELETE FROM accounts WHERE pid LIKE ?').bind(like).run(); await db.prepare('DELETE FROM snaps WHERE pid LIKE ?').bind(like).run();

@@ -1,6 +1,6 @@
 // Torque Empire v16-185 (22 nov 2026, Marius) · v16-188: animations on the LEGENDS prizes + Royal Entrance / Diamond Rain previews · v16-186: the page opens ABOVE the Events page (z-index; Marius: "LET'S RACE → nothing opens"): TORQUE GRAND PRIX – a ONE-TIME big event, 28 days (4 themed weeks).
 // Everyone earns GP TOKENS from missions (daily / weekly / event) → GRAND PRIX ROAD (50 tiers, FREE lane: a MYTHIC of your choice at tier 50)
-// + GP SHOP (tokens → tickets, keys, Essence, Builder Kits, weekly limits) + a FREE weekly Pit-Stop chest.
+// + GP SHOP (tokens → tickets, keys, Essence, weekly limits) + a FREE weekly Pit-Stop chest.
 // LEGENDS = live TOP 100 of the server (Road points). PATRONS = SERVER GOAL: every player's points add up, each step = a gift for ALL.
 // FIRST OVER THE LINE: the first 10 players of a server who finish the ULTIMATE mission get prizes by Mail (server: op gpfin).
 // PREMIUM lanes (Silver 4.99 / Gold 9.99 / Platinum 19.99) are shown but locked until the products exist in Play Console (GPP()).
@@ -33,56 +33,54 @@ const now=()=>Date.now(),live=()=>now()>=T0()&&now()<T1(),wkN=()=>Math.max(0,Mat
 const dKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const TOKI='<img class="gpTk" src="img/gp/token.webp" alt="">';
 // ---------------------------------------------------------------- missions
-// k = counter: win (campaign wins + sweeps), sum (summons), dgk (Dungeon keys), lvl (level ups / ascensions), idle, sold (cars sold), login
-const MD=[['d1','Sell 60 cars','sold',60,190],['d2','Win 20 campaign battles','win',20,250],['d3','Summon 30 times (any)','sum',30,310],['d4','Use 3 Dungeon keys','dgk',3,250],
+// k = counter: win (campaign wins + sweeps), sum (summons), dgk (Dungeon keys), lvl (level ups / ascensions), idle, login – fara-garaje (12 dec 2026): no more 'Sell cars' missions
+const MD=[['d1','Summon 10 times (any)','sum',10,190],['d2','Win 20 campaign battles','win',20,250],['d3','Summon 30 times (any)','sum',30,310],['d4','Use 3 Dungeon keys','dgk',3,250],
  ['d5','Level up heroes 10 times','lvl',10,190],['d6','Collect Idle Rewards 2 times','idle',2,190],['d7','Open the game today','login',1,130]];
 const MW=[['w1','Summon 150 times','sum',150,1900],['w2','Win 100 campaign battles','win',100,1500],['w3','Use 20 Dungeon keys','dgk',20,1500],
- ['w4','Level up heroes 60 times','lvl',60,1300],['w5','Sell 400 cars','sold',400,1300],['w6','Collect Idle Rewards 10 times','idle',10,1300]];
+ ['w4','Level up heroes 60 times','lvl',60,1300],['w5','Win 200 campaign battles','win',200,1300],['w6','Collect Idle Rewards 10 times','idle',10,1300]];
 // event missions: progress since the start of the event (b = snapshot when the player joined)
 // [id, text, counter, target, tokens, week it opens (0-3)] – v16-228: CHAMPION missions open week by week; the Top 10 = the first who finish ALL of them
 const ME=[['ult','40 NEW campaign stages + 50 NEW Tower floors','ult',90,8000],['e2','Summon 600 times during the event','esum',600,3500],
- ['e3','Clear 80 NEW campaign stages','stg',80,3000],['e4','Climb 30 NEW floors in the Class Towers','ctw',30,3000],['e5','Upgrade buildings +5 levels in total','bld',5,3000],
+ ['e3','Clear 80 NEW campaign stages','stg',80,3000],['e4','Climb 30 NEW floors in the Class Towers','ctw',30,3000],['e5','Climb 40 NEW floors in Torque Tower','etw',40,3000],
  ['e6','Collect 8 NEW heroes','hero',8,2500],['e7','Use 60 Dungeon keys during the event','edgk',60,2500],
  ['c1','WEEK 2 · Clear campaign stage 350','abst',350,4000,1],['c2','WEEK 2 · Own a LEGENDARY hero at +3','leg3',1,4000,1],
  ['c3','WEEK 3 · Reach Torque Tower floor 120','atw',120,5000,2],['c4','WEEK 3 · Own 1 ASCENDED gear piece','asc',1,5000,2],
  ['c5','WEEK 4 · Own a LEGENDARY hero at +5','leg5',1,6000,3],['fin','🏆 CHAMPION · Own 2 MYTHIC heroes AWAKENED I','awk',2,10000,3]];
 const mWk=m=>m[5]||0,mOpen=m=>wkN()>=mWk(m);
-const MIC={sold:'🛠️',win:'⚔️',sum:'🎰',dgk:'🗝️',lvl:'⬆️',idle:'💤',login:'📅',ult:'🏁',esum:'🎰',stg:'⚔️',ctw:'🗼',bld:'🏭',hero:'🧩',edgk:'🗝️',abst:'⚔️',leg3:'⭐',leg5:'⭐',atw:'🗼',asc:'✦',leg10:'🌟',awk:'👑'};
+const MIC={win:'⚔️',sum:'🎰',dgk:'🗝️',lvl:'⬆️',idle:'💤',login:'📅',ult:'🏁',esum:'🎰',stg:'⚔️',ctw:'🗼',hero:'🧩',etw:'🗼',edgk:'🗝️',abst:'⚔️',leg3:'⭐',leg5:'⭐',atw:'🗼',asc:'✦',leg10:'🌟',awk:'👑'};
 // ---------------------------------------------------------------- road (free lane) – rewards cycle every 10 tiers; tier 50 = MYTHIC of your choice
-const RD=[{dm:300},{tk:8},{essU:6},{key:5},{gt:8},{bkU:6},{ct:8},{dm:450},{tk:15},{essU:12}];
+const RD=[{dm:300},{tk:8},{essU:6},{key:5},{gt:8},{essU:8},{ct:8},{dm:450},{tk:15},{essU:12}];   // fara-garaje: Builder Kit tier → Essence
 const MYTH=['m5_0','m5_2','m5_3','m5_4','m5_5','m5_1','m5_6','m5_7','m5_8','m5_9','m5_10','m5_11'];
 const FINAL_BONUS={dm:1500,tk:15,key:10};
 const FINAL2={dm:3000,tk:25,gt:15,key:15};   // v16-228 tier 100
 const rdOf=i=>{const r=RD[(i-1)%10];return i>MID?mul(r,1.5):r;};   // tiers 51-99 = ×1.5
 // shop: [id, name, icon, cost, weekly limit, reward]
-// v16-415 (Marius 29 nov): tickets ×10 for the SAME price · Essence / Builder Kit show the real amount (was "×3" = 3 hours of idle, nobody understood)
+// v16-415 (Marius 29 nov): tickets ×10 for the SAME price · Essence shows the real amount (was "×3" = 3 hours of idle, nobody understood) · fara-garaje: Builder Kit removed
 const SH=[['tk','Recruit Ticket ×10','img/ticket.webp',600,20,{tk:10}],['gt','Gear Ticket ×10','img/gticket.webp',500,20,{gt:10}],['ct','Crew Ticket ×10','img/cticket.webp',400,20,{ct:10}],
- ['key','Dungeon Key','img/ui2/i_key.webp',500,10,{key:1}],['ess','Essence','img/ui9/essence.webp',800,5,{essU:3}],['bk','Builder Kit','img/ui9/gparts.webp',700,5,{bkU:3}]];
+ ['key','Dungeon Key','img/ui2/i_key.webp',500,10,{key:1}],['ess','Essence','img/ui9/essence.webp',800,5,{essU:3}]];
 const CHEST={dm:300,tk:5,key:2};
 // server goal (sum of everybody's Road points on your server) → a gift for ALL
 const GOAL=[[150e3,{dm:200}],[400e3,{tk:10}],[800e3,{key:5}],[1.4e6,{dm:300}],[2.2e6,{dm:500,tk:10}]];
-const WEEKS=[['summon','Days 1-7 · Hero, Crew & Gear summons'],['essence','Days 8-14 · Level up & Ascend your heroes'],['dungeon','Days 15-21 · Dungeons – your bonus keys stack'],['rail','Days 22-28 · Trains, Rail Wars & the final sprint']];
+const WEEKS=[['summon','Days 1-7 · Hero, Crew & Gear summons'],['essence','Days 8-14 · Level up & Ascend your heroes'],['dungeon','Days 15-21 · Dungeons – your bonus keys stack'],['final','Days 22-28 · Towers, Arena & the final sprint']];
 // ---------------------------------------------------------------- state
-// v16-396 (Marius 28 nov, bug): building levels = LV1-10 (G.lv) + LV11-100 (G.lx) – before, a player with all buildings at LV10 could never finish 'Upgrade buildings +5 levels'
-const bldSum=G=>[G.lv,G.lx].reduce((t,o)=>t+(o?Object.values(o).reduce((a,b)=>a+(+b||0),0):0),0);
 function snap(){const G=T().G;return {best:(G.cp&&G.cp.best)||0,tw:(G.tw&&G.tw.b)||0,ct:G.ct?Object.values(G.ct).reduce((a,b)=>a+(+b||0),0):0,
-  bld:bldSum(G),hero:G.h&&G.h.own?Object.keys(G.h.own).length:0,sold:G.sold||0};}
+  hero:G.h&&G.h.own?Object.keys(G.h.own).length:0};}
 function S(){const G=T().G;if(!G.gpx)G.gpx={tok:0,pts:0,b:snap(),e:{c:{},got:[]},rf:[],gs:[],fin:0};const s=G.gpx;
-  const dk=dKey();if(!s.d||s.d.k!==dk)s.d={k:dk,c:{login:1},got:[],s0:G.sold||0};
-  const wi=wkN();if(!s.w||s.w.k!==wi)s.w={k:wi,c:{},got:[],s0:G.sold||0};
+  const dk=dKey();if(!s.d||s.d.k!==dk)s.d={k:dk,c:{login:1},got:[]};
+  const wi=wkN();if(!s.w||s.w.k!==wi)s.w={k:wi,c:{},got:[]};
   if(!s.sh||s.sh.k!==wi)s.sh={k:wi,n:{}};if(!s.e)s.e={c:{},got:[]};return s;}
 function q(k,n){if(!live()||!T()||!T().G)return;const s=S();n=+n||1;
   s.d.c[k]=(s.d.c[k]||0)+n;s.w.c[k]=(s.w.c[k]||0)+n;if(k==='sum'||k==='dgk')s.e.c[k]=(s.e.c[k]||0)+n;dot();}
 function prog(list,m){const s=S(),G=T().G,k=m[2],B=s.b,c=snap();
-  if(list==='d')return k==='sold'?(G.sold||0)-s.d.s0:(s.d.c[k]||0);
-  if(list==='w')return k==='sold'?(G.sold||0)-s.w.s0:(s.w.c[k]||0);
+  if(list==='d')return s.d.c[k]||0;
+  if(list==='w')return s.w.c[k]||0;
   if(k==='ult')return Math.min(40,c.best-B.best)+Math.min(50,c.tw-B.tw);
   if(k==='esum')return s.e.c.sum||0;if(k==='edgk')return s.e.c.dgk||0;
   if(k==='abst')return c.best;if(k==='atw')return c.tw;if(k==='asc'){const g=G.gear;return g&&g.inv?g.inv.filter(x=>x&&x.r>=6).length:0;}
   // v16-396 (Marius 28 nov): Legendary +3 (week 2) / +5 (week 4, was +10 = pure luck) · CHAMPION = 2 Mythic heroes AWAKENED I (counted)
   if(k==='leg3'||k==='leg5'||k==='leg10'||k==='awk'){const H=T().HEROES||[],O=(G.h&&G.h.own)||{},mt=T().mTier;const n=H.filter(h=>{const o=O[h.id];if(!o||h.cat!=='m')return false;
     return k==='awk'?(h.gr===5&&mt&&mt(o.s)>=1):(h.gr===4&&(o.s||0)>=(k==='leg3'?3:k==='leg5'?5:10));}).length;return k==='awk'?n:Math.min(1,n);}
-  if(k==='stg')return c.best-B.best;if(k==='ctw')return c.ct-B.ct;if(k==='bld')return c.bld-B.bld;if(k==='hero')return c.hero-B.hero;return 0;}
+  if(k==='stg')return c.best-B.best;if(k==='ctw')return c.ct-B.ct;if(k==='etw')return c.tw-B.tw;if(k==='hero')return c.hero-B.hero;return 0;}
 const LISTS={d:MD,w:MW,e:ME};
 function mState(list,m){const s=S(),got=(list==='d'?s.d:list==='w'?s.w:s.e).got;if(got.includes(m[0]))return 'done';if(list==='e'&&!mOpen(m))return 'lock';return Math.max(0,prog(list,m))>=m[3]?'ready':'go';}
 function claimM(list,id){if(!live())return;const s=S(),m=LISTS[list].find(x=>x[0]===id);if(!m||mState(list,m)!=='ready')return;
@@ -91,12 +89,12 @@ function claimM(list,id){if(!live())return;const s=S(),m=LISTS[list].find(x=>x[0
 function claimAll(list){const s=S();let n=0,t=0;for(const m of LISTS[list]){if(mState(list,m)==='ready'){(list==='d'?s.d:list==='w'?s.w:s.e).got.push(m[0]);const tk=Math.round(m[4]*TOKB());s.tok+=tk;s.pts+=m[4];t+=tk;n++;}}
   if(n){if(list==='e')finChk();T().save();T().toast(TOKI+' +'+T().nf(t)+' GP Tokens',1800);sendSc();render();dot();}}
 // ---------------------------------------------------------------- rewards
-function real(r){const t=T(),o={};for(const k in r){if(k==='essU')o.ess=Math.round(r[k]*t.ESS_U());else if(k==='bkU')o.pk={r:0,bk:Math.round(r[k]*300*(t.PART_U?t.PART_U():1))};else o[k]=r[k];}return o;}
+function real(r){const t=T(),o={};for(const k in r){if(k==='essU')o.ess=Math.round(r[k]*t.ESS_U());else if(k==='bkU')o.ess=(o.ess||0)+Math.round(r[k]*t.ESS_U());else o[k]=r[k];}return o;}
 function give(r){const t=T(),o=real(r);if(o.key){const K=window.DGK?DGK.K:[];for(let i=0;i<o.key;i++)if(K.length)DGK.add(K[i%K.length],1);delete o.key;}t.giveRw(o);t.save();}
 function rwTxt(r){const t=T(),o=real(r),a=[];if(o.dm)a.push(t.DMI+' '+t.nf(o.dm));if(o.tk)a.push('<img class="gpTk" src="img/ticket.webp"> '+o.tk);if(o.gt)a.push('<img class="gpTk" src="img/gticket.webp"> '+o.gt);
-  if(o.ct)a.push('<img class="gpTk" src="img/cticket.webp"> '+o.ct);if(o.key)a.push('<img class="gpTk" src="img/ui2/i_key.webp"> '+o.key);if(o.ess)a.push(t.ESI+' '+t.nf(o.ess));if(o.pk)a.push('<img class="gpTk" src="img/ui9/gparts.webp"> '+t.nf(o.pk.bk));return a.join(' · ');}
-function rwIc(r){return r.dm?'img/ui/diamond.svg':r.tk?'img/ticket.webp':r.gt?'img/gticket.webp':r.ct?'img/cticket.webp':r.key?'img/ui2/i_key.webp':r.essU?'img/ui9/essence.webp':'img/ui9/gparts.webp';}
-function rwN(r){const t=T(),o=real(r);return o.dm?t.nf(o.dm):o.tk||o.gt||o.ct||o.key||(o.ess?t.nf(o.ess):o.pk?t.nf(o.pk.bk):'');}
+  if(o.ct)a.push('<img class="gpTk" src="img/cticket.webp"> '+o.ct);if(o.key)a.push('<img class="gpTk" src="img/ui2/i_key.webp"> '+o.key);if(o.ess)a.push(t.ESI+' '+t.nf(o.ess));return a.join(' · ');}
+function rwIc(r){return r.dm?'img/ui/diamond.svg':r.tk?'img/ticket.webp':r.gt?'img/gticket.webp':r.ct?'img/cticket.webp':r.key?'img/ui2/i_key.webp':'img/ui9/essence.webp';}
+function rwN(r){const t=T(),o=real(r);return o.dm?t.nf(o.dm):o.tk||o.gt||o.ct||o.key||(o.ess?t.nf(o.ess):'');}
 const tierOf=()=>Math.min(TIERS,Math.floor(S().pts/TIER));
 function claimTier(i){const s=S();if(i>tierOf()||s.rf.includes(i))return;if(i===MID){pick();return;}if(i===TIERS){s.rf.push(i);give(FINAL2);T().toast('🏁 Tier 100 – END OF THE ROAD: '+rwTxt(FINAL2),3600);render();dot();return;}s.rf.push(i);give(rdOf(i));T().toast('🎖️ Tier '+i+': '+rwTxt(rdOf(i)),2200);render();dot();}
 function mul(r,k){const o={};for(const x in r)o[x]=Math.round(r[x]*k);return o;}
@@ -116,7 +114,7 @@ function buyDp(l){if(!live())return;const t=T(),s=S();l=l===2?2:1;const cur=s.dp
   t.G.dm-=cost;s.dp=l;if(!s.dl)s.dl={};t.save();try{t.hud&&t.hud();}catch(e){}closePop();t.toast('💎 '+DPL[l][2]+' unlocked! Claim the blue lane on the Road.',3200);render();dot();}
 function dpTot(l){const o={};for(let i=1;i<=TIERS;i++){const r=dpG(i,0,l);for(const x in r)o[x]=(o[x]||0)+r[x];}return o;}
 function dpInfo(){const t=T(),s=S(),cur=s.dp|0,bt=l=>{if(cur>=l)return '<button class="gpBtn x" style="padding:8px 14px">OWNED ✓</button>';const c=DPL[l][0]-DPL[cur][0];return '<button class="gpBtn g" data-g="dpbuy" data-l="'+l+'" style="padding:8px 14px">'+t.DMI+' '+t.nf(c)+'</button>';};
-  pop('<div class="gpH">💎 DIAMOND PASS</div><p>A blue reward lane on the Road, paid with <b>diamonds</b> (no real money). <b>Tier 1 gives ALL your diamonds back</b> 💎, then every tier gives a bonus (tickets, keys, Essence, kits).</p>'+
+  pop('<div class="gpH">💎 DIAMOND PASS</div><p>A blue reward lane on the Road, paid with <b>diamonds</b> (no real money). <b>Tier 1 gives ALL your diamonds back</b> 💎, then every tier gives a bonus (tickets, keys, Essence).</p>'+
    [1,2].map(l=>'<div class="gpDp" style="margin:8px 0"><div class="t"><span class="h">'+(l===2?'💎💎 ':'💎 ')+DPL[l][2]+' · ×'+DPL[l][1]+'</span>'+rwTxt(dpTot(l))+'<br><small>total, tiers 1-'+TIERS+'</small></div>'+bt(l)+'</div>').join('')+
    '<p style="font-size:12px;opacity:.85">'+(cur===1?'You own the DIAMOND PASS → PASS+ costs only the difference and your claimed tiers give the rest.<br>':'')+'€ Packs: Silver ×1 · Gold ×2 · Platinum ×3, each on its own lane <b>with diamonds</b> + Ascended gear, Mythic copy, Patron badge, +GP Tokens.</p>');}
 function claimDp(i){const s=S();if(!s.dp){dpInfo();return;}if(!s.dl)s.dl={};const had=dlv(s,i);if(i>tierOf()||had>=s.dp)return;if(i===MID&&!s.rf.includes(MID)){T().toast('🏆 Choose your Mythic (FREE lane) first',2200);return;}
@@ -168,7 +166,7 @@ async function buyPk(k){if(pkBusy||!window.SEC||!live())return;const P=T().PK;if
 // v16-219 (Marius): pack cards = his ChatGPT frames + EVERYTHING the Premium Road gives (all 50 tiers × pack level, 100 tiers since v16-228)
 function roadSum(L){const o={},ad=r=>{for(const x in r)o[x]=(o[x]||0)+r[x];};for(let i=1;i<TIERS;i++)if(i!==MID)ad(rdOf(i));ad(FINAL_BONUS);ad(FINAL2);return mul(o,L);}
 function pkCard(L){const t=T(),o=real(roadSum(L)),c=['s','g','p'][L-1],k='gp'+L,nm=PKS[L-1][1];
-  const it=[['img/ui/diamond.svg',o.dm],['img/ticket.webp',o.tk],['img/gticket.webp',o.gt],['img/cticket.webp',o.ct],['img/ui2/i_key.webp',o.key],['img/ui9/essence.webp',o.ess],['img/ui9/gparts.webp',o.pk&&o.pk.bk]].filter(x=>x[1]);
+  const it=[['img/ui/diamond.svg',o.dm],['img/ticket.webp',o.tk],['img/gticket.webp',o.gt],['img/cticket.webp',o.ct],['img/ui2/i_key.webp',o.key],['img/ui9/essence.webp',o.ess]].filter(x=>x[1]);
   const pk=['<b>+'+(L*10)+'%</b> Tokens','Patron Badge'];if(L>=2)pk.push('<b>✦</b> Ascended');if(L>=3)pk.push('<b>+1</b> Mythic copy');
   const f=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e5?Math.round(v/1e3)+'K':v>=1e4?(v/1e3).toFixed(1).replace('.0','')+'K':t.nf(v);
   return '<div class="'+c+'"><div class="n">'+nm+'</div><div class="rl">ROAD +×'+L+'</div><div class="gpPg">'+it.map(x=>'<span><img src="'+x[0]+'" alt="">'+f(x[1])+'</span>').join('')+'</div><ul>'+pk.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="bt">'+pkBtn(k)+'</div></div>';}
@@ -350,11 +348,11 @@ function render(){if(!el||!el.classList.contains('open'))return;try{dpFix();}cat
    '<button class="gpX" data-g="x">↩</button><div class="gpCb"><div class="gpCu">'+TOKI+' '+t.nf(s.tok)+'</div><div class="gpCu">🎖️ Tier '+tr+'/'+TIERS+'</div>'+(PREM()?'<div class="gpCu"><img class="gpTk" src="img/gp/patron.webp" alt="">'+'×'+PREM()+'</div>':'')+'<div class="gpCu" data-g="info">ℹ️</div></div>'+
    '<div class="gpTabs">'+[['ev','tab_ev','EVENT'],['ms','tab_ms','MISSIONS'],['rd','tab_road','ROAD'],['sh','tab_shop','SHOP'],['rk','tab_leg','LEGENDS'],['pt','tab_patron','PATRONS']].map(x=>'<button data-g="tab" data-t="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><img src="img/gp/'+x[1]+'.webp" alt="">'+x[2]+(TD[x[0]]?RD_:'')+'</button>').join('')+'</div><div class="gpP">';
   if((tab==='ev'||tab==='rd')&&now()<T1()&&PREM()<6)h+=pkBlock();   // v16-232: in SHOP the token shop comes FIRST, the € packs under it
-  if(tab==='ev'){h+='<div class="gpSec">THE 4 RACE WEEKS</div><div class="gpWk">'+WEEKS.map((w,i)=>'<div class="gpW'+(i===W&&wkN()<4&&live()?' now':'')+'"><img src="img/gp/wk_'+w[0]+'.webp" alt="">'+w[1]+(i===W&&wkN()<4&&live()?'<span class="lv">LIVE</span>':'')+'</div>').join('')+'</div>'+(wkN()>=4&&live()?'<div class="gpNote">🏁 <b>OVERTIME</b> – all missions are open. Daily &amp; weekly missions keep coming until the Top 10 is full.</div>':'')+'<div class="gpSec">YOUR RACE</div>';
+  if(tab==='ev'){h+='<div class="gpSec">THE 4 RACE WEEKS</div><div class="gpWk">'+WEEKS.map((w,i)=>'<div class="gpW'+(i===W&&wkN()<4&&live()?' now':'')+'"><img src="img/gp/wk_'+w[0]+'.webp" alt="" onerror="this.onerror=null;this.src=\'img/gp/wk_summon.webp\'">'+w[1]+(i===W&&wkN()<4&&live()?'<span class="lv">LIVE</span>':'')+'</div>').join('')+'</div>'+(wkN()>=4&&live()?'<div class="gpNote">🏁 <b>OVERTIME</b> – all missions are open. Daily &amp; weekly missions keep coming until the Top 10 is full.</div>':'')+'<div class="gpSec">YOUR RACE</div>';
     h+='<div class="gpRow'+(s.ch===W?' done':'')+'"><div class="ic"><img src="img/gp/tab_patron.webp"></div><div class="tx"><div class="a">Free weekly Pit-Stop Chest</div><div class="b">'+rwTxt(CHEST)+'</div></div>'+(s.ch===W?'<button class="gpBtn x">TAKEN</button>':'<button class="gpBtn g" data-g="chest">FREE'+RD_+'</button>')+'</div>';
     h+='<div class="gpRow"><div class="ic"><img src="img/gp/tab_road.webp"></div><div class="tx"><div class="a">Grand Prix Road – Tier '+tr+' / '+TIERS+'</div><div class="gpBar"><i style="width:'+(tr/TIERS*100)+'%"></i></div><div class="b">'+t.nf(s.pts)+' pts · 50 = MYTHIC · 100 = END</div></div><button class="gpBtn" data-g="tab" data-t="rd">OPEN'+(TD.rd?RD_:'')+'</button></div>';
     h+='<div class="gpRow"><div class="ic"><img src="img/gp/tab_ms.webp"></div><div class="tx"><div class="a">Missions – daily, weekly &amp; event</div><div class="b">earn '+TOKI+' GP Tokens</div></div><button class="gpBtn" data-g="tab" data-t="ms">GO'+(TD.ms?RD_:'')+'</button></div>';
-    h+='<div class="gpRow"><div class="ic"><img src="img/gp/tab_shop.webp"></div><div class="tx"><div class="a">Grand Prix Shop</div><div class="b">Tickets · Keys · Essence · Kits</div></div><button class="gpBtn" data-g="tab" data-t="sh">SHOP</button></div>';}
+    h+='<div class="gpRow"><div class="ic"><img src="img/gp/tab_shop.webp"></div><div class="tx"><div class="a">Grand Prix Shop</div><div class="b">Tickets · Keys · Essence</div></div><button class="gpBtn" data-g="tab" data-t="sh">SHOP</button></div>';}
   else if(tab==='ms'){h+='<div class="gpSub">'+[['d','DAILY'],['w','WEEKLY'],['e','EVENT']].map(x=>'<button data-g="sub" data-s="'+x[0]+'" class="'+(sub===x[0]?'on':'')+'">'+x[1]+(TD[x[0]]?RD_:'')+'</button>').join('')+'</div>';
     const L=LISTS[sub];if(L.some(m=>mState(sub,m)==='ready'))h+='<div style="text-align:center;margin-bottom:8px"><button class="gpBtn g" data-g="ca" data-l="'+sub+'" style="padding:9px 22px">CLAIM ALL</button></div>';
     h+=L.map(m=>rowH(sub,m)).join('');
