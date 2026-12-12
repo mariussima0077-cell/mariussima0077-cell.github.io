@@ -179,7 +179,7 @@ const PG={
   dungeons:{ok:()=>isOpen('dg'),t:`<b>DUNGEONS</b>: free keys every day in each dungeon – a key is used only when you <b>win</b>. Keys you do not use <b>stack up</b> day after day (also keys from packs and the Key Roulette). Rewards are fixed: gear, set pieces, NITRO BOOST.`},
   // v16-161 (Marius 22 nov: "a tutorial for everything new")
   pity2:{ok:()=>isOpen('sm')&&!isOpen('res')&&!!document.querySelector('#sm .smWish'),t:`<b>PITY</b>: a <b>Legendary</b> every <b>100</b> summons and a <b style="color:#ff6b6b">MYTHIC</b> every <b>1500</b> Hero summons. Tap the red <b>MYTHIC</b> bar = <b>WISH</b>: you choose which Mythic the pity gives.`},
-  awaken15:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop'),t:`<b style="color:#ff6b6b">AWAKENING</b>: Mythic copies wake the hero up – <b>Awakened I → V</b> (15 copies). Every tier = <b>×1.54 power</b> (Awakened V = ×8.7) and skill levels. <b>Legendary</b> heroes go to <b>+15</b> – every + is +9.5%.`},
+  awaken15:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop'),t:`<b style="color:#ff6b6b">AWAKENING</b>: Mythic copies wake the hero up – <b>Awakened I → V</b> (6 copies). Every tier = <b>×1.54 power</b> (Awakened V = ×8.7) and skill levels. <b>Legendary</b> heroes go to <b>+15</b> – every + is +9.5%.`},
   starcoll:{ok:()=>vis(document.querySelector('#gcW .scT')),t:`<b>★ STAR COLLECTION</b>: when <b>all</b> your heroes of a color reach a step (+5, +10 … Legendary +3…+15, Mythic Awakened I…V), <b>every battle hero</b> gets the bonus.`},
   // v16-274 (Marius): EVENTS HUB
   evhub:{ok:()=>isOpen('ev')&&!!document.querySelector('#ev .evHt'),t:`<b>EVENTS</b>: every event that is running now has its own banner – <b>tap it</b> to open its page. The <b>📅 EVENT CALENDAR</b> below shows what comes next and when.`},

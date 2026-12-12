@@ -1,3 +1,11 @@
+# ✅ v17-520 LIVE (12 dec 2026, ~16:00) – AWAKENING 6 copii + DIVINE SYNTHESIS
+> Marius: „+5 la mythic mai ușor – câte o copie, la sfârșit două; dublurile la +5 → sintetizare, 3 roșii = 1 erou de clasa următoare (random); facem un erou DIVINE nou – personaj nou, skill-uri noi, **fără piese auto, un erou normal**”.
+- `MYTH_CUM=[1,2,3,4,6]`, `MYTH_MAXS=6` (era 15). `migr519` (o dată): fiecare Mythic își păstrează tier-ul + progresul, ce trece de 6 → RED CORES (`G.rcore`). `MYTH_CUM15` = schema veche (doar pentru migrare).
+- Copie de Mythic deja la Awakened V → `res.rc` / `G.rcore+1` (în loc de 💎1000; Mythic Core rămâne). Iconița temporară 🔴 (`RCI`, `.rci`) până vine poza #RC1.
+- CORE SHOP (`mcShop` în battle.js) → cutia **DIVINE SYNTHESIS**: 3 RED CORES = 1 erou DIVINE la întâmplare din `divPool()` (eroi `cat:'m'`, `gr:6`, fără `soon`). Fără erou DIVINE → butonul „DIVINE HEROES · COMING SOON”.
+- NEWS id 210, traduceri (add.tsv / extra_kj.tsv), tutorial „(6 copies)”. Test: logica 10 copii → +5 cu 6, apoi 3 RED CORES; budget phone 0 erori.
+- **URMEAZĂ:** primul erou DIVINE (gr 6 = gradul „???” de acum → „Divine”, culoare alb-aurie): concept NORMAL (fantasy, fără piese auto) de propus lui Marius → prompturi poze (corp, run/atk/skill 60 fps, ultimate, iconițe, talent) → `GRADES[6]`, ROSTER `m[6]`, RATES/tile-uri gr 6, putere (~+25 % peste Mythic Awakened V), TAL, NEWS. Poze lipsă: #RC1 iconița RED CORE.
+
 # ✅ v17-519 LIVE (12 dec 2026, ~14:30, Marius: „Go live”) – TORQUE EMPIRE FĂRĂ GARAJE (ramura `fara-garaje` unită în `main`, serverul se instalează din `main`)
 > De acum se lucrează din nou direct pe `main`. Rămas: fișa Google Play (descriere + capturi fără garaje) – Play Console, cu OK-ul lui Marius; poate fundal Gear Summon cu 2 plăci; cod mort de garaj (BLD/SPEED/JOBS, CSS #ros/#sheet) de curățat.
 
