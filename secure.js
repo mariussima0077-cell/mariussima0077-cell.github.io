@@ -134,7 +134,7 @@ const BAIT = {gems:0, coins:0, premium:false, unlockAll:false, godMode:false};
 function bait(G){ if(!G.xtra || typeof G.xtra!=='object'){ G.xtra = Object.assign({}, BAIT); return; }
   for(const k in BAIT) if(G.xtra[k]!==undefined && G.xtra[k]!==BAIT[k]){ flag('honeypot'); G.xtra = Object.assign({}, BAIT); return; }
   for(const k in BAIT) if(G.xtra[k]===undefined) G.xtra[k] = BAIT[k]; }
-const GUARDS = G => [[G,'dm','dm'],[G,'vip','vip'],[G.h,'tk','tk'],[G.h,'ct','ct'],[G.gear,'tk','gtk']];
+const GUARDS = G => [[G,'dm','dm'],[G,'vip','vip'],[G.h,'tk','tk'],[G.gear,'tk','gtk']];
 function memCheck(){
   const t=T(); if(!t||!t.G||!t.G.h) return;
   for(const [o,k,lk] of GUARDS(t.G)){ if(!o) continue; const d = Object.getOwnPropertyDescriptor(o,k);

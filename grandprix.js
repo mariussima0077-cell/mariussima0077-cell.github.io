@@ -4,7 +4,7 @@
 // LEGENDS = live TOP 100 of the server (Road points). PATRONS = SERVER GOAL: every player's points add up, each step = a gift for ALL.
 // FIRST OVER THE LINE: the first 10 players of a server who finish the ULTIMATE mission get prizes by Mail (server: op gpfin).
 // PREMIUM lanes (Silver 4.99 / Gold 9.99 / Platinum 19.99) are shown but locked until the products exist in Play Console (GPP()).
-// Champion rewards (golden statue, trophy #1, Royal Entrance, Diamond Rain, Legend Car) are given when the event ends.
+// Champion rewards (golden statue, trophy #1, Royal Entrance, Diamond Rain) are given when the event ends. (fara-garaje 12 dec 2026: the Legend Car is no longer a prize)
 // Progress of the event missions = what you do DURING the event (new stages, new floors …) → fair for new and old players.
 (function(){
 const T=()=>window.__TE;
@@ -33,11 +33,11 @@ const now=()=>Date.now(),live=()=>now()>=T0()&&now()<T1(),wkN=()=>Math.max(0,Mat
 const dKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const TOKI='<img class="gpTk" src="img/gp/token.webp" alt="">';
 // ---------------------------------------------------------------- missions
-// k = counter: win (campaign wins + sweeps), sum (summons), dgk (Dungeon keys), lvl (level ups / ascensions), idle, login – fara-garaje (12 dec 2026): no more 'Sell cars' missions
+// k = counter: win (campaign wins + sweeps), sum (summons), dgk (Dungeon keys), lvl (level ups / ascensions), login – fara-garaje (12 dec 2026): no more 'Sell cars' / Idle Rewards missions
 const MD=[['d1','Summon 10 times (any)','sum',10,190],['d2','Win 20 campaign battles','win',20,250],['d3','Summon 30 times (any)','sum',30,310],['d4','Use 3 Dungeon keys','dgk',3,250],
- ['d5','Level up heroes 10 times','lvl',10,190],['d6','Collect Idle Rewards 2 times','idle',2,190],['d7','Open the game today','login',1,130]];
+ ['d5','Level up heroes 10 times','lvl',10,190],['d6','Win 10 campaign battles','win',10,190],['d7','Open the game today','login',1,130]];
 const MW=[['w1','Summon 150 times','sum',150,1900],['w2','Win 100 campaign battles','win',100,1500],['w3','Use 20 Dungeon keys','dgk',20,1500],
- ['w4','Level up heroes 60 times','lvl',60,1300],['w5','Win 200 campaign battles','win',200,1300],['w6','Collect Idle Rewards 10 times','idle',10,1300]];
+ ['w4','Level up heroes 60 times','lvl',60,1300],['w5','Win 200 campaign battles','win',200,1300],['w6','Summon 80 times','sum',80,1300]];
 // event missions: progress since the start of the event (b = snapshot when the player joined)
 // [id, text, counter, target, tokens, week it opens (0-3)] – v16-228: CHAMPION missions open week by week; the Top 10 = the first who finish ALL of them
 const ME=[['ult','40 NEW campaign stages + 50 NEW Tower floors','ult',90,8000],['e2','Summon 600 times during the event','esum',600,3500],
@@ -47,21 +47,21 @@ const ME=[['ult','40 NEW campaign stages + 50 NEW Tower floors','ult',90,8000],[
  ['c3','WEEK 3 · Reach Torque Tower floor 120','atw',120,5000,2],['c4','WEEK 3 · Own 1 ASCENDED gear piece','asc',1,5000,2],
  ['c5','WEEK 4 · Own a LEGENDARY hero at +5','leg5',1,6000,3],['fin','🏆 CHAMPION · Own 2 MYTHIC heroes AWAKENED I','awk',2,10000,3]];
 const mWk=m=>m[5]||0,mOpen=m=>wkN()>=mWk(m);
-const MIC={win:'⚔️',sum:'🎰',dgk:'🗝️',lvl:'⬆️',idle:'💤',login:'📅',ult:'🏁',esum:'🎰',stg:'⚔️',ctw:'🗼',hero:'🧩',etw:'🗼',edgk:'🗝️',abst:'⚔️',leg3:'⭐',leg5:'⭐',atw:'🗼',asc:'✦',leg10:'🌟',awk:'👑'};
+const MIC={win:'⚔️',sum:'🎰',dgk:'🗝️',lvl:'⬆️',login:'📅',ult:'🏁',esum:'🎰',stg:'⚔️',ctw:'🗼',hero:'🧩',etw:'🗼',edgk:'🗝️',abst:'⚔️',leg3:'⭐',leg5:'⭐',atw:'🗼',asc:'✦',leg10:'🌟',awk:'👑'};
 // ---------------------------------------------------------------- road (free lane) – rewards cycle every 10 tiers; tier 50 = MYTHIC of your choice
-const RD=[{dm:300},{tk:8},{essU:6},{key:5},{gt:8},{essU:8},{ct:8},{dm:450},{tk:15},{essU:12}];   // fara-garaje: Builder Kit tier → Essence
+const RD=[{dm:300},{tk:8},{essU:6},{key:5},{gt:8},{essU:8},{tk:10},{dm:450},{tk:15},{essU:12}];   // fara-garaje: Builder Kit tier → Essence
 const MYTH=['m5_0','m5_2','m5_3','m5_4','m5_5','m5_1','m5_6','m5_7','m5_8','m5_9','m5_10','m5_11'];
 const FINAL_BONUS={dm:1500,tk:15,key:10};
 const FINAL2={dm:3000,tk:25,gt:15,key:15};   // v16-228 tier 100
 const rdOf=i=>{const r=RD[(i-1)%10];return i>MID?mul(r,1.5):r;};   // tiers 51-99 = ×1.5
 // shop: [id, name, icon, cost, weekly limit, reward]
 // v16-415 (Marius 29 nov): tickets ×10 for the SAME price · Essence shows the real amount (was "×3" = 3 hours of idle, nobody understood) · fara-garaje: Builder Kit removed
-const SH=[['tk','Recruit Ticket ×10','img/ticket.webp',600,20,{tk:10}],['gt','Gear Ticket ×10','img/gticket.webp',500,20,{gt:10}],['ct','Crew Ticket ×10','img/cticket.webp',400,20,{ct:10}],
+const SH=[['tk','Recruit Ticket ×10','img/ticket.webp',600,20,{tk:10}],['gt','Gear Ticket ×10','img/gticket.webp',500,20,{gt:10}],
  ['key','Dungeon Key','img/ui2/i_key.webp',500,10,{key:1}],['ess','Essence','img/ui9/essence.webp',800,5,{essU:3}]];
 const CHEST={dm:300,tk:5,key:2};
 // server goal (sum of everybody's Road points on your server) → a gift for ALL
 const GOAL=[[150e3,{dm:200}],[400e3,{tk:10}],[800e3,{key:5}],[1.4e6,{dm:300}],[2.2e6,{dm:500,tk:10}]];
-const WEEKS=[['summon','Days 1-7 · Hero, Crew & Gear summons'],['essence','Days 8-14 · Level up & Ascend your heroes'],['dungeon','Days 15-21 · Dungeons – your bonus keys stack'],['final','Days 22-28 · Towers, Arena & the final sprint']];
+const WEEKS=[['summon','Days 1-7 · Hero & Gear summons'],['essence','Days 8-14 · Level up & Ascend your heroes'],['dungeon','Days 15-21 · Dungeons – your bonus keys stack'],['final','Days 22-28 · Towers, Arena & the final sprint']];
 // ---------------------------------------------------------------- state
 function snap(){const G=T().G;return {best:(G.cp&&G.cp.best)||0,tw:(G.tw&&G.tw.b)||0,ct:G.ct?Object.values(G.ct).reduce((a,b)=>a+(+b||0),0):0,
   hero:G.h&&G.h.own?Object.keys(G.h.own).length:0};}
@@ -331,7 +331,7 @@ const left=ms=>{const s=Math.max(0,ms/1000|0),d=s/86400|0,h=(s%86400)/3600|0,m=(
 // v16-228 TOP 10 = the first 10 of the server who finish ALL event missions (first come, first served)
 function top10(){const t=T(),s=S(),F=(RK&&RK.fins)||[],nd=ME.filter(m=>s.e.got.includes(m[0])).length;
   let h='<img class="gpFinB" src="img/gp/finishers.webp" alt="GRAND PRIX FINISHERS"><div class="gpNote">Finish <b>ALL '+ME.length+' event missions</b> (the last one: <b>2 MYTHIC heroes AWAKENED I</b>). The first <b>10 players</b> of your server win – checked by Torque Guard:<br>'+
-   '<img class="gpTk" src="img/gp/top1.webp"> #1 <b class="gpN1">GP CHAMPION</b> – Golden Statue, Trophy #1, Royal Entrance, Diamond Rain, Legend Car, Grand Prix Frame + '+t.DMI+' 10,000 + 30 Hero, 20 Gear Tickets, 10 keys + <b>gold name</b><br>'+
+   '<img class="gpTk" src="img/gp/top1.webp"> #1 <b class="gpN1">GP CHAMPION</b> – Golden Statue, Trophy #1, Royal Entrance, Diamond Rain, Grand Prix Frame + '+t.DMI+' 10,000 + 30 Hero, 20 Gear Tickets, 10 keys + <b>gold name</b><br>'+
    '<img class="gpTk" src="img/gp/top2.webp"> #2-3 <b class="gpN2">GP PODIUM</b> – Grand Prix Frame + '+t.DMI+' 6,000 / 5,000 + Tickets + <b>silver name</b><br><img class="gpTk" src="img/gp/top3.webp"> #4-10 <b class="gpN3">GP FINISHER</b> – '+t.DMI+' 2,500 + Tickets + <b>purple name</b><br>'+
    'When the 10th player finishes, the event closes <b>7 days later</b> – everybody can still claim the Road.<br><b>Your missions: '+nd+' / '+ME.length+'</b>'+
    (s.fin>0?'<br><b style="color:#43e97b">You finished #'+s.fin+'!</b>':s.fin===-1?'<br>You finished – the 10 places were already taken.':s.fin===-2?'<br>Your finish is being checked.':'')+'</div>';
@@ -376,7 +376,7 @@ function render(){if(!el||!el.classList.contains('open'))return;try{dpFix();}cat
     h+='<div class="gpRw" style="margin-top:8px"><div><img class="gpAn-sw" src="img/gp/trophy.webp"><b>Trophy #1</b>“The only Grand Prix Champion”</div>'+
       '<div data-g="entry"><span class="e gpAn-pu">📣</span><b>Royal Entrance</b>the whole server sees you log in<u>'+(ISCH()?'✓ YOURS':'▶ preview')+'</u></div>'+
       '<div data-g="rain"><div class="gpDr"><i style="left:15%"></i><i style="left:45%;animation-delay:.8s"></i><i style="left:75%;animation-delay:1.6s"></i></div><span class="e gpAn-bo">💎</span><b>Diamond Rain</b>1× a day you rain gifts in chat<u>'+(ISCH()?'💎 RAIN NOW':'▶ preview')+'</u></div></div>';
-    h+='<div class="gpSec">PRESTIGE REWARDS</div><div class="gpRw"><div><div class="gpFr"><img src="img/gp/frame.webp" alt=""></div><b>Grand Prix Frame</b>animated · TOP 1-3</div><div>'+lcar(nm).replace('gpLc','gpLc gpLcS')+'<b>Legend Car</b>#1 only · the biggest idle rewards</div><div><span class="gpGn">'+nm+'</span><b>Name Colour</b>gold #1 · silver #2-3 · purple #4-10</div>'+
+    h+='<div class="gpSec">PRESTIGE REWARDS</div><div class="gpRw"><div><div class="gpFr"><img src="img/gp/frame.webp" alt=""></div><b>Grand Prix Frame</b>animated · TOP 1-3</div><div><span class="gpGn">'+nm+'</span><b>Name Colour</b>gold #1 · silver #2-3 · purple #4-10</div>'+
       '<div><img class="gpAn-bo" src="img/gp/top1.webp"><b>GP Titles</b>CHAMPION · PODIUM · FINISHER</div><div><img class="gpAn-bo" src="img/gp/patron.webp"><b>Patron Badge</b>'+(PREM()?'<span style="color:#43e97b">yours ✓</span>':'with any Grand Prix Pack')+'</div><div><span class="e gpAn-sh">🔒</span><b>Never again</b>one-time event</div></div><div class="gpNote">Prizes go to the <b>first 10 players</b> who finish ALL event missions. Nothing here gives battle power.</div>';}
   else if(tab==='pt'){const tot=RK?RK.tot||0:0,mx=GOAL[GOAL.length-1][0];h+='<div class="gpGoal"><div class="h"><span>🌍 SERVER GOAL</span><span style="color:#fff">'+t.nf(tot)+' / '+t.nf(mx)+'</span></div><div class="gpBar" style="height:12px;margin:10px 0"><i style="width:'+Math.min(100,tot/mx*100)+'%;background:linear-gradient(90deg,#4aa3ff,#a76bff)"></i></div>'+
       GOAL.map((g,i)=>{const got=s.gs.includes(i),ok=tot>=g[0];return '<div class="gpGr"><span>'+(got?'✅':ok?'🎁':'🔒')+'</span><span class="t">'+t.nf(g[0])+' pts · '+rwTxt(g[1])+'</span>'+(got?'<button class="gpBtn x">TAKEN</button>':ok?'<button class="gpBtn g" data-g="goal" data-i="'+i+'">CLAIM</button>':'')+'</div>';}).join('')+

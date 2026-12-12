@@ -708,7 +708,7 @@ function giftForm(key, pid) {   // v16-313: 💎 + Recruit / Gear / Crew tickets
   return `<form style="display:flex;flex-wrap:wrap;gap:6px"><input type=hidden name=key value="${escH(key)}">
 ${pid ? `<input type=hidden name=gift value="${escH(pid)}">` : `<input name=gift required placeholder="player name or Player ID" style="${I};flex:1 1 100%">`}
 <input name=dm type=number min=0 max=${GIFT_MAX} placeholder="💎 Diamonds" style="${I};flex:1 1 45%"><input name=tk type=number min=0 max=${GIFT_MAX} placeholder="🎟️ Recruit" style="${I};flex:1 1 45%">
-<input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear tickets" style="${I};flex:1 1 45%"><input name=ct type=number min=0 max=${GIFT_MAX} placeholder="🎖️ Crew tickets" style="${I};flex:1 1 45%">
+<input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear tickets" style="${I};flex:1 1 45%">
 <input name=dk type=number min=0 max=1000 placeholder="🔑 keys (each Dungeon)" style="${I};flex:1 1 100%">
 <select name=hid style="${I};flex:1 1 60%"><option value="">🦸 Mythic hero copies (none)</option>${Object.entries(MYTH).map(([id, n]) => `<option value="${id}">${escH(n)}</option>`).join('')}</select><input name=hn type=number min=0 max=50 placeholder="how many" style="${I};flex:1 1 30%"><input name=msg maxlength=200 placeholder="message (optional)" style="${I};flex:1 1 100%">
 <button style="padding:9px 14px;border-radius:8px;border:0;background:#29b6f6;font-weight:bold;flex:1 1 100%">SEND GIFT 🎁</button><small>Fill only what you want to give. It goes into the player's Mail. Torque Guard knows it → no flag, no ban.</small></form>`;
@@ -826,7 +826,7 @@ async function gcodeHtml(env) {
   return `<form class=c style="display:flex;flex-wrap:wrap;gap:6px"><input type=hidden name=key value="${escH(env.ADMIN_KEY)}"><input type=hidden name=gcnew value=1>
 <input name=code required minlength=3 maxlength=20 placeholder="CODE (e.g. WELCOME500) – letters and numbers" style="${I};flex:1 1 100%;text-transform:uppercase">
 <input name=dm type=number min=0 max=${GIFT_MAX} placeholder="💎 Diamonds" style="${I};flex:1 1 45%"><input name=tk type=number min=0 max=${GIFT_MAX} placeholder="🎟️ Recruit" style="${I};flex:1 1 45%">
-<input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear tickets" style="${I};flex:1 1 45%"><input name=ct type=number min=0 max=${GIFT_MAX} placeholder="🎖️ Crew tickets" style="${I};flex:1 1 45%">
+<input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear tickets" style="${I};flex:1 1 45%">
 <input name=dk type=number min=0 max=1000 placeholder="🔑 keys (each Dungeon)" style="${I};flex:1 1 100%">
 <select name=hid style="${I};flex:1 1 60%"><option value="">🦸 Mythic hero copies (none)</option>${Object.entries(MYTH).map(([id, n]) => `<option value="${id}">${escH(n)}</option>`).join('')}</select><input name=hn type=number min=0 max=50 placeholder="how many" style="${I};flex:1 1 30%">
 <input name=lim type=number min=0 placeholder="max players (empty = no limit)" style="${I};flex:1 1 45%"><input name=days type=number min=0 max=365 placeholder="days valid (empty = forever)" style="${I};flex:1 1 45%">
@@ -851,7 +851,7 @@ function bcastForm(key) {
   const I = 'padding:8px;border-radius:8px;border:0;font-size:15px;box-sizing:border-box';
   return `<details class=c style="border-color:#ab47bc88"><summary><b style="color:#e1a6ff">📢 Mail to ALL players</b> <small>(announcement or gift after a bug)</small></summary><form style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><input type=hidden name=key value="${escH(key)}"><input type=hidden name=bc value=1>
 <input name=title required maxlength=60 placeholder="Title (e.g. Sorry for the bug!)" style="${I};flex:1 1 100%"><textarea name=msg required maxlength=800 rows=3 placeholder="Message" style="${I};flex:1 1 100%"></textarea>
-<input name=dm type=number min=0 max=${GIFT_MAX} placeholder="💎" style="${I};flex:1 1 22%"><input name=tk type=number min=0 max=${GIFT_MAX} placeholder="🎟️ Recruit" style="${I};flex:1 1 22%"><input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear" style="${I};flex:1 1 22%"><input name=ct type=number min=0 max=${GIFT_MAX} placeholder="🎖️ Crew" style="${I};flex:1 1 22%">
+<input name=dm type=number min=0 max=${GIFT_MAX} placeholder="💎" style="${I};flex:1 1 22%"><input name=tk type=number min=0 max=${GIFT_MAX} placeholder="🎟️ Recruit" style="${I};flex:1 1 22%"><input name=gt type=number min=0 max=${GIFT_MAX} placeholder="⚙️ Gear" style="${I};flex:1 1 22%">
 <select name=srv style="${I};flex:1 1 100%"><option value=0>All servers</option><option value=1>Server 1</option><option value=2>Server 2</option><option value=3>Server 3</option></select>
 <button style="padding:8px 14px;border-radius:8px;border:0;background:#ab47bc;color:#fff;font-weight:bold;flex:1 1 100%">PREVIEW →</button><small>Everybody with an online profile gets it in MAIL (you confirm on the next page). Torque Guard counts mail diamonds → nobody is flagged.</small></form></details>`;
 }

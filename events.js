@@ -1,6 +1,6 @@
 // Torque Empire – v16-99 (20 nov 2026, Marius): TIME EVENTS that repeat.
 // Two events always run at the same time, each lasts 3 days, then the next one starts:
-//   track A: HERO SUMMON → GEAR SUMMON → CREW SUMMON → …   (count summons)
+//   track A: HERO SUMMON → GEAR SUMMON → DUNGEON RUSH → …   (fara-garaje 12 dec 2026: CREW SUMMON removed)
 //   track B: ESSENCE SPEND → DIAMOND SPEND → LUCKY WHEEL → KEY ROULETTE → … (count what you spend / spins)
 // v16-120 KEY ROULETTE (Marius, 21 nov): like the Lucky Wheel, but it wins ONLY Dungeon keys. Won keys = BONUS keys (G.dg.x): they stack, never expire, used after the daily keys.
 // Every event: milestone rewards (diamonds + free summons …) + a live TOP 100 on the server (prizes by Mail when it ends).
@@ -8,29 +8,28 @@
 (function(){
 const T=()=>window.__TE;
 const E0=Date.UTC(2026,10,20),DUR=3*864e5;
-const TRK={A:['hero','gear','crew','dgr'],   // v16-161: DUNGEON RUSH added at the END of track A (events A0-A2 stay the same)
+const TRK={A:['hero','gear','dgr'],   // fara-garaje (Marius 12 dec 2026): CREW SUMMON removed – same list as the server
+   // v16-161: DUNGEON RUSH added at the END of track A (events A0-A2 stay the same)
 B:['ess','dia','wheel','key']};   // fara-garaje (Marius 12 dec 2026): CASH ROULETTE removed (garage cash / parts) – same order as the server
 const TK='<img class="tki" src="img/ticket.webp" alt="">',CT='<img class="tki" src="img/cticket.webp" alt="">',GT='<img class="tki" src="img/gticket.webp" alt="">';
 const DM=()=>T().DMI,ES=()=>T().ESI;
 const EV={
- hero:{bn:'hero',n:'HERO SUMMON FESTIVAL',ic:'🎟️',col:'#ff7043',d:'Summon Mechanics (Recruit tickets or diamonds). Every summon counts.',u:'summons',tkk:'tk',
+ hero:{bn:'hero',n:'HERO SUMMON FESTIVAL',ic:'🎟️',col:'#ff7043',d:'Summon heroes (Recruit tickets or diamonds). Every summon counts.',u:'summons',tkk:'tk',
    m:[[5,{dm:30}],[10,{dm:50}],[20,{tk:2}],[30,{dm:100}],[50,{tk:3}],[75,{dm:150}],[100,{tk:3}],[150,{dm:200}],[200,{tk:4}],[300,{dm:300,tk:3}],[450,{dm:400,tk:5}],[600,{dm:600,tk:8}]]},
  gear:{bn:'gear',n:'GEAR SUMMON FORGE',ic:'⚙️',col:'#42a5f5',d:'Summon gear (Gear tickets or diamonds). Every piece counts.',u:'summons',tkk:'gt',
    m:[[5,{dm:30}],[10,{dm:50}],[20,{gt:2}],[30,{dm:100}],[50,{gt:3}],[75,{dm:150}],[100,{gt:3}],[150,{dm:200}],[200,{gt:4}],[300,{dm:300,gt:3}],[450,{dm:400,gt:5}],[600,{dm:600,gt:8}]]},
- crew:{bn:'crew',n:'CREW SUMMON RALLY',ic:'🎖️',col:'#ab47bc',d:'Summon Drivers + Guards (Crew tickets or diamonds). Every summon counts.',u:'summons',tkk:'ct',
-   m:[[5,{dm:30}],[10,{dm:50}],[20,{ct:2}],[30,{dm:100}],[50,{ct:3}],[75,{dm:150}],[100,{ct:3}],[150,{dm:200}],[200,{ct:4}],[300,{dm:300,ct:3}],[450,{dm:400,ct:5}],[600,{dm:600,ct:8}]]},
  ess:{bn:'ess',n:'ESSENCE RUSH',ic:'💜',col:'#b388ff',d:'Spend Essence on hero LEVEL UP and ASCENSION. Every Essence spent counts.',u:'essence',tkk:'tk',rel:1,
    m:[[3,{dm:40}],[5,{ess:3}],[10,{tk:2}],[15,{dm:100}],[30,{ess:5,tk:1}],[45,{tk:3}],[60,{dm:200}],[100,{dm:100,ess:10}],[130,{tk:4}],[160,{dm:300,ess:5}],[250,{dm:400,ess:20}],[400,{dm:700,tk:8}]]},
  dia:{bn:'dia',n:'DIAMOND SPREE',ic:'💎',col:'#4dd0e1',d:'Spend diamonds anywhere (summons, name change …). Every diamond spent counts.',u:'diamonds',tkk:'tk',
-   m:[[150,{dm:20}],[300,{tk:2}],[500,{dm:50}],[800,{gt:2}],[1200,{dm:100}],[1500,{tk:3,gt:2}],[3000,{ct:3}],[4000,{dm:250}],[5000,{tk:5,ct:3}],[8000,{dm:500,tk:3}],[12000,{tk:8,gt:5}],[20000,{dm:1200,tk:10}]]},
+   m:[[150,{dm:20}],[300,{tk:2}],[500,{dm:50}],[800,{gt:2}],[1200,{dm:100}],[1500,{tk:3,gt:2}],[3000,{gt:3}],[4000,{dm:250}],[5000,{tk:5,gt:3}],[8000,{dm:500,tk:3}],[12000,{tk:8,gt:5}],[20000,{dm:1200,tk:10}]]},
  key:{bn:'key',n:'KEY ROULETTE',ic:'🔑',col:'#4fc3f7',d:'Spin the roulette – it gives ONLY Dungeon keys. Won keys are BONUS keys: they stack, never expire and wait for you (daily keys are used first). Free spins come only from the event quests below (no buying). RANKING = most keys WON (same score: who got there first).',u:'spins',tkk:'dm',
-   m:[[2,{tk:1}],[3,{dm:50}],[5,{gt:1}],[6,{dm:100}],[8,{ct:1,tk:1}],[9,{tk:2,gt:1}],[11,{dm:150}],[12,{dm:250}],[14,{tk:2,ct:1}],[15,{tk:3,ct:2}]]},
+   m:[[2,{tk:1}],[3,{dm:50}],[5,{gt:1}],[6,{dm:100}],[8,{gt:1,tk:1}],[9,{tk:2,gt:1}],[11,{dm:150}],[12,{dm:250}],[14,{tk:2,gt:1}],[15,{tk:3,gt:2}]]},
  // v16-173 (Marius 22 nov): MORE milestones (12 per event, 10 for the wheels) and a bit richer (~+30%)
  // v16-161 (Marius 22 nov): DUNGEON RUSH – every Dungeon key used (win or SWEEP) counts
  dgr:{bn:'dgr',n:'DUNGEON RUSH',ic:'🔑',col:'#26a69a',d:'Use Dungeon keys (a victory or a SWEEP). Every key used counts – your stacked bonus keys too!',u:'keys used',tkk:'tk',
-   m:[[3,{dm:30}],[5,{dm:50}],[10,{tk:2}],[15,{dm:100}],[20,{gt:2}],[25,{ct:2}],[30,{dm:200}],[40,{tk:4}],[50,{dm:250,gt:2}],[60,{dm:400,gt:3}],[75,{tk:5,ct:3}],[90,{dm:700,tk:6}]]},
+   m:[[3,{dm:30}],[5,{dm:50}],[10,{tk:2}],[15,{dm:100}],[20,{gt:2}],[25,{gt:2}],[30,{dm:200}],[40,{tk:4}],[50,{dm:250,gt:2}],[60,{dm:400,gt:3}],[75,{tk:5,gt:3}],[90,{dm:700,tk:6}]]},
  wheel:{bn:'wheel',n:'LUCKY WHEEL',ic:'🎡',col:'#ffd54a',d:'Spin the wheel – it gives ONLY diamonds. Free spins come from the event quests below (no buying). RANKING = most diamonds WON (same score: who got there first).',u:'spins',tkk:'dm',
-   m:[[2,{tk:1}],[3,{dm:50}],[5,{gt:1}],[6,{dm:100}],[8,{ct:1,tk:1}],[9,{tk:2,gt:1}],[11,{dm:150}],[12,{dm:250}],[14,{tk:2,ct:1}],[15,{tk:3,ct:2}]]}};
+   m:[[2,{tk:1}],[3,{dm:50}],[5,{gt:1}],[6,{dm:100}],[8,{gt:1,tk:1}],[9,{tk:2,gt:1}],[11,{dm:150}],[12,{dm:250}],[14,{tk:2,gt:1}],[15,{tk:3,gt:2}]]}};
 // ranking prizes (sent by Mail by the server when the event ends) – the same table is in server/online.js (EV_RW)
 const MED=n=>n<=1?1:n<=3?2:n<=10?3:n<=50?4:5,MDL=(n,t)=>'<i class="rkm" style="background-image:url(img/ui10/rk_'+MED(n)+'.webp)">'+(t||n)+'</i>'; // v16-120 UI11 rank medals
 const RANKRW=[[1,1,2000,20],[2,3,1500,15],[4,10,1000,10],[11,50,500,5],[51,100,250,3]];
@@ -38,12 +37,12 @@ const WHEEL=[[20,30],[30,25],[50,18],[80,12],[100,8],[150,4.5],[300,2],[1000,.5]
 // KEY ROULETTE slices: [dungeon ('any' = one random dungeon, 'all' = every dungeon), keys, chance %]
 const KWH=[['vault',1,17],['mine',1,17],['forge',1,17],['lab',1,17],['any',2,14],['all',1,10],['any',3,6],['all',3,2]];
 // v16-214 (Marius 23 nov): GO buttons – event → page where its points are made (index.html GOTO)
-const EGO={hero:'hero',gear:'gear',crew:'crew',ess:'ess',dia:'dia',dgr:'dgr'};
-const KQ=[['login','Open the game today',1,1],['win','Win 5 battles in the campaign',5,1],['dgk','Use 3 Dungeon keys',3,1],['sum','Summon 10 times (heroes, crew or gear)',10,1],['idle','Collect Idle Rewards 2 times',2,1]];
+const EGO={hero:'hero',gear:'gear',ess:'ess',dia:'dia',dgr:'dgr'};
+const KQ=[['login','Open the game today',1,1],['win','Win 5 battles in the campaign',5,1],['dgk','Use 3 Dungeon keys',3,1],['sum','Summon 10 times (heroes or gear)',10,1],['lvl','Level up heroes 10 times',10,1]];   // fara-garaje: no Idle Rewards
 const DGN={vault:'Vault',mine:'Scrap Mine',forge:'Forge',lab:'Lab'};
 const isW=k=>k==='wheel'||k==='key',RW=k=>k==='wheel'||k==='key',rsc=st=>RW(st.k)?(st.w?st.w.won||0:0):isW(st.k)?(st.w?st.w.used:0):st.sc,   // v16-368 (Marius: "toți au aceleași rotiri → toți la egalitate"): Lucky Wheel / Key Roulette RANK = what you WON (diamonds / keys), milestones stay on spins
 QL=k=>k==='key'?KQ:WQ,SL=k=>k==='key'?KWH:WHEEL;
-const WQ=[['login','Open the game today',1,1],['win','Win 5 battles in the campaign',5,1],['sum','Summon 10 times (heroes, crew or gear)',10,1],['idle','Collect Idle Rewards 2 times',2,1],['lvl','Level up heroes 10 times',10,1]];
+const WQ=[['login','Open the game today',1,1],['win','Win 5 battles in the campaign',5,1],['sum','Summon 10 times (heroes or gear)',10,1],['dgk','Use 3 Dungeon keys',3,1],['lvl','Level up heroes 10 times',10,1]];
 const cur=(tr,t)=>{const i=Math.floor(((t||Date.now())-E0)/DUR);return {i,k:TRK[tr][((i%TRK[tr].length)+TRK[tr].length)%TRK[tr].length],id:tr+i,end:E0+(i+1)*DUR,start:E0+i*DUR};};
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 function S(){const G=T().G;if(!G.ev)G.ev={};const s=G.ev;
@@ -52,7 +51,7 @@ function S(){const G=T().G;if(!G.ev)G.ev={};const s=G.ev;
   const B=s.B;if(B.k==='ess'&&!B.b)B.b=T().ESS_U?T().ESS_U():300;  // essence goals grow with your stage (fixed for this event)
   if(isW(B.k)){if(!B.w)B.w={sp:0,used:0,won:0,d:'',q:{},got:{}};const w=B.w;if(w.d!==day()){w.d=day();w.q={login:1};w.got={};}}
   return s;}
-const OLDG={hero:[10,30,60,100,150,250,400,600],gear:[10,30,60,100,150,250,400,600],crew:[10,30,60,100,150,250,400,600],ess:[5,15,30,60,100,160,250,400],dia:[300,800,1500,3000,5000,8000,12000,20000],key:[3,6,9,12,15],wheel:[3,6,9,12,15],dgr:[5,10,15,20,30,40,60,90]};
+const OLDG={hero:[10,30,60,100,150,250,400,600],gear:[10,30,60,100,150,250,400,600],ess:[5,15,30,60,100,160,250,400],dia:[300,800,1500,3000,5000,8000,12000,20000],key:[3,6,9,12,15],wheel:[3,6,9,12,15],dgr:[5,10,15,20,30,40,60,90]};
 const goal=(st,m)=>EV[st.k].rel?m*st.b:m;
 function add(kind,n){if(!n||!T()||!T().G)return;const s=S();for(const tr of ['A','B']){const st=s[tr];if(st.k===kind){st.sc+=n;dirty();}}}
 function q(kind,n){if(!T()||!T().G)return;const s=S(),B=s.B;if(!isW(B.k))return;B.w.q[kind]=(B.w.q[kind]||0)+n;dot();}
@@ -66,7 +65,7 @@ async function rank(tr){const st=S()[tr];if(!window.ONLINE||!ONLINE.call)return 
 // ---------------- rewards
 // v16-125 (Marius: "nothing in the frames, only text"): rewards as big icons + gold number pictures, the event's own icon in the left box
 const NH=(v,em)=>T().numH?T().numH(String(v),'gold',em||1.05):String(v);
-const evTabIc=E=>['hero','gear','crew','ess','dia','key','dgr'].includes(E.bn)?evIc(E):E.ic;
+const evTabIc=E=>['hero','gear','ess','dia','key','dgr'].includes(E.bn)?evIc(E):E.ic;
 // v16-173 (Marius 22 nov: "no tickets in the milestone frames – something else for every event"): each event has its own emblem img/ui13/evg_<event>.webp (old icon only until the picture exists)
 const EGI={};Object.keys(EV).forEach(k=>{const i=new Image();i.onload=()=>render();i.src='img/ui13/evg_'+k+'.webp';EGI[k]=i;});
 const evGoalIc=E=>{const i=EGI[E.bn];return i&&i.complete&&i.naturalWidth?'<img class="tki evg" src="img/ui13/evg_'+E.bn+'.webp" alt="">':evIc(E);}; // v16-140: one icon per resource (no 🎟/💎 emoji)

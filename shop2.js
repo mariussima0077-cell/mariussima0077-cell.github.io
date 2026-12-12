@@ -13,14 +13,14 @@ const today = () => { const d = new Date(now()); return d.getFullYear()+'-'+(d.g
 // ---------------- what is sold ----------------
 // one-time packs, in a chain (the next opens after the previous one is bought)
 const PACKS = [
-  {k:'p1', n:'STARTER PACK', rib:'BEST START', cls:'st0', price:'€0.99', val:9, hero:'m4_1', dm:300,  tk:10},   // fara-garaje (Marius 12 dec 2026): no garage parts / cash in packs any more
-  {k:'p2', n:'ROOKIE PACK',  cls:'st1', price:'€2.99', val:9, hero:'m4_3', dm:800,  tk:24, gt:10},
-  {k:'p3', n:'PRO PACK',     cls:'st2', price:'€5.99', val:10, hero:'m4_0', dm:1500, tk:45, gt:30},
-  {k:'p4', n:'ELITE PACK',   cls:'st3', price:'€9.99', val:11, hero:'m4_5', dm:3000, tk:65, gt:40, ct:25},
+  {k:'p1', n:'STARTER PACK', rib:'BEST START', cls:'st0', price:'€0.99', val:9, hero:'m4_1', dm:300,  tk:10, key:1},   // fara-garaje (Marius 12 dec): + Dungeon keys instead of the garage parts   // fara-garaje (Marius 12 dec 2026): no garage parts / cash in packs any more
+  {k:'p2', n:'ROOKIE PACK',  cls:'st1', price:'€2.99', val:9, hero:'m4_3', dm:800,  tk:24, gt:10, key:2},
+  {k:'p3', n:'PRO PACK',     cls:'st2', price:'€5.99', val:10, hero:'m4_0', dm:1500, tk:45, gt:30, key:3},
+  {k:'p4', n:'ELITE PACK',   cls:'st3', price:'€9.99', val:11, hero:'m4_5', dm:3000, tk:65, gt:65, key:5},   // fara-garaje: Crew tickets → Gear tickets
   // v16-143 (Marius 21 nov): bigger one-time packs – ONLY summon tickets + Dungeon keys (key = keys for EACH of the 4 dungeons). Shown after their products exist in Play (NEWP)
-  {k:'p5', n:'MASTER PACK',  cls:'st4', price:'€19.99', val:11, tk:170, gt:100, ct:70,  key:5,  nw:1, bnr:'master'},
-  {k:'p6', n:'LEGEND PACK',  cls:'st5', price:'€49.99', val:12, tk:450, gt:270, ct:180,  key:12, nw:1, bnr:'legend'},
-  {k:'p7', n:'TITAN PACK',   cls:'st6', price:'€99.99', val:13, tk:1000, gt:600, ct:400, key:25, nw:1, bnr:'titan'},
+  {k:'p5', n:'MASTER PACK',  cls:'st4', price:'€19.99', val:11, tk:170, gt:170, key:5,  nw:1, bnr:'master'},
+  {k:'p6', n:'LEGEND PACK',  cls:'st5', price:'€49.99', val:12, tk:450, gt:450, key:12, nw:1, bnr:'legend'},
+  {k:'p7', n:'TITAN PACK',   cls:'st6', price:'€99.99', val:13, tk:1000, gt:1000, key:25, nw:1, bnr:'titan'},
 ];
 // v16-430 (Marius 29 nov 2026): GEAR OFFERS – a 2nd chain of one-time packs, only gear (up to 99.99 €). r = grade (3 Epic · 4 Legendary · 5 Mythic · 6 Ascended),
 // pc = pieces (the player picks the SET when opening; for 2/3 pieces also the slots), gt = Gear tickets right away, ch = campaign chapter needed (NORMAL).
@@ -65,11 +65,12 @@ const DIAMONDS = [
 // VIP Pass tiers – v16-84: they STACK (one of each can be active at once, bonuses add up). gold = the old subscription product vip_pass_monthly (PK.sub = expiry)
 // v16-291 (Marius 24 nov): SILVER & GOLD = FOREVER, paid with diamonds that come straight back (a goal for free players) · PLATINUM & DIAMOND = monthly (same prices), much richer.
 // All 4 stack. spd = battle speed (2 = ×2, 3 = ×3) · dk = +1 key a day in every dungeon · wk = +1 World Boss key a day · st = tickets of each kind right away
+// fara-garaje (Marius 12 dec 2026): no Idle Rewards and no Crew tickets any more → no idle hours / auto-collect, daily gift = Recruit + Gear
 const PASS = {
-  sil:  {n:'SILVER PASS',   mult:1, idle:1, cost:1500, perm:1, day:{tk:1, ct:1, gt:1}, spd:2},
-  gold: {n:'GOLD PASS',     mult:1, idle:2, cost:3000, perm:1, day:{tk:2, ct:2, gt:2}, spd:2, dk:1},
-  plat: {n:'PLATINUM PASS', mult:2, idle:3, price:'€9.99',  start:1000, st:10, day:{dm:250, tk:5, ct:5, gt:5}, spd:3, dk:1, wk:1, auto:1},
-  dia:  {n:'DIAMOND PASS',  mult:2, idle:3, price:'€14.99', start:3000, st:30, day:{dm:350, tk:10, ct:10, gt:10}, spd:3, dk:1, wk:1, auto:1},   // v16-408 (Marius 28 nov): the dearer pass gets auto-collect too
+  sil:  {n:'SILVER PASS',   mult:1, cost:1500, perm:1, day:{tk:1, gt:1}, spd:2},
+  gold: {n:'GOLD PASS',     mult:1, cost:3000, perm:1, day:{tk:2, gt:2}, spd:2, dk:1},
+  plat: {n:'PLATINUM PASS', mult:2, price:'€9.99',  start:1000, st:10, day:{dm:250, tk:5, gt:5}, spd:3, dk:1, wk:1},
+  dia:  {n:'DIAMOND PASS',  mult:2, price:'€14.99', start:3000, st:30, day:{dm:350, tk:10, gt:10}, spd:3, dk:1, wk:1},   // v16-408 (Marius 28 nov): the dearer pass gets auto-collect too
 };
 // Campaign Funds: rewards at every 3rd chapter (NORMAL / HARD) – v16-203, was every 5th 20-stage chapter
 const FUND = {
@@ -96,12 +97,12 @@ const daysLeft = k => PK()[k]===true ? 9999 : Math.max(1, Math.ceil(((PK()[k]||0
 // ---------------- giving things ----------------
 function rwText(r){ const a=[];
   if(r.hero){ const h=T().HB[r.hero]; a.push((h?h.n:'Hero')); }
-  if(r.dm) a.push(DMh+' '+r.dm.toLocaleString('en')); if(r.tk) a.push(r.tk+' Recruit'); if(r.gt) a.push(r.gt+' Gear'); if(r.ct) a.push(r.ct+' Crew');
+  if(r.dm) a.push(DMh+' '+r.dm.toLocaleString('en')); if(r.tk) a.push(r.tk+' Recruit'); if(r.gt) a.push(r.gt+' Gear');
   if(r.key) a.push(r.key+' keys for every dungeon'); return a.join(' + '); }
 function give(r, why){
   const t=T(), G=t.G;
   if(r.hero && t.gain){ t.gain(r.hero); if(t.heroRefresh) t.heroRefresh(); }
-  t.giveRw({dm:r.dm||0, tk:r.tk||0, gt:r.gt||0, ct:r.ct||0});
+  t.giveRw({dm:r.dm||0, tk:r.tk||0, gt:r.gt||0});
   if(r.key && window.DGK) DGK.K.forEach(d=>DGK.add(d, r.key));   // v16-143: Dungeon keys (they stay until used)
   if(window.SEC && SEC.rebase) SEC.rebase();          // big jumps from a purchase are not cheating
   t.save(); if(why) t.toast('🎁 '+why+': '+rwText(r), 4500);
@@ -123,9 +124,8 @@ const dmX = k => { const n=S().fx[k]|0; return n===0?3:n===1?2:1; };
 function passTick(){
   const t=T(); if(!t||!t.G||!api.live) return; const s=S(), tr=tier();
   for(const [k,key,f] of [['plat','plat','pe'],['dia','dia','de']]){
-    const e=PK()[key]||0; if(e>now() && e!==s[f]){ s[f]=e; const P=PASS[k]; give({dm:P.start, tk:P.st, ct:P.st, gt:P.st}, P.n); } }
+    const e=PK()[key]||0; if(e>now() && e!==s[f]){ s[f]=e; const P=PASS[k]; give({dm:P.start, tk:P.st, gt:P.st}, P.n); } }
   for(const k of actv()){ s.dd=s.dd||{}; if(s.dd[k]!==today()){ s.dd[k]=today(); if(s.day!==today()+k) give(PASS[k].day, PASS[k].n+' · daily gift'); } }   // v16-84: every active pass gives its own gift (s.day = old one-gift key, so no double gift today)
-  if((on('plat')||on('dia')) && t.idleNow && t.claimIdle && t.idleMax){ const I=t.idleNow(); if(I.hrs>=t.idleMax()-0.01){ t.claimIdle(); } }   // fara-garaje: no idle money any more → the full chest is enough
 }
 
 // ---------------- buying ----------------
@@ -341,7 +341,7 @@ const el=document.createElement('div'); el.id='s2'; document.body.appendChild(el
 const host=document.createElement('div'); el.appendChild(host); const root=host.attachShadow({mode:'open'}); if(window.__EMO)window.__EMO.watch(root); // v16-: no phone emoji in the Shop either (Marius 6 dec)
 const foot=document.createElement('div'); foot.className='s2f'; el.appendChild(foot);
 let tab='tp', price={};
-const IC = {dm:'<img src="'+IMG('ui3/v_dm')+'" alt="">', tk:'<img src="img/ticket.webp" alt="">', gt:'<img src="img/gticket.webp" alt="">', ct:'<img src="img/cticket.webp" alt="">'};
+const IC = {dm:'<img src="'+IMG('ui3/v_dm')+'" alt="">', tk:'<img src="img/ticket.webp" alt="">', gt:'<img src="img/gticket.webp" alt="">'};
 const P = (k,def) => price[k]||def;
 function item(img,lbl,cls){ return '<div class="it '+(cls||'')+'"><img src="'+img+'" alt=""><span class="lbl">'+lbl+'</span></div>'; }
 
@@ -364,9 +364,9 @@ function render(){
     if(nxt>=0){
       h+='<div class="sec">SPECIAL OFFERS · ONE TIME ONLY</div><div class="chain">'+PV.map((p,i)=>'<i class="'+(i<=nxt?'on':'')+'"></i>').join('')+'</div>';
       PV.forEach((p,i)=>{ if(pk[p.k]) return; const lk=i>nxt, hb=p.hero&&t.HB[p.hero];
-        h+='<div class="card pk '+p.cls+(lk?' locked':'')+'"><div class="bn"><img src="'+IMG('shop/pk_'+(p.bnr||['starter','rookie','pro','elite'][i]))+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'">'+(p.hero?'<img class="hp" src="img/hero/'+p.hero+'.webp" alt="">':'')+(p.rib&&!lk?'<div class="rib">'+p.rib+'</div>':'')+'</div><div class="sub">'+(lk?'🔒 Opens after the '+PV[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(p.key?'Summon tickets + '+p.key+' keys for EACH of the 4 dungeons (keys never expire). ':'')+(i===PV.length-1?'The last offer – buy it once.':'Buy it once – then the next pack opens.'))+'</div><div class="items">'+
+        h+='<div class="card pk '+p.cls+(lk?' locked':'')+'"><div class="bn"><img src="'+IMG('shop/pk_'+(p.bnr||['starter','rookie','pro','elite'][i]))+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'">'+(p.hero?'<img class="hp" src="img/hero/'+p.hero+'.webp" alt="">':'')+(p.rib&&!lk?'<div class="rib">'+p.rib+'</div>':'')+'</div><div class="sub">'+(lk?'🔒 Opens after the '+PV[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(p.key?'Summon tickets + '+p.key+(p.key>1?' keys':' key')+' for EACH of the 4 dungeons (keys never expire). ':'')+(i===PV.length-1?'The last offer – buy it once.':'Buy it once – then the next pack opens.'))+'</div><div class="items">'+
           (p.hero?item('img/hero/'+p.hero+'.webp', hb?hb.n.split(' ')[0]+(hb.n.split(' ')[1]&&hb.n.split(' ')[0].length<5?' '+hb.n.split(' ')[1]:''):'Hero', p.hero[1]==='4'?'hero lg':'hero ep'):'')+
-          (p.dm?item(IMG('ui3/v_dm'),p.dm.toLocaleString('en')):'')+item('img/ticket.webp','×'+p.tk)+(p.gt?item('img/gticket.webp','×'+p.gt):'')+(p.ct?item('img/cticket.webp','×'+p.ct):'')+(p.key?item('img/ui2/i_key.webp','×'+p.key+' each'):'')+
+          (p.dm?item(IMG('ui3/v_dm'),p.dm.toLocaleString('en')):'')+item('img/ticket.webp','×'+p.tk)+(p.gt?item('img/gticket.webp','×'+p.gt):'')+(p.key?item('img/ui2/i_key.webp','×'+p.key+' each'):'')+
           '</div><div class="foot"><span class="val"><b>×'+p.val+'</b>VALUE</span>'+(lk?'<button class="buy lock">🔒 '+P(p.k,p.price)+'</button>':'<button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button>')+'</div></div>'; });
     } else h+='<div class="note">✓ You bought all special offers – thank you!</div>';
     if(gVis()) h+=gearHtml(t);
@@ -385,22 +385,22 @@ function render(){
         return '<span class="tot">Forever · all '+PASS[k].cost.toLocaleString('en')+' '+DMh+' come back right away</span><button class="buy dm'+(conf===key?' cf':'')+'" data-b="'+key+'">'+(conf===key?'CONFIRM?':IC.dm+PASS[k].cost.toLocaleString('en'))+'</button>'; }
       if(on(key)) return '<span class="tot">Active – '+daysLeft(key)+' days left</span><button class="buy own">ACTIVE ✓</button>';
       return '<span class="tot">'+label+' / month · cancel anytime</span><button class="buy" data-b="'+key+'">'+P(key,label)+'</button>'; };
-    const TK3=(n,w)=>row('img/ticket.webp','Recruit + Crew + Gear tickets '+w,n+' + '+n+' + '+n);
+    const TK3=(n,w)=>row('img/ticket.webp','Recruit + Gear tickets '+w,n+' + '+n);
     h+='<div class="sec">VIP PASS'+(actv().length?' · <span style="color:#7CFC9A">'+actv().length+' ACTIVE</span>':'')+'</div>';
     h+='<div class="card vp s"><div class="top"><img src="'+IMG('shop/vp_sil')+'" alt=""><div><h3>SILVER PASS</h3><div class="sub">FOREVER · paid with diamonds – you get them all back</div></div></div><ul class="bl">'+
-      TK3(1,'every day')+row(IMG('ui3/v_idle'),'Idle Rewards','+1 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×2')+
+      TK3(1,'every day')+row(IMG('ui3/sp_speed'),'Battle Speed','×2')+
       '</ul><div class="foot">'+btn('sil','',1)+'</div></div>';
     h+='<div class="card vp g"><div class="top"><img src="'+IMG('shop/vp_gold')+'" alt=""><div><h3>GOLD PASS</h3><div class="sub">FOREVER · paid with diamonds – you get them all back</div></div></div><ul class="bl">'+
-      TK3(2,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row(IMG('ui3/v_idle'),'Idle Rewards','+2 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×2')+
+      TK3(2,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row(IMG('ui3/sp_speed'),'Battle Speed','×2')+
       '</ul>'+(on('sub')&&PK().gpm!==true?'<div class="tot">Your monthly Gold Pass counts until it ends ('+daysLeft('sub')+' days).</div>':'')+'<div class="foot">'+btn('gold','',1)+'</div></div>';
     h+='<div class="card vp p"><div class="rib">POPULAR</div><div class="top"><img src="'+IMG('shop/vp_plat')+'" alt=""><div><h3>PLATINUM PASS</h3><div class="sub">Monthly subscription</div></div></div><ul class="bl">'+
-      row(IMG('ui3/v_dm'),'Right away','1,000 '+DMh+' + 10 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+250')+TK3(5,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/v_idle'),'Idle Rewards','+3 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+row(IMG('ui3/v_idle'),'Idle Rewards collected by themselves','✓')+
-      '</ul><div class="tot">In 30 days: 8,500 '+DMh+' + 480 tickets</div><div class="foot">'+btn('plat','€9.99')+'</div></div>';
+      row(IMG('ui3/v_dm'),'Right away','1,000 '+DMh+' + 10 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+250')+TK3(5,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
+      '</ul><div class="tot">In 30 days: 8,500 '+DMh+' + 320 tickets</div><div class="foot">'+btn('plat','€9.99')+'</div></div>';
     if(NEWP())h+='<div class="card vp d"><div class="rib">BEST</div><div class="top"><img src="'+IMG('shop/vp_dia')+'" alt=""><div><h3>DIAMOND PASS</h3><div class="sub">Monthly subscription · the richest</div></div></div><ul class="bl">'+
-      row(IMG('ui3/v_dm'),'Right away','3,000 '+DMh+' + 30 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+350')+TK3(10,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/v_idle'),'Idle Rewards','+3 h')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+row(IMG('ui3/v_idle'),'Idle Rewards collected by themselves','✓')+
-      '</ul><div class="tot">In 30 days: 13,500 '+DMh+' + 990 tickets</div><div class="foot">'+btn('dia','€14.99')+'</div></div>';
+      row(IMG('ui3/v_dm'),'Right away','3,000 '+DMh+' + 30 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+350')+TK3(10,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
+      '</ul><div class="tot">In 30 days: 13,500 '+DMh+' + 660 tickets</div><div class="foot">'+btn('dia','€14.99')+'</div></div>';
     h+='<div class="sec">DUNGEON PASS · 30 DAYS</div>'+'<div class="pack"><div class="th"><img src="img/ui2/i_key.webp" alt=""></div><div class="tx"><b>Dungeon Pass · 30 days</b>+2 keys a day in every dungeon + SWEEP.'+(on('dg')?' <ins>Active – '+daysLeft('dg')+' days left.</ins>':'')+'</div><button class="buy" data-a="dg">'+P('dg','€2.99')+'</button></div>';   // v16-290 (Marius): moved here from FOREVER PACKS (it lasts 30 days)
-    h+='<div class="note">All VIP Passes stack: every pass gives its own daily gift and its own keys, the Idle hours add up, and the fastest Battle Speed counts. The daily gifts arrive the first time you open the game each day.</div>';
+    h+='<div class="note">All VIP Passes stack: every pass gives its own daily gift and its own keys, and the fastest Battle Speed counts. The daily gifts arrive the first time you open the game each day.</div>';
   }
   if(tab==='tf'){
     h+='<div class="sec">CAMPAIGN FUNDS · BUY ONCE</div>';
@@ -443,7 +443,7 @@ const api = window.SHOP2 = {
   live: LIVE || !!(window.SEC && SEC.TEST_MODE),
   open, close, render, grant, tier,
   mult: stackMult,
-  idleH: () => actv().reduce((x,k)=>x+PASS[k].idle,0),
+  idleH: () => 0,   // fara-garaje: Idle Rewards removed (kept so old callers do not break)
   PASSN: () => actv().map(k=>PASS[k].n.replace(' PASS','')).join(' + ')+(actv().length>1?' PASS':(actv().length?' PASS':'')),
   spd: () => actv().reduce((x,k)=>Math.max(x,PASS[k].spd||0),0),   // v16-291: 0 / 2 / 3
   keys: w => actv().reduce((x,k)=>x+(PASS[k][w]||0),0),             // v16-291: 'dk' dungeon keys · 'wk' World Boss keys

@@ -26,9 +26,9 @@ const DAILY = [[30,1],[50,1],[80,2],[120,2],[160,3],[220,4]];          // arena 
 // v16-157 (Marius): prizes (Arena daily/season, Cup, World Boss, events) only for players NOT hidden (shadow) and NOT under check (score < 50)
 // v16-60 WORLD BOSS: weekly damage ranking (week = Monday 00:00 UTC), rewards by mail for the top 100 – same table as WB_RANK in battle.js
 // v16-99: TIME EVENTS (3 days each, 2 tracks at the same time) – the same schedule is in events.js
-const EV_E0 = Date.UTC(2026, 10, 20), EV_DUR = 3 * DAY, EV_TRK = {A:['hero','gear','crew','dgr'], B:['ess','dia','wheel','key']};   // v16-120 KEY ROULETTE · fara-garaje (Marius 12 dec 2026): CASH ROULETTE removed (same list as events.js)
-const EV_RATE = {hero:1500, gear:1500, crew:1500, dia:400000, dgr:300};   // v16-330: max score per hour of event (summons / diamonds spent / dungeon floors)
-const EV_CAP = {hero:30000, gear:30000, crew:30000, ess:1e15, dia:5e6, wheel:40000, key:480, dgr:3000};   // v16-161: cash was missing (score became NaN) + DUNGEON RUSH
+const EV_E0 = Date.UTC(2026, 10, 20), EV_DUR = 3 * DAY, EV_TRK = {A:['hero','gear','dgr'],   /* fara-garaje: CREW SUMMON removed */ B:['ess','dia','wheel','key']};   // v16-120 KEY ROULETTE · fara-garaje (Marius 12 dec 2026): CASH ROULETTE removed (same list as events.js)
+const EV_RATE = {hero:1500, gear:1500, dia:400000, dgr:300};   // v16-330: max score per hour of event (summons / diamonds spent / dungeon floors)
+const EV_CAP = {hero:30000, gear:30000, ess:1e15, dia:5e6, wheel:40000, key:480, dgr:3000};   // v16-161: cash was missing (score became NaN) + DUNGEON RUSH
 // v16-193 (Marius 23 nov): TORQUE GRAND PRIX once per server – starts 3 days after the server opens, 28 days. Same dates in cloud.js SERVERS[].open.
 // At the launch reset: set SRV_OPEN[1] = launch day. New server → add its opening date here (and in cloud.js).
 const SRV_OPEN = {1: Date.UTC(2026, 11, 9, 8, 0, 0)}, GP_DELAY = 3 * DAY, GP_LEN = 28 * DAY, GP_CAP = 1000000, GP_MAX = 90 * DAY, GP_TAIL = 7 * DAY, GP_FINAL = 21 * DAY, GP_FINPTS = 55000;
@@ -44,8 +44,8 @@ const GP_TT = pos => pos === 1 ? 'gpc' : pos <= 3 ? 'gpp' : 'gpf';   // titles G
 const ncOf = u => { const s = String(u || ''); return /(^|,)gpc(,|$)/.test(s) ? 1 : /(^|,)gpp(,|$)/.test(s) ? 2 : /(^|,)gpf(,|$)/.test(s) ? 3 : 0; };
 const GP_FIN = [[1,1,{dm:10000,tk:30,gt:20,key:10}],[2,2,{dm:6000,tk:20,gt:10}],[3,3,{dm:5000,tk:15,gt:10}],[4,10,{dm:2500,tk:10,gt:5}]];   // v16-228
 const EV_RW = [[1,1,2000,20],[2,3,1500,15],[4,10,1000,10],[11,50,500,5],[51,100,250,3]];
-const EV_TKK = {hero:'tk', gear:'gt', crew:'ct', ess:'tk', dia:'tk', wheel:null, key:null, dgr:'tk'};
-const EV_NAME = {hero:'Hero Summon Festival', gear:'Gear Summon Forge', crew:'Crew Summon Rally', ess:'Essence Rush', dia:'Diamond Spree', wheel:'Lucky Wheel', key:'Key Roulette', dgr:'Dungeon Rush'};
+const EV_TKK = {hero:'tk', gear:'gt', ess:'tk', dia:'tk', wheel:null, key:null, dgr:'tk'};
+const EV_NAME = {hero:'Hero Summon Festival', gear:'Gear Summon Forge', ess:'Essence Rush', dia:'Diamond Spree', wheel:'Lucky Wheel', key:'Key Roulette', dgr:'Dungeon Rush'};
 const evIdx = t => Math.floor((t - EV_E0) / EV_DUR), evKind = (tr, i) => EV_TRK[tr][((i % EV_TRK[tr].length) + EV_TRK[tr].length) % EV_TRK[tr].length];
 const WB_RW = [[1,1,{dm:1500,tk:15,gt:10}],[2,3,{dm:1000,tk:10,gt:6}],[4,10,{dm:600,tk:6,gt:4}],[11,50,{dm:300,tk:3,gt:2}],[51,100,{dm:150,tk:2,gt:1}]];
 const WB_DAY = 6;        // max hits per UTC day (3 keys per local day → up to 6 in one UTC day around midnight)
@@ -61,7 +61,7 @@ const SEASON_RW = [[150,3],[300,5],[500,8],[800,12],[1200,16],[2000,25]];
 const AM_WIN = 10, AM_LOSS = 3, AM_DAILY = [20,30,45,60,80,100], AM_SEASON = [100,200,350,500,750,1000];
 // shop: [key, price, weekly limit (0 = none), limit group, reward] – rewards are abstract, the game turns them into items (essU = by progress) · fara-garaje: Builder Kit removed
 // NO diamonds, NO Mythic, NO Mythic Core (Marius). 'leg' = 1 Legendary hero of your choice, once a MONTH. 'agf'/'awl' = cosmetics, once forever.
-const ASHOP = [['tk',120,10,'',{tk:1}],['gt',120,10,'',{gt:1}],['ct',100,10,'',{ct:1}],
+const ASHOP = [['tk',120,10,'',{tk:1}],['gt',120,10,'',{gt:1}],
   ['k_vault',150,5,'k',{keys:{vault:1}}],['k_mine',150,5,'k',{keys:{mine:1}}],['k_forge',150,5,'k',{keys:{forge:1}}],['k_lab',150,5,'k',{keys:{lab:1}}],
   ['ess',80,10,'',{essU:1}],['leg',5000,0,'',{leg:1}],['agf',3000,0,'',{unl:'agf'}],['awl',2000,0,'',{unl:'awl'}]];
 // milestones: wins in the current season (weekly) → reward; reset every season
@@ -261,7 +261,7 @@ const agHc = g => { try { const o = typeof g.hc === 'string' ? JSON.parse(g.hc) 
 export const agRw = g => { const r = {}; if (g.dm > 0) r.dm = g.dm | 0; if (g.tk > 0) r.tk = g.tk | 0; if (g.gt > 0) r.gt = g.gt | 0; if (g.ct > 0) r.ct = g.ct | 0; if (g.dk > 0) r.keys = {vault:g.dk | 0, mine:g.dk | 0, forge:g.dk | 0, lab:g.dk | 0}; const hc = agHc(g); if (hc) r.hc = hc; return r; };
 export const agTxt = g => [g.dm > 0 && (g.dm | 0).toLocaleString('en') + ' Diamonds', g.tk > 0 && g.tk + ' Recruit tickets', g.gt > 0 && g.gt + ' Gear tickets', g.ct > 0 && g.ct + ' Crew tickets', g.dk > 0 && g.dk + ' keys for every Dungeon', ...Object.entries(agHc(g) || {}).map(([id, n]) => n + '× ' + MYTH[id] + ' (Mythic hero copies)')].filter(Boolean).join(', ');
 // v16-320: Discord server + reward, gift codes (tables created here, admin page in worker.js)
-const DC_GUILD = '1575053634864156773', DC_RW = {dm:500, tk:10, gt:10, ct:10};
+const DC_GUILD = '1575053634864156773', DC_RW = {dm:500, tk:10, gt:20};   // fara-garaje: no Crew tickets
 let gcReady = false;
 export async function gcEnsure(db) { if (gcReady) return; await db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS gcodes(code TEXT PRIMARY KEY, dm INTEGER DEFAULT 0, tk INTEGER DEFAULT 0, gt INTEGER DEFAULT 0, ct INTEGER DEFAULT 0, dk INTEGER DEFAULT 0, lim INTEGER DEFAULT 0, used INTEGER DEFAULT 0, exp INTEGER DEFAULT 0, t INTEGER, msg TEXT, off INTEGER DEFAULT 0)'),
@@ -340,9 +340,9 @@ async function annList(env, srv, since) {   // the last big announcements of thi
   return rows.reverse().map(r => { let k = {}; try { k = JSON.parse(r.tr || '{}').k || {}; } catch (e) {} return {id:r.id, uid:r.uid, t:r.t, txt:r.txt, k}; });
 }
 // frames: 0 free · 1 Rep 5 · 2 VIP 3 · 3 Arena GOLD · 4 VIP 7 or Arena DIAMOND · 5 Arena LEGEND or a Cup win
-function frameOk(p, f) { const u = unlocks(p); return f === 0 || (f === 1 && (p.rep >= 5 || u.has('f1'))) || (f === 2 && p.vip >= 3) || (f === 3 && (u.has('glad') || u.has('agf'))) || (f === 4 && (p.vip >= 7 || u.has('dia'))) || (f === 5 && (u.has('leg') || u.has('cup'))) || (f === 7 && u.has('fdr')) || (f === 8 && (p.vip | 0) >= 10) || (f === 10 && u.has('tw3')) || (f === 11 && u.has('bhunt')) || (f === 12 && u.has('dgm')) || (f === 14 && u.has('awk')) || (f === 15 && (u.has('gpc') || u.has('gpp'))); }   // v16-416: 15 = GRAND PRIX frame (TOP 1-3)   // v16-122: 8 = VIP 10 frame   // v16-122: 7 = FOUNDER (Founder Pass)
+function frameOk(p, f) { const u = unlocks(p); return f === 0 || (f === 1 && u.has('f1')) || (f === 2 && p.vip >= 3) || (f === 3 && (u.has('glad') || u.has('agf'))) || (f === 4 && (p.vip >= 7 || u.has('dia'))) || (f === 5 && (u.has('leg') || u.has('cup'))) || (f === 7 && u.has('fdr')) || (f === 8 && (p.vip | 0) >= 10) || (f === 10 && u.has('tw3')) || (f === 11 && u.has('bhunt')) || (f === 12 && u.has('dgm')) || (f === 14 && u.has('awk')) || (f === 15 && (u.has('gpc') || u.has('gpp'))); }   // v16-416: 15 = GRAND PRIX frame (TOP 1-3)   // v16-122: 8 = VIP 10 frame   // v16-122: 7 = FOUNDER (Founder Pass)
 const NEWT = ['sky','awk','bhunt','dgm','hard','lucky','twr','daily'];   // fara-garaje (12 dec 2026): trny / raid (Rail Wars), coll (Collection), gty (garage) removed   // v16-174: 12 new titles (claimed by the game, like wr/boss/speed)
-const TITLES = ['rook','wr','boss','gear','speed','chat','glad','leg','cup','king','fdr','vip5','vip10','awl','gpc','gpp','gpf', ...NEWT];   // v16-228: + GP CHAMPION / GP PODIUM / GP FINISHER (Grand Prix Top 10)   // v16-212: + ARENA WARLORD (Arena Shop)   // v16-122: + FOUNDER (was missing here) + VIP STAR / VIP LEGEND
+const TITLES = ['rook','wr','boss','gear','chat','glad','leg','cup','king','fdr','vip5','vip10','awl','gpc','gpp','gpf', ...NEWT];   // v16-228: + GP CHAMPION / GP PODIUM / GP FINISHER (Grand Prix Top 10)   // v16-212: + ARENA WARLORD (Arena Shop)   // v16-122: + FOUNDER (was missing here) + VIP STAR / VIP LEGEND
 function titleOk(p, k) { return k === 'rook' || unlocks(p).has(k); }
 
 // ------------------------------------------------------------------ ARENA FIGHT (decided by the server, seeded → the same fight can be replayed)
@@ -742,7 +742,7 @@ export async function online(op, b, env) {
     const hb = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('te-dc:' + did)), h = [...new Uint8Array(hb)].map(x => x.toString(16).padStart(2, '0')).join('');
     const ins = await db.prepare('INSERT OR IGNORE INTO dlink(h,pid,uid,t) VALUES(?,?,?,?)').bind(h, b.pid, p.uid, now).run();
     if (!ins.meta || !ins.meta.changes) return {err:'used'};
-    await mail(env, p.uid, '💬', 'Welcome to our Discord!', 'Thank you for joining the Torque Empire Discord! Here are 500 Diamonds, 10 Recruit, 10 Gear and 10 Crew tickets. Follow #announcements for GIFT CODES and news about the next updates!', DC_RW);
+    await mail(env, p.uid, '💬', 'Welcome to our Discord!', 'Thank you for joining the Torque Empire Discord! Here are 500 Diamonds, 10 Recruit and 20 Gear tickets. Follow #announcements for GIFT CODES and news about the next updates!', DC_RW);
     return {ok:true};
   }
   if (op === 'gcode') {
@@ -763,11 +763,11 @@ export async function online(op, b, env) {
   if (op === 'sync') {
     if (await isBanned(env, b.pid)) return {banned:1};
     const srv = Math.max(1, Math.min(99, b.srv | 0 || 1)), s = b.s || {}, best = num((b.s || {}).best, 0, 3000) | 0, team = await capTeam(env, b.pid, cleanTeam(b.team), best), lang = String(b.lang || 'en').slice(0, 12);
-    const vip = vipLvOf(await db.prepare('SELECT vip FROM players WHERE pid=?').bind(b.pid).first().then(r => r && r.vip, () => 0)), rep = num(s.rep, 0, 30) | 0, lv = 0, pw = teamPow(team);   // fara-garaje (12 dec 2026): no garages → no building levels (column kept, always 0)
+    const vip = vipLvOf(await db.prepare('SELECT vip FROM players WHERE pid=?').bind(b.pid).first().then(r => r && r.vip, () => 0)), rep = 0, lv = 0,   /* fara-garaje: no Reputation */ pw = teamPow(team);   // fara-garaje (12 dec 2026): no garages → no building levels (column kept, always 0)
     const cl = Array.isArray(b.unl) ? b.unl : [];
     // v16-122: FOUNDER only with a purchase Google confirmed (purchases table) – the test account (tst_…) may claim it
     const fdr = cl.includes('fdr') && (String(b.pid).startsWith('tst_') || !!(await db.prepare("SELECT 1 FROM purchases WHERE sku='founder_pass' AND state='ok' AND pid IN (" + [b.pid, ...(Array.isArray(b.pids) ? b.pids : [])].slice(0, 6).map(() => '?').join(',') + ") LIMIT 1").bind(b.pid, ...(Array.isArray(b.pids) ? b.pids : []).slice(0, 5).map(String)).first()));
-    const cunl = cl.filter(k => ['wr','boss','gear','speed','f1','tw3', ...NEWT].includes(k) || (k === 'fdr' && fdr)).join(',');
+    const cunl = cl.filter(k => ['wr','boss','gear','f1','tw3', ...NEWT].includes(k) || (k === 'fdr' && fdr)).join(',');
     const icon = String(b.icon || (team[0] && team[0].id) || 'm0_0').replace(/[^a-z0-9_]/g, '').slice(0, 12), dk = dayKey(now);
     let prevT = -1;
     if (!p) {
