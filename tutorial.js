@@ -54,7 +54,7 @@ const sel0=()=>{try{return X().sel();}catch(e){return '';}},closePanel=()=>{try{
 let tk0=0,hc0=0,best0=0;
 // v16-122 (Marius): a BIG gift at the end so players don't skip – announced in the first bubble
 const GIFT={dm:1000,tk:10};
-const giftH=()=>`<div class="gift"><span>${TE().DMI} ${GIFT.dm}</span><span><img class="tki" src="img/ticket.webp"> ${GIFT.tk}</span><span><img class="tki" src="img/cticket.webp"> ${GIFT.tk}</span><span><img class="tki" src="img/gticket.webp"> ${GIFT.tk}</span></div>`;
+const giftH=()=>`<div class="gift"><span>${TE().DMI} ${GIFT.dm}</span><span><img class="tki" src="img/ticket.webp"> ${GIFT.tk*2}</span><span><img class="tki" src="img/gticket.webp"> ${GIFT.tk}</span></div>`;
 // v16-292 (Marius 24 nov): NEW OPENING – a WOW fight with 5 borrowed Mythics (v16-293: was 7) → free Summon ×10 (a LEGENDARY guaranteed) → first battle →
 // Gear Summon ×10 (the full EPIC set of that Legendary's class, put on him) → Daily Quests, Idle Rewards (fara-garaje: garage tour removed).
 let DEMO=0;
@@ -109,7 +109,7 @@ function end(){root.remove();running=false;window.__TUTON=false;
   if(!G.tutM&&!FORCE)G.tutM=[];
   if(!FORCE){G.tut=1;try{save();}catch(e){}}}
 nx.onclick=()=>{if((FORCE||cur&&cur.lack)&&cur&&!cur.gift&&isOpen('sm')&&cur.tap){   // v16-x (7 dec, Marius blocat la 5/24 după ce a ieșit din tutorial: biletele erau deja folosite) → NEXT sare peste summon
-  const b=document.querySelector('#smBox [data-a="back"]');if(b)b.click();go(i+2);return;}if(cur&&cur.gift&&!FORCE){G.dm=(G.dm||0)+GIFT.dm;G.h.tk+=GIFT.tk;G.h.ct=(G.h.ct||0)+GIFT.tk;G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+GIFT.tk;try{save();toast('🎁 Welcome gift: '+GIFT.dm+' diamonds + '+GIFT.tk+' Recruit, '+GIFT.tk+' Crew and '+GIFT.tk+' Gear Tickets',4000);}catch(e){}}
+  const b=document.querySelector('#smBox [data-a="back"]');if(b)b.click();go(i+2);return;}if(cur&&cur.gift&&!FORCE){G.dm=(G.dm||0)+GIFT.dm;G.h.tk+=GIFT.tk*2;/* fara-garaje: the 10 Crew Tickets became 10 more Recruit tickets */G.gear.tk=(G.gear.tk==null?10:G.gear.tk)+GIFT.tk;try{save();toast('🎁 Welcome gift: '+GIFT.dm+' diamonds + '+GIFT.tk*2+' Recruit and '+GIFT.tk+' Gear Tickets',4000);}catch(e){}}
   if(cur&&cur.gift&&FORCE){try{toast('Preview: the gift is not given (test only)',2500);}catch(e){}}
   go(i+1);};
 sk.onclick=()=>{if(!skipArm){skipArm=1;sk.textContent='SKIP = NO GIFT · TAP AGAIN';setTimeout(()=>{skipArm=0;sk.textContent='SKIP TUTORIAL';},2500);return;}if(!MINI&&!FORCE&&cur&&!G.tut){G.tutK=i+1;}end();};   // v16-275: remember WHERE it was skipped (admin)
@@ -169,7 +169,7 @@ const PG={
   summon:{ok:()=>isOpen('sm')&&!isOpen('res'),t:`<b>SUMMON</b>: <b>HERO</b> = heroes for every battle · <b>GEAR</b> = equipment. <b>×10</b> gives 11. A <b>Legendary</b> is guaranteed every 100 summons.`},
   vip:{ok:()=>isOpen('sheet')&&sel0()==='vip',t:`<b>VIP</b> is free for everybody: <b>Daily Quests</b> give VIP points. Every VIP level gives a bigger <b>DAILY GIFT</b> (tickets, diamonds, Essence, Dungeon keys) and stronger Idle bonuses. VIP Passes make the bonuses even bigger.`},
   // v16-238 (Marius 23 nov: VIP gives more on every level) – also for players who already saw the old VIP guide
-  vip2:{ok:()=>isOpen('sheet')&&sel0()==='vip',t:`<b>NEW VIP GIFTS</b>: tap <b>DAILY</b> every day – each VIP level adds more: Crew &amp; Gear tickets, more diamonds, <b>Essence</b>, <b>Dungeon keys</b>. VIP 7 / 10 = extra <b>World Boss keys</b>. Idle now gives more <b>Essence and Gear Parts</b> with VIP.`},
+  vip2:{ok:()=>isOpen('sheet')&&sel0()==='vip',t:`<b>NEW VIP GIFTS</b>: tap <b>DAILY</b> every day – each VIP level adds more: Recruit &amp; Gear tickets, more diamonds, <b>Essence</b>, <b>Dungeon keys</b>. VIP 7 / 10 = extra <b>World Boss keys</b>. Idle now gives more <b>Essence and Gear Parts</b> with VIP.`},
   dq2:{ok:()=>isOpen('dq'),t:`<b>DAILY QUESTS</b> now also have <b>battle quests</b>: campaign, towers, Dungeons, Arena, World Boss. Tap a picture (<b>GO ›</b>) to go straight there. Every quest gives <b>VIP points</b>.`},
   events:{ok:()=>isOpen('ev'),t:`<b>EVENTS</b>: every event running now has its own banner – <b>tap it</b> to open its page. Just play (summon, spend Essence…) to collect points → <b>milestone rewards</b> and <b>TOP 100</b> prizes. The <b>📅 EVENT CALENDAR</b> below shows what comes next.`},
   ci7:{ok:()=>isOpen('xp')&&!!document.getElementById('c7')&&!!(window.CI7&&CI7.on()),t:`<b>NEW SERVER · 7-DAY GIFT</b>: log in 7 days on this server – day 4 = a Legendary hero, day 7 = a MYTHIC hero of your choice (1 of 3)!`}, // v16-408
@@ -227,7 +227,7 @@ setglow:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop')&&!!document.querySelector('#g
   // v16-294 (Marius 24 nov): CRIT CHANCE (max 60%) and CRIT DAMAGE are separate · AWAKENING ×1.5 per tier
   crit294:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop'),t:`<b style="color:#ff6b6b">NEW: CRIT DAMAGE</b>: <img src="img/ui13/st_crit.webp" style="height:1.2em;vertical-align:-.25em"> <b>Crit chance</b> = how often a hero hits critical (max <b>60%</b>). <img src="img/ui13/st_critdmg.webp" style="height:1.2em;vertical-align:-.25em"> <b>Crit damage</b> = how hard that hit is (base <b>180%</b>). <b>Gloves</b> now give Crit damage – your gloves changed by themselves. <b style="color:#ff6b6b">AWAKENING</b>: every tier = <b>×1.5 power</b>.`},
   // v16-320 (Marius 25 nov): Discord reward + gift codes in PROFILE
-  discord:{ok:()=>isOpen('onl')&&vis(document.querySelector('#olPrB [data-dc]')),t:`<b style="color:#8c9eff">DISCORD REWARD</b>: join our Discord server and get <b>500 💎 + 10 Recruit + 10 Gear + 10 Crew tickets</b> in your MAIL (one time). On Discord we post <b>GIFT CODES</b> – type them in <b>🎁 GIFT CODE</b> – and news about the next updates.`},
+  discord:{ok:()=>isOpen('onl')&&vis(document.querySelector('#olPrB [data-dc]')),t:`<b style="color:#8c9eff">DISCORD REWARD</b>: join our Discord server and get <b>500 💎 + 10 Recruit + 20 Gear tickets</b> in your MAIL (one time). On Discord we post <b>GIFT CODES</b> – type them in <b>🎁 GIFT CODE</b> – and news about the next updates.`},
 };
 setInterval(()=>{if(running||!window.__TE||!G.h)return;if(!G.tut&&(isNew()||(G.tutS!=null&&!progressed())))return;  // not during / before the main tutorial            // only after the main tutorial (done or skipped)
   const seen=G.tutM||(G.tutM=[]);const k=Object.keys(PG).find(k=>!seen.includes('p_'+k)&&(()=>{try{return PG[k].ok();}catch(e){return false;}})());if(!k)return;
