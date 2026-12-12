@@ -4,6 +4,7 @@
 - Copie de Mythic deja la Awakened V → `res.rc` / `G.rcore+1` (în loc de 💎1000; Mythic Core rămâne). Iconița temporară 🔴 (`RCI`, `.rci`) până vine poza #RC1.
 - CORE SHOP (`mcShop` în battle.js) → cutia **DIVINE SYNTHESIS**: 3 RED CORES = 1 erou DIVINE la întâmplare din `divPool()` (eroi `cat:'m'`, `gr:6`, fără `soon`). Fără erou DIVINE → butonul „DIVINE HEROES · COMING SOON”.
 - NEWS id 210, traduceri (add.tsv / extra_kj.tsv), tutorial „(6 copies)”. Test: logica 10 copii → +5 cu 6, apoi 3 RED CORES; budget phone 0 erori.
+- **12 dec 16:20 – SERAPHINE, the Dawn Blade (WARRIOR, ultimate JUDGMENT OF DAWN pe pământ, talent DIVINE GRACE 15/20/25 % scut + 10/15/20 % încărcare mai rapidă)**: promptul unic pentru Muse (SE1-SE12) + referințele A/B trimise → `PROMPTS_DIVINE.md`. Aștept pozele.
 - **URMEAZĂ:** primul erou DIVINE (gr 6 = gradul „???” de acum → „Divine”, culoare alb-aurie): concept NORMAL (fantasy, fără piese auto) de propus lui Marius → prompturi poze (corp, run/atk/skill 60 fps, ultimate, iconițe, talent) → `GRADES[6]`, ROSTER `m[6]`, RATES/tile-uri gr 6, putere (~+25 % peste Mythic Awakened V), TAL, NEWS. Poze lipsă: #RC1 iconița RED CORE.
 
 # ✅ v17-519 LIVE (12 dec 2026, ~14:30, Marius: „Go live”) – TORQUE EMPIRE FĂRĂ GARAJE (ramura `fara-garaje` unită în `main`, serverul se instalează din `main`)
