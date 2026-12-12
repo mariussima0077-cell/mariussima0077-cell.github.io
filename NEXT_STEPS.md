@@ -1,4 +1,7 @@
-# ⚠️ RAMURA `fara-garaje` – TORQUE EMPIRE FĂRĂ GARAJE (12 dec 2026) · NIMIC LIVE ÎNCĂ
+# ✅ v17-519 LIVE (12 dec 2026, ~14:30, Marius: „Go live”) – TORQUE EMPIRE FĂRĂ GARAJE (ramura `fara-garaje` unită în `main`, serverul se instalează din `main`)
+> De acum se lucrează din nou direct pe `main`. Rămas: fișa Google Play (descriere + capturi fără garaje) – Play Console, cu OK-ul lui Marius; poate fundal Gear Summon cu 2 plăci; cod mort de garaj (BLD/SPEED/JOBS, CSS #ros/#sheet) de curățat.
+
+## (istoric) RAMURA `fara-garaje`
 > Marius (12 dec): „scoatem tot ce ține de garaje… păstrăm doar dungeons, eroii, battle, events… să fie mai ușor”. Tot lucrul e pe ramura **`fara-garaje`**, NU pe `main`. **Nu se pune live** până nu spune Marius.
 > Jocul e scos de pe Google Play (9 dec), 0 jucători → reset liber.
 
