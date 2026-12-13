@@ -89,3 +89,94 @@
   #onl #olPrB .tlist > div[data-tt] > span:not(.tt) {flex-basis: 100%; order: 2}
   #stg #stgB .sgR {gap: 6px; padding-inline: 8px}
 }
+
+/* The currency pill occupies the lower edge of the shared header.
+   Reserve it a separate row even at 320px. */
+#xp.sk-mail > .skH {
+  min-height: calc(91px + env(safe-area-inset-top));
+}
+#xp.sk-mail .rsTi {
+  top: calc(5px + env(safe-area-inset-top));
+  left: 20%;
+  width: 76%;
+  height: 52px;
+  justify-content: start;
+}
+#xp.sk-mail .rsTi #xpS {
+  font-size: 10px !important;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#xp.sk-mail #xpTk {
+  background: linear-gradient(180deg,#34242b,#191419);
+  border: 1px solid var(--ash-edge);
+  box-shadow: none;
+  color: var(--ash-ivory);
+  bottom: 3px;
+}
+#xp #xpBody > :is(.nwI,.mlI,.mlBody) {
+  background: var(--ash-pane);
+  border: 1px solid var(--ash-edge);
+  border-radius: var(--ash-radius);
+  box-shadow: inset 0 1px #fff2c80b;
+  overflow-wrap: anywhere;
+  color: #f3e5d7;
+}
+#xp #xpBody > :is(.nwI.new,.mlI.unread) {
+  border-color: #db9959;
+  box-shadow: inset 3px 0 #f4ae6c;
+}
+#xpBody .nwH {
+  background: linear-gradient(110deg,#453031,#31232d);
+  border-bottom-color: var(--ash-edge);
+}
+#xpBody .new .nwH {
+  background: var(--ash-head) center 47% / cover;
+}
+#xpBody .nwH em {
+  background: #972e24;
+  border: 1px solid #ee935a;
+}
+#xpBody :is(.nwH,.mlI) .ic {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  background: radial-gradient(#4a3228,#1b1118);
+  box-shadow: inset 0 0 0 1px var(--ash-edge);
+  border-radius: 50%;
+  font-size: 21px;
+}
+#xpBody :is(.nwH,.mlI) b, #xpBody .mlBody h3 {color: var(--ash-ivory)}
+#xpBody :is(.nwH,.mlI) small, #xpBody .mlBody .fr {
+  display: block;
+  color: #d7beaa;
+  font: 700 11.5px/1.35 Body, system-ui;
+  margin-top: 3px;
+}
+#xpBody .nwI ul, #xpBody .mlBody {
+  font: 600 14px/1.5 Body, system-ui;
+  color: #f3e5d7;
+}
+#xpBody .nwI li::marker, #xpBody .nwI li b, #xpBody .mlBody b {color: #ffc385}
+#xpBody .mlGift {
+  background: #1c1318;
+  color: var(--ash-ivory);
+  border: 1px solid #bf834f;
+}
+#xpBody .mlI {min-height: 58px}
+#xpBody .mlI:active {border-color: var(--ash-ivory)}
+#xp #xpBody :is(#mlGc,#mlGo,#mlW):enabled {
+  background: var(--ash-cta);
+  border: 1px solid #d3a275;
+  border-radius: var(--ash-radius);
+  box-shadow: inset 0 2px #ffc7852e,0 2px 3px #10091466;
+  color: #fff4d8;
+  text-shadow: 0 1px #21151b;
+}
+#xp #xpBody #mlGo:enabled {
+  background: linear-gradient(#ffc883,#dd924a);
+  color: #2f1e14;
+  text-shadow: none;
+}
