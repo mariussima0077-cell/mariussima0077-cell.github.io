@@ -1,0 +1,46 @@
+/* One silhouette/source per named feature. The size of an icon follows its control. */
+html body #side2 button[data-rift-action]{background:linear-gradient(155deg,#322636,#191425)!important;border:1px solid #aa734866!important;border-radius:10px!important;display:grid;place-items:start center;position:relative}
+html body #side2 #stBtn[data-rift-action]{background:linear-gradient(155deg,#322636,#191425)!important}
+html body #side2 button[data-rift-action]>img.riftRelic{position:absolute;inset:1px 5% auto;width:90%!important;height:80%!important;object-fit:contain;display:block}
+html body #side2 button[data-rift-action]>small,html body #side2 :is(#evBtn,#mlBtn)[data-rift-action]>small,html body #side2 #vipBtn[data-rift-action]>small{display:block!important;position:absolute;inset:auto 0 2px!important;transform:none;width:auto;min-width:0;padding:2px 0!important;margin:0;text-align:center;border-radius:4px!important;box-shadow:none!important;background:#241727!important;color:#ffe7c6!important;text-shadow:0 1px 2px #000;font:800 8px/1.05 Game,system-ui!important;z-index:1;pointer-events:none}
+html body #side2 button[data-rift-action]>.teLb{display:none!important}
+#mixCheck .mixIcon,#hud #shopBtn .mixIcon{width:26px;height:26px}
+.ashRiftTitle,.riftTitleAsset{width:28px!important;height:28px!important;object-fit:contain!important;flex:0 0 28px;display:inline-block!important;vertical-align:middle}
+.riftTitleAsset{margin-inline-end:5px}
+#onl .ttl>.riftRelic{width:33px!important;height:33px!important;margin-inline-end:4px;flex-shrink:0}
+#onl #olNav .riftRelic{width:28px;height:28px}
+#onl #olCupB .tw .riftRelic{width:44px;height:44px}
+#xp .rsTi{display:grid;grid-template-columns:30px minmax(0,1fr);align-content:center;justify-items:start;text-align:start}
+#xp .rsTi>.ashRiftTitle{grid-row:1/3;align-self:center}
+#xp .rsTi>#xpT{grid-column:2}
+#xp .rsTi>#xpS{grid-column:2;max-width:100%}
+.evTi:has(>.ashRiftTitle){display:flex;align-items:center;gap:7px}
+#stg .sgH:has(img.riftRelic)>.riftRelic{width:36px!important;height:36px!important;object-fit:contain!important}
+#splash.riftForged.open{z-index:300;background:radial-gradient(ellipse at 50% 40%,#4c243d 0%,#1d1025 47%,#080610 82%);overflow:hidden}
+#splash .riftShow{position:relative;isolation:isolate;width:min(94vw,480px,59vh);width:min(94vw,480px,59dvh);aspect-ratio:700/980}
+#splash .riftShow img{position:absolute;box-sizing:border-box;box-shadow:none;border:0;border-radius:0;pointer-events:none}
+#splash .riftShow .riftHero{inset:11.5% 6.25% 7.25%;width:87.5%;height:81.25%;object-fit:cover;object-position:center 45%;clip-path:polygon(10% 0,90% 0,100% 11%,100% 91%,88% 100%,12% 100%,0 91%,0 11%);z-index:0;background:#1f152b}
+#splash .riftShow::before{content:'';position:absolute;inset:11.5% 6.15% 7.25%;clip-path:polygon(10% 0,90% 0,100% 11%,100% 91%,88% 100%,12% 100%,0 91%,0 11%);z-index:1;background:linear-gradient(180deg,#170a21b3 0%,transparent 24%,transparent 61%,#180a20a1 85%,#090814f2 100%)}
+#splash .riftShow .riftFrameArt{inset:0;width:100%;height:100%;object-fit:fill;z-index:2;filter:drop-shadow(0 1px 10px #ef42714f)}
+#splash .riftShow .spT{z-index:3;top:15.5%;font:900 clamp(14px,5.25vw,25px)/1 Game,system-ui;letter-spacing:.23em;color:#ffe1be;text-shadow:0 2px 0 #4c1327,0 0 13px #fa6692;animation:none}
+#splash .riftShow .spN{z-index:3;left:11%;right:11%;bottom:10%;font:900 clamp(14px,5.1vw,25px)/1.13 Game,system-ui;overflow-wrap:anywhere;letter-spacing:.025em}
+#splash .riftShow button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;min-width:min(100%,160px);padding:4px 11px;margin-top:3px;border:0;background:transparent;color:#ffe3bc;font:800 clamp(9px,2.7vw,12px)/1.15 system-ui;cursor:pointer}
+#splash .riftShow button:focus-visible{outline:2px solid #fa8db4;outline-offset:-3px;border-radius:6px}
+#splash .riftShow .riftSpark{position:absolute;inset:10% 10% 9%;z-index:2;background:conic-gradient(from 25deg at 50% 50%,transparent 0deg 194deg,#fbd7e344 206deg,transparent 217deg);mix-blend-mode:screen;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #splash .riftShow{animation:riftForgeIn 420ms cubic-bezier(.15,.83,.2,1) both}
+ #splash .riftShow .riftHero{animation:riftHeroIn 580ms cubic-bezier(.12,.52,.24,1) both}
+ #splash .riftShow .riftSpark{animation:riftEdgeSweep 540ms ease-out 60ms both}
+}
+@keyframes riftForgeIn{0%{opacity:0;transform:translateY(12px) scale(.93)}100%{opacity:1;transform:none}}
+@keyframes riftHeroIn{0%{opacity:.2;transform:scale(1.055)}100%{opacity:1;transform:none}}
+@keyframes riftEdgeSweep{0%{opacity:0;transform:rotate(-30deg)}36%{opacity:.8}100%{opacity:0;transform:rotate(15deg)}}
+#res .resT>.riftRelic{width:26px;height:26px;margin-right:6px;flex-shrink:0}
+html body #side2 :is(#rkBtn,#chBtn,#evBtn,#dcBtn,#ciBtn,#nwBtn,#mlBtn,#vipBtn,#stBtn)[data-rift-action]{background:linear-gradient(155deg,#322636,#191425)!important}
+html body #side2 button[data-rift-action]>small{border:0!important}
+#stg .sgH:has(img.riftRelic){min-height:64px;background:linear-gradient(145deg,#322234,#1a1322);color:#ffe7c6}
+#stg .sgH:has(img.riftRelic)>.riftRelic{flex:0 0 36px}
+#stg .sgH:has(img.riftRelic)>b{position:static;width:auto;height:auto;clip:auto;overflow:visible;font:900 clamp(15px,4.4vw,25px)/1.1 Game,system-ui}
+.ashFrameTitle:has(>.riftRelic),#ashCampaignTitle:has(>.riftRelic),.fgHd strong:has(>.riftRelic){display:flex;align-items:center;justify-content:center;gap:7px}
+.ashFrameTitle>.riftRelic,#ashCampaignTitle>.riftRelic,.fgHd strong>.riftRelic{width:clamp(24px,8vw,40px);height:clamp(24px,8vw,40px);flex:none}
+#stg .sgH:has(img.riftRelic)>.riftRelic{display:block!important}

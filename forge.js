@@ -89,7 +89,7 @@ const css=document.createElement('style');css.textContent=`
 #fgW::before{content:'';position:absolute;inset:0;background:linear-gradient(#0008,#000b 45%,#000d);pointer-events:none}
 .fgHd{position:relative;padding:calc(env(safe-area-inset-top) + 8px) 8px 4px;display:flex;align-items:center;gap:6px}
 .fgHd img{flex:1;min-width:0;height:auto;max-height:62px;object-fit:contain}
-.fgBk{width:56px;height:38px;flex:none;border:0;background:url(img/ui8/ic_back.webp) center/contain no-repeat;font-size:0}
+.fgBk{width:56px;height:38px;flex:none;border:0;background:url(img/raidbrand/ash-return.svg) center/contain no-repeat;font-size:0}
 .fgRb{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;padding:4px 8px;font-size:12px;font-weight:900;background:#0009;border-top:1px solid #ffd54a33;border-bottom:1px solid #ffd54a33}
 .fgTb{position:relative;display:flex;gap:6px;padding:8px 10px}
 .fgTb button{flex:1;height:40px;--bh:40px;border-style:solid;border-color:transparent;border-width:0;border-image:url(img/ui8/btn_grey_s.webp) 0 100 fill/0 calc(var(--bh)*1.08) stretch;background:none;box-shadow:none;border-radius:0;color:#e8edf2;font:900 italic 13px Game,system-ui;text-shadow:0 1px 0 #0008;position:relative}
@@ -114,7 +114,7 @@ const css=document.createElement('style');css.textContent=`
 const P=document.createElement('div');P.id='fgP';P.innerHTML='<div id="fgPB"></div>';document.body.appendChild(P);
 const PG=document.createElement('div');PG.id='fg';PG.innerHTML='<div id="fgW"></div>';document.body.appendChild(PG);
 P.addEventListener('click',e=>{if(e.target===P){closeTool();return;}const el=e.target.closest('[data-f]');if(!el)return;const a=el.dataset.f;
-  if(a==='x')closeTool();else if(a==='try')tryUp(PID);else if(a==='res')T().toast&&T().toast('Molten Core + Blueprints: JUNKYARD trips and the SCRAP GOLEM in THE FORGE (Battle)',3200);});
+  if(a==='x')closeTool();else if(a==='try')tryUp(PID);else if(a==='res')T().toast&&T().toast('Molten Core + Blueprints: CINDER RUINS trips and the CINDER GOLEM in THE FORGE (Battle)',3200);});
 
 // ---------------------------------------------------------------- hero page slot + tool popup
 function slot(id){if(!ON())return '';const L=lv(id),g=gOf(L),dot=can(id)&&L<MAXL;
@@ -157,32 +157,32 @@ function send(i,d){const f=S();if(f.ex[i])return;const team=pickTeam();if(!team.
 function claim(i){const f=S(),e=f.ex[i];if(!e||now()<e.e)return;const tr=TRIP[e.d],k=heroK(e.h),got={mc:Math.round(tr.mc*k),bp:[0,0,0,0,0,0,0]};
   for(let c=1;c<=6;c++){const p=BPCH[c]*tr.k*k/100;let n=Math.floor(p);if(Math.random()<p-n)n++;got.bp[c]=n;}
   f.mc+=got.mc;got.bp.forEach((n,c)=>f.bp[c]+=n);f.ex[i]=null;T().save();sfx('reward');
-  T().toast('🔩 JUNKYARD · +'+got.mc+' Molten Core'+(got.bp.some(n=>n)?' · +'+got.bp.reduce((a,b)=>a+b,0)+' Blueprints':''),3200);renderPage();}
+  T().toast('🔩 CINDER RUINS · +'+got.mc+' Molten Core'+(got.bp.some(n=>n)?' · +'+got.bp.reduce((a,b)=>a+b,0)+' Blueprints':''),3200);renderPage();}
 function left(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return (h?h+'h ':'')+m+'m';}
 function todo(){if(!ON())return false;const f=S(),n=now();for(let i=0;i<slots();i++){const e=f.ex[i];if(!e||n>=e.e)return true;}if(f.bw.n<BW_TRY)return true;return false;}
-function sub(){if(!ON())return '';const f=S();return 'TOOLS · JUNKYARD · GOLEM '+(BW_TRY-f.bw.n)+'/'+BW_TRY;}
+function sub(){if(!ON())return '';const f=S();return 'TOOLS · CINDER RUINS · GOLEM '+(BW_TRY-f.bw.n)+'/'+BW_TRY;}
 function renderPage(){const f=S(),W=$('fgW'),n=now();
   const jd=(()=>{for(let i=0;i<slots();i++){const e=f.ex[i];if(!e||n>=e.e)return 1;}return 0;})(),bd=f.bw.n<BW_TRY,td=MY.some(id=>can(id));
-  let h='<div class="fgHd"><button class="fgBk" data-p="back" aria-label="back">↩</button><img src="img/ui7/m_forge.webp" alt="THE FORGE"></div>';
+  let h='<div class="fgHd"><button class="fgBk" data-p="back" aria-label="back">↩</button><strong class="ashTitle">'+(window.ASH_POLISH?.make('forge')?.outerHTML||'')+'<span>THE FORGE</span></strong></div>';
   h+='<div class="fgRb">'+MCI()+' '+f.mc.toLocaleString()+[1,2,3,4,5,6].map(i=>'<span>'+BPI(i)+' '+f.bp[i]+'</span>').join('')+'</div>';
-  h+='<div class="fgTb">'+[['tools','TOOLS',td],['junk','JUNKYARD',jd],['boss','SCRAP GOLEM',bd]].map(([k,t,d])=>'<button data-p="tab" data-t="'+k+'" class="'+(TAB===k?'on':'')+'">'+t+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="fgBd">';
+  h+='<div class="fgTb">'+[['tools','TOOLS',td],['junk','CINDER RUINS',jd],['boss','CINDER GOLEM',bd]].map(([k,t,d])=>'<button data-p="tab" data-t="'+k+'" class="'+(TAB===k?'on':'')+'">'+t+(d?'<i></i>':'')+'</button>').join('')+'</div><div class="fgBd">';
   if(TAB==='tools'){
     h+='<div class="fgGr">'+MY.map(id=>{const L=lv(id),g=gOf(L),H=T().HB[id];return '<div class="fgC'+(own(id)?'':' lk')+'" data-p="tool" data-h="'+id+'" style="--gc:'+GC[g]+';--fr:url(img/fr'+g+'.webp)"><div class="fr"><img src="img/forge/tool_'+id+'.webp" alt=""></div>'+(H?String(H.n).split(',')[0]:id)+'<small>Lv '+L+'</small>'+(can(id)?'<i></i>':'')+'</div>';}).join('')+'</div>';
     const N=collN();
     h+='<div class="fgBx"><h4>TOOL COLLECTION</h4><p>2 tools of different heroes at the same grade → a bonus for ALL your heroes.</p>'+CB.map(([g,nm,st,v])=>'<div class="fgRow'+(N[g]>=2?' on':'')+'"><span style="color:'+(N[g]>=2?GC[g]:'')+'">2 × '+nm+' ('+Math.min(2,N[g])+'/2)</span><b>+'+v+'% '+(st==='all'?'ATK, HP, DEF &amp; skill':st==='sd'?'skill damage':st.toUpperCase())+'</b></div>').join('')+'</div>';
     h+='<div class="fgBx"><h4>HOW IT WORKS</h4><p>Every Mythic hero has a SIGNATURE TOOL (also on the hero page, under the hero). Lv 0 → 70 · every 10 levels a BREAKTHROUGH to the next grade: Common → Uncommon → Rare → Epic → Legendary → Mythic → Transcendent. Levels use Molten Core; a breakthrough also needs a Blueprint of the next colour. Chances get lower at every grade – every failed breakthrough adds chance.</p></div>';}
   else if(TAB==='junk'&&JV2()){
-    h+='<div class="fgBx"><h4>JUNKYARD</h4><p>Every trip has a grade – REFRESH for a better one (2 a trip). Pick up to 3 heroes: every hero adds a bonus by its grade. Longer trips bring more – rare colours only on long trips.</p></div>';
+    h+='<div class="fgBx"><h4>CINDER RUINS</h4><p>Every trip has a grade – REFRESH for a better one (2 a trip). Pick up to 3 heroes: every hero adds a bonus by its grade. Longer trips bring more – rare colours only on long trips.</p></div>';
     for(let i=0;i<3;i++){if(i>=slots()){h+='<div class="fgTr"><div class="h">TRIP '+(i+1)+'<span>🔒 VIP 3</span></div></div>';continue;}h+=jCard(i,n);}}
   else if(TAB==='junk'){
-    h+='<div class="fgBx"><h4>JUNKYARD</h4><p>Send your 3 best free heroes to dig in the scrap. Longer trips bring more – rare colours only on long trips. Better heroes find more.</p></div>';
+    h+='<div class="fgBx"><h4>CINDER RUINS</h4><p>Send your 3 best free heroes to explore the ruins. Longer trips bring more – rare colours only on long trips. Better heroes find more.</p></div>';
     for(let i=0;i<3;i++){const e=f.ex[i],lock=i>=slots();
       if(lock){h+='<div class="fgTr"><div class="h">TRIP '+(i+1)+'<span>🔒 VIP 3</span></div></div>';continue;}
       if(!e){h+='<div class="fgTr"><div class="h">TRIP '+(i+1)+'<span>FREE</span></div><div class="m"><span>Heroes:</span> '+pickTeam().map(id=>String(T().HB[id].n).split(',')[0]).join(', ')+'</div><div class="a">'+TRIP.map((t,d)=>'<button data-p="send" data-i="'+i+'" data-d="'+d+'">'+t.h+'h · '+MCI()+' +'+Math.round(t.mc*heroK(pickTeam()))+'</button>').join('')+'</div></div>';continue;}
       const done=n>=e.e,pc=Math.min(100,(n-e.t)/(e.e-e.t)*100);
       h+='<div class="fgTr"><div class="h">TRIP '+(i+1)+' · '+TRIP[e.d].h+'h<span>'+(done?'READY':left(e.e-n))+'</span></div><div class="m">'+e.h.map(id=>T().HB[id]?String(T().HB[id].n).split(',')[0]:id).join(', ')+'</div><div class="b"><i style="width:'+pc+'%"></i></div><div class="a"><button data-p="claim" data-i="'+i+'" class="'+(done?'':'off')+'">'+(done?'CLAIM':'DIGGING…')+'</button></div></div>';}}
   else{const L=window.CAMPAIGN&&CAMPAIGN.fgL?CAMPAIGN.fgL():1,fd=CAMPAIGN.fmtD;
-    h+='<div class="fgBs"><b>SCRAP GOLEM</b>'+gmHtml()+'</div>';
+    h+='<div class="fgBs"><b>CINDER GOLEM</b>'+gmHtml()+'</div>';
     h+='<div class="fgBx"><h4><span>'+(BW_TRY-f.bw.n)+' / '+BW_TRY+' TRIES THIS WEEK</span> · <span>DAMAGE</span> <b>'+fd(f.bw.dmg)+'</b></h4><p>60 seconds with your battle team – the Golem cannot die, only the damage counts. Every fight gives Molten Core; weekly damage tiers give Blueprints. New tries every Monday.</p>'+
       BW_T.map((q,i)=>{const got=f.bw.cl.includes(i);return '<div class="fgRow'+(got?' on':'')+'"><span><b>'+fd(q.b*L)+'</b> <span>('+q.b+' bars)</span></span><b>'+MCI()+' '+q.mc+' + '+BPI(q.bp[0])+' '+q.bp[1]+(got?' ✓':'')+'</b></div>';}).join('')+'</div>';
     h+='<button class="fgGo'+(bd?'':' off')+'" style="margin-top:10px" data-p="fight">'+(bd?'ATTACK · 60 s':'NO TRIES · NEW ON MONDAY')+'</button>';}
@@ -260,7 +260,7 @@ function jClaim(i){const f=S(),e=f.ex[i];if(!e||now()<e.e)return;
   if(r.bonus)it.push('<div class="ri hb" style="--d:.25s">'+MCI('46px')+'<b>+'+r.bonus+'</b><small>HERO BONUS</small></div>');
   got.bp.forEach((n,c)=>{if(n)it.push('<div class="ri" style="--d:'+(.25+it.length*.22)+'s">'+BPI(c,'46px')+'<b>+'+n+'</b><small>'+BPN[c]+'</small></div>');});
   const o=document.createElement('div');o.id='fgJR';o.style.setProperty('--gc',GC[e.g]);
-  o.innerHTML='<div class="rays"></div><div class="box"><div class="tt">JUNKYARD</div><div class="gg">'+GN[e.g]+'</div><div class="its">'+it.join('')+'</div><button class="fgGo" data-p="jrx">CLAIM</button></div>';
+  o.innerHTML='<div class="rays"></div><div class="box"><div class="tt">CINDER RUINS</div><div class="gg">'+GN[e.g]+'</div><div class="its">'+it.join('')+'</div><button class="fgGo" data-p="jrx">CLAIM</button></div>';
   $('fgW').appendChild(o);}
 function jCard(i,n){const f=S(),e=f.ex[i];
   if(!e){const o=jOf(i),q=jGain(o.g,2,o.h),lk=o.rf>=JRF;
@@ -347,15 +347,15 @@ const GM={t:0,row:0,f:0,dir:1,next:0,act:null,timer:0};
 function gmHtml(){let e='';for(let k=0;k<14;k++)e+='<i style="left:'+(5+Math.random()*90).toFixed(1)+'%;--x:'+((Math.random()-.5)*60).toFixed(0)+'px;animation-delay:'+(Math.random()*3.2).toFixed(2)+'s;animation-duration:'+(2.4+Math.random()*1.8).toFixed(2)+'s"></i>';
   return '<div class="em">'+e+'</div><div class="fl"></div><div class="gm" data-p="gmtap"><div class="sh"></div><div class="gl"></div><div class="sp"></div></div>';}
 function gmSet(){const sp=$('fgW')&&$('fgW').querySelector('.fgBs .sp');if(!sp)return false;sp.style.backgroundPosition=(GM.f*20)+'% '+(GM.row*100/6)+'%';return true;}
-function gmAct(k){if(GM.act)return;GM.act=k;GM.row=k==='skill'?3:2;GM.f=0;}
-function gmTick(){if(!PG.classList.contains('open')||TAB!=='boss'||!gmSet()){clearInterval(GM.timer);GM.timer=0;return;}
+function gmAct(k){if(window.ASH_STATIC||GM.act)return;GM.act=k;GM.row=k==='skill'?3:2;GM.f=0;}
+function gmTick(){if(window.ASH_STATIC||!PG.classList.contains('open')||TAB!=='boss'||!gmSet()){clearInterval(GM.timer);GM.timer=0;return;}
   const t=Date.now();
   if(GM.act){GM.f++;const hit=GM.act==='skill'?3:3;if(GM.f===hit){const bs=$('fgW').querySelector('.fgBs'),fl=bs&&bs.querySelector('.fl');if(bs){bs.classList.remove('shk');void bs.offsetWidth;bs.classList.add('shk');}if(fl){fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');}sfx(GM.act==='skill'?'crit':'hit');}
     if(GM.f>5){GM.act=null;GM.row=0;GM.f=0;GM.dir=1;GM.next=t+4000+Math.random()*2500;}}
   else{GM.f+=GM.dir;if(GM.f>=5){GM.f=5;GM.dir=-1;}else if(GM.f<=0){GM.f=0;GM.dir=1;}
     if(!GM.next)GM.next=t+2500;if(t>=GM.next)gmAct(Math.random()<.4?'skill':'attack');}
   gmSet();}
-function gmStart(){GM.act=null;GM.row=0;GM.f=0;GM.next=0;gmSet();if(!GM.timer)GM.timer=setInterval(gmTick,130);}
+function gmStart(){GM.act=null;GM.row=0;GM.f=0;GM.next=0;gmSet();if(!window.ASH_STATIC&&!GM.timer)GM.timer=setInterval(gmTick,130);}
 
 // ---------------------------------------------------------------- SCRAP GOLEM
 function fight(){const f=S();if(f.bw.n>=BW_TRY){T().toast('No tries left this week · new on Monday',2400);return;}

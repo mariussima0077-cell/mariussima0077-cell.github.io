@@ -39,7 +39,7 @@ const KWH=[['vault',1,17],['mine',1,17],['forge',1,17],['lab',1,17],['any',2,14]
 // v16-214 (Marius 23 nov): GO buttons – event → page where its points are made (index.html GOTO)
 const EGO={hero:'hero',gear:'gear',ess:'ess',dia:'dia',dgr:'dgr'};
 const KQ=[['login','Open the game today',1,1],['win','Win 5 battles in the campaign',5,1],['dgk','Use 3 Dungeon keys',3,1],['sum','Summon 10 times (heroes or gear)',10,1],['lvl','Level up heroes 10 times',10,1]];   // fara-garaje: no Idle Rewards
-const DGN={vault:'Vault',mine:'Scrap Mine',forge:'Forge',lab:'Lab'};
+const DGN={vault:'Vault',mine:'Crystal Mine',forge:'Ember Forge',lab:'Surge Sanctum'};
 const isW=k=>k==='wheel'||k==='key',RW=k=>k==='wheel'||k==='key',rsc=st=>RW(st.k)?(st.w?st.w.won||0:0):isW(st.k)?(st.w?st.w.used:0):st.sc,   // v16-368 (Marius: "toți au aceleași rotiri → toți la egalitate"): Lucky Wheel / Key Roulette RANK = what you WON (diamonds / keys), milestones stay on spins
 QL=k=>k==='key'?KQ:WQ,SL=k=>k==='key'?KWH:WHEEL;
 const WQ=[['login','Open the game today',1,1],['win','Win 5 battles in the campaign',5,1],['sum','Summon 10 times (heroes or gear)',10,1],['dgk','Use 3 Dungeon keys',3,1],['lvl','Level up heroes 10 times',10,1]];

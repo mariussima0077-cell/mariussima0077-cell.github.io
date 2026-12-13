@@ -44,11 +44,15 @@ function load(u){
   });
 }
 function fade(el){
-  if(!el.animate) return;
+  if(!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try{ const a = el.animate([{opacity:0},{opacity:1}], {duration:FADE, easing:'ease-out'}); a.id = 'pgfx'; }catch(e){}
 }
 function show(el){
   if(el.getAnimations) el.getAnimations().forEach(a => { if(a.id === 'pgfx') a.cancel(); });
+  // The Ashfront navigation shells prewarm their own art. Avoid blocking navigation
+  // on images in hidden sibling modes. The selected panel still fades independently.
+  if(el.id==='cp'&&el.querySelector('#hub.open,#cpGear.open'))return;
+  if(window.ASH_MOTION&&['hub','cpGear','sm','dq'].includes(el.id)){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fade(el);return;}
   let list; try{ list = urls(el); }catch(e){ list = []; }
   if(!list.length){ fade(el); return; }
   const tok = (el.__pgTok = (el.__pgTok||0) + 1);

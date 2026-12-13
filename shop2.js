@@ -164,6 +164,14 @@ const CAMP = () => window.CAMPAIGN;
 const gIcon = (set,sl,r) => { try{ return CAMP().setIcon(set||undefined, sl, r); }catch(e){ return 'img/gticket.webp'; } };
 const gSlots = () => { try{ return CAMP().gearSlots(); }catch(e){ return ['tool','helm','vest','glove','boots','chip'].map(k=>({k,n:k})); } };
 const gSets = () => { try{ return CAMP().sets(); }catch(e){ return []; } };
+// Render the catalog name as text. Use only items belonging to this offer.
+function ashOffer(p){
+  const gear=p.k.startsWith('g');
+  const art=gear?'ash-header':p.hero?'ash-heroes':p.key?'ash-expedition':'ash-summon-portal';
+  const src=p.hero?'img/hero/'+p.hero+'.webp':gear?'img/gticket.webp':p.key?'img/ui2/i_key.webp':p.gt>p.tk?'img/gticket.webp':'img/ticket.webp';
+  const second=gear?'<img alt="" src="img/raidbrand/it_weapon.svg">':(!p.hero&&p.tk&&p.gt)?'<img alt="" src="'+(p.key||p.gt>p.tk?'img/ticket.webp':'img/gticket.webp')+'">':'';
+  return '<div class="bn ashOffer" style="--art:url(img/raidbrand/'+art+'.webp)"><strong>'+p.n+'</strong><span>'+second+'<img alt="" src="'+src+'"></span>';
+}
 function gearHtml(t){
   const pk=PK(), ch=chDone(0)+1, L=GPACK.filter(p=>!(pk[p.k]&&gOpen(p.k)));
   if(!L.length) return '<div class="sec">GEAR OFFERS · ONE TIME ONLY</div><div class="note">✓ You bought all gear offers – thank you!</div>';
@@ -171,7 +179,7 @@ function gearHtml(t){
   let h='<div class="sec">GEAR OFFERS · ONE TIME ONLY</div><div class="chain">'+GPACK.map((p,i)=>'<i class="'+(pk[p.k]||i===nxt?'on':'')+'"></i>').join('')+'</div>';
   L.forEach(p=>{ const i=GPACK.indexOf(p), own=!!pk[p.k], prevOk=i===0||pk[GPACK[i-1].k], chOk=ch>=p.ch, lk=!own&&(!prevOk||!chOk), sl=gSlots();
     const why=!prevOk?'🔒 Opens after the '+GPACK[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):!chOk?'🔒 Opens at campaign chapter '+p.ch+' (you: chapter '+ch+')':'';
-    h+='<div class="card gk '+p.cls+(lk?' locked':'')+'"><div class="bn"><img src="'+IMG('shop/gk_'+p.k)+'" alt="'+p.n+'"></div><div class="gkH"><span class="gkG" style="color:'+GRC[p.r]+'">'+GRN[p.r].toUpperCase()+(p.sr?' ★'+p.sr:'')+' · '+p.pc+(p.pc===6?' PIECES · FULL SET':' PIECES')+'</span></div>'+
+    h+='<div class="card gk '+p.cls+(lk?' locked':'')+'">' + ashOffer(p) + '</div><div class="gkH"><span class="gkG" style="color:'+GRC[p.r]+'">'+GRN[p.r].toUpperCase()+(p.sr?' ★'+p.sr:'')+' · '+p.pc+(p.pc===6?' PIECES · FULL SET':' PIECES')+'</span></div>'+
       '<div class="sub">'+(own?'Bought! Open it and choose your set.':why||(p.pc===6?'A full set of the class you choose (6 pieces). ':'You choose the set and the '+p.pc+' slots. ')+'The set stats roll when you open it.')+'</div><div class="items">'+
       sl.slice(0,p.pc).map(o=>'<div class="it" style="box-shadow:inset 0 0 0 2px '+GRC[p.r]+',0 0 8px '+GRC[p.r]+'88"><img src="'+gIcon('',o.k,p.r)+'" alt=""><span class="lbl">'+(p.pc===6?o.n:'?')+'</span></div>').join('')+
       (own?'':item('img/gticket.webp','×'+p.gt))+
@@ -223,7 +231,7 @@ const css0 = `
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit;cursor:pointer}
 #s2 .w{max-width:520px;margin:0 auto;padding-bottom:40px;position:relative}
-#s2 .x{position:fixed;left:10px;top:10px;z-index:3;width:51px;height:34px;border:0;padding:0;background:url(img/ui8/ic_back.webp) center/contain no-repeat;color:transparent;font-size:0;filter:drop-shadow(0 2px 3px #000a)}#s2 .x:active{transform:scale(.92)}
+#s2 .x{position:fixed;left:10px;top:10px;z-index:3;width:51px;height:34px;border:0;padding:0;background:url(img/raidbrand/ash-return.svg) center/contain no-repeat;color:transparent;font-size:0;filter:drop-shadow(0 2px 3px #000a)}#s2 .x:active{transform:scale(.92)}
 #s2 .hd img{display:block;width:100%}
 #s2 .bar{display:flex;justify-content:center;gap:8px;margin:-6px 10px 6px;flex-wrap:wrap}
 #s2 .cur{display:flex;align-items:center;gap:6px;background:#0d151e;border:1.5px solid #e0aa25;border-radius:999px;padding:4px 12px 4px 6px;font:900 14px Game,system-ui;color:#fff}
@@ -335,7 +343,22 @@ button{font-family:inherit;cursor:pointer}
 #s2 .gr img{width:60px;height:60px;border-radius:10px}#s2 .gr b{display:block;font:900 10.5px Game,system-ui;line-height:1.15;margin:3px 0 2px}#s2 .gr small{display:block;font-size:9.5px;color:#9fd3ff}
 @keyframes s2g{0%{opacity:0;transform:scale(.4) rotate(-8deg)}70%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:none}}
 `;
-const css = css0.replace(/#s2 /g,'').replace(/padding-bottom:40px;/,'');
+const css = css0.replace(/#s2 /g,'').replace(/padding-bottom:40px;/,'')+':host{color:#f6dfbd}\n.hd{display:grid;place-items:center;min-height:105px;background:linear-gradient(#2c1924aa,#1b141bf3),url(img/raidbrand/ash-header.webp) center/cover;border-bottom:1px solid #a87d656b}\n.hd .riftRelic{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 3px #100b13)}\n.hd strong{display:flex;align-items:center;gap:8px;font:900 27px Game,system-ui;letter-spacing:.1em;color:#f6dfbd;text-shadow:0 2px 6px #160e12}\n.x{background:linear-gradient(#352930,#231a24)!important;color:#ffebc5!important;border:1px solid #aa806b88!important;border-image:none!important;border-radius:9px!important;font:900 20px Game,system-ui!important}\n:where(.cur,.pack .th,.tabs button,.buy,.card){border-image:none!important;background:linear-gradient(#34262d,#211922)!important;color:#f6dfbd!important;border:1px solid #a87d656b!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important}\n.tabs{background:#211922!important}.tabs button.on,.buy:not(.own):not(.lock){background:linear-gradient(#684631,#3b2823)!important;border-color:#bc9169!important;color:#fff4d2!important}.sec{color:#ffdcad!important}\n';
+const ashOfferStyle=`
+#s2 .card:is(.vp,.fund),#s2 .dgrid .dp{border-radius:13px;border:1px solid #a4775588;box-shadow:inset 0 2px var(--c,#b87b51),0 4px 10px #0e080e88;background:linear-gradient(145deg,#38232d,#150f1a 72%)}
+#s2 .card:is(.vp,.fund) .top{padding:8px;background:linear-gradient(90deg,#1c1016dc,#1a111bd9),url(img/raidbrand/ash-header.webp) center/cover;border-radius:9px}
+#s2 .card.fund .top{background-image:linear-gradient(90deg,#1c1016bf,#1a111bd9),url(img/raidbrand/ash-expedition.webp)}
+#s2 .card .buy,#s2 .dp .buy{min-height:44px}
+
+.card .bn.ashOffer{min-height:84px;display:grid;grid-template-columns:1fr 30%;align-items:center;padding:8px 12px;border-bottom:1px solid #d39768;background:linear-gradient(90deg,#120f19 2%,#1a131cbc 56%,#1b152433),var(--art) center 38%/cover}
+.ashOffer strong{text-align:left;color:#ffddaa;text-shadow:0 2px 3px #120e18;font:900 clamp(16px,5.4vw,25px)/1.07 Game,system-ui;letter-spacing:.04em}
+.ashOffer span{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 4px #150c14)}
+.ashOffer span img{width:72px;height:72px;object-fit:contain}
+.ashOffer span img:first-child:not(:only-child){margin-right:-44px;transform:rotate(-25deg)}
+.ashOffer span img+img{transform:rotate(12deg)}
+.card.pk .ashOffer .rib{line-height:1.2}
+@media(prefers-reduced-motion:reduce){.card,.card *{animation:none!important;transition:none!important}}
+`;
 const st=document.createElement('style'); st.textContent=cssDoc; document.head.appendChild(st);
 const el=document.createElement('div'); el.id='s2'; document.body.appendChild(el);
 const host=document.createElement('div'); el.appendChild(host); const root=host.attachShadow({mode:'open'}); if(window.__EMO)window.__EMO.watch(root); // v16-: no phone emoji in the Shop either (Marius 6 dec)
@@ -348,15 +371,15 @@ function item(img,lbl,cls){ return '<div class="it '+(cls||'')+'"><img src="'+im
 function render(){
   if(!el.classList.contains('open')) return;
   const t=T(), G=t.G, pk=PK(), tr=tier(), sc=el.scrollTop;
-  let h='<div class="w"><button class="x" data-a="close">✕</button><div class="hd"><img src="img/ui2/shop_h.webp" alt=""></div>';
-  h+='<div class="bar"><span class="cur">'+IC.dm+(G.dm||0).toLocaleString('en')+'</span><span class="cur">'+IC.tk+G.h.tk+'</span><span class="cur">'+IC.gt+((G.gear&&G.gear.tk)||0)+'</span><span class="cur"><img src="'+IMG('ui3/v_crown')+'" alt="">'+(tr?PASS[tr].n.split(' ')[0]:'VIP')+'</span></div>';
+  let h='<div class="w"><button class="x" data-a="close">✕</button><div class="hd"><strong>'+ (window.ASH_POLISH?.make('shop')?.outerHTML||'') +'SHOP</strong></div>';
+  h+='<div class="bar"><span class="cur">'+IC.dm+(G.dm||0).toLocaleString('en')+'</span><span class="cur">'+IC.tk+G.h.tk+'</span><span class="cur">'+IC.gt+((G.gear&&G.gear.tk)||0)+'</span><span class="cur"><img src="'+IMG('raidbrand/relic-vip')+'" alt="">'+(tr?PASS[tr].n.split(' ')[0]:'VIP')+'</span></div>';
   const fr=fundReady('fn')+fundReady('fh');
-  h+='<div class="tabs">'+[['tp','ui3/sp_chest','PACKS'],['td','ui3/sp_dm','DIAMONDS'],['tv','ui3/sp_vip','VIP PASS'],['tf','ui3/v_gift','FUNDS']].map(([k,i,n])=>'<button data-t="'+k+'" class="'+(tab===k?'on':'')+'"><img src="'+IMG(i)+'" alt="">'+n+(k==='tf'&&fr?'<i>'+fr+'</i>':'')+(k==='tp'&&gTodo()?'<i>'+gTodo()+'</i>':'')+'</button>').join('')+'</div><div class="pg">';
+  h+='<div class="tabs">'+[['tp','ui3/sp_chest','PACKS'],['td','ui3/sp_dm','DIAMONDS'],['tv','raidbrand/relic-vip','VIP PASS'],['tf','ui3/v_gift','FUNDS']].map(([k,i,n])=>'<button data-t="'+k+'" class="'+(tab===k?'on':'')+'"><img src="'+IMG(i)+'" alt="">'+n+(k==='tf'&&fr?'<i>'+fr+'</i>':'')+(k==='tp'&&gTodo()?'<i>'+gTodo()+'</i>':'')+'</button>').join('')+'</div><div class="pg">';
   if(tab==='tp'){
     if(lVis()){   // v16-462 LAUNCH OFFERS (first 7 days of the account)
       h+='<div class="sec">🚀 LAUNCH OFFERS · ENDS IN '+lLeft()+'</div><div class="note">Only in your first '+L_DAYS+' days · buy each one once · summon tickets only</div>';
       LPACK.forEach(p=>{ if(pk[p.k]) return;
-        h+='<div class="card pk '+p.cls+'"><div class="bn"><img src="'+IMG('shop/lk_'+p.k)+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'">'+(p.rib?'<div class="rib">'+p.rib+'</div>':'')+'</div>'+(p.note?'<div class="sub">'+p.note+'</div>':'')+'<div class="items">'+
+        h+='<div class="card pk '+p.cls+'">' + ashOffer(p)+(p.rib?'<div class="rib">'+p.rib+'</div>':'')+'</div>'+(p.note?'<div class="sub">'+p.note+'</div>':'')+'<div class="items">'+
           (p.tk?item('img/ticket.webp','×'+p.tk):'')+(p.gt?item('img/gticket.webp','×'+p.gt):'')+
           '</div><div class="foot"><span class="val"><b>×'+Math.round((p.tk+p.gt)/parseFloat(p.price.slice(1)))+'</b>TICKETS / €</span><button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button></div></div>'; });
     }
@@ -364,7 +387,7 @@ function render(){
     if(nxt>=0){
       h+='<div class="sec">SPECIAL OFFERS · ONE TIME ONLY</div><div class="chain">'+PV.map((p,i)=>'<i class="'+(i<=nxt?'on':'')+'"></i>').join('')+'</div>';
       PV.forEach((p,i)=>{ if(pk[p.k]) return; const lk=i>nxt, hb=p.hero&&t.HB[p.hero];
-        h+='<div class="card pk '+p.cls+(lk?' locked':'')+'"><div class="bn"><img src="'+IMG('shop/pk_'+(p.bnr||['starter','rookie','pro','elite'][i]))+'" alt="'+p.n+'" onerror="this.onerror=null;this.src=\'img/shop/pk_elite.webp\'">'+(p.hero?'<img class="hp" src="img/hero/'+p.hero+'.webp" alt="">':'')+(p.rib&&!lk?'<div class="rib">'+p.rib+'</div>':'')+'</div><div class="sub">'+(lk?'🔒 Opens after the '+PV[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(p.key?'Summon tickets + '+p.key+(p.key>1?' keys':' key')+' for EACH of the 4 dungeons (keys never expire). ':'')+(i===PV.length-1?'The last offer – buy it once.':'Buy it once – then the next pack opens.'))+'</div><div class="items">'+
+        h+='<div class="card pk '+p.cls+(lk?' locked':'')+'">' + ashOffer(p)+(p.rib&&!lk?'<div class="rib">'+p.rib+'</div>':'')+'</div><div class="sub">'+(lk?'🔒 Opens after the '+PV[i-1].n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(p.key?'Summon tickets + '+p.key+(p.key>1?' keys':' key')+' for EACH of the 4 dungeons (keys never expire). ':'')+(i===PV.length-1?'The last offer – buy it once.':'Buy it once – then the next pack opens.'))+'</div><div class="items">'+
           (p.hero?item('img/hero/'+p.hero+'.webp', hb?hb.n.split(' ')[0]+(hb.n.split(' ')[1]&&hb.n.split(' ')[0].length<5?' '+hb.n.split(' ')[1]:''):'Hero', p.hero[1]==='4'?'hero lg':'hero ep'):'')+
           (p.dm?item(IMG('ui3/v_dm'),p.dm.toLocaleString('en')):'')+item('img/ticket.webp','×'+p.tk)+(p.gt?item('img/gticket.webp','×'+p.gt):'')+(p.key?item('img/ui2/i_key.webp','×'+p.key+' each'):'')+
           '</div><div class="foot"><span class="val"><b>×'+p.val+'</b>VALUE</span>'+(lk?'<button class="buy lock">🔒 '+P(p.k,p.price)+'</button>':'<button class="buy" data-b="'+p.k+'">'+P(p.k,p.price)+'</button>')+'</div></div>'; });
@@ -394,10 +417,10 @@ function render(){
       TK3(2,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row(IMG('ui3/sp_speed'),'Battle Speed','×2')+
       '</ul>'+(on('sub')&&PK().gpm!==true?'<div class="tot">Your monthly Gold Pass counts until it ends ('+daysLeft('sub')+' days).</div>':'')+'<div class="foot">'+btn('gold','',1)+'</div></div>';
     h+='<div class="card vp p"><div class="rib">POPULAR</div><div class="top"><img src="'+IMG('shop/vp_plat')+'" alt=""><div><h3>PLATINUM PASS</h3><div class="sub">Monthly subscription</div></div></div><ul class="bl">'+
-      row(IMG('ui3/v_dm'),'Right away','1,000 '+DMh+' + 10 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+250')+TK3(5,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
+      row(IMG('ui3/v_dm'),'Right away','1,000 '+DMh+' + 10 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+250')+TK3(5,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('raidbrand/relic-vip'),'VIP benefits','×2')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
       '</ul><div class="tot">In 30 days: 8,500 '+DMh+' + 320 tickets</div><div class="foot">'+btn('plat','€9.99')+'</div></div>';
     if(NEWP())h+='<div class="card vp d"><div class="rib">BEST</div><div class="top"><img src="'+IMG('shop/vp_dia')+'" alt=""><div><h3>DIAMOND PASS</h3><div class="sub">Monthly subscription · the richest</div></div></div><ul class="bl">'+
-      row(IMG('ui3/v_dm'),'Right away','3,000 '+DMh+' + 30 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+350')+TK3(10,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('ui3/v_crown'),'VIP benefits','×2')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
+      row(IMG('ui3/v_dm'),'Right away','3,000 '+DMh+' + 30 of each ticket')+row(IMG('ui3/v_dm'),'Diamonds every day','+350')+TK3(10,'every day')+row(IMG('ui2/i_key'),'Dungeon keys every day','+1 each')+row('img/wb/key.webp','World Boss key every day','+1')+row(IMG('raidbrand/relic-vip'),'VIP benefits','×2')+row(IMG('ui3/sp_speed'),'Battle Speed','×3')+
       '</ul><div class="tot">In 30 days: 13,500 '+DMh+' + 660 tickets</div><div class="foot">'+btn('dia','€14.99')+'</div></div>';
     h+='<div class="sec">DUNGEON PASS · 30 DAYS</div>'+'<div class="pack"><div class="th"><img src="img/ui2/i_key.webp" alt=""></div><div class="tx"><b>Dungeon Pass · 30 days</b>+2 keys a day in every dungeon + SWEEP.'+(on('dg')?' <ins>Active – '+daysLeft('dg')+' days left.</ins>':'')+'</div><button class="buy" data-a="dg">'+P('dg','€2.99')+'</button></div>';   // v16-290 (Marius): moved here from FOREVER PACKS (it lasts 30 days)
     h+='<div class="note">All VIP Passes stack: every pass gives its own daily gift and its own keys, and the fastest Battle Speed counts. The daily gifts arrive the first time you open the game each day.</div>';
@@ -415,7 +438,7 @@ function render(){
         '</div><div class="fb"><div class="tot">Total: '+tot.dm.toLocaleString('en')+' '+DMh+'<small>+ '+tot.tk+' Recruit'+(tot.gt?' + '+tot.gt+' Gear':'')+' · progress: '+CH+done+'</small></div>'+(own?'<button class="buy own">OWNED ✓</button>':'<button class="buy" data-b="'+k+'">'+P(k,F.price)+'</button>')+'</div></div>'; }
   }
   h+='</div>'+(gpick?pickHtml():'')+'</div>';
-  root.innerHTML='<style>'+css+'</style>'+h; el.scrollTop=sc;
+  root.innerHTML='<style>'+css+ashOfferStyle+'\n.tabs{padding:5px 8px 7px 61px!important;gap:4px!important}.tabs>button{padding:6px 2px!important;min-height:44px;background:#241a24!important;border:1px solid #9b715652!important;border-radius:8px!important;box-shadow:none!important;letter-spacing:.045em;font-size:10px!important}.tabs>button.on{color:#fff1d2!important;background:#594037!important;border-bottom:1px solid #d5a176!important}.tabs>button img{width:24px!important;height:24px!important}'+'</style>'+h; el.scrollTop=sc;
   if(tab==='tp'){ if(!foot.firstChild){ foot.innerHTML='<div id="s2cloud"></div><div style="opacity:.7;font:11.5px Game,system-ui;color:#9fd3ff;margin:10px 0;line-height:1.4"><span data-a="pid">Player ID: '+SEC.PID.slice(0,8)+'</span> · '+(SEC.TEST_ACC?'<a href="#" data-a="taccoff" style="color:#ffd54a">↩ Back to my account</a> · ':'')+'<a href="privacy.html" target="_blank" style="color:#ffd54a">Privacy policy</a> · <a href="#" data-a="tut" style="color:#ffd54a">Replay tutorial</a></div>'; if(window.CLOUD) CLOUD.mount(document.getElementById('s2cloud')); } foot.style.display=''; }
   else foot.style.display='none';
 }

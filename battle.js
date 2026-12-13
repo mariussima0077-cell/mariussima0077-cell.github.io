@@ -561,7 +561,7 @@ const css3=document.createElement('style');css3.textContent=`
 const GTKI0='<img src="img/gticket.webp" style="height:1.2em;vertical-align:-.28em">';
 const root=document.createElement('div');root.id='cp';
 root.innerHTML=`
-<div id="cpMap"><div id="cpTop"><img id="cpLogo" src="img/ui/t_logo.webp" alt=""><div class="tr1"><button class="cpB" id="cpBack">↩</button><div id="cpTitle"><b id="cpT1"></b><small id="cpT2"></small></div><button class="cpB gb" id="cpGearB"></button><button class="cpB gb gsb" id="cpGSB"></button><div id="cpTk">🎟 0</div></div>
+<div id="cpMap"><div id="cpTop"><div class="ashTitle" id="ashCampaignTitle">CAMPAIGN</div><img id="cpLogo" src="img/ui/t_logo.webp" alt=""><div class="tr1"><button class="cpB" id="cpBack">↩</button><div id="cpTitle"><b id="cpT1"></b><small id="cpT2"></small></div><button class="cpB gb" id="cpGearB"></button><button class="cpB gb gsb" id="cpGSB"></button><div id="cpTk">🎟 0</div></div>
 <div id="cpChap"><button class="chA" id="cpPrev">‹</button><div id="cpChN"></div><button class="chA" id="cpNext">›</button></div></div>
 <div id="cpPath"><canvas id="cpPathCv"></canvas></div></div>
 <div id="cpCard"><div class="cpBox" id="cpCardBox"></div></div>
@@ -569,10 +569,11 @@ root.innerHTML=`
 <div id="bt"><canvas id="btcv"></canvas></div>
 <div id="cpRes"><div class="cpBox" id="cpResBox"></div></div>
 <div id="cpGear" class="skP sk-heroes"><div class="skBg"></div>
-<div class="skH"><img class="hi" src="img/ui2/heroes_h.webp" alt=""><canvas id="gPedCv"></canvas><div id="gPeds"></div><div class="gTop2"><button class="cpB" data-g="back">↩</button><img class="gTi" src="img/ui/t_heroes.webp" alt="HEROES"><div id="gMoney"></div></div></div>
+<div class="skH"><img class="hi" src="img/raidbrand/ash-heroes.webp" alt=""><div class="mixPads" id="mixPads" aria-hidden="true"></div><canvas id="gPedCv"></canvas><div id="gPeds"></div><div class="gTop2"><button type="button" class="mixAction" data-g="back" aria-label="BACK"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 19-7-7 7-7"/></svg></button><b class="gTi">HEROES</b><div id="gMoney"></div></div></div>
 <div class="skB" id="gBody"><div class="gSumRow"><button class="gsGo hs" id="gHSB" data-g="hsum"></button><button class="gsGo" id="gGSB"></button><button class="gsGo bag" data-g="bag"><img src="img/ui2/i_scrap.webp" alt=""><b>BAG</b><span id="gBagS"></span></button></div><div class="gSumRow2"><button class="gsGo col" data-g="coll"><img src="img/ui3/g_book.webp" alt=""><b>HERO COLLECTION</b><span id="gColS"></span></button></div>
 <div id="gTeam"></div><div id="gLink"></div><div class="gSecH">ALL HEROES <span id="gCnt"></span><span class="gSort" id="gSort"></span></div><div id="gFlt"></div><div id="gHeroes"></div></div>
-<div id="gHero" class="gPg"><div class="skBg" style="background-image:url(img/ui2/equip_f.webp)"></div><div class="eqW"><img class="hi" src="img/ui2/equip_f.webp" alt=""><canvas id="gHeroCv"></canvas><div id="gHName"></div><div id="gMain"></div><div id="gStats"></div><button class="cpB gBk" data-g="hback">↩</button><button class="gNav l" id="gNavL" data-g="hprev">❮</button><button class="gNav r" id="gNavR" data-g="hnext">❯<small id="gNavC"></small></button></div><div id="gInfo"></div><div id="gBtns"></div></div>
+<nav class="mixDock" id="mixRosterDock" aria-label="GAME NAVIGATION"><button type="button" class="mixNavBtn" data-mix="home"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9h-6v-6H9v6H3z"/></svg><span class="mixLabel">HOME</span></button><button type="button" class="mixNavBtn mixSelected" data-mix="heroes" aria-current="page"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5z"/><path d="M12 6v11m-4-7h8"/></svg><span class="mixLabel">HEROES</span></button><button type="button" class="mixNavBtn" data-mix="battle"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 4 1 11 12m-5 0 4-4m-1 6 3 3 2-2-3-3M21 3l-4 1-7 8m-1 1-4 4m3 0-3-3m1 4-3 3"/></svg><span class="mixLabel">BATTLE</span></button><button type="button" class="mixNavBtn" data-mix="summon"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 6 10-6 10-6-10zM3 7l1 3m16 0 1-3M3 17l1-3m16 0 1 3M12 9v6m-2-3h4"/></svg><span class="mixLabel">SUMMON</span></button><button type="button" class="mixNavBtn" data-mix="quests"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 8 2 2 4-4"/></svg><span class="mixLabel">QUESTS</span></button></nav>
+<div id="gHero" class="gPg"><div class="skBg" style="background-image:url(img/raidbrand/ash-equipment-frame.svg)"></div><div class="eqW"><img class="hi" src="img/raidbrand/ash-equipment-frame.svg" alt=""><canvas id="gHeroCv"></canvas><div id="gHName"></div><div id="gMain"></div><div id="gStats"></div><button class="cpB gBk" data-g="hback">↩</button><button class="gNav l" id="gNavL" data-g="hprev">❮</button><button class="gNav r" id="gNavR" data-g="hnext">❯<small id="gNavC"></small></button></div><div id="gInfo"></div><div id="gBtns"></div></div>
 <div id="gBag" class="skP sk-bag"><div class="skBg"></div><div class="skH"><img class="hi" src="img/ui2/bag_h.webp" alt=""><div id="gFil"></div><button class="cpB gBk" data-g="bback">↩</button><div id="gBagFor"></div></div><div class="skB" id="gInv"></div><div class="gBagBar"><span id="gBagN"></span><button data-g="salvP"><img src="img/ui2/i_scrap.webp" alt="">SALVAGE</button></div></div>
 <div id="gSalv" class="gPg"><div class="skBg" style="background-image:url(img/ui2/salvage_f.webp)"></div><div class="eqW sv"><img class="hi" src="img/ui2/salvage_f.webp" alt=""><button class="cpB gBk" data-g="sback">↩</button><div id="svSlots"></div><div id="svInfo"></div><button id="svGo" data-g="salvGo"></button></div><div id="svHelp"></div></div>
 <div id="gColl" class="gPg"><div class="skBg"></div><div class="gcW" id="gcW"></div></div>
@@ -580,6 +581,11 @@ root.innerHTML=`
 <div id="tw"><div id="twBox"></div></div>
 <div id="cpPop"><div class="cpBox" id="cpPopBox"></div></div>`;
 document.body.appendChild(root);
+
+$('mixRosterDock').addEventListener('click',e=>{const el=e.target.closest('[data-mix]');if(!el)return;
+  const k=el.dataset.mix;if(k==='heroes')return;
+  CAMPAIGN.close();const id={battle:'cpBtn',summon:'smBtn',quests:'dqBtn'}[k];if(id)$(id).click();
+});
 
 // ---------------------------------------------------------------- data
 // roles come from the mechanic's specialization
@@ -730,9 +736,9 @@ const CREW_NAMES=['Rookie Rob','Rookie Dan','Rookie Max','Rookie Ivo','Rookie Sa
 
 // monsters (stats at stage scale 1) · dr = drawing, b = special behaviour, at = attack type
 const MON={
- imp:{n:'Spark Imp',hp:260,atk:30,def:2,mv:125,rng:24,as:.8,h:36,desc:'Fast spark plug'},
+ imp:{n:'Spark Imp',hp:260,atk:30,def:2,mv:125,rng:24,as:.8,h:36,desc:'Quick flame strike'},
  tire:{n:'Tire Roller',hp:480,atk:40,def:8,mv:100,rng:30,as:1.0,h:48,charge:1,desc:'Rolls in hard'},
- snake:{n:'Muffler Serpent',hp:420,atk:46,def:6,mv:70,rng:170,as:1.5,h:40,at:'smoke',desc:'Spits exhaust'},
+ snake:{n:'Muffler Serpent',hp:420,atk:46,def:6,mv:70,rng:170,as:1.5,h:40,at:'smoke',desc:'Spits smoke'},
  drone:{n:'Headlight Drone',hp:300,atk:50,def:4,mv:85,rng:200,as:1.4,h:30,fly:1,at:'beam',desc:'Laser eye'},
  spider:{n:'Piston Spider',hp:620,atk:56,def:12,mv:88,rng:32,as:1.0,h:44,pounce:1,desc:'Pounces'},
  brute:{n:'Radiator Brute',hp:1500,atk:88,def:20,mv:58,rng:42,as:1.6,h:84,b:'pound',big:1.8,desc:'Ground pound'},
@@ -745,23 +751,23 @@ const MON={
  gearbox:{n:'Gearbox Golem',hp:1900,atk:96,def:26,mv:52,rng:44,as:1.6,h:90,b:'pound',big:2,desc:'Huge and heavy'},
  bat:{n:'Exhaust Bat',hp:430,atk:68,def:6,mv:96,rng:185,as:1.3,h:30,fly:1,at:'fire',desc:'Spits fire'},
  // v16-54: 3 new monsters drawn by Marius (dr = old drawing used while the picture loads)
- wraith:{n:'Spark Wraith',dr:'drone',hp:380,atk:62,def:5,mv:90,rng:200,as:1.3,h:40,fly:1,at:'beam',desc:'Shoots spark plugs'},
- brake:{n:'Brake Beast',dr:'tire',hp:900,atk:72,def:22,mv:84,rng:32,as:1.2,h:52,charge:1,desc:'Rolls in like a brake disc'},
+ wraith:{n:'Spark Wraith',dr:'drone',hp:380,atk:62,def:5,mv:90,rng:200,as:1.3,h:40,fly:1,at:'beam',desc:'Fires sparks'},
+ brake:{n:'Brake Beast',dr:'tire',hp:900,atk:72,def:22,mv:84,rng:32,as:1.2,h:52,charge:1,desc:'Rolling assault'},
  airbag:{n:'Airbag Blob',dr:'brute',hp:1300,atk:50,def:16,mv:62,rng:36,as:1.4,h:50,b:'pound',big:1.4,desc:'Inflates and bursts'},
  // v16-139: 5 small monsters drawn by Marius (3 rows only: idle · walk · attack)
  hopper:{n:'Spring Hopper',dr:'spider',hp:520,atk:52,def:8,mv:110,rng:30,as:1.0,h:44,pounce:1,desc:'Jumps on you'},
  crab:{n:'Caliper Crab',dr:'tire',hp:760,atk:50,def:18,mv:76,rng:30,as:1.2,h:40,desc:'Hard shell, pinching claws'},
  scorp:{n:'Jack Scorpion',dr:'spider',hp:600,atk:66,def:12,mv:90,rng:34,as:1.1,h:48,desc:'Stinger strike'},
- goblin:{n:'Filter Goblin',dr:'imp',hp:420,atk:54,def:6,mv:96,rng:180,as:1.5,h:50,at:'acid',desc:'Throws oil bombs'},
+ goblin:{n:'Filter Goblin',dr:'imp',hp:420,atk:54,def:6,mv:96,rng:180,as:1.5,h:50,at:'acid',desc:'Throws tar bombs'},
  moth:{n:'Mirror Moth',dr:'drone',hp:340,atk:56,def:5,mv:92,rng:200,as:1.4,h:36,fly:1,at:'beam',desc:'Mirror glare'},
  // v16-197: 7 small monsters + 4 chapter bosses drawn by Marius (ChatGPT, 23 nov) – acts 11-15 only (stages 1001-1500)
  slug:{n:'Muffler Slug',dr:'tire',hp:700,atk:50,def:16,mv:60,rng:170,as:1.5,h:40,at:'acid',desc:'Spits soot balls'},
- beetle:{n:'Piston Beetle',dr:'tire',hp:820,atk:58,def:20,mv:80,rng:30,as:1.2,h:42,charge:1,desc:'Piston ram'},
+ beetle:{n:'Piston Beetle',dr:'tire',hp:820,atk:58,def:20,mv:80,rng:30,as:1.2,h:42,charge:1,desc:'Horn ram'},
  raptor:{n:'Wrench Raptor',dr:'spider',hp:480,atk:64,def:8,mv:130,rng:30,as:.9,h:44,pounce:1,desc:'Leaps and bites'},
- slime:{n:'Oil Slime',dr:'brute',hp:900,atk:52,def:14,mv:70,rng:60,as:1.3,h:40,desc:'Oil whip'},
- toad:{n:'Radiator Toad',dr:'imp',hp:620,atk:56,def:12,mv:80,rng:90,as:1.3,h:44,desc:'Hose tongue lash'},
- hedge:{n:'Gear Hedgehog',dr:'tire',hp:560,atk:60,def:14,mv:100,rng:28,as:1.0,h:38,charge:1,desc:'Spinning gear ball'},
- rhino:{n:'Bumper Rhino',dr:'brute',hp:1200,atk:70,def:22,mv:80,rng:34,as:1.3,h:52,charge:1,desc:'Bumper charge'},
+ slime:{n:'Oil Slime',dr:'brute',hp:900,atk:52,def:14,mv:70,rng:60,as:1.3,h:40,desc:'Tar whip'},
+ toad:{n:'Radiator Toad',dr:'imp',hp:620,atk:56,def:12,mv:80,rng:90,as:1.3,h:44,desc:'Tongue lash'},
+ hedge:{n:'Gear Hedgehog',dr:'tire',hp:560,atk:60,def:14,mv:100,rng:28,as:1.0,h:38,charge:1,desc:'Spinning thorn ball'},
+ rhino:{n:'Bumper Rhino',dr:'brute',hp:1200,atk:70,def:22,mv:80,rng:34,as:1.3,h:52,charge:1,desc:'Horn charge'},
  dozer:{n:'DOZER BEHEMOTH',dr:'titan',hp:12500,atk:130,def:28,mv:28,rng:130,as:1.7,h:220,boss:1,b:'titan',big:5,summ:'slug',lc:'#ffb300',lz:[40,120],desc:'Chapter boss'},
  kraken:{n:'COMPACTOR KRAKEN',dr:'titan',hp:13000,atk:132,def:28,mv:28,rng:130,as:1.7,h:220,boss:1,b:'titan',big:5,summ:'slime',lc:'#76ff03',lz:[40,120],desc:'Chapter boss'},
  hydra:{n:'FIRE ENGINE HYDRA',dr:'titan',hp:13000,atk:134,def:29,mv:28,rng:130,as:1.7,h:220,boss:1,b:'titan',big:5,summ:'toad',lc:'#80d8ff',lz:[40,120],desc:'Chapter boss'},
@@ -880,6 +886,7 @@ const CH_NAMES=[
  ['Neon Highway','Sunset Boulevard','Storm Speedway','Crimson Strip','Midnight Expressway','Venom City','Frostbite Freeway','Golden Grand Prix','Void Overpass','Omega Raceway','Nemesis Night Circuit','Apex Speedway','Eclipse Boulevard','Chaos Raceway','Legend Grand Prix','Titan Speedway','Phantom Highway','Inferno Raceway','Celestial Circuit','Doom Grand Prix'],
  ['Volcano Forge','Dusk Caldera','Thunder Volcano','Crimson Magma Pits','Midnight Forge','Venom Crater','Frostfire Mountain','Golden Foundry','Void Core','Omega Inferno','Nemesis Core','Apex Caldera','Eclipse Forge','Chaos Inferno','Legend Core','Titan Forge','Phantom Caldera','Inferno Core','Celestial Forge','Doom Core']];
 const CH_COL=['#ff8f00','#76ff03','#80d8ff','#ff4fd8','#ff3d00'];
+window.AshCampaign.nameWorlds(CHAP,CH_NAMES,MSKIN,MON,BIO);
 function colX(c,m){// hue / saturation / lightness change of '#rrggbb' or 'rgba(...)'
   let r,g2,b,a=null,mm;if(c[0]==='#'){r=parseInt(c.substr(1,2),16);g2=parseInt(c.substr(3,2),16);b=parseInt(c.substr(5,2),16);}
   else if((mm=c.match(/rgba?\(([^)]+)\)/))){const v=mm[1].split(',').map(Number);[r,g2,b]=v;a=v.length>3?v[3]:null;}else return c;
@@ -892,7 +899,7 @@ function colX(c,m){// hue / saturation / lightness change of '#rrggbb' or 'rgba(
 function bioVariant(P,m){const o={};for(const k in P){const v=P[k];o[k]=typeof v==='string'&&k!=='n'?colX(v,m):Array.isArray(v)?v.map(x=>typeof x==='string'?colX(x,m):x):v;}
   ['rain','night','moon','snow','fires','lava'].forEach(f=>{if(m[f])o[f]=1;});if(m.night){o.sunY=.25;o.sunR=.05;}return o;}
 function monClone(k,a){const A=ACTS[a],key=k+'_'+a;if(MON[key])return key;const M=MON[k];
-  let n=M.boss?A.n.toUpperCase()+' '+M.n:A.n+' '+M.n;if(k==='omega'&&a===9)n='ULTIMA ENGINE';if(k==='omega'&&a>=10)n=A.n.toUpperCase()+' ENGINE';
+  let n=M.boss?A.n.toUpperCase()+' '+M.n:A.n+' '+M.n;if(k==='omega'&&a===9)n='ULTIMA WARDEN';if(k==='omega'&&a>=10)n=A.n.toUpperCase()+' WARDEN';
   // bosses of acts 2-10 get the same base stats in every world, so only the stage level decides how hard they are
   const norm=M.b==='titan'?{hp:12500,atk:130,def:28}:M.b==='crusher'?{hp:5000,atk:112,def:26}:{};
   MON[key]=Object.assign({},M,norm,{n,hue:A.mh,sat:A.ms,bri:A.mb||1,base:k,desc:k==='omega'&&a===ACTS.length-1?'Final boss':k==='omega'?'Chapter boss':M.desc});return key;}
@@ -3404,7 +3411,7 @@ function tiled(c,par,y,h){const LW=B.LW,o=((B.scroll*par)%LW+LW)%LW;g.drawImage(
 // World 1 Scrapyard: zones 1-2 junkyard, 3-4 desert · 2 Refinery: factory · 3 Frozen · 4 Neon · 5 Volcano · every chapter boss: boss arena.
 // Acts 2-15 get a light colour shift (same idea as bioVariant). Scaled ONCE into a cached canvas (like the tower arena) = cheap on budget phones.
 const CBG={},CBGC={};
-function cbgKeyS(s){if(!s||s.c==null)return null;if(s.boss)return 'boss_arena';const t=s.c%5;return t===0?(s.z<2?'junkyard':'desert'):['','toxic','frozen','neon','volcano'][t];} // v16-459: Toxic Refinery has its own picture (was 'factory')
+function cbgKeyS(s){if(!s||s.c==null)return null;if(s.boss)return 'boss_arena';const t=s.c%5;return t===0?'junkyard':['','toxic','frozen','neon','volcano'][t];} // v16-459: Toxic Refinery has its own picture (was 'factory')
 function cbgKey(){return B&&!B.tw?cbgKeyS(B.stage):null;}
 function cbgLoad(k){if(!k)return null;const f=k+(LOWRES&&!HD?'_low':'');if(!CBG[f]){const im=new Image();im.decoding='async';im.src='img/bbg/bg_'+f+'.webp';warmIm(im);CBG[f]=im;}return CBG[f];}
 function cbgImg(){const k=cbgKey(),im=cbgLoad(k);if(!im||(im.complete&&im.naturalWidth))return im;const o=CBG[k]||CBG[k+'_low'];return o&&o.complete&&o.naturalWidth?o:im;} // LOW switched mid-fight → keep the picture already loaded
@@ -3638,7 +3645,7 @@ function bars(u){if(u.dead)return;const x=u.x,y=headY(u)-6,w=(u.boss?0:u.hero?34
 
 // ---------------------------------------------------------------- HUD (canvas)
 let HIT=[];
-function btn(x,y,w,h,label,on,id,col){g.fillStyle=on?(col||'#ffb300'):'rgba(20,14,10,.78)';rr(g,x,y,w,h,10);g.fill();g.strokeStyle=on?'#fff3':'rgba(255,179,0,.55)';g.lineWidth=1.5;g.stroke();
+function btn(x,y,w,h,label,on,id,col){g.fillStyle=on?(col||'#d4a577'):'rgba(37,27,34,.88)';rr(g,x,y,w,h,10);g.fill();g.strokeStyle=on?'#ffe9c378':'#ad8066a6';g.lineWidth=1.5;g.stroke();
   g.fillStyle=on?'#2a1000':'#ffd54a';g.font='900 '+Math.round(14*Math.min(1.2,S))+'px Game,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(label,x+w/2,y+h/2+1);g.textBaseline='alphabetic';HIT.push({x,y,w,h,id});}
 // v16-49: battle buttons = Marius' pictures (img/ui3/b_*.webp); the old drawn buttons stay as fallback until they are loaded
 const BIM={};['pause','x1','x15','x2','x3','aoff','aon'].forEach(k=>{const im=new Image();im.src='img/ui3/b_'+k+'.webp';BIM[k]=im;});
@@ -3807,7 +3814,10 @@ function render(){const t=B.real;tintN=0;g.setTransform(DPR,0,0,DPR,0,0);
   g.restore();
   drawAtmo(t);
   if(B.flash>0){g.fillStyle='rgba(255,240,200,'+B.flash*.6+')';g.fillRect(0,0,W,H);}
-  drawHUD(t);drawBanner(t);drawCenterText(t);drawCombo();
+  drawHUD(t);
+  if(!window.ASH_IMPACT?.boss(g,B,W,H))drawBanner(t);
+  if(!(window.ASH_IMPACT&&B.bossBar&&(B.phase==='march'||B.phase==='intro')))drawCenterText(t);
+  drawCombo();
   if(B.paused){if(B.offer)drawOffer(t);else drawPause();}}
 // v16-492 (Marius 6 dec: „în battle mai trebuie câteva secunde să meargă fluid”): lupta nu pornește până nu sunt decodate planșele echipei
 // (foaia veche sp_/fxs_ + a60/a60f) – max 6 s – apoi fiecare e desenată o dată (1 px) ca să urce pe placa video ÎNAINTE de primul cadru.
@@ -3903,7 +3913,7 @@ function finish(win,retreat){running=false;cancelAnimationFrame(raf);if(B.tw)ret
     const chDone=first&&S0.boss&&S0.c<NCH-1;
     // v16-47: Marius' VICTORY page – stars on the emblem (missing ones greyed), rewards in the 4 slots
     const rws=[[T.ESI,'+'+T.nf(ess)],[T.GPI,'+'+T.nf(gpw)]];if(tk)rws.push([TKI,'+'+tk]);if(gtk)rws.push([GTKI,'+'+gtk]);if(dmw)rws.push([T.DMI,'+'+dmw]);
-    html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY">${[0,1,2].map(k=>k<st?'':`<i class="stx s${k}"></i>`).join('')}
+    html=`<div class="rsV"><img class="hi" src="img/raidbrand/ash-victory-frame.svg" alt=""><b class="ashTitle ashResultName">VICTORY</b>${[0,1,2].map(k=>k<st?'':`<i class="stx s${k}"></i>`).join('')}
       <div class="rsL">STAGE ${lab} · ${S0.n.toUpperCase()}<small>${first?'FIRST CLEAR REWARDS':'REPLAY REWARD'}</small></div>
       ${rws.slice(0,4).map((r,k)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][k]}%">${r[0]}<b>${T.numH?T.numH(r[1],'gold',1.15):r[1]}</b></div>`).join('')}
       <div class="rsU">${rws.length>4?rws.slice(4).map(r=>r[0]+' '+r[1]).join(' · ')+' · ':''}${st<3?'⭐⭐⭐ = no mechanic knocked out':'Perfect! No mechanic was knocked out.'}</div></div>
@@ -3911,7 +3921,7 @@ function finish(win,retreat){running=false;cancelAnimationFrame(raf);if(B.tw)ret
       ${drops.length?`<div class="cpSec">${IMGI(itemIconURL('tool',4))} GEAR FOUND</div><div class="gDrop">${drops.map(d=>itemCard(d.it,`<i>${itemName(d.it)}</i>`)).join('')}</div>${sold?`<div class="sub">${drops.some(d=>d.auto)?'AUTO SALVAGE':'Bag full ('+GHARD_()+')'} – salvaged for ${GPN(sold)}</div>`:''}${bagOver()?`<div class="sub" style="color:#ff8a80">⚠ BAG ${GR().inv.length}/${GINV_()} – nothing is lost, but GEAR SUMMON is locked until you salvage</div>`:''}`:''}
       ${si<NST-1?'<div class="anx" data-a="atog"><span>⟳ AUTO NEXT</span><i id="anxC"></i><b id="anxS"></b></div>':''}
       <div class="cpRow">${si<NST-1?'<button class="cpGo" data-a="next">NEXT ▶</button>':''}<button class="cpGo alt" data-a="map">CAMPAIGN</button></div>${gtk?'<button class="cpGo alt" data-a="gsum">'+GTKI+' GEAR SUMMON</button>':''}${drops.length?'<button class="cpGo alt" data-a="gear">'+IMGI(glyphURL('bag','#ffd9b0'))+' EQUIP GEAR</button>':''}</div>`;}
-  else{html=`<div class="rsD"><img class="hi" src="img/ui2/defeat.webp" alt="DEFEAT">${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">STAGE ${lab} · ${S0.n.toUpperCase()}<small>HOW TO GET STRONGER – tap one</small></div>
+  else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">STAGE ${lab} · ${S0.n.toUpperCase()}<small>HOW TO GET STRONGER – tap one</small></div>
       <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>works only in battles</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more mechanics</b>higher color = much stronger · duplicates +1 star</span></div>
       <div class="rsDB b2" data-a="team"><img src="img/ui9/essence.webp"><span><b>Level up your heroes</b>Essence → LEVEL UP · Ascension every 20 levels</span></div>
@@ -3938,61 +3948,9 @@ const NODEX=j=>j===BOSS_J?50:(j%2?70:30)+(j%4===1?6:j%4===3?-6:0);
 const NODEY=j=>PH-110-j*106-(j===BOSS_J?24:0);
 const chOpen=c=>CPX().best>=c*SPC&&(!HM||TE().G.cp.best>=(c+1)*SPC);
 function curCh(){const P=CPX();if(P.spc!==SPC){P.spc=SPC;P.ch=null;}let c=P.ch;if(c==null||c<0||c>=NCH||!chOpen(c)){c=Math.min(NCH-1,Math.floor(Math.min(P.best,NST-1)/SPC));while(c>0&&!chOpen(c))c--;}P.ch=c;return c;}
-// v15: new map look (from the player's picture) – dirt ground, junkyard props cut from the picture, metal road, metal stage pads
-const UIM={};function uim(n){if(UIM[n])return UIM[n];bmpLoad(UIM,n,'img/ui/'+n+'.webp');UIM[n].addEventListener('load',()=>{if(root.classList.contains('open')&&!$('bt').classList.contains('open')){clearTimeout(uim.t);uim.t=setTimeout(()=>drawPath(curCh()),60);}});return UIM[n];} // v16-511: decoded off the game thread (bmpLoad) – the CAMPAIGN map froze ~0.4 s drawing them the first time
-const PROPS_L=['pr_crane','pr_cars','pr_redcar','pr_fence','pr_barrierL'],PROPS_R=['pr_shed','pr_barrels','pr_tires'];
-['ground','pr_sign','pr_puddle','pr_tire1','pr_barrels2',...PROPS_L,...PROPS_R].forEach(uim);
-const PSC={pr_fence:.8,pr_shed:.95};
-function propDraw(x,name,side,y,k,flip){const im=uim(name);if(!im.complete||!im.naturalWidth)return;const sc=k*(PSC[name]||1),w=im.naturalWidth*sc,h=im.naturalHeight*sc;
-  // side: 'L' anchored to left edge, 'R' anchored to right edge (flip mirrors a left prop to the right and back)
-  x.save();const W=x.canvas.width/x.getTransform().a;
-  if(flip){x.translate(W,0);x.scale(-1,1);}
-  const nat=(name.startsWith('pr_shed')||name.startsWith('pr_barrels')||name.startsWith('pr_tires'))?'R':'L';
-  const px=nat==='L'?0:W-w;x.drawImage(im,px,y-h/2,w,h);x.restore();}
-function zoneSign(x,cx,cy,k,txt,col){const im=uim('pr_sign');const w=272*k*1.05,h=195*k*1.05;if(im.complete&&im.naturalWidth)x.drawImage(im,cx-w/2,cy-h/2,w,h);
-  const words=txt.toUpperCase().split(' ');let l1=txt.toUpperCase(),l2='';if(words.length>1){const m=Math.ceil(words.length/2);l1=words.slice(0,m).join(' ');l2=words.slice(m).join(' ')+' →';}else l1+=' →';
-  x.save();x.translate(cx-w*.02,cy-h*.18);x.rotate(-.025);x.textAlign='center';x.textBaseline='middle';let fs=Math.min(19,w*.85/Math.max(5,Math.max(l1.length,l2.length))*1.7);x.font='900 '+fs+'px Game,system-ui';
-  x.shadowColor=col;x.shadowBlur=10;x.fillStyle='#ffe9a8';x.strokeStyle='#4a2200';x.lineWidth=3;
-  [[l1,l2?-fs*.58:0],[l2,fs*.62]].forEach(([t,dy])=>{if(!t)return;x.strokeText(t,0,dy);x.fillText(t,0,dy);});x.restore();}
-function drawPath(c){const C=CHAP[c],cv2=$('cpPathCv'),w=cv2.clientWidth||Math.min(520,innerWidth),h=PH,d=Math.min(1.5,window.devicePixelRatio||1);cv2.parentNode.style.height=PH+'px';cv2.width=w*d;cv2.height=h*d;const x=cv2.getContext('2d');x.scale(d,d);
-  const k=w/839,R=seeded(11+c*31);
-  // ground (tile cut from the picture)
-  const gi=uim('ground');if(gi.complete&&gi.naturalWidth){x.save();const pat=x.createPattern(gi,'repeat');const ts=.62;x.scale(ts,ts);x.fillStyle=pat;x.fillRect(0,0,w/ts,h/ts);x.restore();}else{x.fillStyle='#5b3f2c';x.fillRect(0,0,w,h);}
-  // big soft light/dark patches, tyre tracks
-  for(let i=0;i<26;i++){const px=R()*w,py=R()*h,r=60+R()*120,gr=x.createRadialGradient(px,py,0,px,py,r);const dk=R()<.6;gr.addColorStop(0,dk?'rgba(20,10,4,.28)':'rgba(255,200,150,.10)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(px-r,py-r,r*2,r*2);}
-  x.strokeStyle='rgba(25,14,8,.30)';x.lineWidth=7;x.setLineDash([3,4]);for(let i=0;i<9;i++){const sx=R()*w,sy=R()*h,a=R()*Math.PI;x.beginPath();x.ellipse(sx,sy,90+R()*80,40+R()*40,a,0,Math.PI*(.6+R()*.6));x.stroke();x.beginPath();x.ellipse(sx+9,sy+5,90+R()*80,40+R()*40,a,0,Math.PI*.8);x.stroke();}x.setLineDash([]);
-  // road (metal edge + dark asphalt + glowing yellow dashes)
-  const pts=[];for(let j=0;j<SPC;j++)pts.push([NODEX(j)/100*w,NODEY(j)]);
-  const road=()=>{x.beginPath();pts.forEach(([px,py],j)=>j?x.lineTo(px,py):x.moveTo(px,py));};
-  x.lineJoin='round';x.lineCap='round';
-  road();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=34;x.save();x.translate(3,6);x.stroke();x.restore();
-  road();x.strokeStyle='#7c838c';x.lineWidth=30;x.stroke();road();x.strokeStyle='#2b2f35';x.lineWidth=26;x.stroke();road();x.strokeStyle='#17191c';x.lineWidth=20;x.stroke();
-  road();x.setLineDash([9,9]);x.strokeStyle='#ffb300';x.shadowColor='#ff8f00';x.shadowBlur=8;x.lineWidth=3;x.stroke();x.setLineDash([]);x.shadowBlur=0;
-  // small scattered things
-  for(let i=0;i<16;i++){const px=R()*w,py=60+R()*(h-120);let near=false;for(const [nx,ny] of pts)if(Math.hypot(nx-px,ny-py)<70)near=true;if(near)continue;
-    const n=R()<.5?'pr_puddle':R()<.6?'pr_tire1':'pr_barrels2',im=uim(n);if(!im.complete||!im.naturalWidth)continue;const sc=k*(n==='pr_barrels2'?.7:.9),iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;x.drawImage(im,px-iw/2,py-ih/2,iw,ih);}
-  // props: on the side opposite each stage pad
-  let li=Math.floor(R()*9),ri=Math.floor(R()*9);
-  for(let j=SPC-1;j>=0;j--){const left=NODEX(j)<50,py=NODEY(j)+(R()-.5)*30;if(ZS(ZOF(j))===j)continue;
-    if(left){const useR=R()<.62;if(useR)propDraw(x,PROPS_R[(ri++)%PROPS_R.length],'R',py,k,false);else propDraw(x,PROPS_L[(li++)%PROPS_L.length],'L',py,k,true);}
-    else{const useL=R()<.62;if(useL)propDraw(x,PROPS_L[(li++)%PROPS_L.length],'L',py,k,false);else propDraw(x,PROPS_R[(ri++)%PROPS_R.length],'R',py,k,true);}}
-  // zone colours (each world / act gets its own colour over the same junkyard look)
-  for(let z=0;z<4;z++){const P=BIO[C.bios[z]],y1=z===0?h:NODEY(ZS(z))+53,y0=z===3?0:NODEY(ZS(z+1))+53;
-    x.save();x.beginPath();x.rect(0,y0,w,y1-y0);x.clip();
-    const base=C.bios[z]===0;if(!base){x.globalCompositeOperation='color';x.globalAlpha=.42;x.fillStyle=P.ga;x.fillRect(0,y0,w,y1-y0);}
-    if(P.night){x.globalCompositeOperation='multiply';x.globalAlpha=.55;x.fillStyle='#4a5a8a';x.fillRect(0,y0,w,y1-y0);}
-    x.globalCompositeOperation='source-over';x.globalAlpha=1;const R2=seeded(3+z*17+c*7);
-    if(P.snow){x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<70;i++)ell(x,R2()*w,y0+R2()*(y1-y0),4+R2()*16,2+R2()*5);}
-    if(P.acid){for(let i=0;i<10;i++){const px=R2()*w,py=y0+R2()*(y1-y0),gr=x.createRadialGradient(px,py,0,px,py,26);gr.addColorStop(0,'rgba(170,255,40,.55)');gr.addColorStop(1,'rgba(118,255,3,0)');x.fillStyle=gr;ell(x,px,py,30,12);}}
-    if(P.neon){for(let i=0;i<14;i++){x.shadowColor=x.fillStyle=['#ff4fd8','#00e5ff','#ffea00'][i%3];x.shadowBlur=10;x.fillRect(R2()*w,y0+R2()*(y1-y0),16+R2()*26,3);}x.shadowBlur=0;}
-    if(P.lava){for(let i=0;i<8;i++){const px=R2()*w,py=y0+R2()*(y1-y0);let near=false;for(const [nx,ny] of pts)if(Math.hypot(nx-px,ny-py)<60)near=true;if(near)continue;const rx=16+R2()*22,ry=rx*.42;
-      x.fillStyle='#1a0a05';ell(x,px,py,rx+5,ry+4);const gr=x.createRadialGradient(px,py,0,px,py,rx);gr.addColorStop(0,'#fff176');gr.addColorStop(.35,'#ff9100');gr.addColorStop(1,'#bf360c');x.fillStyle=gr;x.shadowColor='#ff3d00';x.shadowBlur=14;ell(x,px,py,rx,ry);x.shadowBlur=0;}}
-    if(P.ash||P.smog){x.fillStyle='rgba(200,200,200,.10)';for(let i=0;i<6;i++)ell(x,R2()*w,y0+R2()*(y1-y0),70,26);}
-    x.restore();
-    // zone sign (like "RUSTY JUNKYARD →" in the picture)
-    const j0=ZS(z),left=NODEX(j0)<50;zoneSign(x,left?w*.75:w*.25,NODEY(j0)+(j0===0?60:6),k,C.zones[z],C.col);}
-  // vignette at the sides
-  const vg=x.createLinearGradient(0,0,w,0);vg.addColorStop(0,'rgba(0,0,0,.35)');vg.addColorStop(.12,'rgba(0,0,0,0)');vg.addColorStop(.88,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=vg;x.fillRect(0,0,w,h);}
+function drawPath(c){
+  window.AshCampaign.draw(c,CHAP[c],PH,SPC,NODEX,NODEY,ZS,CPX().best);
+}
 // v16-512 (Marius 7 dec: „am deschis The Forge, DUREAZĂ”): showMap() pornea IMEDIAT descărcarea + decodarea planșelor de luptă ale echipei
 // (~3 MB: sp_/fxs_/ult/a60) – și la HUB / FORGE / DUNGEONS, unde nu e nicio luptă → pozele paginii deschise stăteau la coadă după ele.
 // Acum: abia după 1,6 s, doar dacă nicio pagină nu se mai încarcă (.pgWait), câte un erou la 350 ms. Lupta are oricum LOADING-ul ei (v16-492).
@@ -4010,7 +3968,7 @@ $('cpTk').innerHTML=TKI+' '+G.h.tk;const c=curCh(),C=CHAP[c];
   const P=$('cpPath');P.querySelectorAll('.node').forEach(n=>n.remove());drawPath(c);
   for(let j=0;j<SPC;j++){const i=c*SPC+j,s=STAGES[i];const d=document.createElement('div');const lock=i>PX.best,cur=i===PX.best;d.className='node'+(s.boss?' boss':s.mini?' mini':'')+(lock?' lock':'')+(cur?' cur':'');
     d.style.left=NODEX(j)+'%';d.style.top=NODEY(j)+'px';
-    d.innerHTML=`<img class="pad" src="img/ui/${cur?'node_gold':'node_gray'}.webp">`+(s.boss?`<img class="ic" src="${glyphURL('skull','#ffe0d0')}">`:s.mini?`<img class="ic" src="${glyphURL('horns','#ffe0b2')}">`:`<b class="no">${j+1}</b>`)+`<span class="nm">${s.n}</span>`+(PX.stars[i]?`<span class="st">${[0,1,2].map(q=>`<em class="${q<PX.stars[i]?'on':''}">★</em>`).join('')}</span>`:'');
+    d.innerHTML=(s.boss?`<img class="ic" src="${glyphURL('skull','#ffe0d0')}">`:s.mini?`<img class="ic" src="${glyphURL('horns','#ffe0b2')}">`:`<b class="no">${j+1}</b>`)+`<span class="nm">${s.n}</span>`+(PX.stars[i]?`<span class="st">${[0,1,2].map(q=>`<em class="${q<PX.stars[i]?'on':''}">★</em>`).join('')}</span>`:'');
     d.onclick=()=>{if(lock){T.toast('🔒 Clear stage '+sLabel(i-1)+' first',2000);return;}openCard(i);};P.appendChild(d);}
   requestAnimationFrame(()=>{const m=$('cpMap'),j=Math.max(0,Math.min(SPC-1,PX.best-c*SPC));m.scrollTop=Math.max(0,NODEY(j)-m.clientHeight*.55+60);});}
 // v14: 50 chapters – tap the chapter name for the full list
@@ -4018,8 +3976,9 @@ $('cpTk').innerHTML=TKI+' '+G.h.tk;const c=curCh(),C=CHAP[c];
 function hmBtn(){let b=$('cpHM');if(!b){b=document.createElement('button');b.id='cpHM';$('cpTop').appendChild(b);
     b.onclick=()=>{const T=TE(),G=T.G;if(!hardOK()){T.toast('🔒 HARD MODE opens after NORMAL chapter 1 (stage 1-'+SPC+')',2600);return;}
       HM=HM?0:1;G.cp.hm=HM;T.save();showMap();if(HM&&!G.cp.hmSeen){G.cp.hmSeen=1;T.save();popW('HARD MODE','<div style="padding:4px 2px;line-height:1.45">The same chapters with <b style="color:#ff5252">much stronger monsters</b> – and <b style="color:#7CFC9A">×'+HARD_RW+' rewards</b> (Essence, tickets, diamonds).<br><br>HARD chapter N opens when you clear NORMAL chapter N.</div>');}};}
-  b.className=HM?'on':'';const ok=hardOK(),I=(f,c)=>'<img src="img/shop/'+f+'.webp" alt=""'+(c?' class="'+c+'"':'')+'>'; // v16-80: Marius' NORMAL / HARD tabs
-  b.innerHTML=I(HM?'hm_n0':'hm_n1')+(!ok?I('hm_h0'):I('hm_h1',HM?'':'off'));}
+  b.className=HM?'on':'';
+  b.setAttribute('aria-pressed',String(!!HM));
+  b.innerHTML='<span>NORMAL</span><span>'+(hardOK()?'':'🔒 ')+'HARD</span>';}
 function chList(){const T=TE(),G=T.G,cur=curCh();let h=`<div class="pT">${IMGI(glyphURL('swords','#ffcc80'),'1em','-.12em')} ALL CHAPTERS</div><div class="pD">${ACTS.length} acts × 5 worlds · ${NCH} chapters · ${NST} stages</div><div class="chL">`;
   const PX=CPX();for(let c=0;c<NCH;c++){const C=CHAP[c],op=chOpen(c),done=Math.max(0,Math.min(SPC,PX.best-c*SPC));let st=0;for(let j=0;j<SPC;j++)st+=PX.stars[c*SPC+j]||0;
     if(c%5===0)h+=`<div class="chAct">ACT ${c/5+1}${c?' · '+ACTS[c/5].n.toUpperCase():' · ORIGINS'}</div>`;
@@ -4050,7 +4009,7 @@ function openCard(i){cbgPre(i);const T=TE(),G=T.G,PX=CPX(),s=STAGES[i],C=CHAP[s.
    <div class="ppRT">${first?'FIRST CLEAR':'REPLAY'}</div>${rws.slice(0,4).map((r,k)=>`<div class="ppR ppR${k}"><span>${r[0]}</span><b>${T.numH?T.numH(r[1],'gold',1.1):r[1]}</b></div>`).join('')}
    <div class="ppG">${(()=>{const d=gdrop(s.oc).slice(),a=s.oc>=ASC_CH?Math.round(d[5]*.15*Math.min(1,(s.oc-ASC_CH+1)/21)*10)/10:0;d[5]=Math.round((d[5]-a)*10)/10;d.push(a);return ['COM','UNC','RAR','EPI','LEG','MYT','ASC'].map((n,k)=>d[k]?`<span style="color:${GG(k).c}">${n} ${d[k]}%</span>`:'').filter(Boolean).join(' ');})()}</div>
    ${[0,1,2,3,4,5].map(k=>{const h=tm[k];return `<div class="ppS ppS${k}" data-a="team">${h?`<img src="${portraitURL(h)}" style="box-shadow:0 0 0 2px ${gcol(h)}">`:'<i>+</i>'}</div>`;}).join('')}
-   <button class="ppB" data-a="close" aria-label="Back"></button><button class="ppF" data-a="fight">FIGHT!</button>${!first&&!HM?`<button class="ppSw${cpSwOK()?'':' off'}" data-a="sweep">⚡ SWEEP<small>${cpSwOK()?swLeft()+' / '+SW_MAX+' today':'VIP 4'}</small></button>`:''}`;
+   <button class="ppB" data-a="close" aria-label="BACK">‹</button><button class="ppF" data-a="fight">FIGHT!</button>${!first&&!HM?`<button class="ppSw${cpSwOK()?'':' off'}" data-a="sweep">⚡ SWEEP<small>${cpSwOK()?swLeft()+' / '+SW_MAX+' today':'VIP 4'}</small></button>`:''}`;
   const mc=$('cpMons');const nMon=s.w.flat().length,info=()=>{const d=document.createElement('div');d.className='mon monInfo';d.innerHTML='<b>×'+nMon+'</b><div>'+s.w.length+' WAVES</div>';return d;};
   const tl=types.slice(0,3);if(tl.length<3)setTimeout(()=>{if(tl.length===2)mc.insertBefore(info(),mc.children[1]);else if(tl.length===1){mc.insertBefore(info(),mc.firstChild);}},0);
   tl.forEach(t=>{const d=document.createElement('div');d.className='mon'+(MON[t].boss?' bossm':'');d.appendChild(monPreview(t));const l=document.createElement('div');l.textContent=MON[t].n;d.appendChild(l);mc.appendChild(d);});
@@ -4274,7 +4233,7 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   if(HV2){$m('gHeroes').innerHTML=L.length?L.map(m=>{const lk=T.isLinked&&T.isLinked(m.id),lu=lvCan(m.id);return `<div class="gh${m.id===gsel?' on':''}${team.includes(m.id)?' tm':''}" data-h="${m.id}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>'+IMGI('img/ui5/ok.webp','10px','-1px')+'</i>':''}${RDT(team.includes(m.id)?heroWhy(m):'')}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="lv${lu?' up':''}${lk?' lk':''}">Lv ${T.lvOf(m.id)}${lu?' ▲':''}</em><em class="st">${SL(m)}</em><b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n.split(',')[0]}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';}
   else $m('gHeroes').innerHTML=L.length?L.map(m=>{const ng=heroGear(m.id).length;return `<div class="gh${m.id===gsel?' on':''}" data-h="${m.id}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}"><img class="rb" src="${roleBadge(clsOf(m))}">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>TEAM</i>'+RDT(heroWhy(m)):''}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="st">${SL(m)}</em><em class="lv${lvCan(m.id)?' up':''}${T.isLinked&&T.isLinked(m.id)?' lk':''}">${T.isLinked&&T.isLinked(m.id)?'🔗':''}Lv ${T.lvOf(m.id)}${lvCan(m.id)?' ▲':''}</em>${ng?`<em class="gc">⚙${ng}</em>`:''}<b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';
   $m('gHSB').innerHTML='<b>HERO SUMMON</b><span><img src="img/ticket.webp" alt="">'+T.G.h.tk.toLocaleString()+'</span>';
-  if(!h){$m('gMain').innerHTML=`<div class="gEmpty">You have no mechanic heroes yet.<br><br>${TKI} Summon your first heroes – they fight and wear gear.</div>`;$m('gStats').innerHTML='';$m('gBtns').innerHTML='';$m('gInfo').innerHTML='';$m('gHName').innerHTML='';renderBag(null);if(gpg==='hero')gPage('');if(gpg==='coll')renderColl();return;}
+  if(!h){$m('gMain').innerHTML=`<div class="gEmpty">You have no heroes yet.<br><br>${TKI} Summon your first heroes – they fight and wear gear.</div>`;$m('gStats').innerHTML='';$m('gBtns').innerHTML='';$m('gInfo').innerHTML='';$m('gHName').innerHTML='';renderBag(null);if(gpg==='hero')gPage('');if(gpg==='coll')renderColl();return;}
   const eq=g.eq[h.id]||{};const HSK_=setKeyOf(h,heroGear(h.id));const slotBox=sl=>{const it=itemById(eq[sl.k]),lv=SLV(h.id,sl.k),tr=slvTier(lv);return `<div class="gsl q-${sl.k}" data-s="${sl.k}">${it?itemCard(it,'','',it.set?(it.set===HSK_?'On':'Off'):''):''}${lv>1?`<b class="slvB${tr>=10?' mx':''}" style="--c:${SLV_COL[tr]}">+${lv}</b>`:''}</div>`;}; // v16-280: slot + in the corner, a new colour every +5 // v16-240 (Marius): set piece on the right class glows all the time
   const st=unitStats(h),st0=unitStats(h,{tool:null,helm:null,vest:null,glove:null,boots:null,chip:null});
   $m('gMain').innerHTML=GSLOT.map(slotBox).join('')+(hasSpr(h.id)?'':`<div class="gPor">${T.fbox(h,0,stars(h))}</div>`)+(T.SPLASH&&T.SPLASH[h.id]?'<button class="gArt2" data-g="art">🖼<small>ART</small></button>':'')+(window.TFORGE&&TFORGE.on()&&h.gr===5&&!h.crew&&!gPrev?TFORGE.slot(h.id):''); // fara-garaje: no TUNING bar any more → the Signature Tool always here // v16-403: with TUNING on (test account) the tool + chips live in the TUNING bar under SKILLS
@@ -4289,20 +4248,21 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   {const NL=gNavList(),on=NL.length>1,tm=on&&curTeamList().some(x=>x.id===h.id);['gNavL','gNavR'].forEach(id=>{const e=$(id);if(e)e.style.display=on?'':'none';});const c=$('gNavC');if(c)c.textContent=on?(tm?'TEAM ':'')+(NL.indexOf(h.id)+1)+'/'+NL.length:'';}
   renderBag(h);if(gpg==='salv')renderSalv();if(gpg==='coll')renderColl();}
 function renderBag(h){const T=TE(),g=GR();
-  $m('gFil').innerHTML=[['all','ALL','bag'],...GSLOT.map(s=>[s.k,s.n,s.ic])].map(([k,n,ic])=>`<button class="gf${gfil===k?' on':''}" data-f="${k}"><img src="${glyphURL(ic,gfil===k?'#2a1000':'#ffd54a')}" alt="${n}"></button>`).join('');
+  $m('gFil').innerHTML=[['all','ALL','bag'],...GSLOT.map(s=>[s.k,s.n,s.ic])].map(([k,n,ic])=>`<button class="gf${gfil===k?' on':''}" data-f="${k}"><img src="${k==='all'?glyphURL('bag','#ffd54a'):ITIMG[k].src}" alt="${n}"></button>`).join('');
   $m('gBagFor').innerHTML=h?`for <b style="color:${gcol(h)}">${h.n}</b> · ${gfil==='all'?'ALL GEAR':GS[gfil].n.toUpperCase()}`:'';
   $m('gBagN').innerHTML=`BAG <b${g.inv.length>=GINV_()?' style="color:#ff6b6b"':''}>${g.inv.length}</b>/${GINV_()} &nbsp;${TE().GPI} <b>${TE().nf(TE().G.gp||0)}</b>`;
   const inv=g.inv.filter(it=>gfil==='all'||it.s===gfil).sort((a,b)=>b.r-a.r||b.lv-a.lv||a.s.localeCompare(b.s));
   $m('gInv').innerHTML=inv.length?'<div class="gGrid">'+inv.map(it=>{const o=ownerOf(it);const oh=o&&T.HB[o];return '<div class="gSlot">'+itemCard(it,o?`<img class="own" src="${portraitURL(oh)}" style="border-color:${gcol(oh)}">`:'',h&&o===h.id?'mine':o?'used':'',it.set&&h&&setKeys(h).includes(it.set)?'On':'')+'</div>';}).join('')+'</div>':'<div class="gEmpty">No gear here yet. Win battles to find gear!</div>';}
 // v16-47: the 5 battle-team heroes stand on the pedestals of Marius' HEROES page (animated idle pose)
-const PEDX=[.1,.262,.423,.582,.742,.903]; // v16-379: Marius' new picture with 6 pedestals (img/ui2/heroes_h.webp)
-function renderPeds(tl){const T=TE();let x='';for(let k=0;k<TMAX;k++){const h=tl[k];x+=`<div class="gPed${h&&h.id===gsel&&gpg==='hero'?' on':''}" data-ts="${k}" style="left:${PEDX[k]*100}%">${h?(hasSpr(h.id)?'':`<img class="pp" src="${portraitURL(h)}" style="border-color:${gcol(h)}">`)+`<span style="color:${gcol(h)}">${String(h.n).split(',')[0]}</span><i>${h.crew?'CREW':SL(h)}</i>`+RDT(heroWhy(h)):'<b>+</b>'}</div>`;}
-  $m('gPeds').innerHTML=x;pedList=tl;}
-let pedList=[],pedRaf=0,gpg='',pedT0=0;
-function pedLoop(t){pedRaf=0;const cg=$('cpGear');if(!cg.classList.contains('open'))return;pedRaf=requestAnimationFrame(pedLoop);if(t-pedT0<50)return;pedT0=t;const s=t/1000;
-  if(gpg===''){const cv=$('gPedCv'),r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
-    const X=cv.getContext('2d');X.clearRect(0,0,W,H);pedList.forEach((h,k)=>{if(h&&hasSpr(h.id))pose(X,h.id,'idle',s+k*.37,0,W*PEDX[k],H*.875,H*.42,1);});}
-  else if(gpg==='hero'){const h=gHero(),cv=$('gHeroCv'),r=cv.getBoundingClientRect();if(!h||!r.width)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+const PEDX=[.20,.50,.80,.20,.50,.80],PEDY=[.46,.46,.46,.82,.82,.82];
+function renderPeds(tl){const T=TE();let x='';for(let k=0;k<TMAX;k++){const h=tl[k];x+=`<div class="gPed${h&&h.id===gsel&&gpg==='hero'?' on':''}" data-ts="${k}" style="left:${PEDX[k]*100}%;top:${PEDY[k]*100}%">${h?(hasSpr(h.id)?'':`<img class="pp" src="${portraitURL(h)}" style="border-color:${gcol(h)}">`)+`<span style="color:${gcol(h)}">${String(h.n).split(',')[0]}</span><i>${h.crew?'CREW':SL(h)}</i>`+RDT(heroWhy(h)):'<b>+</b>'}</div>`;}
+  $m('gPeds').innerHTML=x;$m('mixPads').innerHTML=PEDX.map((x,k)=>'<i class="mixPad" style="left:'+x*100+'%;top:'+PEDY[k]*100+'%"></i>').join('');pedList=tl;}
+let pedList=[],pedRaf=0,gpg='',pedDue=0,lastPedCanvas=null,pedW=0,pedH=0,pedMeasureAt=0;
+function pedSize(cv,t){if(lastPedCanvas!==cv||t-pedMeasureAt>220){lastPedCanvas=cv;pedMeasureAt=t;const d=Math.min(window.GFX?.low?1:1.55,devicePixelRatio||1);pedW=Math.round(cv.clientWidth*d);pedH=Math.round(cv.clientHeight*d);if(cv.width!==pedW||cv.height!==pedH){cv.width=pedW;cv.height=pedH;}}return pedW>0&&pedH>0;}
+function pedLoop(t){pedRaf=0;const cg=$('cpGear');if(!cg.classList.contains('open'))return;pedRaf=requestAnimationFrame(pedLoop);const step=window.ASH_STATIC?200:window.GFX?.low?1000/30:1000/60;if(pedDue&&t<pedDue-1)return;pedDue=!pedDue||t-pedDue>step*2?t+step:pedDue+step;const s=window.ASH_STATIC?0:t/1000;
+  if(gpg===''){const cv=$('gPedCv');if(!pedSize(cv,t))return;const W=pedW,H=pedH;
+    const X=cv.getContext('2d');X.clearRect(0,0,W,H);pedList.forEach((h,k)=>{if(h&&hasSpr(h.id))pose(X,h.id,'idle',s+k*.37,0,W*PEDX[k],H*PEDY[k],H*.255,1);});}
+  else if(gpg==='hero'){const h=gHero(),cv=$('gHeroCv');if(!h||!pedSize(cv,t))return;const W=pedW,H=pedH;
     const X=cv.getContext('2d');X.clearRect(0,0,W,H);X.imageSmoothingQuality='high';if(!hdPose(X,h.id,s,W*.5,H*.93,H*.62)&&hasSpr(h.id))pose(X,h.id,'idle',s,0,W*.5,H*.93,H*.62,1);}}
 // v16-252 (Marius: "the hero in the middle is not HD"): HERO page = HD idle (tools/v8_hero.py with HD=1 → img/hero/hd_<id>.webp, idle row at 2.4×).
 // Only the hero on the page is loaded; the previous one is dropped (memory on cheap phones). Others keep the normal sprite.
@@ -4314,21 +4274,11 @@ function hdPose(X,id,t,x,y,hgt){if(studioFrames[id])return studioMenu(X,id,'idle
 function pedGo(){if(!pedRaf)pedRaf=requestAnimationFrame(pedLoop);}
 // v16-51: HERO COLLECTION page (battle bonus). Until Marius' picture arrives it is drawn with CSS.
 // v16-52: HERO COLLECTION on Marius' picture (img/ui4/coll.webp, 1024×1536) – positions in % of the picture
-const cP=(x,y,w,h)=>`left:${x/10.24}%;top:${y/15.36}%;width:${w/10.24}%;height:${h/15.36}%;`;
-const CROWY=[610,742,870,998,1122,1247],GSH={hp:'HP',atk:'ATK',def:'DEF',crit:'CRIT',cdmg:'CRIT DMG',aspd:'SPEED',en:'SKILL DMG'};
+const GSH={hp:'HP',atk:'ATK',def:'DEF',crit:'CRIT',cdmg:'CRIT DMG',aspd:'SPEED',en:'SKILL DMG'};
 const cbTxt=t=>t.every(([,v])=>v===t[0][1])?t.map(([k])=>GSH[k]).join(' · ')+' +'+t[0][1]+'%':t.map(([k,v])=>GSH[k]+' +'+v+'%').join(' ');
 function renderColl(){const T=TE(),C=collInfo(),tot=C.reduce((a,c)=>a+c.tot,0),n=C.reduce((a,c)=>a+c.n,0),b=collBon();
   const act=Object.keys(b).filter(k=>b[k]).map(k=>GSTAT[k].n+' +'+b[k]+'%');
-  let x=`<div class="gcPic"><img class="gcBg" src="img/ui4/coll.webp" alt="HERO COLLECTION">
-   <div class="gcA" data-g="cback" style="${cP(13,33,112,112)}border-radius:50%"></div>
-   <div class="gcL gcN2" style="${cP(858,64,150,54)}">${n} / ${tot}</div>
-   <div class="gcBar2" style="${cP(101,491,823,34)}"><i style="width:${tot?Math.round(n/tot*100):0}%"></i><span>${act.length?'ACTIVE: '+act.join(' · '):'COMPLETE A COLOR = BONUS FOR ALL HEROES'}</span></div>`;
-  C.forEach(c=>{const g=T.GRADES[c.gr],ok=c.tot&&c.n>=c.tot,y=CROWY[c.gr];
-    x+=`<div class="gcA" data-gcr="${c.gr}" style="${cP(20,y-58,970,116)}"></div>
-     <div class="gcL gcK${ok?' ok':''}" style="${cP(381,y-31,96,62)}">${c.n}/${c.tot}</div>
-     <div class="gcL gcB${ok?' ok':''}" style="${cP(500,y-31,308,62)}"><b>${cbTxt(CBON[c.gr])}</b><small>${ok?'✓ ACTIVE · ALL HEROES':c.gr===5?'LOCKED · MYTHIC = SUMMON':'LOCKED · ALL HEROES'}</small></div>
-     <div class="gcCh${ok?' ok':''}" style="${cP(835,y-52,138,104)}"><img class="gcOk" src="img/ui5/${ok?'ok':'lock'}.webp" alt="${ok?'done':'locked'}"></div>`;});
-  x+=`<div class="gcL gcGo" data-g="hsum" style="${cP(200,1352,624,92)}">HERO SUMMON</div></div>`;
+  let x=window.ashCollection(C,T.GRADES,n,tot,act,gr=>cbTxt(CBON[gr]));
   // v16-161: STAR COLLECTION
   x+=`<div class="gcSub scT">★ STAR COLLECTION</div><div class="scP">When <b>ALL</b> your heroes of a color reach a step, <b>every battle hero</b> gets the bonus. Missing heroes count as not reached.</div>`;
   scInfo().forEach(c=>{const g=T.GRADES[c.gr],B=SC_B[c.gr],tot=B.map(([st,a])=>GSH[st]+' +'+a.slice(0,c.steps).reduce((p,q)=>p+q,0)+'%').join(' · ');
@@ -4345,7 +4295,7 @@ function renderColl(){const T=TE(),C=collInfo(),tot=C.reduce((a,c)=>a+c.tot,0),n
      <div class="gcHs">${L.map(h=>{const d=T.G.h.disc[h.id];return `<img class="${d?'':'no'}" src="${portraitURL(h)}" ${d&&T.G.h.own[h.id]?`data-h="${h.id}"`:d?'':`data-hx="${h.id}"`} alt="">`;}).join('')}</div></div>`;});
   x+=`<div class="gcTot"><small style="color:#9fb0c0">The bonus works in the campaign and in the Arena. Summon new heroes to fill the collection.</small></div>`;
   morph($('gcW'),x);}
-function gPage(p){gpg=p;['gHero','gBag','gSalv','gColl'].forEach(id=>$(id).classList.toggle('open',id==={hero:'gHero',bag:'gBag',salv:'gSalv',coll:'gColl'}[p]));if(p==='coll'){renderColl();$('gColl').scrollTop=0;}if(p==='bag')$('gInv').scrollTop=0;if(p==='hero')$('gHero').scrollTop=0;if(p==='salv'){svPick=null;renderSalv();}renderPeds(pedList);pedGo();}
+function gPage(p){gpg=p;$('cpGear').classList.toggle('mixRoster',!p);if(!p&&window.ASH_MOTION)ASH_MOTION.roster($('cpGear'));['gHero','gBag','gSalv','gColl'].forEach(id=>$(id).classList.toggle('open',id==={hero:'gHero',bag:'gBag',salv:'gSalv',coll:'gColl'}[p]));if(p==='coll'){renderColl();$('gColl').scrollTop=0;}if(p==='bag')$('gInv').scrollTop=0;if(p==='hero')$('gHero').scrollTop=0;if(p==='salv'){svPick=null;renderSalv();}renderPeds(pedList);pedGo();}
 // v16-47: SALVAGE page – up to 20 free (not worn) items at once, auto-picked by grade; tap an item to keep it
 // v16-161 (tester Wazza4ever: "I can only salvage Common/Uncommon, one by one is annoying"): the grade chips and "tap to keep" had no click handler → fixed;
 // the chosen grades are saved, SALVAGE ALL takes every free piece of those grades (not only 20), AUTO SALVAGE salvages new campaign drops of those grades (set pieces never)
@@ -4471,7 +4421,7 @@ $('cpGear').addEventListener('click',e=>{const rf=e.target.closest('[data-rf]');
   if(el.dataset.g==='hback'||el.dataset.g==='bback'){gPage(el.dataset.g==='bback'&&gpgFrom==='hero'?'hero':'');return;}
   if(el.dataset.g==='bag'){gpgFrom='';gfil='all';renderGear();gPage('bag');return;}
   if(el.dataset.g==='salvP'){gPage('salv');return;}
-  if(el.dataset.gcr!=null){const r=$('gcr'+el.dataset.gcr);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(el.dataset.gcr!=null){const r=$('gcr'+el.dataset.gcr);if(r)r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});return;}
   if(el.dataset.g==='coll'){gPage('coll');return;}if(el.dataset.g==='cback'){gPage('');if(collHome){collHome=0;$('cpGear').classList.remove('open');close();}return;}
   if(el.dataset.g==='sback'){gPage('bag');return;}
   if(el.dataset.g==='svReset'){svSkip.clear();renderSalv();return;}
@@ -4658,8 +4608,9 @@ function twSize(){const b=$('twBox');if(!b)return;TALL.size(b,twMap());}
 addEventListener('resize',()=>{if($('tw').classList.contains('open'))twRender();});
 // box 1024 x 1786 units: title 0-346, background from y=250 (panel inside = 56..970 x 852..1334)
 function twRender(){const T=TE(),t=twG(),cur=Math.min(TW_N,t.b+1),done=t.b>=TW_N;twSize();
-  const M=twMap();GYM=M;let h=TALL.bg(M,'img/ui6/tw_bg.webp',0,250,1024,1536,'gsBg')+'<img class="gsHd" src="img/raidbrand/tw_header.svg" alt="" style="'+gbx(0,0,1024,346)+'"><div class="rsTowerName" style="'+gbx(200,158,624,85)+'">RIFT TOWER</div>';
+  const M=twMap();GYM=M;let h=TALL.bg(M,'img/raidbrand/ash-tower-frame.svg',0,250,1024,1536,'gsBg')+'<div class="ashFrameTitle" style="'+gbx(0,0,1024,260)+'">'+(window.ASH_POLISH?.make("tower")?.outerHTML||"")+'<span>RIFT TOWER</span></div>';
   h+='<button class="cpB twBk" data-tw="back" style="'+gbx(18,18,96,96)+'">↩</button>';
+  h+='<div class="ashTowerVista" aria-hidden="true" style="'+gbx(54,300,916,392)+'"></div>';
   h+='<div class="gsL twRec" style="'+gbx(262,712,500,70)+'">RECORD&nbsp;<b>'+t.b+'</b>&nbsp;/ '+TW_N+'</div>';
   h+='<div class="twList" id="twList" style="'+gbx(56,858,914,470)+'">';
   const lo=Math.max(1,cur-12),hi=Math.min(TW_N,cur+12);
@@ -4703,11 +4654,11 @@ function twFinish(win,retreat){if(B.tw&&B.tw.demo){const cb=B.tw.cb,trn=B.tw.trn
   if(B.tw.rd)return rdFinish(win,retreat);if(B.tw.fg)return fgFinish(win,retreat);if(B.tw.wb)return wbFinish(win,retreat);if(B.tw.dg)return dgFinish(win,retreat);if(B.tw.ct)return ctFinish(win,retreat);const T=TE(),G=T.G,t=twG(),F=B.tw,f=F.f;let html;
   if(win&&f===t.b+1){const r=twRew(f);t.b=f;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;T.save();if(r.tk)T.addTickets(r.tk,'Tower floor '+f);
     const rws=[[T.ESI,'+'+T.nf(r.ess)],[T.DMI,'+'+r.dm],[T.GPI,'+'+T.nf(r.gp)]];if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.tk)rws.push([TKI,'+'+r.tk]);
-    html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY"><div class="rsL">RIFT TOWER · FLOOR ${f}<small>${f>=TW_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
+    html=`<div class="rsV"><img class="hi" src="img/raidbrand/ash-victory-frame.svg" alt=""><b class="ashTitle ashResultName">VICTORY</b><div class="rsL">RIFT TOWER · FLOOR ${f}<small>${f>=TW_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
       ${rws.slice(0,4).map((q,k)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][k]}%">${q[0]}<b>${q[1]}</b></div>`).join('')}
       <div class="rsU">${rws.length>4?rws.slice(4).map(q=>q[0]+' '+q[1]).join(' · ')+' · ':''}Record: floor ${t.b} / ${TW_N}</div></div>
       <div class="rsM">${f<TW_N?ANX_ROW:''}<div class="cpRow">${f<TW_N?'<button class="cpGo nf" data-a="twnext">NEXT FLOOR ▶</button>':''}<button class="cpGo alt" data-a="tw">TOWER</button></div></div>`;}
-  else{html=`<div class="rsD"><img class="hi" src="img/ui2/defeat.webp" alt="DEFEAT">${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">RIFT TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
+  else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">RIFT TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
       <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>works only in battles</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more mechanics</b>higher color = much stronger · duplicates +1 star</span></div>
       <div class="rsDB b2" data-a="team"><img src="img/ui2/i_star1.webp"><span><b>Better team & skills</b>${F.mod>=0?'this floor: '+TW_MOD[F.mod].n:'Essence → LEVEL UP · Ascension'}</span></div>
@@ -4769,25 +4720,9 @@ addEventListener('resize',()=>{if(hubEl.classList.contains('open'))hubRender();i
 function rootOn(){if(!root.classList.contains('open')){root.classList.add('open');window.__BATTLE_ON=true;showMap();}}
 // v16-58: bigger tabs (Marius: "too small, too much empty space"). The banners are 1100×~143, already as wide as the page, so a
 // taller tab = the banner cut in 3: left title block + right frame end at the same scale, the middle art cropped around cx (no stretching).
-const HUBM=[
- {k:'camp',im:'m_camp',sh:160,cx:600},{k:'arena',im:'m_arena',sh:143,cx:670},{k:'tower',im:'m_tower',art:'img/raidbrand/m_tower.svg',name:'RIFT TOWER',sh:144,cx:660},
- {k:'class',im:'m_class',sh:143,cx:735},{k:'cup',im:'m_cup',art:'img/raidbrand/m_cup.svg',name:'ARENA CUP',sh:144,cx:670},{k:'boss',im:'m_bossw',sh:143,cx:650,L:280,R:16},{k:'dg',im:'m_dgw',sh:143,cx:670,L:250,R:16}];
-// v16-415 (Marius 29 nov: "all the same size + small animations"): WORLD BOSS / DUNGEONS / SERVER RAID / DYNO GARAGE were taller pictures shown whole
-// (narrower than the others) → img/ui7/m_*w.webp = the same picture rebuilt as a wide tab (title block kept whole, art widened, frame tiled;
-// script /tools/widebn.py idea) and cut in 3 like the others (L / R = title block and frame end in px of the 1100×143 picture)
-HUBM.push({k:'forge',im:'m_forge',sh:143,cx:560});
-if(window.SEC&&SEC.TEST_ACC)HUBM.push({k:'raid',im:'m_raidw',sh:143,cx:470,L:16,R:269}); // v16-408 SERVER RAID – only the owner's test account until the Grand Release
-// fara-garaje: DYNO GARAGE tab removed (v16-398) // v16-392: THE FORGE for everybody (Marius 27 nov), opens at chapter 5 (stage 121)
+const HUBM=['arena','tower','class','cup','boss','dg','forge'];
+if(window.SEC&&SEC.TEST_ACC)HUBM.push('raid');
 const FG_UNLOCK=120,fgOK=()=>TE().G.cp.best>=FG_UNLOCK||!!(window.SEC&&SEC.TEST_ACC); // v16-60: WORLD BOSS in place of COMING SOON (Marius' banner, shown whole)
-const HUB_L=395,HUB_R=46,HUB_W=1012;
-// v16-415 (no-flash rule): the tab pictures are decoded once in advance
-const HUBPRE=[];setTimeout(()=>{HUBM.forEach(m=>{const u=m.full||m.art||'img/ui7/'+m.im+'.webp',im=new Image();im.decoding='async';im.src=u;HUBPRE.push(im);if(im.decode)im.decode().then(()=>{try{if(window.PAGEFX)window.PAGEFX.ready.add(new URL(u,location.href).href);}catch(e){}}).catch(()=>{});});},3000);
-function hubTab(m,hh){const f=hh/m.sh,u='url('+(m.art||'img/ui7/'+m.im+'.webp')+')',L0=m.L||HUB_L,R0=m.R||HUB_R,L=L0*f,R=R0*f,M=HUB_W-L-R,full=1100*f,
-    SM=(1100-L0-R0)*f,st=M>SM,mf=st?M/(1100-L0-R0):f, // v16-414: small tabs (10 cards) – the art between title and frame end is narrower than the gap → stretch it a little (before: empty strip + a 2nd frame end)
-    px=st?-L0*mf:Math.min(-L0*f,Math.max(M-(1100-R0)*f,M/2-m.cx*f)); // background x of the middle part: src cx in its centre, never past the title or the frame end
-  return '<i class="hubP" style="left:0;width:'+GSU(L+1)+';background:'+u+' 0 0/'+GSU(full)+' 100% no-repeat"></i>'+
-    '<i class="hubP" style="left:'+GSU(L)+';width:'+GSU(M+1)+';background:'+u+' '+GSU(px)+' 0/'+GSU(1100*mf)+' 100% no-repeat"></i>'+
-    '<i class="hubP" style="right:0;width:'+GSU(R)+';background:'+u+' 100% 0/'+GSU(full)+' 100% no-repeat"></i>';}
 // v16-224 (Marius): RED ❗ wherever there is something to do – battle modes with free tries / rewards waiting
 function hubTodo(){const o={};try{
   if(wbOK()){const w=wbG();o.boss=wbKeys()>0||(w.dmg>0&&WB_TIER.some((q,i)=>wbTierSt(i)===1));}
@@ -4797,19 +4732,21 @@ function hubTodo(){const o={};try{
   if(arOK())o.arena=!!(window.ONLINE&&ONLINE.arTk&&ONLINE.arTk()>0);
  }catch(e){}return o;}
 function hubRender(){const T=TE(),G=T.G;tallBox('hubBox');const TD=hubTodo();
-  let h=tallBg()+'<div class="rsHubName">BATTLE</div><button class="cpB hubBk" data-hb="back" style="'+gbx(18,18,96,96)+'">↩</button>';
   const st={camp:'STAGE '+sLabel(Math.min(G.cp.best,NST-1)),arena:arOK()?'PvP · ONLINE':'🔒 STAGE '+sLabel(AR_UNLOCK),tower:twOK()?'FLOOR '+Math.min(TW_N,twG().b+1)+' / '+TW_N:'🔒 STAGE '+sLabel(TW_UNLOCK),
     class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),raid:window.RAID&&RAID.sub?RAID.sub():'',
     boss:wbOK()?WBOSS[wbCur()].n+' · KEYS '+wbKeys()+'/'+wbKMax():'🔒 STAGE '+sLabel(WB_UNLOCK-1),
     dg:dgOK()?'KEYS '+DG_K.reduce((a,k)=>a+dgDay(k),0)+'/'+DG_K.length*dgMax()+((t=>t?' +'+t:'')(DG_K.reduce((a,k)=>a+dgBon(k),0))):'🔒 STAGE '+sLabel(DG_UNLOCK)};
-  const chS=HX>320&&window.GPX&&GPX.champ&&GPX.champ()?320:0, // v16-416: GRAND PRIX CHAMPION golden statue at the bottom (only when the phone has the extra height)
-    top=285,avail=1536+HX-(HX>0?250:20)-top-chS,n=HUBM.length,ex=()=>1, // v16-415: every tab the same height
-    hh=Math.max(118,Math.min(190,(avail-(n-1)*30)/HUBM.reduce((a,m)=>a+ex(m),0))),ths=HUBM.map(m=>m.full?Math.min(HUB_W/m.ar,hh*ex(m)):hh*ex(m)),sum=ths.reduce((a,b)=>a+b,0),
-    gap=Math.max(10,Math.min(70,(avail-sum)/(n-1)));let y=top+Math.max(0,(avail-sum-(n-1)*gap)*.4);
-  HUBM.forEach((m,i)=>{const th=ths[i],lock=((m.k==='arena'||m.k==='cup')&&!arOK())||(m.k==='tower'&&!twOK())||(m.k==='class'&&!ctOK())||(m.k==='boss'&&!wbOK())||(m.k==='dg'&&!dgOK())||(m.k==='forge'&&!fgOK()),bw=m.full?Math.min(HUB_W,th*m.ar):HUB_W;
-    h+='<div class="hubM'+(lock?' lk':'')+'" data-hb="'+m.k+'" style="'+gbx((1024-bw)/2,y,bw,th)+'--hi:'+i+';--hd:'+(i%2?1:-1)+'">'+(m.full?'<img src="'+m.full+'" alt="">':hubTab(m,th))+(m.name?'<b class="rsHubMode" style="--hf:'+th/144+'">'+m.name+'</b>':'')+'<i class="hubSh"></i>'+(st[m.k]?'<b class="hubS">'+st[m.k]+'</b>':'')+(TD[m.k]&&!lock?'<i class="rdx hubX'+(m.k==='dg'?' ex':'')+'"></i>':'')+'</div>';y+=th+gap;});
-  if(chS)h+='<div class="hubCh" style="position:absolute;z-index:3;'+gbx(40,1536+HX-250-chS+10,944,chS-20)+'display:flex;align-items:center"><div style="width:100%">'+GPX.statue()+'</div></div>';
-  const hb=$('hubBox');hb.innerHTML=h;hb.classList.toggle('lofx',!!(window.GFX&&GFX.low));}
+  const icon=k=>window.ASH_POLISH.make(k).outerHTML;
+  const title={arena:'ARENA',tower:'RIFT TOWER',class:'CLASS TOWERS',cup:'ARENA CUP',boss:'WORLD BOSS',dg:'DUNGEONS',forge:'THE FORGE',raid:'SERVER RAID'};
+  const locked={arena:!arOK(),cup:!arOK(),tower:!twOK(),class:!ctOK(),boss:!wbOK(),dg:!dgOK(),forge:!fgOK()};
+  const esc=s=>String(s||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c]);
+  const m=HUBM.map(k=>'<button type="button" class="hubM ashHubBtn'+(locked[k]?' lk':'')+'" data-hb="'+k+'">'+icon(k)+'<strong>'+title[k]+'</strong><small>'+esc(st[k])+'</small>'+(TD[k]&&!locked[k]?'<i aria-hidden="true"></i>':'')+'</button>');
+  const hb=$('hubBox');hb.classList.add('ashHubBox');
+  hb.innerHTML='<section class="ashHub"><header class="ashHubHead"><button type="button" class="ashRound" data-hb="back" aria-label="BACK">'+icon('back')+'</button><small data-notr>RAIDSHIFT</small><strong>BATTLE</strong></header>'+
+   '<button type="button" class="ashHubCamp" data-hb="camp">'+icon('battle')+'<strong>CAMPAIGN</strong><small>'+esc(st.camp)+'</small>'+icon('next')+'</button><div class="ashHubGrid">'+m.join('')+'</div>'+
+   (window.GPX&&GPX.champ&&GPX.champ()?'<div class="ashHubAward">'+GPX.statue()+'</div>':'')+'</section>';
+  if(window.ASH_MOTION)ASH_MOTION.battle(hb);
+}
 // v16-415: the tabs slide in one after the other (left / right) when the page opens – only on open, not on a resize
 function hubIn(){const hb=$('hubBox');if(!hb)return;hb.classList.remove('hin');void hb.offsetWidth;hb.classList.add('hin');clearTimeout(hubIn.t);hubIn.t=setTimeout(()=>hb.classList.remove('hin'),1400);}
 function hubOpen(){HM=0;rootOn();HUBS.from=0;hubEl.classList.add('open');hubRender();hubIn();}
@@ -4873,11 +4810,11 @@ function ctRewHtml(k,r,big){const T=TE(),a=EGI(r);if(r.set)a.push(ctSetHtml({k,s
 function ctDaysTxt(k){return CT_DAYS[k].map(d=>DAYN[d]).join(' · ')+' · SUN';}
 // list of the 6 towers
 function ctRenderList(){const t=ctG(),d=ctDay();tallBox('ctBox');
-  let h=tallBg()+'<img src="img/ui7/ct_logo.webp" alt="CLASS TOWERS" style="'+gbx(0,4,1024,354)+'">';
+  let h=tallBg()+'<div class="ashFrameTitle" style="'+gbx(0,0,1024,270)+'">'+(window.ASH_POLISH?.make("class")?.outerHTML||"")+'<span>CLASS TOWERS</span></div>';
   h+='<button class="cpB hubBk" data-ct="back" style="'+gbx(14,250,96,96)+'">↩</button>';
   h+='<div class="ctDay" style="'+gbx(62,366,900,126)+'"><img src="img/ui7/bar_long.webp" alt=""><b>TODAY · '+DAYL[d]+'</b><small>'+(d===0?'ALL TOWERS ARE OPEN':ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' & ')+' OPEN · SUNDAY ALL')+'</small></div>';
   CT_K.forEach((k,i)=>{const op=ctOpenK(k),x=37+(i%3)*325,y=510+HX*.14+Math.floor(i/3)*(425+HX*.14);
-    h+='<div class="ctC'+(op?'':' cl')+'" data-ck="'+k+'" style="'+gbx(x,y,300,404)+'"><img src="img/ui7/ct_'+(op?'c_':'l_')+k+'.webp" alt="">'+
+    h+='<div class="ctC'+(op?'':' cl')+'" data-ck="'+k+'" style="'+gbx(x,y,300,404)+'"><div class="ashCtEmblem"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14l-2-4V8l2-2V2h-4v3h-2V2h-2v3H9V2H5v4l2 2v10zm5 0v-5h4v5"/></svg></div>'+
       '<b class="ctN"><img src="img/ui4/cls_'+k+'.webp" alt="">'+ROLE[k].n.toUpperCase()+'</b><span class="ctF">'+(op?'FLOOR '+Math.min(CT_N,t[k]+1)+(t[k]>=CT_N?' ✓':''):ctDaysTxt(k))+'</span></div>';});
   h+='<div class="ctBt" data-ct="rew" style="'+gbx(60,1372+HX*.92,430,140)+'"><img src="img/ui7/btn_grey.webp" alt=""><b>REWARDS</b></div>';
   h+='<div class="ctBt" data-ct="heroes" style="'+gbx(534,1372+HX*.92,430,140)+'"><img src="img/ui7/btn_green.webp" alt=""><b>HEROES</b></div>';
@@ -4930,11 +4867,11 @@ function ctFinish(win,retreat){const T=TE(),G=T.G,t=ctG(),F=B.tw,k=F.ct,f=F.f;le
     let setTxt='';if(r.set){const g=GR(),it=newItem(r.set.s,r.set.r,k);ascBrag([it],'tower');if(g.inv.length>=GHARD_()&&r.set.r<6){ /* v16-161: an ASCENDED piece is never salvaged – it goes into the bag even when it is full */const v=salvageV(it);G.gp=(G.gp||0)+v;setTxt='BAG FULL → '+GPN(v);}else{g.inv.push(it);setTxt=itemName(it);}}
     T.save();
     const rws=[[T.ESI,'+'+T.nf(r.ess)],[T.DMI,'+'+r.dm],[T.GPI,'+'+T.nf(r.gp)]];if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.set)rws.push([ctSetHtml({k,s:r.set.s,r:r.set.r}),'SET']);
-    html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY"><div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>${f>=CT_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
+    html=`<div class="rsV"><img class="hi" src="img/raidbrand/ash-victory-frame.svg" alt=""><b class="ashTitle ashResultName">VICTORY</b><div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>${f>=CT_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
       ${rws.slice(0,4).map((q,i)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][i]}%">${q[0]}<b>${q[1]}</b></div>`).join('')}
       <div class="rsU">${setTxt?'New set piece: <b>'+setTxt+'</b> · ':''}Record: floor ${t[k]} / ${CT_N}</div></div>
       <div class="rsM">${f<CT_N&&ctOpenK(k)?ANX_ROW:''}<div class="cpRow">${f<CT_N&&ctOpenK(k)?'<button class="cpGo nf" data-a="ctnext">NEXT FLOOR ▶</button>':''}<button class="cpGo alt" data-a="ct">TOWER</button></div></div>`;}
-  else{html=`<div class="rsD"><img class="hi" src="img/ui2/defeat.webp" alt="DEFEAT">${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
+  else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
       <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>set pieces of this class help a lot</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more ${ROLE[k].n} heroes</b>only this class (+ Legend) fights here</span></div>
       <div class="rsDB b2" data-a="gear"><img src="img/ui2/i_star1.webp"><span><b>Levels & stars</b>${F.mod>=0?'this floor: '+TW_MOD[F.mod].n:'duplicates +1 star'}</span></div>
@@ -5039,25 +4976,25 @@ let collHome=0,gsHome=0;   // v16-87: gsHome = Gear Summon opened from the main 
 // the first visit of the day; best heroes, not the current team → cannot be lowered on purpose). A normal team does ~2-4 bars per attack.
 // Saved in G.wb.
 const WB_UNLOCK=21,WB_KEYS=3,WB_T=60,WB_ENR=20,WB_LAYERS=100,WB_LK=.5;
-const WBOSS=[{k:'scrap',sp:'scrapzilla2',n:'SCRAPZILLA',weak:'elec',d:'A gigantic dinosaur made of crushed cars: claw swipes, ground slams and a wide fire breath. It ENRAGES in the last 20 seconds.'},
-  {k:'crushk',sp:'crusher2',n:'CRUSHER KING',weak:'inspect',d:'A giant golem built from a car-crusher press: huge hydraulic punches and frequent ground slams that hit everyone close to it. No ranged attack. It ENRAGES in the last 20 seconds.'},
-  {k:'infp',sp:'inferno2',n:'INFERNO PISTON',weak:'paint',d:'A fire demon made from a giant V12 engine: fan-belt whip lashes, ground slams and a cone of fire from its cylinder chest. It ENRAGES in the last 20 seconds.'},
-  {k:'tows',sp:'tow2',n:'TOW SERPENT',weak:'tuning',d:'A giant serpent made of heavy chains and crane hooks with a tow-truck head: fast lunges along the ground that hit everyone in front of it, many times. No ranged attack. It ENRAGES in the last 20 seconds.'}]; // v16-61 bosses 2-3 · v16-62 boss 4
+const WBOSS=[{k:'scrap',sp:'scrapzilla2',n:'IRONMAW',weak:'elec',d:'An iron-plated beast from the ruins: claw swipes, ground slams and a wide fire breath. It ENRAGES in the last 20 seconds.'},
+  {k:'crushk',sp:'crusher2',n:'FORGE TYRANT',weak:'inspect',d:'A giant golem forged from iron slabs: crushing punches and frequent ground slams that hit everyone close to it. No ranged attack. It ENRAGES in the last 20 seconds.'},
+  {k:'infp',sp:'inferno2',n:'EMBER REVENANT',weak:'paint',d:'A fire revenant bound in molten armor: whip lashes, ground slams and a cone of fire. It ENRAGES in the last 20 seconds.'},
+  {k:'tows',sp:'tow2',n:'CHAINWYRM',weak:'tuning',d:'An enormous chain serpent with a heavy iron jaw: fast lunges along the ground that hit everyone in front of it, many times. No ranged attack. It ENRAGES in the last 20 seconds.'}]; // v16-61 bosses 2-3 · v16-62 boss 4
 // v16-176 (Marius): 12 daily tiers instead of 6 (the old 6 thresholds are kept: 1·3·5·8·12·18 bars) + 2 harder ones (22 · 26 bars)
 const WB_TIER=[{b:2,dm:20},{b:4,dm:10},{b:7,dm:20,tk:1},{b:10,dm:30,gt:1},{b:14,dm:20,tk:1},{b:18,dm:40,tk:1},{b:23,dm:25,gt:1},{b:28,dm:50,gt:1,tk:1},{b:34,dm:30,tk:1},{b:40,dm:80,tk:2,gt:1},{b:55,dm:60,tk:2,gt:1},{b:75,dm:100,tk:3,gt:2}]; // v16-369 (Marius: "milestones mai mari, imediat ajungem la sfârșit"): 1 fight ≈ 15 bars → 1 fight = 5 tiers, the 3 daily keys = 10 tiers, tier 11 needs a 4th fight, the last one a 5th (VIP / pass keys) // v16-312 (Marius 25 nov): the last 2 tiers need much more damage (22 → 30 bars, 26 → 40 bars)
 const WB_OLDB=[1,3,5,8,12,18]; // claimed indexes of the old 6-tier list → new indexes (same day)
 const WB_RANK=[[1,1,{dm:1500,tk:15,gt:10}],[2,3,{dm:1000,tk:10,gt:6}],[4,10,{dm:600,tk:6,gt:4}],[11,50,{dm:300,tk:3,gt:2}],[51,100,{dm:150,tk:2,gt:1}]]; // same table in server/online.js (WB_RW)
-MON.scrap={n:'SCRAPZILLA',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[58,155],dr:'spr_scrapzilla',dr0:'titan',sp:'scrapzilla',sc:1,desc:'World boss'};
+MON.scrap={n:'IRONMAW',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[58,155],dr:'spr_scrapzilla',dr0:'titan',sp:'scrapzilla',sc:1,desc:'World boss'};
 MSPR.scrapzilla={w:288,h:192,ax:144,ay:187.5,ih:157,wb:{pr:2,ni:6}};MDRAW.spr_scrapzilla=(g,u,t)=>drawSprMon(g,u,t,'scrapzilla');
 // v16-61: CRUSHER KING (pound = the ground-slam SKILL row, no fire breath → slams more often) · INFERNO PISTON (pound = whip row,
 // fire = chest opening frames 1-3 + the fire cone drawn by the game, like SCRAPZILLA; its idle row has 5 frames)
-MON.crushk={n:'CRUSHER KING',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ffd740',lz:[40,120],dr:'spr_crusher',dr0:'titan',sp:'crusher',sc:1,noLz:1,desc:'World boss'};
+MON.crushk={n:'FORGE TYRANT',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ffd740',lz:[40,120],dr:'spr_crusher',dr0:'titan',sp:'crusher',sc:1,noLz:1,desc:'World boss'};
 MSPR.crusher={w:304,h:180,ax:152,ay:175,ih:153,wb:{pr:3,ni:6}};MDRAW.spr_crusher=(g,u,t)=>drawSprMon(g,u,t,'crusher');
-MON.infp={n:'INFERNO PISTON',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[78,93],dr:'spr_inferno',dr0:'titan',sp:'inferno',sc:1,desc:'World boss'};
+MON.infp={n:'EMBER REVENANT',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[78,93],dr:'spr_inferno',dr0:'titan',sp:'inferno',sc:1,desc:'World boss'};
 MSPR.inferno={w:322,h:177,ax:161,ay:173,ih:150,wb:{pr:2,ni:5}};MDRAW.spr_inferno=(g,u,t)=>drawSprMon(g,u,t,'inferno');
 // v16-62: TOW SERPENT (weak to RACER) – its SKILL row whips the chain backwards (away from the heroes) → not used;
 // pound = the ATTACK row (lunge forward, sparks on the ground), no breath (like CRUSHER KING → pounds more often)
-MON.tows={n:'TOW SERPENT',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ffab00',lz:[40,120],dr:'spr_tow',dr0:'titan',sp:'tow',sc:1,noLz:1,desc:'World boss'};
+MON.tows={n:'CHAINWYRM',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ffab00',lz:[40,120],dr:'spr_tow',dr0:'titan',sp:'tow',sc:1,noLz:1,desc:'World boss'};
 MSPR.tow={w:310,h:191,ax:155,ay:158,ih:151,wb:{pr:2,ni:6}};MDRAW.spr_tow=(g,u,t)=>drawSprMon(g,u,t,'tow');
 // v16-134: WORLD BOSS ANIMATIONS v2 (Marius' new sheets img/sheets/wb/<boss>2/, cut by tools/wb_v2.py): 6 frames per row –
 // 0 idle · 1 idle · 2 attack · 3 skill · 4 hit · 5 enrage · 6 intro; skill effect from his pictures (img/wb/fx_<id>.webp, 4 strips, emitter at the right end):
@@ -5068,7 +5005,7 @@ MSPR.inferno2={w:264,h:230,ax:126.5,ay:223.5,ih:200.5,wb:{v2:1,ni:6,pr:2,lz:2,fx
 MSPR.tow2={w:259,h:234,ax:139.0,ay:225.0,ih:188.0,wb:{v2:1,ni:6,pr:3,fxP:1,fx:{w:1024,h:171,ya:0.8}}};MDRAW.spr_tow2=(g,u,t)=>drawSprMon(g,u,t,'tow2');
 for(const [k,sp] of [['scrap','scrapzilla2'],['crushk','crusher2'],['infp','inferno2'],['tows','tow2']]){MON[k].sp=sp;MON[k].dr='spr_'+sp;}
 // v16-388 THE FORGE boss SCRAP GOLEM (Marius' 4 sheets, tools/golem_cut.py): World Boss engine, own tries + rewards (forge.js)
-MON.golem={n:'SCRAP GOLEM',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[40,120],dr:'spr_golem2',dr0:'titan',sp:'golem2',sc:1,noLz:1,desc:'Forge boss'};
+MON.golem={n:'CINDER GOLEM',hp:12500,atk:118,def:28,mv:0,rng:150,as:1.8,h:230,boss:1,b:'titan',big:5,lc:'#ff6d00',lz:[40,120],dr:'spr_golem2',dr0:'titan',sp:'golem2',sc:1,noLz:1,desc:'Forge boss'};
 // v16-408 SERVER RAID bosses (placeholders = chapter-boss drawings until Marius' pictures arrive)
 // v16-413: Marius' animation sheets (tools/raid_boss_cut.py) – same engine as SCRAP GOLEM
 MON.rdA=Object.assign({},MON.golem,{n:'IRON COLOSSUS',lc:'#ff9100',dr:'spr_rdA2',sp:'rdA2',desc:'Raid boss'});MON.rdB=Object.assign({},MON.golem,{n:'PHANTOM ENGINE',lc:'#b388ff',dr:'spr_rdB2',sp:'rdB2',desc:'Raid boss'});
@@ -5110,7 +5047,7 @@ addEventListener('resize',()=>{if(wbEl.classList.contains('open'))wbRender();});
 // box 1024 x 1536 units (taller phones: the asphalt row at y=1150 is stretched, the reward list grows)
 function wbRender(){const T=TE(),w=wbG(),Bo=WBOSS[wbCur()],M=wbMap(),bx=$('wbBox');TALL.size(bx,M);GYM=M;
   let h=TALL.bg(wbBgMap(),'img/wb/wb_bg.webp',0,0,1024,1536,'gsBg');
-  h+='<img class="wbT" src="img/wb/t_title.webp" alt="WORLD BOSS" style="'+gbx(92,8,840,274)+'">';
+  h+='<div class="wbT ashFrameTitle" style="'+gbx(92,8,840,235)+'">'+(window.ASH_POLISH?.make('boss')?.outerHTML||'')+'<span>WORLD BOSS</span></div>';
   h+='<button class="cpB wbBk" data-wb="back" style="'+gbx(18,18,96,96)+'">↩</button>';
   h+='<button class="cpB wbBk wbI" data-wb="info" style="'+gbx(910,18,96,96)+'">?</button>';
   h+='<div class="wbN" style="'+gbx(112,288,800,64)+'">'+Bo.n+'</div>';
@@ -5176,11 +5113,11 @@ async function wbRank(){const w=wbG(),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'
   x+='<div class="wS">WEEKLY REWARDS · BY MAIL ON MONDAY</div>'+WB_RANK.map((q,i)=>wRowB(5-i,'<b>'+(q[0]===q[1]?'#'+q[0]:'#'+q[0]+' – '+q[1])+'</b>',null,wbRwHtml(q[2]))).join('');
   popW('DAMAGE RANKING',x);}
 // v16-388 THE FORGE · SCRAP GOLEM: same fight as the World Boss (60 s, endless HP bars, only the damage counts) – tries, rewards and the result live in forge.js
-function fgFight(L){const eq=wbEq();return {wb:1,fg:1,f:0,eq,mod:-1,mul:stageMul0(eq)*.6,L,weak:null,boss:true,mini:false,w:[['golem']],st:{n:'SCRAP GOLEM',bio:18,w:[['golem']],boss:true,mini:false}};}
+function fgFight(L){const eq=wbEq();return {wb:1,fg:1,f:0,eq,mod:-1,mul:stageMul0(eq)*.6,L,weak:null,boss:true,mini:false,w:[['golem']],st:{n:'CINDER GOLEM',bio:18,w:[['golem']],boss:true,mini:false}};}
 function fgGo(L){let team=teamHeroes();if(!team||!team.length)team=bestTeam().map(heroOf);rootOn();['cpGear','cpPop','hub','wb','tw','ct'].forEach(id=>{const e=$(id);if(e)e.classList.remove('open');});
   try{team.forEach(h=>{const d=sprOf(h);if(d)sprLoad(d);});}catch(e){}msprLoad('golem2');safeStart(wbEq(),team,fgFight(L));return !!(B&&B.wbB&&running);}
 function fgFinish(win,retreat){const dmg=Math.round(B.wbD||0),r=window.TFORGE?TFORGE.bossDone(dmg):{html:''};
-  const html=`<div class="wbRes"><div class="wbRK" style="color:#ff9d3a">SCRAP GOLEM</div><div class="wbRK">${B.wbUp?'TIME UP!':retreat?'RETREAT':'TEAM DEFEATED'}</div>
+  const html=`<div class="wbRes"><div class="wbRK" style="color:#ff9d3a">CINDER GOLEM</div><div class="wbRK">${B.wbUp?'TIME UP!':retreat?'RETREAT':'TEAM DEFEATED'}</div>
     <div class="wbRD"><img src="img/wb/dmg.webp" alt=""><div><small>DAMAGE</small><b>${fmtD(dmg)}</b></div></div>${r.html}
     <div class="cpRow"><button class="cpGo" data-a="fg">THE FORGE</button></div></div>`;
   $('cpResBox').classList.remove('rsSk');$('cpResBox').classList.add('wbSk');$('cpResBox').innerHTML=html;$('cpRes').classList.add('open');bsBtn();$('cpResBox').scrollTop=0;clearInterval(ANX.id);
@@ -5277,8 +5214,8 @@ const wbCss=document.createElement('style');wbCss.textContent=`
 //  SURGE SANCTUM = SURGE BLESSING (+HP & attack for 3 h in Campaign / Rift Tower / Class Towers – not Arena, Cup, World Boss or Dungeons).
 // A key is used only when you WIN (a defeat costs nothing). Gear stats come from a seeded generator → the same item every time.
 const DG_K=['mine','forge','lab'],DG_N=1000,DG_UP=1.0035,DG_UNLOCK=15,DG_FREE=2,DG_PASS=2,DG_DAYS=30,DG_NIT_H=3,DG_PRICE='€2.99';
-const DG={mine:{n:'SCRAP MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Tool → Helmet → … ). Deeper floors = higher grade.'},
- forge:{n:'GEAR FORGE',c:'#ffab40',pool:['canister','turbo','brute','wraith','imp','scorp'],mini:'magma',boss:'wyrm',r:'SET PIECES',d:'One SET piece every win. Class and slot change in a fixed order. Deeper floors = higher grade.'},
+const DG={mine:{n:'CRYSTAL MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Tool → Helmet → … ). Deeper floors = higher grade.'},
+ forge:{n:'EMBER FORGE',c:'#ffab40',pool:['canister','turbo','brute','wraith','imp','scorp'],mini:'magma',boss:'wyrm',r:'SET PIECES',d:'One SET piece every win. Class and slot change in a fixed order. Deeper floors = higher grade.'},
  lab:{n:'SURGE SANCTUM',c:'#64d8ff',pool:['battery','drone','bat','snake','airbag','moth'],mini:'neonc',boss:'omega',r:'SURGE BLESSING',d:'SURGE BLESSING: +HP & +attack for '+DG_NIT_H+' hours in Campaign, Rift Tower and Class Towers (not Arena, Cup, World Boss).'}};
 const DGS={k:null,sel:0,ret:0};
 const dgOK=()=>TE().G.cp.best>=DG_UNLOCK;
@@ -5343,14 +5280,14 @@ addEventListener('resize',()=>{if(dgEl.classList.contains('open'))dgRender();});
 function dgRender(){if(DGS.k)dgRenderOne(DGS.k);else dgRenderList();}
 // list page: title · DUNGEON PASS · 4 cards · info bar
 function dgRenderList(){const T=TE(),g=dgG(),M=dgMap(),bx=$('dgBox');TALL.size(bx,M);GYM=M;
-  let h=TALL.bg(M,'img/dg/dg_bg.webp',0,0,1024,1536,'gsBg');
-  h+='<img class="dgT" src="img/dg/title.webp" alt="DUNGEONS" style="'+gbx(112,6,800,262)+'">';
+  let h=TALL.bg(M,'img/raidbrand/ash-dungeon-frame.svg',0,0,1024,1536,'gsBg')+'<div class="ashFrameTitle" style="'+gbx(0,0,1024,250)+'">'+(window.ASH_POLISH?.make("dg")?.outerHTML||"")+'<span>DUNGEONS</span></div>';
+  h+='';
   h+='<button class="cpB dgBk" data-dg="back" style="'+gbx(18,18,96,96)+'">↩</button><button class="cpB dgBk" data-dg="info" style="'+gbx(910,18,96,96)+'">?</button>';
-  h+='<div class="dgPB" data-dg="pass" style="'+gbx(232,292,560,123)+'"><img src="img/dg/b_pass.webp" alt="DUNGEON PASS"></div>';
+  h+='<div class="dgPB" data-dg="pass" style="'+gbx(232,292,560,123)+'"><span>DUNGEON PASS</span></div>';
   h+='<div class="dgPS" style="'+gbx(162,420,700,50)+'"><span>'+(dgPass()?'<b>ACTIVE</b> · '+Math.ceil((TE().PK.dg-Date.now())/864e5)+' days left · '+dgMax()+' keys a day + SWEEP':'Free: <b>'+DG_FREE+' keys</b> a day per dungeon · used only when you win')+'</span></div>';
   GYM=null;const y0=M.top(490),y1=M.top(1100)-40,grid=y1-y0>1300,cw=grid?Math.min(420,((y1-y0-60)/2)*.4417):240,ch=cw/.4417; // tall phone → 2×2 bigger cards
   DG_K.forEach((k,i)=>{const D=DG[k],ky=dgKeys(k),x=grid?(i===DG_K.length-1&&i%2===0?512-cw/2:512+(i%2?14:-14-cw)):14+i*252+(4-DG_K.length)*126,y=grid?y0+(y1-y0-2*ch-60)/2+Math.floor(i/2)*(ch+60):y0+(y1-y0-ch)*.35;
-    h+='<div class="dgC" data-dk="'+k+'" style="'+'left:'+GSU(x)+';top:'+GSU(y)+';width:'+GSU(cw)+';height:'+GSU(ch)+';--cs:'+(cw/240)+'"><img src="img/dg/c_'+k+'.webp" alt="'+D.n+'"><div class="dgCP"><b>FLOOR '+Math.min(DG_N,g.b[k]+1)+'<i>/'+DG_N+'</i></b><span><img src="img/dg/k_'+k+'.webp" alt="">'+dgDay(k)+'/'+dgMax()+(dgBon(k)?'<b class="dgBn">+'+dgBon(k)+'</b>':'')+'</span></div><div class="dgCR" style="color:'+D.c+'">'+D.r+'</div>'+(ky?'<em></em><i class="rdx ex" style="right:4%;top:2%"></i>':'')+'</div>';});
+    h+='<div class="dgC" data-dk="'+k+'" style="'+'left:'+GSU(x)+';top:'+GSU(y)+';width:'+GSU(cw)+';height:'+GSU(ch)+';--cs:'+(cw/240)+'"><img src="img/dg/c_'+k+'.webp" alt="'+D.n+'"><strong>'+D.n+'</strong><div class="dgCP"><b>FLOOR '+Math.min(DG_N,g.b[k]+1)+'<i>/'+DG_N+'</i></b><span><img src="img/dg/k_'+k+'.webp" alt="">'+dgDay(k)+'/'+dgMax()+(dgBon(k)?'<b class="dgBn">+'+dgBon(k)+'</b>':'')+'</span></div><div class="dgCR" style="color:'+D.c+'">'+D.r+'</div>'+(ky?'<em></em><i class="rdx ex" style="right:4%;top:2%"></i>':'')+'</div>';});
   const nt=dgNitTxt();GYM=M;
   h+='<div class="dgBar" style="'+gbx(62,1110,900,115)+'"><img src="img/dg/bar.webp" alt=""><span>'+(nt?'<img src="img/dg/k_lab.webp" alt=""> <b>'+nt+'</b> · ':'')+'New keys in <b>'+dgLeft()+'</b> · rewards are fixed</span></div>';
   GYM=null;bx.innerHTML=h;}
@@ -5372,8 +5309,8 @@ function dgRenderOne(k){const T=TE(),g=dgG(),D=DG[k],M=dgMap(),bx=$('dgBox'),cur
     h+='<div class="dgRow '+st+'" data-f="'+i+'"><img src="img/dg/f_'+st+'.webp" alt=""><b class="dgRN">'+i+'</b><div class="dgRT"><b>FLOOR '+i+(F.boss?' · <i>BOSS</i>':F.mini?' · <i>MINI-BOSS</i>':'')+'</b>'+dgRewHtml(k,i)+'</div></div>';}
   h+='</div>';
   const can=ky>0,sw=g.b[k]>0;
-  h+='<div class="dgBtn" data-dg="go" style="'+gbx(56,1290,440,146)+'"><img src="img/dg/b_'+(can?'enter':'lock')+'.webp" alt="ENTER">'+(can&&dgDay(k)>0?'<i class="rdx ex" style="right:6%;top:6%"></i>':'')+'</div>';
-  h+='<div class="dgBtn'+(dgSw()&&sw&&can?'':' dis')+'" data-dg="sweep" style="'+gbx(528,1290,440,146)+'"><img src="img/dg/b_sweep.webp" alt="SWEEP">'+(dgSw()?'':'<img class="lk" src="img/ui7/lock_big.webp" alt="">')+'</div>';
+  h+='<div class="dgBtn" data-dg="go" style="'+gbx(56,1290,440,146)+'"><span>ENTER</span><img src="img/dg/b_'+(can?'enter':'lock')+'.webp" alt="ENTER">'+(can&&dgDay(k)>0?'<i class="rdx ex" style="right:6%;top:6%"></i>':'')+'</div>';
+  h+='<div class="dgBtn'+(dgSw()&&sw&&can?'':' dis')+'" data-dg="sweep" style="'+gbx(528,1290,440,146)+'"><span>SWEEP</span><img src="img/dg/b_sweep.webp" alt="SWEEP">'+(dgSw()?'':'<img class="lk" src="img/ui7/lock_big.webp" alt="">')+'</div>';
   const my=teamPower(curTeamList().filter(Boolean)),pw=dgPower(k,f);
   h+='<div class="dgSel" style="'+gbx(40,1444,944,80)+'">FLOOR '+f+' · <span style="color:'+(my>=pw*1.15?'#7CFC9A':my>=pw*.85?'#ffd54a':'#ff8a80')+'">'+(window.PWI||'⚡')+' '+pwF(my)+' vs '+pwF(pw)+'</span>'+(dgSw()?'':' · SWEEP: DUNGEON PASS or VIP 4')+'</div>';
   GYM=null;bx.innerHTML=h;const L=$('dgList'),c=L.querySelector('.cur');if(c)L.scrollTop=c.offsetTop-L.clientHeight/2+c.offsetHeight/2;}
@@ -5406,12 +5343,12 @@ function dgSweep(){const k=DGS.k,g=dgG();if(!dgSw()){dgPassWin();return;}if(!g.b
   const f=Math.min(DGS.sel||g.b[k],g.b[k]);dgUse(k);const R=dgGive(k,f);TE().toast('⏩ SWEEP '+DG[k].n+' floor '+f+': '+R.txt,3000);dgRender();}
 function dgFinish(win,retreat){const T=TE(),g=dgG(),F=B.tw,k=F.dg,f=F.f,D=DG[k];let html;
   if(win){const first=f>g.b[k];if(first)g.b[k]=f;dgUse(k);const R=dgGive(k,f),ky=dgKeys(k);
-    html=`<div class="rsV"><img class="hi" src="img/ui2/victory.webp" alt="VICTORY"><div class="rsL">${D.n} · FLOOR ${f}<small>${first&&f<DG_N?'FLOOR '+(f+1)+' IS OPEN':f>=DG_N&&first?'ALL FLOORS CLEARED!':'KEYS LEFT TODAY: '+ky}</small></div>
+    html=`<div class="rsV"><img class="hi" src="img/raidbrand/ash-victory-frame.svg" alt=""><b class="ashTitle ashResultName">VICTORY</b><div class="rsL">${D.n} · FLOOR ${f}<small>${first&&f<DG_N?'FLOOR '+(f+1)+' IS OPEN':f>=DG_N&&first?'ALL FLOORS CLEARED!':'KEYS LEFT TODAY: '+ky}</small></div>
       ${R.rws.slice(0,4).map((q,i)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][i]}%">${q[0]}<b>${q[1]}</b></div>`).join('')}
       <div class="rsU">Best: floor ${g.b[k]} / ${DG_N} · ${ky} key${ky===1?'':'s'} left</div></div>
       <div class="rsM"><div class="cpRow${ky&&f<DG_N?' n3':''}">${ky&&f<DG_N&&f+1<=g.b[k]+1?'<button class="cpGo nf" data-a="dgnext">NEXT FLOOR ▶</button>':''}${ky?'<button class="cpGo alt" data-a="dgagain">AGAIN</button>':''}<button class="cpGo alt" data-a="dg">DUNGEON</button></div></div>`;}
-  else{html=`<div class="rsD"><img class="hi" src="img/ui2/defeat.webp" alt="DEFEAT">${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${D.n} · FLOOR ${f}<small>NO KEY USED – tap one to get stronger</small></div>
-      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>Scrap Mine + Gear Forge give gear</span></div>
+  else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${D.n} · FLOOR ${f}<small>NO KEY USED – tap one to get stronger</small></div>
+      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>Crystal Mine + Ember Forge give gear</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more mechanics</b>higher color = much stronger · duplicates +1 star</span></div>
       <div class="rsDB b2" data-a="team"><img src="img/ui2/i_star1.webp"><span><b>Better team & skills</b>or try an easier floor</span></div>
       <button class="rsGo" data-a="dgagain">RETRY</button></div>
@@ -5541,7 +5478,7 @@ function trainFight(){const T=TE(),team=TRN.ids.map(heroOf).filter(Boolean),si=T
   const F={demo:1,trn:1,cb:()=>trainRoom(),f:0,w:S0.w,mod:-1,eq:si,mul:stageMul(si)*stEase(si),st:{n:'TRAINING · '+sLabel(si),bio:S0.bio,w:S0.w,boss:S0.boss}};
   root.classList.add('open');window.__BATTLE_ON=true;safeStart(si,team,F);}
 // v17 (Marius 12 dec): HOME – the battle team runs on the road (index.html HOME draws the background, battle.js draws the heroes with their real run animation)
-function homeUnits(){let L=[];try{L=curTeamList();}catch(e){}return L.filter(Boolean).map((h,i)=>{const d=sprOf(h);if(d)try{sprLoad(d);}catch(e){}
+function homeUnits(){let L=[];try{L=curTeamList();}catch(e){}return L.filter(Boolean).map((h,i)=>{const d=sprOf(h);if(d)try{if(studioFrames[h.id])studioLoad(h.id);else sprLoad(d);}catch(e){}
   return {hero:1,h,spr:d,land:0,role:roleOf(h),look:lookOf(h),k:i*1.7,st:'run',wph:i*1.3,face:1,sx:0,sy:0,sc:1,act:null,dead:false,deadT:0,stun:0,hurt:0,ap:0,post:0,rcl:0,flash:0,rng:0,awk:0};});}
 function homeDraw(g,u,t){const ga=GA;GA=1;try{drawHero(g,u,t);}catch(e){}GA=ga;}
 window.CAMPAIGN={homeUnits,homeDraw,heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gpg!=='hero')return null;const h=gHero();return h?{id:h.id,n:h.n,p:pow(h)}:null;}catch(e){return null;}},inFight:()=>{const b=$('bt');return !!(b&&b.classList.contains('open'));},fgOK:()=>fgOK(),fgGo,fgL:()=>wbLayer(),fmtD:n=>fmtD(n),gRefresh:()=>{try{if($('cpGear').classList.contains('open'))renderGear();}catch(e){}},ustats:h=>unitStats(typeof h==='string'?TE().HB[h]:h),demoFight,trainRoom,tutSetFor:id=>{const h=TE().HB[id];const k=h?clsOf(h):'';return SETS[k]?k:SETK[0];},todo:()=>{const o=hubTodo();return o.boss||o.dg||o.arena;},dgTodo:()=>!!hubTodo().dg,peekGear,peekSkill,roleOfId:id=>{const h=TE().HB[id];return h?ROLE[clsOf(h)].n:'';},giftAsc:(hid,set)=>{const g=GR();GSLOT.forEach(sl=>{const it=newItem(sl.k,6,set);g.inv.push(it);equip(hid,it);});TE().save();},freeMem,idleAsc:h=>idleAsc(h),itemName:it=>itemName(it),heroes:()=>{if(!root.classList.contains('open')){open();collHome=1;}openGear();},heroDot:()=>{try{return curTeamList().some(h=>h&&heroWhy(h));}catch(e){return false;}},heroWhy:()=>{try{const a=[...new Set(curTeamList().map(heroWhy).filter(Boolean))];return a.length>1?'×'+a.length:a[0]||'';}catch(e){return '';}},hubWhy:()=>{const o=hubTodo();return o.dg?'':o.boss?'BOSS':o.arena?'FIGHT':'';},gs:{guide:()=>gearGuide(),d:GSD,sum:n=>gsummon(n),sumQ:n=>gsummon(n,0,1),sumQP:n=>gsummon(n,1,1),res:(r,n,s,hd)=>gsResults(r,n,s,hd),rates:()=>gsRates(),icon:(sl,r)=>itemIconURL(sl,r),RATE:GS_RATE,PITY:GS_PITY.l,PITYM:GS_PITY.m,get INV(){return GINV_();},GTKI,bag:()=>gsBag()},spr:id=>SPRD[id]||null,gearSum:()=>{if(!root.classList.contains('open')){open();gsHome=1;}if(!$('cpGear').classList.contains('open'))openGear();openGSum();},openColl:()=>{if(!root.classList.contains('open')){open();collHome=1;}if(!$('cpGear').classList.contains('open'))openGear();gPage('coll');},passives:pasOf,skill:h=>skOf(h),roleName:h=>ROLE[clsOf(h)].n,open,close,openGear,arenaTeam,pose,hasSpr,sLabel:i=>sLabel(Math.max(0,Math.min(NST-1,i))),NST:()=>NST,heroOf,portraitURL,teamPower:()=>teamPower(curTeamList().filter(Boolean)),best:()=>TE().G.cp.best,tower:()=>twOpen(),hub:()=>hubOpen(),classTowers:k=>ctOpen(k),worldBoss:()=>wbOpen(),dungeons:k=>dgOpen(k),wbReady:()=>{try{return wbReady();}catch(e){return false;}}};

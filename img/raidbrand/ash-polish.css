@@ -1,0 +1,60 @@
+/* Ashfront: larger controls, forged badges and a proper PvP landing page. */
+:root{--mixDockH:calc(71px + env(safe-area-inset-bottom));--ash-ivory:#ffe6c0;--ash-edge:#b1866681}
+.mixDock,#side.mixDock{width:min(100%,620px)}
+.mixDock :is(.mixNavBtn),#side.mixDock .mixNavBtn{font-size:clamp(10px,2.85vw,13px);grid-template-rows:30px 14px;gap:4px;padding-top:1px}
+.mixDock .mixIcon,#side.mixDock .mixIcon{width:28px;height:28px}
+.ashForged .badgeEdge{fill:#151019;stroke:#9b6549;stroke-width:1}
+.ashForged .badgeLight{fill:#f4c27e;opacity:.19}
+.ashForged .badgeMetal{fill:#e2af79;stroke:#22131a;stroke-width:.7;stroke-linejoin:round;stroke-linecap:round}
+.ashForged .badgeGlint{fill:none;stroke:#ffe5b6;stroke-width:1.04;stroke-linecap:round;opacity:.78}
+.ashForged .badgeShadow{fill:none;stroke:#8d553e;stroke-width:.85;stroke-linecap:round}
+.mixDock .mixSelected .badgeEdge{stroke:#f3bd83;fill:#3b2727}
+.ashTabs{min-height:53px;padding:4px}
+.ashTab,.ashTabs>button{min-height:44px;font-size:clamp(12px,3.55vw,15px)}
+.ashChip{min-height:41px;font-size:12px;padding-inline:9px}
+.ashScreenHead{min-height:63px}
+.ashScreenHead>[data-a=back],.ashScreenHead>[data-close],.mixAction{min-height:44px}
+.ashScreenTitle{font-size:clamp(17px,5.75vw,26px)}
+.ashFlow .ashFlowContent{padding:10px 10px 18px}
+.ashFlow .ashRowHeading{font-size:14px}
+.ashResponsive,#hubBox.ashHubBox{width:min(100%,620px)!important}
+.ashSummonScene{height:clamp(146px,32vh,310px)}
+.ashShowcasePortraits{inset-inline:1.8%;height:55%}
+.ashShowcasePortraits .smP.ashLead{border-color:#eebd83!important}
+.ashTier{min-height:49px;font-size:clamp(7px,2.1vw,10px)}
+.ashFlow .smBig{min-height:54px}
+.ashFlow .smAutoW button,.ashFlow .smCol{min-height:44px;font-size:clamp(11px,3vw,15px)}
+.ashQuestRow{min-height:72px;grid-template-columns:52px minmax(0,1fr) 64px}
+.ashQuestRow .dqI{height:50px!important}
+.ashQuestRow .dqN{font-size:clamp(11px,3.6vw,16px)}
+#cpGear.mixRoster>.skH{height:clamp(242px,80vw,372px)}
+#cpGear.mixRoster #gHeroes{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 7px!important}
+#cpGear.mixRoster #gHeroes .gh .lv{font-size:clamp(10px,2.75vw,13px)!important}
+#cpGear.mixRoster #gHeroes .gh span{font-size:clamp(10px,2.85vw,13px)!important}
+.ashHubHead{min-height:clamp(58px,10.5cqh,105px)}
+.ashHubBody{padding-inline:9px}
+.ashHub .ashCampaignPoster{min-height:clamp(125px,25cqh,205px)}
+.ashHub .ashHubBtn{min-height:clamp(64px,9.3cqh,86px);grid-template-columns:34px minmax(0,1fr);padding:7px;gap:3px 8px}
+.ashHubBtn .mixIcon{width:31px;height:31px}
+.ashHubBtn strong{font:900 clamp(11px,3.64cqw,17px)/1.07 Game,system-ui}
+.ashHubBtn small{font-size:clamp(9px,2.9cqw,13px)}
+.ashHubCamp .mixIcon{width:30px;height:30px}
+.ashHubBody.ashPvp .ashHubGrid{grid-template-columns:1fr}
+.ashHubBody.ashPvp .ashHubBtn{min-height:74px;padding:8px 11px;grid-template-columns:40px 1fr}
+.ashHubBody.ashPvp .ashHubBtn .mixIcon{width:37px;height:37px}
+.ashDuelStage{position:relative;isolation:isolate;overflow:hidden;flex:none;min-height:clamp(154px,34cqh,295px);display:flex;align-items:flex-end;padding:14px 13px;margin:9px 0;color:#ffebc9;border:1px solid #c18b6695;border-radius:12px;background:linear-gradient(180deg,#0c101522,#150e17 96%);box-shadow:0 6px 12px #100a13c7}
+.ashDuelStage::before{content:'';position:absolute;inset:-1.5%;z-index:-3;background:url(ash-pvp-arena.webp) center 51%/cover}
+.ashDuelStage::after{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(12deg,#170d16 7%,#160e16bd 36%,#25161a15 69%)}
+.ashDuelTitle{display:grid;gap:3px}
+.ashDuelTitle small{font:900 11px/1.1 Game,system-ui;letter-spacing:.13em;color:#eac18e}
+.ashDuelTitle strong{font:900 clamp(26px,8cqw,40px)/1 Game,system-ui;letter-spacing:.06em;text-shadow:0 3px #201218,0 6px 10px #0f0a10}
+.ashDuelGlow{pointer-events:none;position:absolute;inset:-2%;z-index:-1;background:radial-gradient(ellipse at 68% 32%,#ffc36d42,transparent 58%);opacity:.28;transform-origin:68% 32%}
+.ashDuelStage[hidden]{display:none!important}
+.ashDuelStage .ashDuelMark{position:absolute;top:11px;right:11px;color:#ffe7bd;width:48px;height:48px;display:grid;place-items:center;background:linear-gradient(#482c30d9,#21151bb8);border:1px solid #e6a27564;border-radius:13px}
+.ashDuelStage .ashDuelMark svg{width:36px;height:36px}
+@media (prefers-reduced-motion:no-preference){html:not(.ashLow) .ashDuelStage:not([hidden]) .ashDuelGlow{animation:duelPulse 3.8s ease-in-out infinite alternate}html:not(.ashLow) .ashDuelStage:not([hidden]) .ashDuelMark{animation:duelMark 240ms cubic-bezier(.15,.55,.3,1) both}}
+@keyframes duelPulse{to{opacity:.68;transform:scale(1.035)}}
+@keyframes duelMark{from{transform:translateY(-5px) scale(.93);opacity:.4}to{transform:none;opacity:1}}
+html body #onl .sk-arena .top{background:linear-gradient(0deg,#1d131d 0,#140e166b 60%),url(ash-pvp-arena.webp) center 47%/cover;min-height:100px;border-bottom:1px solid var(--ash-edge)}
+html body #onl .sk-arena .ttl h1{font-size:24px}
+@media(max-height:680px){:root{--mixDockH:calc(58px + env(safe-area-inset-bottom))}.mixDock :is(.mixNavBtn),#side.mixDock .mixNavBtn{grid-template-rows:25px 13px;gap:1px}.mixDock .mixIcon,#side.mixDock .mixIcon{width:25px;height:25px}.ashSummonScene{height:clamp(123px,25vh,164px)}.ashFlow .ashFlowContent{padding-inline:7px}.ashQuestRow{min-height:60px}}

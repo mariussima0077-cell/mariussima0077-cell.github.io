@@ -152,7 +152,7 @@ const css=document.createElement('style');css.textContent=`
 .rdHd{position:relative;padding:calc(env(safe-area-inset-top) + 8px) 8px 4px;display:flex;align-items:center;gap:6px}
 .rdHd .tt{flex:1;text-align:center;font-size:24px;font-weight:900;color:#ff5c8a;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 10px #ff2b6a88}
 .rdHd img{flex:1;min-width:0;max-height:62px;object-fit:contain}
-.rdBk{width:56px;height:38px;flex:none;border:0;background:url(img/ui8/ic_back.webp) center/contain no-repeat;font-size:0}
+.rdBk{width:56px;height:38px;flex:none;border:0;background:url(img/raidbrand/ash-return.svg) center/contain no-repeat;font-size:0}
 .rdRb{position:relative;display:flex;justify-content:center;gap:12px;padding:5px 8px;font-size:13px;font-weight:900;background:#0009;border-top:1px solid #ff5c8a44;border-bottom:1px solid #ff5c8a44}
 .rdTb{position:relative;display:flex;gap:6px;padding:8px 10px}
 .rdTb button{flex:1;height:40px;--bh:40px;border-style:solid;border-color:transparent;border-width:0;border-image:url(img/ui8/btn_grey_s.webp) 0 100 fill/0 calc(var(--bh)*1.08) stretch;background:none;color:#e8edf2;font:900 13px Game,system-ui;position:relative}
