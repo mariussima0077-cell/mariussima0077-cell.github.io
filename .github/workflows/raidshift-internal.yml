@@ -1,0 +1,50 @@
+name: Raidshift internal Android 112
+on:
+  push:
+    branches: [test/raidshift-internal-112]
+permissions:
+  contents: read
+jobs:
+  signed-internal:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install and sync Capacitor
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Build signed AAB and encrypt it
+        working-directory: android-app/android
+        env:
+          KS_BASE64: ${{ secrets.KS_BASE64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.KS_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          test -n "$KS_BASE64" && test -n "$KS_PASS" && test -n "$KS_ALIAS" && test -n "$KS_KEY_PASS"
+          umask 077
+          export KS_PATH="$(mktemp "$RUNNER_TEMP/raidshift-upload.XXXXXX")"
+          trap 'rm -f "$KS_PATH"' EXIT
+          printf '%s' "$KS_BASE64" | base64 -d > "$KS_PATH"
+          ./gradlew bundleRelease --no-daemon -Pvc=112 -Pvn=2.0.112
+          test -s app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+          mkdir -p ../../out
+          openssl cms -encrypt -binary -aes-256-cbc -in app/build/outputs/bundle/release/app-release.aab -outform DER -out ../../out/Raidshift-112.aab.encrypted ../../.github/raidshift-build-recipient.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raidshift-112-encrypted
+          path: out/Raidshift-112.aab.encrypted
+          if-no-files-found: error
+          retention-days: 1
