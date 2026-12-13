@@ -1457,7 +1457,12 @@ function a60Draw(X,u,t,d,alpha,k){const o=a60(d.id);if(!o||u.dead||u.stun>0||u.h
   const fi=F!==null&&o.fiok?o.fi:null;let fc=0,ff=0;if(fi){fc=Math.min(15,Math.floor(F));ff=Math.min(1,F-fc);}
   if(fi){X.globalAlpha=alpha*GA*(1-ff*ff);a60Blit(X,fi,m.f,fc,k);if(fc<15&&ff>0){X.globalAlpha=alpha*GA*Math.min(1,ff*1.6);a60Blit(X,fi,m.f,fc+1,k);}}
   for(const [i,al] of L){X.globalAlpha=alpha*GA*al;a60Body(X,o,d.id,i,k);}
-  if(fi){if(m.f.fa){const w=1-ff*ff;X.globalAlpha=alpha*GA*m.f.fa*w;a60Blit(X,fi,m.f,fc,k);X.globalAlpha=alpha*GA*.85*w;a60Blit(X,fi,m.f,fc,k,m.f.fr);}else{X.globalAlpha=alpha*GA*.4*(1-ff*ff);a60Blit(X,fi,m.f,fc,k,m.f.fb);}}
+  if(fi){
+    // Match the foreground glow to the same two frames as the rear layer.
+    const front=(opacity,part)=>XF8(X,alpha*GA*opacity,F,16,i=>a60Blit(X,fi,m.f,i,k,part));
+    if(m.f.fa){front(m.f.fa);front(.85,m.f.fr);}
+    else front(.4,m.f.fb);
+  }
   return true;}
 // v16-483 (Marius 6 dec: skill-ul celor de la distanță să se vadă până la monstru): Vega's railgun beam from his muzzle to the target – a strip of his own #VG4 beam (img/fx/beam_m5_5.webp), stretched, on skill frames 11-13 only
 const BEAM60={m5_5:{x:170,y:-210.3,th:53}},BEAM60I={};
@@ -2074,6 +2079,14 @@ function drawMonster(g,u,t){if(u.chk&&u.dead)return; // v16-319: broke apart int
 const cv=$('btcv');let g=cv.getContext('2d',{alpha:false}); // v16-26: opaque battle canvas = cheaper for the phone to show
 let W=390,H=844,DPR=1,BDPR=1,FY0=0,FY1=0,HOR=0,PANEL=0,S=1;
 let B=null,raf=0,lastT=0,running=false;
+const battleClock={next:0},pedClock={next:0};
+// Keep fractional refresh intervals on 90/144 Hz displays. Never catch up after stalls.
+function frameDue(clock,now,hz){
+  const period=1000/hz;
+  if(now+0.5<clock.next)return false;
+  clock.next=clock.next && now-clock.next<period-0.5 ? clock.next+period : now+period;
+  return true;
+}
 const fy=d=>FY0+d*(FY1-FY0);
 const dsc=d=>(.98+.36*d)*S;
 // v16-25: background pictures are soft → drawn at max 1.5× (less memory); the canvas is only re-made when the size really changes
@@ -2128,7 +2141,7 @@ function startBattle(si,team,tw){
   formation();B.heroes.forEach(u=>{u.x=u.fx-W*.5;u.d=u.fd;u.st='walk';});
   B.bonds=(!BONDS_ON||window.__NOBOND)?[]:bondPairs(B.heroes.map(u=>u.br)).map(x=>{const A=B.heroes[x.ia],H=B.heroes[x.ib];A.bd={k:x.b.k,side:'a',mate:H};H.bd={k:x.b.k,side:'b',mate:A};return {b:x.b,A,H};}); // v16-439 BONDS
   spawnWave();
-  $('bt').classList.add('open');window.__BATTLE_ON=true;if(!window.__SIM){let n=0;try{n=+localStorage.getItem('te_bhint')||0;localStorage.setItem('te_bhint',n+1);}catch(e){}}B.hold=(window.__SIM||holdOK())?0:performance.now();running=true;lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+  $('bt').classList.add('open');window.__BATTLE_ON=true;if(!window.__SIM){let n=0;try{n=+localStorage.getItem('te_bhint')||0;localStorage.setItem('te_bhint',n+1);}catch(e){}}B.hold=(window.__SIM||holdOK())?0:performance.now();running=true;battleClock.next=0;lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function spawnWave(){const w=B.stage.w[B.wave];
   w.forEach((t,i)=>{const m=mkMon(t,i);if(B.mod)twModMon(m);const n=w.length;
     if(m.b==='titan'){m.d=.42;m.x=Math.min(W*.78,bossXM(m));m.st='idle';}
@@ -2402,7 +2415,17 @@ function mstat(m,s,src,delay){if(!m||m.dead)return;const D=MST[s].dur; // v16-36
   if(!B.sim)B.fx.push({type:'mstat',s,t:-(delay||0),d:D+.6,tgt:m,x:m.x,dd:m.d,src,on:1});}
 // v16-500 „60 fps” pozele skill-urilor pe ținte (Marius 7 dec): intermediare optical flow (tools/ult60.py → img/fx/ult_<id>_60.webp), t[i] = primul intermediar al trecerii i→i+1 (-1 = topire XF8). LOWRES = vechi.
 const ULT60=/*ULT60*/{"ult_m5_10":{"c":8,"w":236.25,"h":315.0,"t":[0,2,4,6,-1,8,10]},"ult_m5_11":{"c":8,"w":225.0,"h":225.0,"t":[0,2,4,6,8,10,12,14,16,18,20,22,24,-1,-1,-1]},"ult_m5_2":{"c":8,"w":247.5,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_3":{"c":8,"w":240.75,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_4":{"c":8,"w":264.75,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_7":{"c":8,"w":244.5,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_9":{"c":8,"w":258.0,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_0":{"c":8,"w":243.0,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_1":{"c":8,"w":267.0,"h":315.0,"t":[0,2,4,6,8,10,12]},"ult_m5_5":{"c":8,"w":255.75,"h":315.0,"t":[0,2,4,6,-1,-1,8]},"ult_m5_6":{"c":6,"w":265.5,"h":315.0,"t":[0,2,-1,4,-1,-1,-1]}}/*END*/,ULT60I={};window.__ULT60I=ULT60I;function ult60(k){const m=ULT60[k];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo||window.__NOU60)return null;if(!ULT60I[k])bmpLoad(ULT60I,k,'img/fx/'+k+'_60.webp');const im=ULT60I[k];return im&&(im.naturalWidth||im.width)?im:null;}
-function XU8(g,A,q,n,k,draw,x,y,w,h){const m=ULT60[k],im=m&&ult60(k);if(!im)return XF8(g,A,q,n,draw);const c=Math.min(n-1,Math.floor(q)),s=Math.round((q-c)*3);if(c>=n-1||s===0){g.globalAlpha=A;draw(c);return;}if(s===3){g.globalAlpha=A;draw(c+1);return;}const t=m.t[c];if(t==null||t<0)return XF8(g,A,q,n,draw);const j=t+s-1;g.globalAlpha=A;g.drawImage(im,(j%m.c)*m.w,Math.floor(j/m.c)*m.h,m.w,m.h,x,y,w,h);}
+function XU8(g,A,q,n,k,draw,x,y,w,h){
+  const m=ULT60[k],im=m&&ult60(k),c=Math.min(n-1,Math.floor(q));
+  const t=im?m.t[c]:null;
+  if(t==null||t<0||c>=n-1)return XF8(g,A,q,n,draw);
+  // Interpolate locally between original, two optical-flow samples and next original.
+  XF8(g,A,(q-c)*3,4,i=>{
+    if(i===0||i===3)return draw(c+(i===3?1:0));
+    const j=t+i-1;
+    g.drawImage(im,(j%m.c)*m.w,Math.floor(j/m.c)*m.h,m.w,m.h,x,y,w,h);
+  });
+}
 function atl8(k,m,delay,o){B.fx.push(Object.assign({type:'atl8',k,t:-(delay||0),d:.9,tgt:m,x:m.x,dd:m.d,f0:0,n:8,hm:1.9},o||{}));}
 const WIDE8={},WIDEI={};
 // v16-wide: WD(u) = his wide sheet is loaded; pushWide = the wide effect, main impact (frame 5) exactly ta s after now, then 1.5 s to fade
@@ -3362,7 +3385,7 @@ function holdDraw(now){if(!LDI.im)bmpLoad(LDI,'im','img/ui9/battle_loading.webp'
   const bw=W*.62,bx=(W-bw)/2,by=H*.885,bh=Math.max(6,H*.009);g.textAlign='center';g.font='900 '+Math.round(H*.026)+'px Game,system-ui';g.lineWidth=Math.max(3,H*.004);g.strokeStyle='#000c';
   const tx='LOADING'+'...'.slice(0,1+Math.floor(now/350)%3);g.strokeText(tx,W/2,H*.87);g.fillStyle='#ffd54a';g.fillText(tx,W/2,H*.87);
   g.fillStyle='#000a';g.fillRect(bx-2,by-2,bw+4,bh+4);g.fillStyle='#ffffff22';g.fillRect(bx,by,bw,bh);g.fillStyle='#ffb020';g.fillRect(bx,by,bw*f,bh);g.restore();}
-function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(now-lastT<14.5)return; // v16-27: max 60 fps (120 Hz phones drew twice as much)
+function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(now<=lastT||!frameDue(battleClock,now,60))return; // v16-27: max 60 fps (120 Hz phones drew twice as much)
   const raw=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(B.hold){if(!B.holdW&&(holdOK()&&now-B.hold>1000||now-B.hold>6000))B.holdW=holdSheets().filter(([o,k])=>o[k]&&o[k].naturalWidth); /* v16-492: LOADING până sunt gata planșele echipei */
     if(B.holdW&&!B.holdW.length){B.hold=0;B.holdW=null;lastT=performance.now();}else{if(B.holdW)holdWarm(B.holdW.shift());holdDraw(now);return;}}
@@ -3823,8 +3846,8 @@ function renderBag(h){const T=TE(),g=GR();
 const PEDX=[.1,.262,.423,.582,.742,.903]; // v16-379: Marius' new picture with 6 pedestals (img/ui2/heroes_h.webp)
 function renderPeds(tl){const T=TE();let x='';for(let k=0;k<TMAX;k++){const h=tl[k];x+=`<div class="gPed${h&&h.id===gsel&&gpg==='hero'?' on':''}" data-ts="${k}" style="left:${PEDX[k]*100}%">${h?(hasSpr(h.id)?'':`<img class="pp" src="${portraitURL(h)}" style="border-color:${gcol(h)}">`)+`<span style="color:${gcol(h)}">${String(h.n).split(',')[0]}</span><i>${h.crew?'CREW':SL(h)}</i>`+RDT(heroWhy(h)):'<b>+</b>'}</div>`;}
   $m('gPeds').innerHTML=x;pedList=tl;}
-let pedList=[],pedRaf=0,gpg='',pedT0=0;
-function pedLoop(t){pedRaf=0;const cg=$('cpGear');if(!cg.classList.contains('open'))return;pedRaf=requestAnimationFrame(pedLoop);if(t-pedT0<50)return;pedT0=t;const s=t/1000;
+let pedList=[],pedRaf=0,gpg='';
+function pedLoop(t){pedRaf=0;const cg=$('cpGear');if(!cg.classList.contains('open'))return;pedRaf=requestAnimationFrame(pedLoop);if(!frameDue(pedClock,t,LOWRES?20:60))return;const s=t/1000;
   if(gpg===''){const cv=$('gPedCv'),r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
     const X=cv.getContext('2d');X.clearRect(0,0,W,H);pedList.forEach((h,k)=>{if(h&&hasSpr(h.id))pose(X,h.id,'idle',s+k*.37,0,W*PEDX[k],H*.875,H*.42,1);});}
   else if(gpg==='hero'){const h=gHero(),cv=$('gHeroCv'),r=cv.getBoundingClientRect();if(!h||!r.width)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
@@ -3833,9 +3856,19 @@ function pedLoop(t){pedRaf=0;const cg=$('cpGear');if(!cg.classList.contains('ope
 // Only the hero on the page is loaded; the previous one is dropped (memory on cheap phones). Others keep the normal sprite.
 const HDM={"m5_11":{"cw":356,"uw":197.8,"ax":110.0,"rows":[[0,454,252.2,250.0]]},"m5_10":{"cw":327,"uw":181.7,"ax":92.8,"rows":[[0,463,257.2,255.0]]},"m4_6":{"cw":353,"uw":196.1,"ax":95.5,"rows":[[0,453,251.7,248.3]]},"m4_7":{"cw":347,"uw":192.8,"ax":101.7,"rows":[[0,448,248.9,246.7]]},"m4_8":{"cw":311,"uw":172.8,"ax":82.2,"rows":[[0,440,244.5,241.7]]},"m4_9":{"cw":319,"uw":177.2,"ax":81.1,"rows":[[0,443,246.1,243.9]]},"m4_10":{"cw":416,"uw":231.1,"ax":110.0,"rows":[[0,440,244.5,242.2]]},"m5_9":{"cw":365,"uw":202.8,"ax":109.4,"rows":[[0,454,252.2,250.6]]},"m5_7":{"cw":386,"uw":214.4,"ax":117.8,"rows":[[0,468,260.0,257.2]]},"m5_0":{"cw":421,"uw":233.9,"ax":111.1,"rows":[[0,487,270.6,267.2]]},"m5_1":{"cw":354,"uw":196.7,"ax":104.4,"rows":[[0,463,257.2,255.6]]},"m5_2":{"cw":351,"uw":195.0,"ax":85.0,"rows":[[0,461,256.1,253.9]]},"m5_3":{"cw":418,"uw":232.2,"ax":123.9,"rows":[[0,533,296.1,293.3]]},"m5_4":{"cw":337,"uw":187.2,"ax":97.8,"rows":[[0,450,250.0,247.2]]},"m5_5":{"cw":369,"uw":205.0,"ax":94.4,"rows":[[0,512,284.4,282.2]]},"m5_6":{"cw":353,"uw":196.1,"ax":101.1,"rows":[[0,469,260.6,257.8]]},"m4_0":{"cw":378,"uw":210.0,"ax":100.0,"rows":[[0,475,263.9,261.7]]},"m4_1":{"cw":343,"uw":190.6,"ax":90.0,"rows":[[0,461,256.1,253.9]]},"m4_2":{"cw":377,"uw":209.4,"ax":107.2,"rows":[[0,460,255.6,253.3]]},"m4_3":{"cw":315,"uw":175.0,"ax":101.1,"rows":[[0,446,247.8,245.6]]},"m4_4":{"cw":335,"uw":186.1,"ax":97.2,"rows":[[0,462,256.7,254.4]]},"m4_5":{"cw":316,"uw":175.6,"ax":107.2,"rows":[[0,465,258.3,255.0]]},"m3_0":{"cw":272,"uw":151.1,"ax":70.6,"rows":[[0,448,248.9,246.7]]},"m3_1":{"cw":345,"uw":191.7,"ax":96.7,"rows":[[0,460,255.6,252.8]]},"m3_2":{"cw":308,"uw":171.1,"ax":95.6,"rows":[[0,452,251.1,248.9]]},"m3_3":{"cw":334,"uw":185.6,"ax":92.2,"rows":[[0,463,257.2,255.0]]},"m3_4":{"cw":296,"uw":164.4,"ax":81.7,"rows":[[0,466,258.9,256.7]]},"m3_5":{"cw":301,"uw":167.2,"ax":91.7,"rows":[[0,445,247.2,245.0]]},"m3_6":{"cw":300,"uw":166.7,"ax":92.2,"rows":[[0,449,249.4,247.8]]}};
 let hdId='',hdIm=null;
+function blendPose(X,q,n,draw){
+  const c=Math.floor(q)%n,f=q%1,A=X.globalAlpha;
+  if(LOWRES||f<.02){draw(c);return;}
+  // Fade outgoing outlines while keeping overlapping opaque pixels nearly solid.
+  X.globalAlpha=A*(1-f*f);
+  draw(c);
+  X.globalAlpha=A*f;
+  draw((c+1)%n);
+  X.globalAlpha=A;
+}
 function hdPose(X,id,t,x,y,hgt){const v=HDM[id];if(!v)return false;if(hdId!==id){hdId=id;hdIm=new Image();hdIm.decoding='async';hdIm.src='img/hero/hd_'+id+'.webp';}
-  if(!hdIm.complete||!hdIm.naturalWidth)return false;const R=v.rows[0],c=Math.floor(t*8)%8,k=hgt/215;X.save();X.translate(x,y);
-  X.drawImage(hdIm,c*v.cw,R[0],v.cw,R[1],-v.ax*k,-R[3]*k,v.uw*k,R[2]*k);X.restore();return true;}
+  if(!hdIm.complete||!hdIm.naturalWidth)return false;const R=v.rows[0],q=t*8,k=hgt/215;X.save();X.translate(x,y);
+  blendPose(X,q,8,c=>X.drawImage(hdIm,c*v.cw,R[0],v.cw,R[1],-v.ax*k,-R[3]*k,v.uw*k,R[2]*k));X.restore();return true;}
 function pedGo(){if(!pedRaf)pedRaf=requestAnimationFrame(pedLoop);}
 // v16-51: HERO COLLECTION page (battle bonus). Until Marius' picture arrives it is drawn with CSS.
 // v16-52: HERO COLLECTION on Marius' picture (img/ui4/coll.webp, 1024×1536) – positions in % of the picture
@@ -4551,7 +4584,9 @@ function pose(X,id,ps,t,k,x,y,hgt,face){const d=SPRD[id];if(!sprOK(d))return fal
   else f=[R[0],Math.floor(t*4)%4];
   const kk=hgt/215;X.save();X.translate(x,y);X.scale(face<0?-1:1,1);
   if(ps==='ko'&&d.noKO)X.rotate(-Math.min(1,k*2.2)*Math.PI/2*.92);
-  sprBlit(X,d,f[0],f[1],kk);X.restore();return true;}
+  if(ps==='idle'){const n=d.v8?8:4;blendPose(X,t*n,n,c=>sprBlit(X,d,f[0],c,kk));}
+  else sprBlit(X,d,f[0],f[1],kk);
+  X.restore();return true;}
 const hasSpr=id=>!!SPRD[id];
 let collHome=0,gsHome=0;   // v16-87: gsHome = Gear Summon opened from the main SUMMON page
 // ---------------------------------------------------------------- v16-60: WORLD BOSS (Marius' 6 pictures in img/wb/, cut by tools/wb_cut.py)
