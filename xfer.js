@@ -26,7 +26,7 @@ function stop(){ if(poll){ clearInterval(poll); poll = 0; } }
 
 function ask(){
   show('<div style="font-size:40px;line-height:1">📲</div>'+
-    '<div style="font:900 19px Game,system-ui;margin:6px 0 4px;color:#ffd54a">Played Torque Empire before?</div>'+
+    '<div style="font:900 19px Game,system-ui;margin:6px 0 4px;color:#ffd54a">Played Raidshift before?</div>'+
     '<div style="font-size:13px;color:#c8d2dc;line-height:1.45">The game got a new app. If you played the old version on this phone, bring your progress here – garage, heroes, VIP and packs.</div>'+
     (hadSave?'<div style="font-size:12px;color:#ffb74d;margin-top:6px">⚠️ This replaces the game you have in this app now.</div>':'')+
     btn('go','📲 TRANSFER MY PROGRESS','#2e7d32')+
@@ -81,7 +81,7 @@ function apply(data){
   }
   if(!o || o.none){
     show('<div style="font-size:36px;line-height:1">🔍</div><div style="font:900 17px Game,system-ui;margin:6px 0;color:#ffd54a">No old game found</div>'+
-      '<div style="font-size:13px;color:#c8d2dc;line-height:1.45">Chrome on this phone has no Torque Empire progress. If you signed in with Google in the old version, sign in here too – your cloud save comes back.</div>'+
+      '<div style="font-size:13px;color:#c8d2dc;line-height:1.45">Chrome on this phone has no Raidshift progress. If you signed in with Google in the old version, sign in here too – your cloud save comes back.</div>'+
       btn('new','START A NEW GAME','#2e7d32')+btn('go','TRY AGAIN','#2b3a52'));
     return;
   }

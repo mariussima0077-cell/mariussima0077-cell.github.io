@@ -61,7 +61,7 @@ let DEMO=0;
 const legN=()=>{try{const h=TE().HB[G.tutHero];return h?h.n:'your Legendary';}catch(e){return 'your Legendary';}};
 const closeAll=()=>{try{const p=$('cpPop');if(p)p.classList.remove('open');}catch(e){}try{if(isOpen('res')){const r=$('res');r.classList.remove('open');}}catch(e){}try{const b=document.querySelector('#smBox [data-a="back"]');if(isOpen('sm')&&b)b.click();}catch(e){}};
 const S=[
- {t:()=>`Welcome to <b>TORQUE EMPIRE</b>, boss! I'm Mama Rosa, your chief mechanic. Let me show you around – it only takes a minute.<br><b>Finish the tutorial for a big gift:</b>`+giftH(),next:'LET\'S GO'},
+ {t:()=>`Welcome to <b>RAIDSHIFT</b>, boss! I'm Mama Rosa, your chief mechanic. Let me show you around – it only takes a minute.<br><b>Finish the tutorial for a big gift:</b>`+giftH(),next:'LET\'S GO'},
  {t:`Monsters made of car parts are attacking the city! Look what <b>MYTHIC</b> heroes can do…`,next:'WATCH!'},
  {hide:1,enter:()=>{DEMO=0;try{window.CAMPAIGN.demoFight(()=>{DEMO=1;});}catch(e){DEMO=1;}},done:()=>DEMO===1},
  {el:()=>$('smBtn'),tap:1,p:'cheer',enter:()=>{G.tutLeg=1;try{closePanel();}catch(e){}},t:`WOW! Want heroes like that? Let's get <b>YOUR</b> first team. Open <b>SUMMON</b> – it's free!`,done:()=>isOpen('sm')},
@@ -78,7 +78,7 @@ const S=[
  {el:()=>document.querySelector('#smBox [data-a="gsum"][data-n="10"]'),tap:1,enter:function(){this.lack=!FORCE&&(G.gear.tk==null?10:G.gear.tk)<10;this.next=FORCE||this.lack?'NEXT':'';},t:function(){return this.lack?`Your gear is already summoned. Tap <b>NEXT</b>.`:`Tap <b>×10</b> – a full <b>EPIC SET</b> for <b>${legN()}</b> is waiting!`+(FORCE?' <small>(replay: tap NEXT)</small>':'');},done:()=>!G.tutSet||isOpen('cpPop')},
  {p:'thumb',t:()=>`The <b>EPIC SET</b> is already on <b>${legN()}</b> – 6 pieces = a big set bonus! Better gear = more power in every battle.`,next:'NEXT'},
  {el:()=>$('dqBtn'),enter:()=>{closeAll();closePanel();},t:`<b>DAILY QUESTS</b>: finish them every day for diamonds and tickets.`,next:'NEXT'},
- {t:()=>`That's it, boss! Here is your welcome gift. Now build your <b>TORQUE EMPIRE</b>!`+giftH(),next:'START',gift:1},
+ {t:()=>`That's it, boss! Here is your welcome gift. Now build your <b>RAIDSHIFT</b>!`+giftH(),next:'START',gift:1},
 ];
 
 // ---------- overlay ----------

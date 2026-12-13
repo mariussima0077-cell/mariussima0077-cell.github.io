@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>Torque Empire – Sign in with Google</title>
+<title>Raidshift – Sign in with Google</title>
 <style>
 html,body{margin:0;min-height:100%;background:#0b1420;font-family:system-ui,-apple-system,Roboto,sans-serif;color:#fff}
 .c{max-width:380px;margin:0 auto;padding:40px 18px;text-align:center}
@@ -21,7 +21,7 @@ small{display:block;font-size:11px;color:#8b9aab;margin-top:12px}
 <body>
 <div class="c"><div class="box" id="m">
   <div class="i">☁️</div><h1>Cloud save</h1>
-  <p>Sign in with Google to keep your Torque Empire game safe and play on another phone.</p>
+  <p>Sign in with Google to keep your Raidshift game safe and play on another phone.</p>
   <div id="g"></div>
   <a class="n" id="cx" href="#">CANCEL</a>
   <small>We only keep your game – not your e-mail or name.</small>
@@ -40,14 +40,14 @@ const back='intent://login#Intent;scheme=torqueempire;package=com.torqueempire.g
 const BTN='<a class="b" href="'+back+'">◀ RETURN TO GAME</a>';
 const show=h=>m.innerHTML=h;
 document.getElementById('cx').href=back;
-if(!/^[A-Za-z0-9]{24,64}$/.test(k)){show('<div class="i">⚠️</div><h1>Open this from the app</h1><p>Start Torque Empire and tap <b>Continue with Google</b>.</p>');return;}
+if(!/^[A-Za-z0-9]{24,64}$/.test(k)){show('<div class="i">⚠️</div><h1>Open this from the app</h1><p>Start Raidshift and tap <b>Continue with Google</b>.</p>');return;}
 let sent=false;
 async function onCred(r){
   if(sent||!r||!r.credential)return; sent=true;
   show('<div class="i">⏳</div><h1>Signing in…</h1>');
   for(let t=0;t<3;t++){
     try{const x=await(await fetch(API+'/api/xfer/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k,data:JSON.stringify({cred:r.credential})})})).json();
-      if(x&&x.ok){show('<div class="i">✅</div><h1>Signed in!</h1><p>Go back to Torque Empire – your cloud save is turning on.</p>'+BTN);
+      if(x&&x.ok){show('<div class="i">✅</div><h1>Signed in!</h1><p>Go back to Raidshift – your cloud save is turning on.</p>'+BTN);
         setTimeout(()=>{location.href=back;},900);return;}
     }catch(e){}
     await new Promise(z=>setTimeout(z,1500));

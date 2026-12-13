@@ -11,12 +11,12 @@
   var H = '8c6657646a1b238565301291ff80b48909c3bffdf73b274812a13040a6eb6458';   // = DEV_H in secure.js (inside its closure, not global) – only a SHA-256 hash, not the key
   if(H && (LSg('te_dev')===H || LSg('te_tacc')===H || LSg('te_gate')===H)) return;   // owner
   var T={
-    en:['GRAND OPENING','The garage opens its doors in','days','h','min','s','Thank you for installing Torque Empire! Come back at the opening – free gifts are waiting.','Opening','Join our Discord','Opening (your time):'],
-    fr:['GRANDE OUVERTURE','Le garage ouvre ses portes dans','jours','h','min','s','Merci d\'avoir installé Torque Empire ! Reviens à l\'ouverture – des cadeaux gratuits t\'attendent.','Ouverture','Rejoins notre Discord','Ouverture (heure locale) :'],
-    es:['GRAN INAUGURACIÓN','El taller abre sus puertas en','días','h','min','s','¡Gracias por instalar Torque Empire! Vuelve en la inauguración: te esperan regalos gratis.','Apertura','Únete a nuestro Discord','Apertura (tu hora local):'],
-    pt:['GRANDE INAUGURAÇÃO','A oficina abre as portas em','dias','h','min','s','Obrigado por instalar Torque Empire! Volte na inauguração – presentes grátis te esperam.','Abertura','Entre no nosso Discord','Abertura (seu horário local):'],
-    ko:['그랜드 오프닝','정비소 오픈까지','일','시간','분','초','Torque Empire를 설치해 주셔서 감사합니다! 오픈 때 다시 오세요 – 무료 선물이 기다리고 있어요.','오픈','디스코드 참여하기','오픈 시간 (현지 시간):'],
-    ja:['グランドオープン','ガレージのオープンまで','日','時間','分','秒','Torque Empireをインストールしてくれてありがとう！オープン時にまた来てね – 無料プレゼントが待っています。','オープン','Discordに参加','オープン日時（現地時間）：']
+    en:['GRAND OPENING','The garage opens its doors in','days','h','min','s','Thank you for installing Raidshift! Come back at the opening – free gifts are waiting.','Opening','Join our Discord','Opening (your time):'],
+    fr:['GRANDE OUVERTURE','Le garage ouvre ses portes dans','jours','h','min','s','Merci d\'avoir installé Raidshift ! Reviens à l\'ouverture – des cadeaux gratuits t\'attendent.','Ouverture','Rejoins notre Discord','Ouverture (heure locale) :'],
+    es:['GRAN INAUGURACIÓN','El taller abre sus puertas en','días','h','min','s','¡Gracias por instalar Raidshift! Vuelve en la inauguración: te esperan regalos gratis.','Apertura','Únete a nuestro Discord','Apertura (tu hora local):'],
+    pt:['GRANDE INAUGURAÇÃO','A oficina abre as portas em','dias','h','min','s','Obrigado por instalar Raidshift! Volte na inauguração – presentes grátis te esperam.','Abertura','Entre no nosso Discord','Abertura (seu horário local):'],
+    ko:['그랜드 오프닝','정비소 오픈까지','일','시간','분','초','Raidshift를 설치해 주셔서 감사합니다! 오픈 때 다시 오세요 – 무료 선물이 기다리고 있어요.','오픈','디스코드 참여하기','오픈 시간 (현지 시간):'],
+    ja:['グランドオープン','ガレージのオープンまで','日','時間','分','秒','Raidshiftをインストールしてくれてありがとう！オープン時にまた来てね – 無料プレゼントが待っています。','オープン','Discordに参加','オープン日時（現地時間）：']
   };
   var L='en';try{var s=LSg('te_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase();L=T[s]?s:(T[n]?n:'en');}catch(e){}
   var t=T[L], at=Date.parse(OPEN_AT), box=null, timer=0;
@@ -54,7 +54,7 @@
      +'#ogGate .ogK button{padding:9px 12px;border:0;border-radius:10px;background:#66bb6a;color:#10240f;font:900 14px Game,system-ui}';
     document.head.appendChild(st);
     box=document.createElement('div');box.id='ogGate';
-    box.innerHTML='<div class="ogBn"></div><div class="ogP"><h1 id="ogH">TORQUE EMPIRE</h1><div class="ogS">'+t[1]+'</div><div id="ogT"></div><div id="ogD"></div><div id="ogZs"></div><div class="ogM">'+t[6]+'</div>'
+    box.innerHTML='<div class="ogBn"></div><div class="ogP"><h1 id="ogH">RAIDSHIFT</h1><div class="ogS">'+t[1]+'</div><div id="ogT"></div><div id="ogD"></div><div id="ogZs"></div><div class="ogM">'+t[6]+'</div>'
       +'<div class="ogK" id="ogK"><input id="ogI" type="password" autocomplete="off" placeholder="key"><button id="ogB">OK</button></div></div>';
     (document.body||document.documentElement).appendChild(box);
     // block every touch/click from reaching the game underneath

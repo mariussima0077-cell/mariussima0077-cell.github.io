@@ -1,4 +1,4 @@
-// Torque Empire v16-75 – NEW SHOP (Marius, 18 nov 2026): one-time packs in a chain, diamonds, VIP Pass Silver / Gold / Platinum, Campaign Funds.
+// Raidshift v16-75 – NEW SHOP (Marius, 18 nov 2026): one-time packs in a chain, diamonds, VIP Pass Silver / Gold / Platinum, Campaign Funds.
 // ⚠️ Sells diamonds + tickets for real money → Play "random items" = YES. LIVE stays false until Play Console is updated (see PLAY_RULES.md).
 // Until then only the owner's TEST MODE (browser, ?dev=…) sees it.
 (function(){
@@ -371,7 +371,7 @@ function render(){
     } else h+='<div class="note">✓ You bought all special offers – thank you!</div>';
     if(gVis()) h+=gearHtml(t);
     // fara-garaje (Marius 12 dec 2026): the old forever packs (VIP Truck, VIP Crew Boost …) are gone – nothing is shown or sold.
-    h+=(SEC.TEST_MODE?'<div class="note">🧪 TEST MODE (owner): tapping a price gives it without payment.<br>'+(SEC.TEST_ACC?'<a href="?tacc=0" style="color:#ffd54a">↩ Back to my normal account</a>':'<a href="?tacc=1" style="color:#ffd54a">🧪 Open the FULL TEST ACCOUNT (hidden from rankings)</a>')+'</div>':!SEC.STORE_BUILD?'<div class="note">📱 Packs are available in the Torque Empire app on Google Play.</div>':'<div class="note">Payments by Google Play. Bought on another phone? Purchases come back by themselves with the same Google account.</div>');
+    h+=(SEC.TEST_MODE?'<div class="note">🧪 TEST MODE (owner): tapping a price gives it without payment.<br>'+(SEC.TEST_ACC?'<a href="?tacc=0" style="color:#ffd54a">↩ Back to my normal account</a>':'<a href="?tacc=1" style="color:#ffd54a">🧪 Open the FULL TEST ACCOUNT (hidden from rankings)</a>')+'</div>':!SEC.STORE_BUILD?'<div class="note">📱 Packs are available in the Raidshift app on Google Play.</div>':'<div class="note">Payments by Google Play. Bought on another phone? Purchases come back by themselves with the same Google account.</div>');
   }
   if(tab==='td'){
     h+='<div class="sec">DIAMONDS</div><div class="dgrid">'+DIAMONDS.map(d=>{ const m=dmX(d.k);

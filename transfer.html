@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>Torque Empire – Transfer progress</title>
+<title>Raidshift – Transfer progress</title>
 <style>
 html,body{margin:0;min-height:100%;background:#0b1420;font-family:system-ui,-apple-system,Roboto,sans-serif;color:#fff}
 .c{max-width:380px;margin:0 auto;padding:40px 18px;text-align:center}
@@ -19,7 +19,7 @@ a.b{display:block;margin-top:16px;padding:14px;border-radius:999px;background:#2
 <body>
 <div class="c"><div class="box" id="m"><div class="i">⏳</div><h1>Looking for your game…</h1></div></div>
 <script>
-// Opened by the NEW Torque Empire app in Chrome (same storage as the old Chrome/Play version).
+// Opened by the NEW Raidshift app in Chrome (same storage as the old Chrome/Play version).
 // Sends the old game to Torque Guard under the app's secret key (kept max 30 min, downloaded once), then back to the app.
 (async()=>{
 const m=document.getElementById('m');
@@ -28,7 +28,7 @@ const API='https://torque-guard.torqueempirehelp.workers.dev';
 const back='intent://transfer#Intent;scheme=torqueempire;package=com.torqueempire.game;end';
 const BTN='<a class="b" href="'+back+'">◀ RETURN TO GAME</a>';
 const show=h=>m.innerHTML=h;
-if(!/^[A-Za-z0-9]{24,64}$/.test(k)){show('<div class="i">⚠️</div><h1>Open this from the app</h1><p>Start Torque Empire and tap <b>TRANSFER MY PROGRESS</b>.</p>');return;}
+if(!/^[A-Za-z0-9]{24,64}$/.test(k)){show('<div class="i">⚠️</div><h1>Open this from the app</h1><p>Start Raidshift and tap <b>TRANSFER MY PROGRESS</b>.</p>');return;}
 const ls={};
 try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);
   if((n.startsWith('torqueEmpire')||n.startsWith('te_'))&&n!=='te_twa'&&n!=='te_xfer')ls[n]=localStorage.getItem(n);}}catch(e){}
@@ -40,9 +40,9 @@ const body=JSON.stringify(has?{ls}:{none:1});
 for(let t=0;t<3;t++){
   try{const r=await(await fetch(API+'/api/xfer/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k,data:body})})).json();
     if(r&&r.ok){
-      if(has){show('<div class="i">✅</div><h1>Game sent to the app!</h1>'+sum+'<p>Go back to Torque Empire – your progress is waiting there.</p>'+BTN);
+      if(has){show('<div class="i">✅</div><h1>Game sent to the app!</h1>'+sum+'<p>Go back to Raidshift – your progress is waiting there.</p>'+BTN);
         setTimeout(()=>{location.href=back;},1200);}
-      else show('<div class="i">🔍</div><h1>No game found here</h1><p>Chrome on this phone has no Torque Empire progress. If you used Google sign-in in the old version, sign in in the app.</p>'+BTN);
+      else show('<div class="i">🔍</div><h1>No game found here</h1><p>Chrome on this phone has no Raidshift progress. If you used Google sign-in in the old version, sign in in the app.</p>'+BTN);
       return;}
   }catch(e){}
   await new Promise(r=>setTimeout(r,1500));
