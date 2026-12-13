@@ -1,9 +1,15 @@
-# Ignis · Skeletal animation
-![Ignis](Rig.gif)
+# Ignis · V4
+![Ignis](V4.gif)
 
-[60 FPS video](Rig.mp4?raw=true) · [Joints](Bones.gif)
+[60 FPS](V4.mp4?raw=true) · [V3](Rig.gif) · [V3 skeleton](Bones.gif)
 
-Open index.html from a local server at the repository root for playback, scrubbing, slow motion and skeleton overlays. No changes to the game. Render with the same command below using render.cjs instead of scene.cjs.
+![V3 and V4 details](Compare.jpg)
+
+Serve the repository root locally and open demo/ignis/index.html to scrub and toggle joints. Use Node with @napi-rs/canvas and FFmpeg in this directory to render.
+
+```sh
+node render.cjs | ffmpeg -f rawvideo -pix_fmt rgba -s 720x800 -r 60 -i - -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart preview.mp4
+```
 
 # Ignis · Solar Rebirth
 ![Solar Rebirth](Solar.gif)

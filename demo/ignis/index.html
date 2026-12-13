@@ -10,8 +10,8 @@ function toggle(id,fn){const b=document.getElementById(id);b.onclick=()=>b.setAt
 toggle('play',b=>{paused=!paused;b.textContent=paused?'Continuă':'Pauză';return paused});
 toggle('slow',()=>slow=!slow);toggle('bones',()=>bones=!bones);
 seek.oninput=()=>{t=+seek.value;if(!paused)document.getElementById('play').click()};
-Promise.all(['rig.png','../../img/bbg/bg_neon.webp','phoenix.png'].map(src=>{let im=new Image();im.src=src;return im.decode().then(()=>im)})).then(([a,b,p])=>{
-function frame(now){if(!paused&&last)t=(t+Math.min(.1,(now-last)/1000)*(slow?.4:1))%6;last=now;seek.value=t;ignis(ctx,a,b,t,bones,p);requestAnimationFrame(frame)}
+Promise.all(['rig.png','../../img/bbg/bg_neon.webp','phoenix.png','guards.png'].map(src=>{let im=new Image();im.src=src;return im.decode().then(()=>im)})).then(([a,b,p,armor])=>{
+function frame(now){if(!paused&&last)t=(t+Math.min(.1,(now-last)/1000)*(slow?.4:1))%6;last=now;seek.value=t;ignis(ctx,a,b,t,bones,p,armor);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 }).catch(()=>document.querySelector('h2').textContent='Imaginile nu s-au încărcat.');
 </script></html>
