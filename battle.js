@@ -1446,7 +1446,88 @@ function a60Body(X,o,id,i,k){const M=A60[id];if(!o.si){a60Blit(X,o.im,o.m,i,k);r
 function wide60(id){const m=WIDE60[id];let lo=false;try{lo=LOWRES;}catch(e){}if(!m||lo)return null;let i=WIDE60I[id];if(!i){i=WIDE60I[id]={};bmpLoad(i,'b','img/fx/wide60_'+id+'.webp');}return i.bok?i.b:null;}
 function a60Blit(X,im,M,i,k,part){const sx=(i%M.cols)*M.cw,sy=Math.floor(i/M.cols)*M.ch;if(part){const sh=M.ch*(1-part);X.drawImage(im,sx,sy+M.ch*part,M.cw,sh,-M.ax*k,(-M.ay+M.uh*part)*k,M.uw*k,M.uh*(1-part)*k);return;}X.drawImage(im,sx,sy,M.cw,M.ch,-M.ax*k,-M.ay*k,M.uw*k,M.uh*k);}
 function a60Pick(S,q){const p=S.p;let i=0;while(i<p.length-1&&p[i+1]<=q+1e-6)i++;return S.s+i;}
-function a60Draw(X,u,t,d,alpha,k){const o=a60(d.id);if(!o||u.dead||u.stun>0||u.hurt>.35||u.st==='win'||u.land>0)return false;
+// Ignis only. Coordinates relative to the feet in the original sprite space.
+// Use the battle clock for every trail, including speed changes and pause.
+function ignisDraw(g,u,t,o,A,k){
+  const m=o.m,cast=u.act&&u.act.k==='cast',atk=!cast&&u.st==='atk',
+    run=!cast&&(u.st==='run'||u.st==='walk'),p=cast?u.act.t/u.act.dur:atk?u.ap:0,
+    phase=run?u.wph:t*2.7+u.k,cl=x=>Math.max(0,Math.min(1,x)),
+    pulse=(x,w)=>Math.exp(-((p-x)**2)/(w*w)),
+    power=cast?pulse(.63,.24):atk?pulse(.56,.14):0;
+  let i,j,f;
+  if(cast||atk){
+    const seq=cast?m.sk:m.atk,q=cast?(p<.6?p*17:10.2+(p-.6)*12):16*apT(p);
+    i=a60Pick(seq,q);const b=i-seq.s;
+    j=b+1<seq.p.length?i+1:i;
+    f=j===i?0:cl((q-seq.p[b])/(seq.p[b+1]-seq.p[b]));
+  }else{
+    const R=run?m.run:m.idle,n=R[1],q=((run?u.wph/TAU*n:t*R[2]+u.k*7)%n+n)%n;
+    i=R[0]+Math.floor(q);j=R[0]+(Math.floor(q)+1)%n;f=q%1;
+  }
+  g.save();g.scale(k,k);
+  function spark(x,y,r,a){
+    const glow=g.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,'#fff9b8');glow.addColorStop(.19,'#ffb32a');glow.addColorStop(1,'rgba(255,60,0,0)');
+    g.globalAlpha=A*a;g.fillStyle=glow;g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function ring(x,y,r,a){
+    g.globalAlpha=A*a;g.strokeStyle='#ffb839';g.lineWidth=2.2;
+    g.beginPath();g.ellipse(x,y,r,r*.23,0,0,TAU);g.stroke();
+  }
+  const lift=cast?37*pulse(.7,.19):run?4*(1-Math.cos(phase*2)):0;
+  const dx=atk?23*power-9*pulse(.32,.12):0;
+  g.globalCompositeOperation='lighter';
+  if(cast){ring(0,-4,40+102*power,power);spark(0,-96,175,power*.68);}
+  if(run){
+    for(let b=0;b<3;b++){
+      const y=-142+b*20+7*Math.sin(phase+b);
+      g.globalAlpha=A*.66;g.strokeStyle=b===1?'#fff092':'#ff6823';g.lineWidth=3-b*.7;
+      g.beginPath();g.moveTo(-26,y);g.quadraticCurveTo(-78,y-14,-115+14*b,y+8*Math.sin(phase));g.stroke();
+    }
+  }
+  g.globalCompositeOperation='source-over';g.translate(dx,-lift);
+  if(cast&&o.fiok)XF8(g,A,Math.min(15,16*p),16,c=>a60Blit(g,o.fi,m.f,c,1));
+  // Short transitions on fast swings limit double silhouettes.
+  f=cast||atk?cl((f-.35)/.30):cl((f-.12)/.76);f=f*f*(3-2*f);
+  g.globalAlpha=A*(1-f*f);if(f<1)a60Body(g,o,'m5_2',i,1);
+  if(f>0){g.globalAlpha=A*f;a60Body(g,o,'m5_2',j,1);}
+  g.globalCompositeOperation='lighter';
+  if(atk&&power>.015){
+    const e=cl((p-.38)/.22);
+    g.strokeStyle='#ff9325';g.lineWidth=5;g.globalAlpha=A*power*.78;
+    g.beginPath();g.arc(30,-128,161,-1.30+e*.8,-1.29+e*1.52);g.stroke();
+    spark(30+161*Math.cos(-1.29+e*1.52),-128+161*Math.sin(-1.29+e*1.52),48,power);
+  }
+  for(let b=0;b<(cast?22:8);b++){
+    const z=(t*(.68+b%4*.11)+b*.618)%1;
+    const x=run?-22-z*106:Math.sin(b*35+z*2)*(77+power*56);
+    const y=run?-104-b*8-32*z:-8-z*(203+power*78);
+    g.globalAlpha=A*Math.sin(z*Math.PI)*.82;g.fillStyle=b%2?'#ff8b20':'#ffe19a';
+    g.fillRect(x,y,run?8:2+b%2,run?2:4+b%4);
+  }
+  if(!atk&&!run&&!cast)spark(65,-207,19+4*Math.sin(phase),.55);
+  g.restore();return true;
+}
+function ignisPhoenix(g,k,draw,x,y,w,h){
+  const a=Math.min(1,k*14,(1-k)*7),q=k<.45?k*3/.45:3+(k-.45)*4/.55;
+  const rise=Math.sin(Math.PI*Math.min(1,k/.45));
+  g.save();g.translate(x+w/2,y+h);g.translate(-rise*w*.13,-rise*h*.28);
+  const s=.84+.16*Math.min(1,k/.45)+.15*Math.exp(-((k-.45)**2)/.003);
+  g.scale(s,s);g.translate(-x-w/2,-y-h);
+  const key='ult_m5_2',im=ult60(key),c=Math.floor(q),m=ULT60[key],b=m.t[c];
+  if(im&&b>=0)XF8(g,a,(q-c)*3,4,i=>{
+    if(!i||i===3)return draw(c+(i?1:0));
+    const j=b+i-1;g.drawImage(im,j%m.c*m.w,Math.floor(j/m.c)*m.h,m.w,m.h,x,y,w,h);
+  });else XF8(g,a,q,8,draw);
+  g.restore();
+  if(k>.45){
+    const r=(k-.45)/.55;g.save();g.globalAlpha=(1-r)**2;
+    g.strokeStyle='#ffd064';g.lineWidth=Math.max(1,w*.018);
+    g.beginPath();g.ellipse(x+w*.5,y+h*.94,w*(.25+.58*r),h*(.06+.12*r),0,0,TAU);g.stroke();g.restore();
+  }
+}
+function a60Draw(X,u,t,d,alpha,k){const o=a60(d.id);if(!o||u.dead||u.stun>0||u.hurt>.35||u.st==='win'||(u.land>0&&d.id!=='m5_2'))return false;
+  if(d.id==='m5_2'&&(!u.act||u.act.k==='cast'))return ignisDraw(X,u,t,o,alpha*GA,k);
   const m=o.m,a=u.act,v=d.v8||{};let L,F=null;
   if(a&&a.k==='dash'&&!a.back&&m.dash){const q=m.dash[0]+(a.t*14)%(m.dash[1]-m.dash[0]);L=[[a60Pick(m.sk,q),1]];F=q;}
   else if(a&&(a.k==='leap'||a.k==='dash'))return false;
@@ -3112,7 +3193,9 @@ function drawFx(t,ow){
       if(tt<D){const q=(tt*10)%4,j=Math.floor(q),fr=q-j;let lo=false;try{lo=LOWRES;}catch(e){}if(lo||fr<.04)sd(j);else{g.globalAlpha=A0*(1-fr*fr);sd(j);g.globalAlpha=A0*Math.min(1,fr*1.6);sd((j+1)%4);}g.globalAlpha=A0;}else XF8(g,A0,Math.min(7,4+(tt-D)/.6*4),8,sd);if(HR)g.globalAlpha=1;}}
     else if(f.type==='beam60')beam60Draw(f,k);
     else if(f.type==='atl8'){if(f.tgt&&!f.tgt.dead){f.x=f.tgt.x;f.dd=f.tgt.d;f.mh=fy(f.tgt.d)-headY(f.tgt);}const im=atl(f.k);if(im.naturalWidth){const c=f.f0+Math.min(f.n-1,Math.floor(k*f.n)),gc=f.cols||4,cw=im.naturalWidth/gc,ch=im.naturalHeight/(f.rows||2),hh=Math.max((f.min||150)*S*dsc(f.dd),(f.mh||120*S)*f.hm),ww=hh*cw/ch;
-      const yb=f.mid?fy(f.dd)-(f.mh||60*S)*.5+hh/2:fy(f.dd)+12*S*dsc(f.dd);XU8(g,k>.88?(1-k)/.12:1,Math.min(f.n-1,k*f.n),f.n,f.f0?'':f.k,j=>{const cc=f.f0+j;g.drawImage(im,(cc%gc)*cw,Math.floor(cc/gc)*ch,cw,ch,f.x-ww/2,yb-hh,ww,hh);},f.x-ww/2,yb-hh,ww,hh);}}
+      const yb=f.mid?fy(f.dd)-(f.mh||60*S)*.5+hh/2:fy(f.dd)+12*S*dsc(f.dd);const paint=j=>{const cc=f.f0+j;g.drawImage(im,(cc%gc)*cw,Math.floor(cc/gc)*ch,cw,ch,f.x-ww/2,yb-hh,ww,hh);};
+      if(f.k==='ult_m5_2'&&!LOWRES&&!f.f0&&f.n===8)ignisPhoenix(g,k,paint,f.x-ww/2,yb-hh,ww,hh);
+      else XU8(g,k>.88?(1-k)/.12:1,Math.min(f.n-1,k*f.n),f.n,f.f0?'':f.k,paint,f.x-ww/2,yb-hh,ww,hh);}}
     else if(f.type==='sheet8'){if(f.u&&!f.u.dead){f.x=f.u.x;f.dd=f.u.d;}const d=f.sp,v=d.fx8,R=v.rows[0];if(d.fi&&d.fi.complete&&d.fi.naturalWidth){const c=Math.min(7,Math.floor(k*8)),kk=SPK*dsc(f.dd)*1.25;g.translate(f.x,fy(f.dd)+6*S);XF8(g,k>.9?(1-k)*10:1,Math.min(7,k*8),8,j=>g.drawImage(d.fi,j*v.cw,R[0],v.cw,R[1],-v.ax*kk,-R[3]*kk,v.uw*kk,R[2]*kk));}}
     else if(f.type==='imgfx'){const im=FXIM[f.k];if(fxOK(f.k)){const e=1-Math.pow(1-Math.min(1,k*3),3),w=f.w*(f.float?1:(.6+.4*e)),h=w*im.naturalHeight/im.naturalWidth;
         g.globalAlpha=Math.min(1,k*6)*(k<.7?1:1-(k-.7)/.3);if(f.spin){g.translate(f.x,f.y-h/2);g.scale(1+Math.sin(f.t*30)*.03,1);g.drawImage(im,-w/2,-h/2,w,h);}else g.drawImage(im,f.x-w/2,f.y-(f.cloud?h/2:h)-(f.float?Math.sin(f.t*6)*3:0),w,h);}}
