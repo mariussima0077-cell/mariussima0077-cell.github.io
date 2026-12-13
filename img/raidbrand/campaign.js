@@ -36,6 +36,64 @@ window.AshCampaign=(()=>{
    });
  }
  const plates=['junkyard','toxic','frozen','neon','volcano'];
+ // Same order as ACTS in battle.js. Tint only the landscape, before drawing the route.
+ const skies=[
+   null, // the first five regions retain the original artwork
+   ['#ff9142','#451758','ash'],    // Dusk
+   ['#9de6ff','#0c244e','rain'],   // Storm
+   ['#ff4742','#460324','ash'],    // Crimson
+   ['#a8b8ff','#0e0b42','stars'],  // Midnight
+   ['#95eb61','#094336','mist'],   // Venom
+   ['#ceffff','#19537c','snow'],   // Frostbite
+   ['#ffdd65','#6e3309','stars'],  // Golden
+   ['#9151ff','#17092d','mist'],   // Void
+   ['#ff7209','#5a051b','ash'],    // Omega
+   ['#53ffc4','#0a1e35','stars'],  // Nemesis
+   ['#ff98db','#4d0e59','mist'],   // Apex
+   ['#80dfff','#101136','stars'],  // Eclipse
+   ['#f468ff','#310847','rain'],   // Chaos
+   ['#fff0ad','#854809','ash'],    // Legend
+   ['#f59063','#41242c','mist'],   // Titan
+   ['#c5adff','#201547','stars'],  // Phantom
+   ['#ff4a17','#610610','ash'],    // Inferno
+   ['#78ffff','#153788','snow'],   // Celestial
+   ['#ff3866','#290629','rain']    // Doom
+ ];
+ function atmosphere(ctx,w,y,height,c,zone,sky){
+   const [light,shade,weather]=sky;
+   let seed=1+c*4+zone;
+   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+   ctx.save();ctx.translate(0,y);
+   const cx=((zone+c)%2?.78:.22)*w, cy=height*(.18+rand()*.28);
+   const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,height)*.8);
+   glow.addColorStop(0,light+'73'); glow.addColorStop(.55,shade+'48'); glow.addColorStop(1,shade+'a0');
+   ctx.fillStyle=glow;ctx.fillRect(0,0,w,height);
+   ctx.fillStyle=ctx.strokeStyle=light;
+   if(weather==='mist'){
+     ctx.globalAlpha=.13;
+     for(let i=0;i<5;i++){
+       const fog=ctx.createLinearGradient(0,0,0,96);
+       fog.addColorStop(0,light+'00');fog.addColorStop(.5,light);fog.addColorStop(1,light+'00');
+       ctx.save();ctx.translate(0,(height-96)*rand());ctx.fillStyle=fog;ctx.fillRect(0,0,w,96);ctx.restore();
+     }
+   }else{
+     for(let i=0;i<85;i++){
+       const x=rand()*w, py=20+rand()*(height-40), r=.5+rand()*1.5;
+       ctx.globalAlpha=.25+rand()*.6;
+       if(weather==='rain'){
+         ctx.globalAlpha*=.55;ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x-r*3,py+r*9);ctx.stroke();
+       }else if(weather==='snow'){
+         ctx.beginPath();ctx.arc(x,py,r,0,Math.PI*2);ctx.fill();
+       }else if(weather==='stars'){
+         ctx.fillRect(x-r,py,r*2,.9);ctx.fillRect(x,py-r,.9,r*2);
+       }else{
+         ctx.fillRect(x-r,py-r,r*3,r*3);ctx.fillStyle='#ffecac';
+         ctx.fillRect(x,py,r,r);ctx.fillStyle=light;
+       }
+     }
+   }
+   ctx.restore();
+ }
  const cache={};
  let renderId=0;
  function draw(c,chapter,h,count,nx,ny,start,best){
@@ -54,7 +112,12 @@ window.AshCampaign=(()=>{
        if(img.naturalWidth){
          ctx.save();
          if(zone%2){ctx.translate(w,0);ctx.scale(-1,1);}
-         ctx.drawImage(img,0,y,w,end-y);
+         const act=Math.floor(c/plates.length), sky=skies[act];
+         const crop=sky?((act+zone)%4)*.06:0;
+         const sx=img.naturalWidth*crop*((zone+act)%3)/2;
+         const sy=img.naturalHeight*crop*(zone/3);
+         ctx.drawImage(img,sx,sy,img.naturalWidth*(1-crop),img.naturalHeight*(1-crop),0,y,w,end-y);
+         if(sky) atmosphere(ctx,w,y,end-y,c,zone,sky);
          ctx.restore();
        }
        const mist=ctx.createLinearGradient(0,y,0,end);

@@ -1,4 +1,4 @@
-// Torque Empire v15 – SECURE: real payments (Google Play Billing) + anti-cheat (client side).
+// Raidshift v15 – SECURE: real payments (Google Play Billing) + anti-cheat (client side).
 // The online "bot" that checks players non-stop is server/worker.js (Cloudflare Worker, runs 24/7 with a cron).
 (function(){
 'use strict';
@@ -184,7 +184,7 @@ function wipe(){
     localStorage.setItem('torqueEmpire_packs', JSON.stringify(pk)); }catch(e){}
   const d=document.createElement('div');
   d.style.cssText='position:fixed;inset:0;z-index:99;background:#05070cee;color:#fff;display:flex;align-items:center;justify-content:center;font-family:system-ui;padding:24px;text-align:center';
-  d.innerHTML='<div style="max-width:360px;border:2px solid #ffd54a;border-radius:18px;padding:20px;background:#141c2b"><div style="font-size:42px">🔄</div><h2 style="color:#ffd54a;margin:6px 0">Account reset</h2><p style="color:#ddd;line-height:1.45">Your game was reset by the Torque Empire team. A new game starts now – good luck!</p></div>';
+  d.innerHTML='<div style="max-width:360px;border:2px solid #ffd54a;border-radius:18px;padding:20px;background:#141c2b"><div style="font-size:42px">🔄</div><h2 style="color:#ffd54a;margin:6px 0">Account reset</h2><p style="color:#ddd;line-height:1.45">Your game was reset by the Raidshift team. A new game starts now – good luck!</p></div>';
   document.body.appendChild(d); setTimeout(()=>location.reload(), 2500);
 }
 function showBan(msg){
@@ -223,9 +223,9 @@ async function verify(sku, token, type){
 async function buy(pack){
   const sku = SKU[pack]; const t=T();
   if(TEST_MODE){ t.toast('🧪 TEST MODE (browser): unlocked for free. In the Google Play app this is a real payment.',3500); vipBuy(pack); return true; }
-  if(!STORE_BUILD){ t.toast('📱 Packs can be bought only in the Torque Empire app on Google Play.',3500); return false; }
+  if(!STORE_BUILD){ t.toast('📱 Packs can be bought only in the Raidshift app on Google Play.',3500); return false; }
   const s = await billing();
-  if(!s){ t.toast(isCap?'📲 Please update Torque Empire from Google Play to buy packs.':'⚠️ Google Play payments are not available on this device.',3500); return false; }
+  if(!s){ t.toast(isCap?'📲 Please update Raidshift from Google Play to buy packs.':'⚠️ Google Play payments are not available on this device.',3500); return false; }
   if(s.native) return buyNative(pack, sku, s);
   try{
     const req = new PaymentRequest([{supportedMethods:PLAY, data:{sku}}], {total:{label:'Total',amount:{currency:'EUR',value:'0'}}});
@@ -239,7 +239,7 @@ async function buy(pack){
     if(SUBS(pack) && v.expiry) t.PK[pack] = v.expiry;
     if(CONS(pack) && s.consume){ dgUsed(token); try{ await s.consume(token); }catch(e){} } // consumable → can be bought again
     vipBuy(pack); return true;
-  }catch(e){ const n=(e&&(e.name||e.message))||''; if(n!=='AbortError') t.toast('📲 Payments work only in the new Torque Empire app from Google Play (this is the old Chrome version). Install the update from the Play Store.',6000); return false; }
+  }catch(e){ const n=(e&&(e.name||e.message))||''; if(n!=='AbortError') t.toast('📲 Payments work only in the new Raidshift app from Google Play (this is the old Chrome version). Install the update from the Play Store.',6000); return false; }
 }
 async function buyNative(pack, sku, s){
   const t=T(), type = SUBS(pack)?'subs':'inapp';

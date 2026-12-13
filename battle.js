@@ -2529,6 +2529,53 @@ function hmUnder(g,u,t,M,big){const R=fxImg('hm_ring'),A=fxImg('hm_aura');const 
 function hmOver(g,u,t,M,big){const A=fxImg('hm_aura');if(!A.complete||!A.naturalWidth)return;const a0=g.globalAlpha,o=g.globalCompositeOperation;
   const ah=Math.min(M.h*1.1,200),aw=Math.max(ah*.84,big*2.2),f=(Math.floor(t*11+u.k*3)+4)%8,fy=M.fly?-38-Math.sin(t*5+u.k)*4:0;
   g.globalCompositeOperation='lighter';g.globalAlpha=a0*(.22+.08*Math.sin(t*4+u.k));g.drawImage(A,f*200,0,200,238,-aw/2,fy-ah+2,aw,ah);g.globalCompositeOperation=o;g.globalAlpha=a0;}
+// Ashfront seals sit behind the original sprite, so the 16-frame motions,
+// hit flash, elite palettes and death fragments still share one silhouette.
+// A single composited texture per affinity, lazily built outside the sprite cache.
+const ashSeals = new Map();
+const ashAffinity = {
+  jtitan:0, bhydra:0, ndragon:1, towking:1, gtanker:2, bkraken:2, gomega:3,
+  bdozer:4, bmixer:4, gbattery:1, ggolem:4, cbrute:0, gdrone:3, gsaw:0, gspark:1
+};
+const ashStill = window.matchMedia('(prefers-reduced-motion: reduce)');
+function ashSeal(i){
+  if(ashSeals.has(i))return ashSeals.get(i);
+  const c=document.createElement('canvas');c.width=c.height=256;
+  const x=c.getContext('2d'),[ink,light,n]=[
+    ['#f54219','#ffdc78',6],['#197bd9','#98fcff',8],['#3fa715','#efff82',5],
+    ['#9b37ea','#ffc2ff',7],['#c86a12','#fff19f',4]
+  ][i];
+  x.translate(128,128);
+  const aura=x.createRadialGradient(0,0,42,0,0,127);
+  aura.addColorStop(0,'#100d2600');aura.addColorStop(.53,ink+'92');
+  aura.addColorStop(.74,ink+'47');aura.addColorStop(1,ink+'00');
+  x.fillStyle=aura;x.fillRect(-128,-128,256,256);
+  x.strokeStyle=light;x.fillStyle=ink;x.shadowColor=ink;x.shadowBlur=5;
+  for(const r of [78,93]){
+    x.beginPath();x.arc(0,0,r,0,TAU);x.lineWidth=r===78?2:1;x.stroke();
+  }
+  const step=TAU/n;
+  for(let j=0;j<n;j++){
+    x.lineWidth=1.6;
+    x.beginPath();x.moveTo(0,-124);x.lineTo(9,-96);x.lineTo(0,-81);
+    x.lineTo(-9,-96);x.closePath();x.fill();x.stroke();
+    x.beginPath();x.moveTo(0,-111);x.lineTo(0,-93);x.stroke();
+    x.beginPath();x.moveTo(0,-73);x.lineTo(Math.sin(step)*73,-Math.cos(step)*73);x.stroke();
+    x.rotate(step/2);
+    x.beginPath();x.moveTo(-10,-90);x.lineTo(0,-82);x.lineTo(10,-90);
+    x.moveTo(0,-87);x.lineTo(0,-98);x.stroke();x.rotate(step/2);
+  }
+  ashSeals.set(i,c);return c;
+}
+function ashDrawSeal(g,u,M,t){
+  const i=ashAffinity[M.sp];if(i==null)return;
+  const boss=M.b==='titan',r=M.h*(boss ? .79 : .82);
+  const dy=M.fly?-38-Math.sin(t*5+u.k)*4:0;
+  g.save();g.translate(0,dy-r*.82);
+  if(!ashStill.matches)g.rotate(t*(boss ? .11 : .32)*(i%2?-1:1));
+  g.globalAlpha*=boss ? .82 : .61;
+  g.drawImage(ashSeal(i),-r,-r,r*2,r*2);g.restore();
+}
 function drawMonster(g,u,t){if(u.chk&&u.dead)return; // v16-319: broke apart into pieces (fx 'chunks')
   g.save();g.translate(u.sx,u.sy);g.scale(u.sc,u.sc);if(HM&&B&&!B.tw)g.scale(1.1,1.1);if(u.mb)g.scale(MB_SC,MB_SC);
   const SPM=!!MON[u.t].sp;let alpha=u.b==='titan'&&u.boss&&!u.wbB&&!u.dead&&SPM&&MSPR[MON[u.t].sp].x?(u.xI==null?0:Math.min(1,(t-u.xI)/.35)):1; /* v16-484: bossul apare încet (fade), apoi se trezește (INTRO) */if(u.dead){const L8=SPM&&MSPR[MON[u.t].sp].L;alpha=SPM&&!(L8&&L8.d<0)?clamp(1-(u.deadT-.75)*2.6,0,1):clamp(1-u.deadT*1.6,0,1);}
@@ -2538,6 +2585,7 @@ function drawMonster(g,u,t){if(u.chk&&u.dead)return; // v16-319: broke apart int
   if(u.slow>0){g.fillStyle='rgba(224,69,123,.35)';ell(g,0,0,big+6,(big+6)*.3);}
   const HMX=(HM&&B&&!B.tw||u.mb)&&GA===1; // (not in the white hit-flash pass) v16-138: HARD MODE look – Marius' fire ring under the feet + ember aura behind + red heat on top, 10% bigger
   if(HMX)hmUnder(g,u,t,M,big);
+  else if(GA===1 && u.hp>0 && !u.dead && !LOWRES)ashDrawSeal(g,u,M,t);
   if(M.hue!=null&&FILT&&!(SPM&&msprOK(M.sp))){// v14 elite colours (v16-262: sprite monsters are re-coloured once per frame picture in drawSprMon): draw the monster on its own small canvas, then recolour it once
     const tr=g.getTransform(),ps=Math.max(.5,Math.hypot(tr.a,tr.b)),hw=M.b==='titan'?230:M.b==='crusher'?150:Math.max(64,M.h*1.5*(M.big>1?1.2:1)),top=M.h*(M.b==='titan'?1.45:1.7)+(M.fly?80:0)+60,bot=40;
     const cw=Math.ceil(2*hw*ps),ch=Math.ceil((top+bot)*ps);let oc=u._oc;if(!oc||oc.width<cw||oc.height<ch||oc.width>cw*1.6){oc=u._oc=document.createElement('canvas');oc.width=cw;oc.height=ch;}
