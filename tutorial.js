@@ -6,7 +6,7 @@
 'use strict';
 const Q=new URLSearchParams(location.search);
 let FORCE=Q.has('tut');
-const GUIDE={name:'MAMA ROSA',role:'CHIEF MECHANIC'}; // v16-80: Marius' pictures (img/shop/rosa_*, dlg_*, hand0/1)
+const GUIDE={name:'MAMA ROSA',role:'SQUAD CAPTAIN'}; // v16-80: Marius' pictures (img/shop/rosa_*, dlg_*, hand0/1)
 const POSE=k=>'img/shop/rosa_'+k+'.webp';
 
 // ---------- styles ----------
@@ -61,8 +61,8 @@ let DEMO=0;
 const legN=()=>{try{const h=TE().HB[G.tutHero];return h?h.n:'your Legendary';}catch(e){return 'your Legendary';}};
 const closeAll=()=>{try{const p=$('cpPop');if(p)p.classList.remove('open');}catch(e){}try{if(isOpen('res')){const r=$('res');r.classList.remove('open');}}catch(e){}try{const b=document.querySelector('#smBox [data-a="back"]');if(isOpen('sm')&&b)b.click();}catch(e){}};
 const S=[
- {t:()=>`Welcome to <b>RAIDSHIFT</b>, boss! I'm Mama Rosa, your chief mechanic. Let me show you around – it only takes a minute.<br><b>Finish the tutorial for a big gift:</b>`+giftH(),next:'LET\'S GO'},
- {t:`Monsters made of car parts are attacking the city! Look what <b>MYTHIC</b> heroes can do…`,next:'WATCH!'},
+ {t:()=>`Welcome to <b>RAIDSHIFT</b>, recruit! I'm Mama Rosa, your squad captain. Let me show you around – it only takes a minute.<br><b>Finish the tutorial for a big gift:</b>`+giftH(),next:'LET\'S GO'},
+ {t:`Monsters have breached Riftwatch! Look what <b>MYTHIC</b> heroes can do…`,next:'WATCH!'},
  {hide:1,enter:()=>{DEMO=0;try{window.CAMPAIGN.demoFight(()=>{DEMO=1;});}catch(e){DEMO=1;}},done:()=>DEMO===1},
  {el:()=>$('smBtn'),tap:1,p:'cheer',enter:()=>{G.tutLeg=1;try{closePanel();}catch(e){}},t:`WOW! Want heroes like that? Let's get <b>YOUR</b> first team. Open <b>SUMMON</b> – it's free!`,done:()=>isOpen('sm')},
  {el:()=>document.querySelector('#smBox [data-a="sum"][data-n="10"]')||document.querySelector('#smBox [data-a="sum"]'),tap:1,enter:function(){tk0=G.h.tk;hc0=(G.h.hist||[]).length;this.lack=!FORCE&&(G.h.tk||0)<10&&!!G.tutHero;this.next=FORCE||this.lack?'NEXT':'';},t:function(){return this.lack?`Your team is already recruited. Tap <b>NEXT</b>.`:`Tap <b>×10</b> to recruit 11 heroes – one <b>LEGENDARY</b> is guaranteed!`+(FORCE?' <small>(replay: tap NEXT)</small>':'');},done:()=>G.h.tk<tk0||(G.h.hist||[]).length!==hc0||isOpen('res')},
@@ -78,7 +78,7 @@ const S=[
  {el:()=>document.querySelector('#smBox [data-a="gsum"][data-n="10"]'),tap:1,enter:function(){this.lack=!FORCE&&(G.gear.tk==null?10:G.gear.tk)<10;this.next=FORCE||this.lack?'NEXT':'';},t:function(){return this.lack?`Your gear is already summoned. Tap <b>NEXT</b>.`:`Tap <b>×10</b> – a full <b>EPIC SET</b> for <b>${legN()}</b> is waiting!`+(FORCE?' <small>(replay: tap NEXT)</small>':'');},done:()=>!G.tutSet||isOpen('cpPop')},
  {p:'thumb',t:()=>`The <b>EPIC SET</b> is already on <b>${legN()}</b> – 6 pieces = a big set bonus! Better gear = more power in every battle.`,next:'NEXT'},
  {el:()=>$('dqBtn'),enter:()=>{closeAll();closePanel();},t:`<b>DAILY QUESTS</b>: finish them every day for diamonds and tickets.`,next:'NEXT'},
- {t:()=>`That's it, boss! Here is your welcome gift. Now build your <b>RAIDSHIFT</b>!`+giftH(),next:'START',gift:1},
+ {t:()=>`You're ready, recruit! Here is your welcome gift. Now lead your <b>RAIDSHIFT</b> squad!`+giftH(),next:'START',gift:1},
 ];
 
 // ---------- overlay ----------
@@ -147,11 +147,11 @@ const wait=setInterval(()=>{const ld=document.getElementById('loader');if(!ld||!
   setTimeout(()=>{if(FORCE||isNew()||(!G.tut&&G.tutS!=null&&!progressed()))start();},1500);/* v16-122: app closed in the middle → the tutorial starts again (gift only once, at the end) */},200);
 // ---------- mini-guides: one bubble the first time a battle mode is open in the Battle Hub ----------
 const MG={arena:`<b>ARENA</b>: your battle team fights other players' teams. 5 fights a day – climb from BRONZE to LEGEND!`,
-  cup:`<b>TORQUE CUP</b>: every weekend the best Arena players fight in a tournament for big prizes.`,
-  tower:`<b>TORQUE TOWER</b> is open! Climb floor by floor – every floor is harder and gives better rewards.`,
+  cup:`<b>ARENA CUP</b>: every weekend the best Arena players fight in a tournament for big prizes.`,
+  tower:`<b>RIFT TOWER</b> is open! Climb floor by floor – every floor is harder and gives better rewards.`,
   class:`<b>CLASS TOWERS</b> are open: a tower for every hero class. Build strong teams for each one!`,
   boss:`<b>WORLD BOSS</b> is open! 3 keys a day: hit the boss as hard as you can and climb the damage ranking.`,
-  dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Gear, set pieces and NITRO BOOST.`,
+  dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Gear, set pieces and SURGE BLESSING.`,
   forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the JUNKYARD and the SCRAP GOLEM. Also on the hero page, under the hero.`, // v16-388
   raid:`<b>SERVER RAID</b>: all players of 5 servers fight the same boss. Each boss stays 3 days, then 3 days of pause, then the other boss. 3 classes deal double damage, the other 3 deal nothing (IMMUNE). AUTO TEAM picks the right heroes. The raid weapon starts again at Lv 0 with empty stats every raid – save Raid Stones to go higher.`}; // v16-408
 let hubDone=false; // max one mini-guide each time the Battle Hub is opened
@@ -176,7 +176,7 @@ const PG={
   // v16-143 (Marius 21 nov: "check the training for everything we added today") – one short guide the first time each new page opens
   roles:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop'),t:`<b>TEAM ROLES</b>: every hero has a role – <b>TANK</b>, <b>WARRIOR</b>, <b>RANGER</b>, <b>MAGE</b>, <b>SUPPORT</b>. 3 different roles in your team = <b>+5%</b>, 4 = <b>+10%</b>, all 5 = <b>+15%</b> attack &amp; HP. ♻ <b>REBIRTH</b> gives back 100% of a hero's Essence.`},
   bonds:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop')&&vis(document.querySelector('#gTeam .gtBd')),t:`<b>BONDS</b>: two heroes of different roles protect each other – a TANK or SUPPORT next to a WARRIOR, MAGE or RANGER (max 3 bonds). Tap BONDS on your team to see all 6.`}, // v16-439 BONDS
-  dungeons:{ok:()=>isOpen('dg'),t:`<b>DUNGEONS</b>: free keys every day in each dungeon – a key is used only when you <b>win</b>. Keys you do not use <b>stack up</b> day after day (also keys from packs and the Key Roulette). Rewards are fixed: gear, set pieces, NITRO BOOST.`},
+  dungeons:{ok:()=>isOpen('dg'),t:`<b>DUNGEONS</b>: free keys every day in each dungeon – a key is used only when you <b>win</b>. Keys you do not use <b>stack up</b> day after day (also keys from packs and the Key Roulette). Rewards are fixed: gear, set pieces, SURGE BLESSING.`},
   // v16-161 (Marius 22 nov: "a tutorial for everything new")
   pity2:{ok:()=>isOpen('sm')&&!isOpen('res')&&!!document.querySelector('#sm .smWish'),t:`<b>PITY</b>: a <b>Legendary</b> every <b>100</b> summons and a <b style="color:#ff6b6b">MYTHIC</b> every <b>1500</b> Hero summons. Tap the red <b>MYTHIC</b> bar = <b>WISH</b>: you choose which Mythic the pity gives.`},
   awaken15:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop'),t:`<b style="color:#ff6b6b">AWAKENING</b>: Mythic copies wake the hero up – <b>Awakened I → V</b> (6 copies). Every tier = <b>×1.54 power</b> (Awakened V = ×8.7) and skill levels. <b>Legendary</b> heroes go to <b>+15</b> – every + is +9.5%.`},
@@ -201,7 +201,7 @@ setglow:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop')&&!!document.querySelector('#g
   // v16-237 (Marius 23 nov: automatic summon button)
   autosum:{ok:()=>isOpen('sm')&&!isOpen('res')&&!isOpen('pop')&&!!document.querySelector('#sm .smAuto'),t:`<b style="color:#43e97b">⚡ AUTO SUMMON</b>: summons ×10 again and again with your tickets – and <b>diamonds</b> too if you choose a limit (NO / 10K / 50K / ALL). Choose when it stops – first <b>Legendary</b>, first <b style="color:#ff6b6b">Mythic</b> or all tickets. Tap <b>■ STOP</b> any time.`},
   // v16-235 (Marius 23 nov: the monsters need brains – MINI BOSS + ENRAGE)
-  mboss:{ok:()=>isOpen('cp')&&!isOpen('cpPop')&&!isOpen('bt')&&!isOpen('cpGear')&&!isOpen('cpRes'),t:`<b style="color:#ff6b6b">⚠ MINI BOSS</b>: every battle compares your <b>POWER</b> with the monsters'. If the monsters are more than <b>×1.3</b> stronger, a <b>MINI BOSS</b> joins the last wave. Over <b>×2</b> they also go <b>ENRAGE</b>. If your team is stronger, nothing happens. In the campaign it starts at <b>chapter 5</b> (stage 5-1); the team screen warns you before the fight. Beat a mini boss = bonus <b>Essence</b>. Campaign, Torque Tower and Class Towers.`},
+  mboss:{ok:()=>isOpen('cp')&&!isOpen('cpPop')&&!isOpen('bt')&&!isOpen('cpGear')&&!isOpen('cpRes'),t:`<b style="color:#ff6b6b">⚠ MINI BOSS</b>: every battle compares your <b>POWER</b> with the monsters'. If the monsters are more than <b>×1.3</b> stronger, a <b>MINI BOSS</b> joins the last wave. Over <b>×2</b> they also go <b>ENRAGE</b>. If your team is stronger, nothing happens. In the campaign it starts at <b>chapter 5</b> (stage 5-1); the team screen warns you before the fight. Beat a mini boss = bonus <b>Essence</b>. Campaign, Rift Tower and Class Towers.`},
   // v16-205 (Marius 23 nov: stars only on Ascended, +50 with a bonus every +5)
   // v16-422 (Marius 29 nov: SERVER RAID weapon like the example – variant C)
   rdforge:{ok:()=>isOpen('rdP')&&!!document.querySelector('#rdW .rdFs'),t:`<b>RAID WEAPON</b>: normal levels are <b>SAFE</b> – every UPGRADE fills the bar, AUTO does it for you. Only the <b>GRADE UP</b> every 40 levels is a chance (+10% after a failure). <b>FORGE SCORE</b> milestones give Raid Stones and diamonds, 🔒 lock the stats you like and REROLL ALL the others. New <b>QUESTS</b> tab: daily missions + raid quests.`},
@@ -213,9 +213,9 @@ setglow:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop')&&!!document.querySelector('#g
   // v16-212 (Marius 23 nov: Arena Shop + milestone rewards)
   ashop:{ok:()=>isOpen('onl')&&!!document.querySelector('#olArena.on #olArT'),t:`<b>ARENA MEDALS</b>: every Arena fight now gives medals (<b>+10</b> win, <b>+3</b> loss), plus the daily and season rewards. Spend them in the <b>ARENA SHOP</b> (tickets, Dungeon keys, Essence, a <b>Legendary of your choice</b> every month, a frame and a title). In <b>REWARDS</b>, open a chest at <b>3, 7, 12, 20, 30, 45 and 60 wins</b> every season.`},
   // v16-214 (Marius 23 nov: shortcuts)
-  // v16-375 (Marius 27 nov): TORQUE LINK + CRYSTAL COLLECTION
+  // v16-375 (Marius 27 nov): HERO LINK + CRYSTAL COLLECTION
   tlink:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop')&&vis(document.querySelector('#gLink .lkBox')),L:()=>[
-    {el:()=>document.querySelector('#gLink .lkBox'),t:`<b>🔗 TORQUE LINK</b>: level up only your <b>CORE 5</b> (your 5 strongest heroes). <b>Every other hero</b> gets the level of the weakest one – free, no limit, no Rebirth. Heroes you had levelled gave their <b>Essence back</b>.`,next:'GOT IT'}]},
+    {el:()=>document.querySelector('#gLink .lkBox'),t:`<b>🔗 HERO LINK</b>: level up only your <b>CORE 5</b> (your 5 strongest heroes). <b>Every other hero</b> gets the level of the weakest one – free, no limit, no Rebirth. Heroes you had levelled gave their <b>Essence back</b>.`,next:'GOT IT'}]},
   crycoll:{ok:()=>vis(document.querySelector('#gcW #gcCry')),t:`<b style="color:#2e9d3a">💎 CRYSTAL COLLECTION</b>: every <b>new hero</b> and every <b>+</b> gives <b>Torque Crystals</b> (Mythic the most). Crystals are never spent – they open <b>20 steps</b> of HP, ATK, DEF and CRIT bonuses for <b>every battle hero</b>.`},
   lockhub:{ok:()=>isOpen('hub')&&vis(document.querySelector('#hub.open .hubM.lk')),L:()=>[
     {el:()=>document.querySelector('#hub.open .hubM.lk'),t:`<b>🔒 GREY = LOCKED</b>: every battle mode opens when you win the <b>campaign stage</b> written on it. Win more <b>CAMPAIGN</b> stages to open Arena, Towers, World Boss and Dungeons.`,next:'GOT IT'}]},

@@ -41,10 +41,10 @@ const MW=[['w1','Summon 150 times','sum',150,1900],['w2','Win 100 campaign battl
 // event missions: progress since the start of the event (b = snapshot when the player joined)
 // [id, text, counter, target, tokens, week it opens (0-3)] – v16-228: CHAMPION missions open week by week; the Top 10 = the first who finish ALL of them
 const ME=[['ult','40 NEW campaign stages + 50 NEW Tower floors','ult',90,8000],['e2','Summon 600 times during the event','esum',600,3500],
- ['e3','Clear 80 NEW campaign stages','stg',80,3000],['e4','Climb 30 NEW floors in the Class Towers','ctw',30,3000],['e5','Climb 40 NEW floors in Torque Tower','etw',40,3000],
+ ['e3','Clear 80 NEW campaign stages','stg',80,3000],['e4','Climb 30 NEW floors in the Class Towers','ctw',30,3000],['e5','Climb 40 NEW floors in Rift Tower','etw',40,3000],
  ['e6','Collect 8 NEW heroes','hero',8,2500],['e7','Use 60 Dungeon keys during the event','edgk',60,2500],
  ['c1','WEEK 2 · Clear campaign stage 350','abst',350,4000,1],['c2','WEEK 2 · Own a LEGENDARY hero at +3','leg3',1,4000,1],
- ['c3','WEEK 3 · Reach Torque Tower floor 120','atw',120,5000,2],['c4','WEEK 3 · Own 1 ASCENDED gear piece','asc',1,5000,2],
+ ['c3','WEEK 3 · Reach Rift Tower floor 120','atw',120,5000,2],['c4','WEEK 3 · Own 1 ASCENDED gear piece','asc',1,5000,2],
  ['c5','WEEK 4 · Own a LEGENDARY hero at +5','leg5',1,6000,3],['fin','🏆 CHAMPION · Own 2 MYTHIC heroes AWAKENED I','awk',2,10000,3]];
 const mWk=m=>m[5]||0,mOpen=m=>wkN()>=mWk(m);
 const MIC={win:'⚔️',sum:'🎰',dgk:'🗝️',lvl:'⬆️',login:'📅',ult:'🏁',esum:'🎰',stg:'⚔️',ctw:'🗼',hero:'🧩',etw:'🗼',edgk:'🗝️',abst:'⚔️',leg3:'⭐',leg5:'⭐',atw:'🗼',asc:'✦',leg10:'🌟',awk:'👑'};

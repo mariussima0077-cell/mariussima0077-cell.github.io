@@ -1,4 +1,4 @@
-// Raidshift v16-45 – ONLINE: live battle ranking · world chat (auto-translated) · ARENA PvP · TORQUE CUP · player profile.
+// Raidshift v16-45 – ONLINE: live battle ranking · world chat (auto-translated) · ARENA PvP · ARENA CUP · player profile.
 // Everything is decided by the Torque Guard bot (server/online.js). Here: the pages, the polling and the arena fight animation.
 (function(){
 'use strict';
@@ -46,9 +46,9 @@ function needUpd(){if(document.getElementById('updNeed'))return;const d=document
 const TT={gpc:['t5','GP CHAMPION','Grand Prix: #1 to finish all missions'],gpp:['t5','GP PODIUM','Grand Prix: #2-3 to finish all missions'],gpf:['t4','GP FINISHER','Grand Prix: Top 10 to finish all missions'],vip10:['t5','VIP LEGEND','Reach VIP 10'],vip5:['t3','VIP STAR','Reach VIP 5'],fdr:['t5','FOUNDER','Founder Pass (Shop)'],king:['t5','TORQUE KING','Be #1 of the campaign on your server'],cup:['t5','CUP CHAMPION','Win a Weekend Cup'],leg:['t4','ARENA LEGEND','Reach LEGEND in the Arena'],glad:['t4','ARENA GLADIATOR','Reach GOLD in the Arena'],awl:['t5','ARENA WARLORD','Arena Shop (2,000 medals)'],
  boss:['t3','BOSS SLAYER','Reach campaign stage 3-21'],gear:['t3','GEAR GURU','Own a Legendary gear item'],chat:['t2','GARAGE TALKER','Write 100 chat messages'],wr:['t1','WRENCH MASTER','Reach campaign stage 2-11'],rook:['t0','ROOKIE','Start the game'],
  // v16-174: 12 new titles (Marius: more titles on the profile) – kept forever once reached (G.ttl)
- sky:['t5','SKY BREAKER','Reach floor 500 in Torque Tower'],awk:['t5','AWAKENED','Awaken a Mythic hero'],bhunt:['t4','BOSS HUNTER','Claim the last World Boss reward of a day'],dgm:['t4','DUNGEON MASTER','Reach floor 50 in all 4 Dungeons'],
+ sky:['t5','SKY BREAKER','Reach floor 500 in Rift Tower'],awk:['t5','AWAKENED','Awaken a Mythic hero'],bhunt:['t4','BOSS HUNTER','Claim the last World Boss reward of a day'],dgm:['t4','DUNGEON MASTER','Reach floor 50 in all 4 Dungeons'],
  hard:['t4','HARDCORE','Reach HARD MODE stage 4-10'],   // fara-garaje (12 dec 2026): Rail Wars + Collection Garage titles removed
- lucky:['t3','LUCKY STAR','Own a Mythic hero'],twr:['t3','TOWER CLIMBER','Reach floor 100 in Torque Tower'],daily:['t2','DAILY GRINDER','Check in 30 days']};
+ lucky:['t3','LUCKY STAR','Own a Mythic hero'],twr:['t3','TOWER CLIMBER','Reach floor 100 in Rift Tower'],daily:['t2','DAILY GRINDER','Check in 30 days']};
 const TORD=['gpc','gpp','gpf','fdr','king','cup','awl','sky','awk','leg','bhunt','dgm','hard','glad','lucky','twr','boss','gear','daily','chat','wr','rook'];
 const GPB={gpc:1,gpp:2,gpf:3};   // v16-230: Grand Prix Top 10 badges (Marius' pictures) in front of the title
 const tt=k=>{const x=TT[k]||TT.rook;return `<i class="tt ${x[0]}">${GPB[k]?`<img src="img/gp/top${GPB[k]}.webp" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:2px">`:''}${x[1]}</i>`;};
@@ -56,7 +56,7 @@ const tt=k=>{const x=TT[k]||TT.rook;return `<i class="tt ${x[0]}">${GPB[k]?`<img
 const nmc=p=>p&&p.nc?`<span class="gpN gpN${p.nc|0}">${esc(p.name)}</span>`:esc(p&&p.name);
 (function(){try{const st=document.createElement('style');st.textContent='.gpN1{background:linear-gradient(90deg,#fff3a8,#ffbf1a,#fff8d0,#ffbf1a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gpNs 2.4s linear infinite;font-weight:900}.gpN2{color:#dfe7ef!important;text-shadow:0 0 6px #b8c7d6;font-weight:900}.gpN3{color:#c99bff!important;text-shadow:0 0 6px #8a4dff;font-weight:900}@keyframes gpNs{to{background-position:-250% 0}}';document.head.appendChild(st);}catch(e){}})();
 const FR=[[0,'Common','Free'],[1,'Uncommon','Reach campaign stage 1-30'],[2,'Rare','VIP 3'],[3,'Epic','Arena GOLD or Arena Shop'],[4,'Legendary','VIP 7 or Arena DIAMOND'],[5,'Mythic','Arena LEGEND or a Cup win'],[7,'Founder','Founder Pass (Shop)'],[8,'VIP 10','Reach VIP 10'],
- [10,'Tower Climber','Reach floor 300 in Torque Tower'],[11,'Boss Hunter','Claim the last World Boss reward of a day'],[12,'Dungeon Master','Reach floor 50 in all 4 Dungeons'],[14,'Awakened','Awaken a Mythic hero'],[15,'Grand Prix','Grand Prix TOP 3 (one-time event)']];   // v16-174: 6 new frames (Marius' pictures, img/fr9-14)   // v16-122: 8 = VIP 10 frame (Marius' picture, img/fr8)
+ [10,'Tower Climber','Reach floor 300 in Rift Tower'],[11,'Boss Hunter','Claim the last World Boss reward of a day'],[12,'Dungeon Master','Reach floor 50 in all 4 Dungeons'],[14,'Awakened','Awaken a Mythic hero'],[15,'Grand Prix','Grand Prix TOP 3 (one-time event)']];   // v16-174: 6 new frames (Marius' pictures, img/fr9-14)   // v16-122: 8 = VIP 10 frame (Marius' picture, img/fr8)
 //   // v16-122: 7 = FOUNDER (img/fr7 – 6 is the Ascended gear frame)
 const LG=[['BRONZE','#ffd8b0','#d0864a','#5a2a08','#e07a3a'],['SILVER','#ffffff','#b8c4d2','#4a5462','#7fd0ff'],['GOLD','#fffbe6','#ffc23a','#6a3a00','#ff3b3b'],['PLATINUM','#e8fffb','#5fe0c8','#0a4a44','#3fa7ff'],['DIAMOND','#e8f4ff','#5aa8ff','#0a2a6a','#c35cff'],['LEGEND','#fff1d0','#ff5a3c','#5a0a0a','#ffd54a']];
 let bid=0;
@@ -438,7 +438,7 @@ root.innerHTML=SVGDEFS+`
 <section class="scr sk-arena" id="olArena">${top('arena','ARENA','PVP · WEEKLY SEASON')}
   <div class="tabs" id="olArT"><b data-t="fight" class="on">FIGHT</b><b data-t="shop">SHOP</b><b data-t="mile">REWARDS<i id="olAmDot"></i></b><b data-t="top">TOP</b><b data-t="hist">HISTORY</b></div>
   <div class="body" id="olArB"></div></section>
-<section class="scr skn sk-cup" id="olCupS"><div class="skH"><img class="hi" src="img/ui2/cup_h.webp" alt="">${top('cup','TORQUE CUP','WEEKEND TOURNAMENT')}</div><div class="skB">
+<section class="scr skn sk-cup" id="olCupS"><div class="skH"><img class="hi" src="img/raidbrand/cup_header.svg" alt="">${top('cup','ARENA CUP','WEEKEND TOURNAMENT')}</div><div class="skB">
   <div class="body" id="olCupB"></div></div></section>
 <section class="scr skn sk-profile" id="olProf"><div class="skH"><img class="hi" src="img/ui2/profile_h.webp" alt=""><div id="olPrH"></div>${top('user','MY PROFILE','NAME · ICON · FRAME · TITLE')}</div><div class="skB">
   <div class="body" id="olPrB"></div></div></section>
@@ -695,7 +695,7 @@ function renderProf(){const B=$('olPrB');if(!ME){B.innerHTML='<div class="empty"
   const tOk=k=>k==='rook'||u.has(k);
   const H=myHeroes();
   $('olPrH').innerHTML=`${hdrAv(ME.icon,ME.frame)}<div class="pnm"><b>${esc(ME.name)}</b><button class="edit" data-a="name">✏️</button></div><div class="ptt">${tt(ME.title)}</div><div class="pid">${flag(ME.cc)} · ID ${ME.uid} · S${window.CLOUD?CLOUD.srv():1}</div><div class="pvip">${vip?vipB(vip)+' <b>VIP '+vip+'</b>':''}<button class="hvB" data-a="hv">${ME.hv?'🙈 VIP HIDDEN':'👁 VIP VISIBLE'}</button><small>${ME.hv?'Others do not see your VIP level':'Tap to hide your VIP level from others'}</small></div>
-    <div class="pst s1">CAMPAIGN<b>⚔️ ${stLab(ME.best)}</b></div><div class="pst s2">TEAM POWER<b>${PWh} ${fmtN(ME.pow)}</b></div><div class="pst s3">TORQUE CUP<b>🏆 ${ME.cupw||0}</b></div>`;
+    <div class="pst s1">CAMPAIGN<b>⚔️ ${stLab(ME.best)}</b></div><div class="pst s2">TEAM POWER<b>${PWh} ${fmtN(ME.pow)}</b></div><div class="pst s3">ARENA CUP<b>🏆 ${ME.cupw||0}</b></div>`;
   B.innerHTML=`   ${gpPrize(ME)}${u.has('gpc')?'<div class="btns" style="margin:8px 0"><div class="shine" data-a="rain">💎 DIAMOND RAIN · 1× A DAY</div></div>':''}${/^Mechanic\d+$/.test(ME.name)?`<div class="btns" style="margin-bottom:10px"><div class="shine" data-a="name">✏️ CHOOSE YOUR PLAYER NAME (FREE)</div></div>`:''}
    <h3>ICON · YOUR HEROES</h3><div class="grid" id="olIc">${H.map(h=>ring(h.id,h.id===ME.icon?'sel':'').replace('<div ','<div data-ic="'+h.id+'" ')).join('')||'<small style="color:#8fa0b4">Summon heroes to use them as your icon.</small>'}</div>
    <h3>FRAME</h3><div class="frames">${FR.map(f=>`<div class="${f[0]===ME.frame?'sel':''} ${fOk(f[0])?'':'o-lock'}" data-fr="${f[0]}"><div class="av">${avf(ME.icon,f[0])}</div><small>${f[1]}<br>${fOk(f[0])?(f[0]===ME.frame?'✅ in use':'tap to use'):'🔒 '+f[2]}</small></div>`).join('')}</div>
