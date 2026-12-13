@@ -1,0 +1,17 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ignis • Torque Empire</title>
+<style>body{background:#090d1a;color:white;font:16px system-ui;margin:0 auto;max-width:620px;text-align:center}h2{letter-spacing:.14em;color:#ffcc78}canvas{width:100%;max-height:73vh;object-fit:contain}button{background:#243050;color:white;border:1px solid #53688a;border-radius:20px;padding:12px;margin:4px}button[aria-pressed=true]{background:#7decd4;color:#12172a}input{width:90%;accent-color:#ffc568}</style>
+<h2>IGNIS • SOLAR REBIRTH</h2>
+<canvas width="720" height="800"></canvas><input type="range" min="0" max="6" step=".001" value="0" aria-label="Timp">
+<button id="play">Pauză</button><button id="slow">0,4×</button><button id="bones">Articulații</button>
+<script src="rig.js"></script><script>
+const ctx=document.querySelector('canvas').getContext('2d'),seek=document.querySelector('input');
+let paused=false,slow=false,bones=false,t=0,last=0;
+function toggle(id,fn){const b=document.getElementById(id);b.onclick=()=>b.setAttribute('aria-pressed',fn(b))}
+toggle('play',b=>{paused=!paused;b.textContent=paused?'Continuă':'Pauză';return paused});
+toggle('slow',()=>slow=!slow);toggle('bones',()=>bones=!bones);
+seek.oninput=()=>{t=+seek.value;if(!paused)document.getElementById('play').click()};
+Promise.all(['rig.png','../../img/bbg/bg_neon.webp','phoenix.png'].map(src=>{let im=new Image();im.src=src;return im.decode().then(()=>im)})).then(([a,b,p])=>{
+function frame(now){if(!paused&&last)t=(t+Math.min(.1,(now-last)/1000)*(slow?.4:1))%6;last=now;seek.value=t;ignis(ctx,a,b,t,bones,p);requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+}).catch(()=>document.querySelector('h2').textContent='Imaginile nu s-au încărcat.');
+</script></html>

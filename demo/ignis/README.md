@@ -1,3 +1,10 @@
+# Ignis · Skeletal animation
+![Ignis](Rig.gif)
+
+[60 FPS video](Rig.mp4?raw=true) · [Joints](Bones.gif)
+
+Open index.html from a local server at the repository root for playback, scrubbing, slow motion and skeleton overlays. No changes to the game. Render with the same command below using render.cjs instead of scene.cjs.
+
 # Ignis · Solar Rebirth
 ![Solar Rebirth](Solar.gif)
 
