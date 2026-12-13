@@ -88,7 +88,7 @@ function warm(){
   setTimeout(() => {
     const list = new Set();
     document.querySelectorAll('body > *').forEach(e => { if(e.id === 'loader' || e.id === 'bt' || e.classList.contains('open')) return; try{ urls(e).forEach(u => list.add(u)); }catch(x){} });
-    try{ const T = window.__TE, tm = (T && T.G && T.G.cp && T.G.cp.team) || []; tm.forEach(id => { if(typeof id === 'string' && /^m5_/.test(id)) list.add('img/hero/hd_' + id + '.webp'); }); }catch(x){}
+    try{ const T = window.__TE, tm = (T && T.G && T.G.cp && T.G.cp.team) || []; tm.forEach(id => { if(typeof id === 'string' && /^m5_/.test(id)) list.add('img/hero/v523_' + id.slice(3) + ((window.GFX?.low || sessionStorage.getItem('te_lowres')==='1') ? '_low' : '') + '.webp'); }); }catch(x){}
     WARM_X.forEach(u => list.add(u));
     const q = [...list].map(u => { try{ return new URL(u, location.href).href; }catch(x){ return null; } }).filter(u => u && !ready.has(u));
     const ric = window.requestIdleCallback || (f => setTimeout(f, 120));
