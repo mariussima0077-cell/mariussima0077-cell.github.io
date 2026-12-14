@@ -570,11 +570,11 @@ root.innerHTML=`
 <div id="cpRes"><div class="cpBox" id="cpResBox"></div></div>
 <div id="cpGear" class="skP sk-heroes"><div class="skBg"></div>
 <div class="skH"><img class="hi" src="img/raidbrand/ash-heroes.webp" alt=""><div class="mixPads" id="mixPads" aria-hidden="true"></div><canvas id="gPedCv"></canvas><div id="gPeds"></div><div class="gTop2"><button type="button" class="mixAction" data-g="back" aria-label="BACK"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 19-7-7 7-7"/></svg></button><b class="gTi">HEROES</b><div id="gMoney"></div></div></div>
-<div class="skB" id="gBody"><div class="gSumRow"><button class="gsGo hs" id="gHSB" data-g="hsum"></button><button class="gsGo" id="gGSB"></button><button class="gsGo bag" data-g="bag"><img src="img/ui2/i_scrap.webp" alt=""><b>BAG</b><span id="gBagS"></span></button></div><div class="gSumRow2"><button class="gsGo col" data-g="coll"><img src="img/ui3/g_book.webp" alt=""><b>HERO COLLECTION</b><span id="gColS"></span></button></div>
+<div class="skB" id="gBody"><div class="gSumRow"><button class="gsGo hs" id="gHSB" data-g="hsum"></button><button class="gsGo" id="gGSB"></button><button class="gsGo bag" data-g="bag"><img src="img/raidbrand/relic-shop.webp" alt=""><b>BAG</b><span id="gBagS"></span></button></div><div class="gSumRow2"><button class="gsGo col" data-g="coll"><img src="img/ui3/g_book.webp" alt=""><b>HERO COLLECTION</b><span id="gColS"></span></button></div>
 <div id="gTeam"></div><div id="gLink"></div><div class="gSecH">ALL HEROES <span id="gCnt"></span><span class="gSort" id="gSort"></span></div><div id="gFlt"></div><div id="gHeroes"></div></div>
 <nav class="mixDock" id="mixRosterDock" aria-label="GAME NAVIGATION"><button type="button" class="mixNavBtn" data-mix="home"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9h-6v-6H9v6H3z"/></svg><span class="mixLabel">HOME</span></button><button type="button" class="mixNavBtn mixSelected" data-mix="heroes" aria-current="page"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5z"/><path d="M12 6v11m-4-7h8"/></svg><span class="mixLabel">HEROES</span></button><button type="button" class="mixNavBtn" data-mix="battle"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 4 1 11 12m-5 0 4-4m-1 6 3 3 2-2-3-3M21 3l-4 1-7 8m-1 1-4 4m3 0-3-3m1 4-3 3"/></svg><span class="mixLabel">BATTLE</span></button><button type="button" class="mixNavBtn" data-mix="summon"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 6 10-6 10-6-10zM3 7l1 3m16 0 1-3M3 17l1-3m16 0 1 3M12 9v6m-2-3h4"/></svg><span class="mixLabel">SUMMON</span></button><button type="button" class="mixNavBtn" data-mix="quests"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 8 2 2 4-4"/></svg><span class="mixLabel">QUESTS</span></button></nav>
 <div id="gHero" class="gPg"><div class="skBg" style="background-image:url(img/raidbrand/ash-equipment-frame.svg)"></div><div class="eqW"><img class="hi" src="img/raidbrand/ash-equipment-frame.svg" alt=""><canvas id="gHeroCv"></canvas><div id="gHName"></div><div id="gMain"></div><div id="gStats"></div><button class="cpB gBk" data-g="hback">↩</button><button class="gNav l" id="gNavL" data-g="hprev">❮</button><button class="gNav r" id="gNavR" data-g="hnext">❯<small id="gNavC"></small></button></div><div id="gInfo"></div><div id="gBtns"></div></div>
-<div id="gBag" class="skP sk-bag"><div class="skBg"></div><div class="skH"><img class="hi" src="img/ui2/bag_h.webp" alt=""><div id="gFil"></div><button class="cpB gBk" data-g="bback">↩</button><div id="gBagFor"></div></div><div class="skB" id="gInv"></div><div class="gBagBar"><span id="gBagN"></span><button data-g="salvP"><img src="img/ui2/i_scrap.webp" alt="">SALVAGE</button></div></div>
+<div id="gBag" class="skP sk-bag"><div class="skBg"></div><div class="skH"><div class="ashBagTitle"><img src="img/raidbrand/relic-shop.webp" alt=""> <strong>GEAR BAG</strong></div><div id="gFil"></div><button class="cpB gBk" data-g="bback">↩</button><div id="gBagFor"></div></div><div class="skB" id="gInv"></div><div class="gBagBar"><span id="gBagN"></span><button data-g="salvP"><img src="img/ui9/gparts.webp" alt="">SALVAGE</button></div></div>
 <div id="gSalv" class="gPg"><div class="skBg" style="background-image:url(img/ui2/salvage_f.webp)"></div><div class="eqW sv"><img class="hi" src="img/ui2/salvage_f.webp" alt=""><button class="cpB gBk" data-g="sback">↩</button><div id="svSlots"></div><div id="svInfo"></div><button id="svGo" data-g="salvGo"></button></div><div id="svHelp"></div></div>
 <div id="gColl" class="gPg"><div class="skBg"></div><div class="gcW" id="gcW"></div></div>
 <div id="gSum"><div id="gsBox"></div></div>
@@ -979,9 +979,9 @@ const GSLOT=[
 const GS={};GSLOT.forEach(s=>GS[s.k]=s);
 const GSTAT={atk:{n:'Attack',ic:'atk',col:'#ff7043',v:[6,10,15,22,30,40,52]},hp:{n:'HP',ic:'heart',col:'#66bb6a',v:[6,10,15,22,30,40,52]},def:{n:'Defense',ic:'shield',col:'#42a5f5',v:[8,13,20,28,38,50,65]},
  crit:{n:'Crit chance',ic:'crit',col:'#ffca28',v:[3,4,6,8,11,15,19]},cdmg:{n:'Crit damage',ic:'cdmg',col:'#ff3d3d',v:[6,8,11,14,18,22,22]},aspd:{n:'Attack speed',ic:'aspd',col:'#26c6da',v:[4,6,9,13,17,22,28]},en:{n:'Skill damage',ic:'energy',col:'#ffab00',v:[6,10,15,22,30,40,52]}};
-const GNAMES={tool:['Rusty Blade','Steel Blade','Riftblade','Duelist Blade','Golden Blade','Titan Breaker','Celestial Blade'],helm:['Cloth Cap','Iron Helm','Sentinel Helm','Carbon Helmet','Golden Helmet','Crown of Cinders','Halo of the Rift'],
- vest:['Padded Armor','Battle Armor','Runed Armor','Sentinel Plate','Golden Plate','Mythic Exo-Suit','Starforged Exo-Suit'],glove:['Cotton Gloves','Leather Gloves','Grip Gloves','Shock Gloves','Golden Gauntlets','Titan Fists','Nova Gauntlets'],
- boots:['Worn Boots','Scout Boots','Iron Boots','Duelist Boots','Golden Boots','Surge Boots','Warp Boots'],chip:['Faded Rune','Power Rune','Attuned Rune','Greater Rune','Golden Rune','Quantum Rune','Singularity Rune']};
+const GNAMES={tool:['Rusty Blade','Steel Blade','Riftblade','Duelist Blade','Golden Blade','Titan Breaker','Celestial Blade'],helm:['Cloth Cap','Iron Helm','Sentinel Helm','Runesteel Helm','Golden Helmet','Crown of Cinders','Halo of the Rift'],
+ vest:['Padded Armor','Battle Armor','Runed Armor','Sentinel Plate','Golden Plate','Mythic Aegis','Starforged Plate'],glove:['Cotton Gloves','Leather Gloves','Grip Gloves','Shock Gloves','Golden Gauntlets','Titan Fists','Nova Gauntlets'],
+ boots:['Worn Boots','Scout Boots','Iron Boots','Duelist Boots','Golden Boots','Surge Boots','Warp Boots'],chip:['Faded Rune','Power Rune','Attuned Rune','Greater Rune','Golden Rune','Astral Rune','Eclipse Rune']};
 // v16-89 (Marius): ASCENDED = gear grade above Mythic (grade 6, gear only) + gear STARS ★1-★5 (merge an identical piece: same slot + same grade)
 const ASC={n:'Ascended',c:'#2ef3ff',d:'#04505e'},GG=r=>r>=6?ASC:TE().GRADES[r],GGLOW=['','','','#d070ff','#ffd54a','#ff3d3d','#2ef3ff'];
 const GSTARMAX=0,GSTAR_K=.2,ASC_CH=29,GSTARMAX6=20,gsMax=it=>it&&it.r>=6?GSTARMAX6:GSTARMAX; // v16-99: Ascended ★1…★20 (every 5 = new color + new stat)
@@ -1068,12 +1068,12 @@ const ZB={atk:0,hp:0,def:0,crit:0,cdmg:0,aspd:0,en:0};
 // ---------------------------------------------------------------- v16-51: HERO SETS (Marius: 6 special pieces per class; every extra piece unlocks a bonus, battle only)
 // a set piece is a normal item (any grade from Rare up) with it.set = class key; the bonus counts only on a hero of THAT class
 const SETS={
- engine:{n:'Iron Piston',p:['Piston Hammer','Piston Helm','Piston Plate','Hydraulic Fists','Piston Boots','Engine Core'],t:[[['hp',8]],[['def',10]],[['atk',8]],[['hp',10]],[['def',15],['en',15]]]},
- tuning:{n:'Nitro Rush',p:['Nitro Impact Gun','Nitro Racing Helmet','Nitro Racing Vest','Nitro Gloves','Nitro Jet Boots','Nitro Race ECU'],t:[[['atk',8]],[['crit',4]],[['aspd',8]],[['atk',10]],[['crit',6],['aspd',10]]]},
- inspect:{n:'Laser Scope',p:['Laser Scanner','Scope Helmet','Circuit Vest','Laser Gloves','Light-Strip Boots','Scan Crystal'],t:[[['atk',8]],[['crit',4]],[['en',10]],[['atk',10]],[['crit',6],['en',15]]]},
- service:{n:'Field Medic',p:['Healing Wrench','Medic Helmet','Medic Vest','Healing Gloves','Medic Boots','Heart Chip'],t:[[['hp',8]],[['en',10]],[['def',8]],[['hp',10]],[['en',20],['hp',8]]]},
- paint:{n:'Color Storm',p:['Rainbow Spray Gun','Painter Mask','Splash Vest','Dripping Gloves','Splash Boots','Palette Chip'],t:[[['atk',8]],[['en',10]],[['hp',8]],[['atk',10]],[['en',15],['aspd',10]]]},
- elec:{n:'Thunder Coil',p:['Tesla Wrench','Coil Helmet','Battery Vest','Arc Gloves','Spark Boots','Thunder Cell'],t:[[['atk',8]],[['aspd',8]],[['en',10]],[['atk',10]],[['aspd',10],['crit',6]]]}};
+ engine:{n:'Iron Bastion',p:['Bastion Maul', 'Bastion Helm', 'Bastion Plate', 'Ward Gauntlets', 'Bastion Sabatons', 'Amber Ward'],t:[[['hp',8]],[['def',10]],[['atk',8]],[['hp',10]],[['def',15],['en',15]]]},
+ tuning:{n:'Ember Dash',p:['Emberbrand', 'Ember Drake Helm', 'Ember Cuirass', 'Duelist Gauntlets', 'Ember Greaves', 'Ember Seal'],t:[[['atk',8]],[['crit',4]],[['aspd',8]],[['atk',10]],[['crit',6],['aspd',10]]]},
+ inspect:{n:'Moonseeker',p:['Moonseeker Bow', 'Moonwatch Mask', 'Moonweave Cuirass', 'Moonseeker Bracers', 'Moonstep Boots', 'Sapphire Seal'],t:[[['atk',8]],[['crit',4]],[['en',10]],[['atk',10]],[['crit',6],['en',15]]]},
+ service:{n:'Dawnkeeper',p:['Dawnkeeper Mace', 'Dawnkeeper Helm', 'Dawnkeeper Vestments', 'Dawnkeeper Gloves', 'Dawnstep Boots', 'Emerald Blessing'],t:[[['hp',8]],[['en',10]],[['def',8]],[['hp',10]],[['en',20],['hp',8]]]},
+ paint:{n:'Prismweave',p:['Prism Staff', 'Amethyst Circlet', 'Prismweave Mantle', 'Prismweave Gloves', 'Prismstep Boots', 'Prismatic Seal'],t:[[['atk',8]],[['en',10]],[['hp',8]],[['atk',10]],[['en',15],['aspd',10]]]},
+ elec:{n:'Stormforged',p:['Storm Scepter', 'Stormcrest Helm', 'Stormforged Mantle', 'Arc Gauntlets', 'Stormstep Boots', 'Thunder Rune'],t:[[['atk',8]],[['aspd',8]],[['en',10]],[['atk',10]],[['aspd',10],['crit',6]]]}};
 // v16-246 (Marius 23 nov): EVERY gear piece is a set piece (6 sets = the 6 classes, same chance each, all grades, all sources).
 // Every set piece has its own random SET STAT (it.ss); on a hero of that class it adds SET_P[grade] % of that stat (doubles allowed).
 // All active set pieces of the same grade (2+) → the whole set bonus ×1.5. The Legend class / Torque King set are gone.
@@ -1231,7 +1231,7 @@ const IDRAW={
     x.strokeStyle='rgba(255,138,101,.9)';x.lineWidth=2;for(const a of [0,1.05,2.1]){x.save();x.translate(64,64);x.rotate(a);x.beginPath();x.ellipse(0,0,34,11,0,0,TAU);x.stroke();x.restore();}spark(30,30,6,'#ffd180');}
   shine(o+6,o+5,S*.5,4,.4);}};
 // v15: the 6 gear pictures from the player (same picture for every grade – the grade shows in the frame and the glow)
-const ITIMG={};['tool','helm','vest','glove','boots','chip'].forEach(k=>{const i=new Image();i.src=k==='tool'?'img/raidbrand/it_weapon.svg':k==='chip'?'img/raidbrand/it_rune.svg':'img/ui/it_'+k+'.webp';ITIMG[k]=i;});
+const ITIMG={};['tool','helm','vest','glove','boots','chip'].forEach(k=>{const i=new Image();i.src='img/ui/it_'+k+'.webp';ITIMG[k]=i;});
 const itOK=s=>ITIMG[s]&&ITIMG[s].complete&&ITIMG[s].naturalWidth>0;
 // v16-52: Marius' set pictures (7 classes × 6 pieces, img/ui4/st_<class>_<slot>.webp) – a set piece shows its own picture
 let stT=0;const stRe=()=>{clearTimeout(stT);stT=setTimeout(()=>{try{if($('cpGear').classList.contains('open'))renderGear();}catch(e){}},150);}; // a set picture arrived → redraw the open HEROES / BAG page once
@@ -1244,16 +1244,19 @@ function itemArtCv0(s,r){const c=document.createElement('canvas');c.width=c.heig
 // v16-511: the icon drawn while its picture is still loading is kept too (key+'~') – before, EVERY redraw of the HEROES / BAG page made
 // it again (toDataURL = slow), ~2 s frozen on a budget phone the first time a hero page opened. itWarm() prepares the bag's icons after start.
 function itemIconURL(s,r,set){const key='it'+s+r+(set||'');if(ICC[key])return ICC[key];const ok=set?stOK(set,s):itOK(s);if(!ok&&ICC[key+'~'])return ICC[key+'~'];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  const col=GG(r).c,dk=GG(r).d;const bg=x.createRadialGradient(64,58,6,64,64,96);bg.addColorStop(0,hexC(col,-.15));bg.addColorStop(.45,dk);bg.addColorStop(1,'#07090c');x.fillStyle=bg;x.fillRect(0,0,128,128);
-  x.globalAlpha=.18;x.strokeStyle='#fff';x.lineWidth=10;for(let i=0;i<8;i++){x.save();x.translate(64,64);x.rotate(i/8*TAU+.2);x.beginPath();x.moveTo(0,0);x.lineTo(0,-100);x.stroke();x.restore();}x.globalAlpha=1;
+  const bg=x.createRadialGradient(64,58,8,64,64,87);bg.addColorStop(0,GG(r).d);bg.addColorStop(.63,'#191421');bg.addColorStop(1,'#0c0a10');x.fillStyle=bg;x.fillRect(0,0,128,128);
   x.save();x.shadowColor='rgba(0,0,0,.75)';x.shadowOffsetY=4;x.shadowBlur=6;x.drawImage(itemArtCv(s,r,set),0,0);x.restore();
   const kk=ok?key:key+'~',u=window.cvURL(c,(b,u0)=>{if(ICC[kk]===u0)ICC[kk]=b;});ICC[kk]=u;return u;}
 function itWarm(){try{const g=GR(),L=[],seen=new Set();for(const it of g.inv){const k=it.s+it.r+(it.set||'');if(seen.has(k))continue;seen.add(k);if(it.set)stImg(it.set,it.s);L.push(it);}
   const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),50));let i=0,w=0;
   const step=d=>{let n=0;while(i<L.length&&(n<1||d.timeRemaining()>6)){const it=L[i];if(it.set?stOK(it.set,it.s):itOK(it.s)){itemIconURL(it.s,it.r,it.set);i++;n++;}else if(++w>20){i++;}else{setTimeout(()=>ric(step),400);return;}}if(i<L.length)ric(step);};ric(step);}catch(e){}}
 (function itWarmGo(){const l=document.getElementById('loader');if(!l||!l.classList.contains('hide')||!window.__TE){setTimeout(itWarmGo,1500);return;}setTimeout(itWarm,3000);})();
-function itemCard(it,extra,cls,ss){const T=TE(),i=Math.min(6,it.r),r=T.FIN[i],p=T.FPL[i];
-  return `<div class="gi ${cls||''}${it.r>=6?' asc':''}${it.set&&ss?' s'+ss:''}" data-it="${it.id}"${it.set&&ss==='On'?` style="--sc:${GG(it.r).c}"`:''}><div class="fc"><img class="ff" src="img/fr${i}.webp">${it.sr?gStars(it):''}<img class="fp" src="${itemIconURL(it.s,it.r,it.set)}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"><span class="fs" style="top:${p[0]}%;height:${p[1]}%">${gLvTxt(it)}</span>${it.set?`<img class="setB" src="${RLI(affinityRole(it.set))}" alt="SET">`:''}</div>${extra||''}</div>`;}
+function gearTileArt(r,src,label,set,stars="",affinity=""){
+ return `<div class="fc ashGearTile" data-grade="${r}" style="--gear-color:${GG(r).c}"><img class="fp" src="${src}" alt="">${stars}<span class="fs">${label}</span>${set?`<img class="setB" src="${RLI(affinityRole(set))}" alt="${affinityTitle(set)}">`:''}${affinity?`<b class="gearAffinity ${affinity}" aria-label="${affinity==='On'?'Matching set':'Different affinity'}">${affinity==='On'?'✓':'×'}</b>`:''}</div>`;
+}
+function itemCard(it,extra,cls,ss){
+ return `<div class="gi ${cls||''}${it.r>=6?' asc':''}${it.set&&ss?' s'+ss:''}" data-it="${it.id}"${it.set&&ss==='On'?` style="--sc:${GG(it.r).c}"`:''}>${gearTileArt(it.r,itemIconURL(it.s,it.r,it.set),gLvTxt(it),it.set,it.sr?gStars(it):'',it.set?ss:'')}${extra||''}</div>`;
+}
 
 // ---------------------------------------------------------------- team helpers
 function myMechs(){const T=TE(),o=[];
@@ -3725,52 +3728,42 @@ function drawHUD(t){HIT=[];const top=10,bh=38;
       g.font='900 '+Math.round(Math.min(9.5,cw/7.2))+'px Game,system-ui';g.textAlign='center';g.fillStyle='#fff';g.fillText(u.h.n.slice(0,11),x+cw/2,y+ch-23);}
     g.restore();HIT.push({x,y,w:cw,h:ch,id:'card',u});});
 }
-// v16-17: battle cards use the grade frames (img/fr0-5, Marius' pictures). The frame is stretched only on a plain
-// strip of its sides (FSTR, rows of the 220-px picture) so it gets as tall as the card without bending the corners.
-const FRM=[0,1,2,3,4,5].map(i=>{const im=new Image();im.src='img/fr'+i+'.webp';return im;});
-const FWIN=[[8.5,17.5,83,61.5],[8.5,17.5,83,61.5],[8.5,18,83,61],[15.5,17.5,69,55],[14.5,20.5,71,50],[17.8,21.5,64.4,46.5]]; // window % (same as the Team page)
-const FPLT=[[81,11],[81,11],[81,11],[73.5,9.5],[74.5,9.5],[74.5,9]]; // bottom plate % (top, height)
-const FSTR=[[62,78],[62,78],[62,78],[60,76],[58,74],[96,108]];
+// The battle card reuses the roster frames. Static art is composited into fcLayer.
+const FRM=[0,1,2,3,4,5].map(i=>{const im=new Image();im.src='img/raidbrand/grade-forged-'+i+'.webp';return im;});
 const FACE={m4_6:0.5,m4_7:0.5,m4_8:0.5,m4_9:0.5,m4_10:0.5,m5_7:0.55,m5_6:0.5,m5_4:0.55,m5_5:0.55,m5_3:0.5,m0_0:0.7,m0_1:0.64,m0_2:0.64,m0_3:0.68,m0_4:0.6,m0_5:0.66,m0_6:0.62,m0_7:0.58,m0_8:0.58,m0_9:0.55,m1_0:0.55,m1_1:0.62,m1_2:0.58,m1_3:0.66,m1_4:0.62,m1_5:0.58,m1_6:0.58,m1_7:0.62,m1_8:0.58,m2_0:0.64,m2_1:0.58,m2_2:0.58,m2_3:0.66,m2_4:0.62,m2_5:0.62,m2_6:0.62,m2_7:0.65,m3_0:0.6,m3_1:0.6,m3_2:0.65,m3_3:0.62,m3_4:0.62,m3_5:0.65,m3_6:0.65,m4_0:0.64,m4_1:0.52,m4_2:0.62,m4_3:0.6,m4_4:0.58,m4_5:0.66,m5_0:0.5,m5_1:0.62,m5_2:0.5}; // v16-40: where the face is in each portrait (0-1 of the width) → card window centred on it
-function drawFCard0(u,x,y,cw,ch,ready,t,M){const h=u.h,i=h.crew?0:Math.min(5,h.gr|0),im=FRM[i];
-  if(!im.complete||!im.naturalWidth)return false;
-  const iw=im.naturalWidth,ih=im.naturalHeight;let s=cw/iw;if(ih*s>ch)s=ch/ih;
-  const fw=iw*s,fx=x+(cw-fw)/2,ex=ch-ih*s,[a,b]=FSTR[i],mid=(b-a)*s+ex;
-  const Y=sy=>sy<=a?y+sy*s:sy>=b?y+sy*s+ex:y+a*s+(sy-a)/(b-a)*mid;
-  const F=FWIN[i],wx=fx+F[0]/100*fw,ww=F[2]/100*fw,wy=Y(F[1]/100*ih),wb=Y((F[1]+F[3])/100*ih),wh=wb-wy;
-  const GR=TE().GRADES[h.crew?0:h.gr]||TE().GRADES[0];
-  if(M){FCG={wx,wy,ww,wh,wb};if(M===2){const rb=Math.min(18,ww*.34);g.drawImage(liveRoleBadge(h),wx+1,wy+1,rb,rb);
-    const P=FPLT[i],py=Y((P[0]+P[1]/2)/100*ih),st=h.crew?'CREW':SL(h);
-    g.font='900 '+Math.max(7,Math.min(10,fw/7))+'px Game,system-ui';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(st,fx+fw/2,py+3.5);g.fillStyle=GR.c;g.fillText(st,fx+fw/2,py+3.5);return true;}
-    if(M===3){g.save();g.shadowColor='#ffb300';g.shadowBlur=24;g.drawImage(im,0,0,iw,a,fx,y,fw,a*s);g.drawImage(im,0,a,iw,b-a,fx,y+a*s,fw,mid);g.drawImage(im,0,b,iw,ih-b,fx,y+a*s+mid,fw,(ih-b)*s);g.restore();return true;}}
-  // frame: top · stretched strip · bottom (drawn first – its window is opaque · glows when the skill is ready)
-  g.save();if(ready){const p=.5+.5*Math.sin(t*8);g.shadowColor='#ffb300';g.shadowBlur=12+p*12;}
-  g.drawImage(im,0,0,iw,a,fx,y,fw,a*s);g.drawImage(im,0,a,iw,b-a,fx,y+a*s,fw,mid);g.drawImage(im,0,b,iw,ih-b,fx,y+a*s+mid,fw,(ih-b)*s);
-  g.restore();
-  // window: grade-coloured background + portrait (head at the top)
-  g.save();g.beginPath();g.rect(wx,wy,ww,wh);g.clip();
-  const bg=g.createLinearGradient(0,wy,0,wb);bg.addColorStop(0,GR.d);bg.addColorStop(1,'#07090c');g.fillStyle=bg;g.fillRect(wx,wy,ww,wh);
-  const pc=portraitCv(h);if(pc){const K=(pc.naturalWidth||pc.width)/128,AH=wh-22,wide=ww>AH;let sw=clamp(128*ww/AH,78,128),sH=128,y0=0,dh=ww*128/sw;
-    if(wide){sw=128;sH=Math.max(48,128*AH/ww);y0=clamp(.38*128-sH/2,0,128-sH);dh=AH;} // v16-40: wide card (few heroes) → show the face, not the top of the head
-    const x0=clamp((FACE[h.id]||.6)*128-sw/2,0,128-sw);g.drawImage(pc,x0*K,y0*K,sw*K,sH*K,wx,wy,ww,dh);
-    const sh=g.createLinearGradient(0,wy+dh-18,0,wy+dh);sh.addColorStop(0,'rgba(7,9,12,0)');sh.addColorStop(1,'rgba(7,9,12,1)');g.fillStyle=sh;g.fillRect(wx,wy+dh-18,ww,18);
-    g.fillStyle='#07090c';g.fillRect(wx,wy+dh,ww,wh-dh+1);}
-  // name (shrinks to fit) + HP + energy at the bottom of the window
-  let fs=Math.min(10,cw/6.6);g.font='900 '+fs+'px Game,system-ui';const tw=g.measureText(h.n).width;if(tw>ww-4){fs*=(ww-4)/tw;g.font='900 '+fs+'px Game,system-ui';}
-  g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(h.n,wx+ww/2,wb-17);g.fillStyle='#fff';g.fillText(h.n,wx+ww/2,wb-17);
-  if(M===1){g.restore();return true;}
-  const bx=wx+3,bw=ww-6;
-  g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-13,bw,5);g.fillStyle='#66bb6a';g.fillRect(bx,wb-13,bw*Math.max(0,u.hp/u.max),5);
-  g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-7,bw,5);g.fillStyle=u.en>=100?'#ffd54a':'#ff9800';g.fillRect(bx,wb-7,bw*u.en/100,5);
-  if(ready){g.fillStyle='rgba(255,179,0,'+(.18+.15*Math.sin(t*8))+')';g.fillRect(wx,wy,ww,wh);}
-  g.restore();
-  // role badge (top-left of the window) · +stars on the bottom plate
-  const rb=Math.min(18,ww*.34);g.drawImage(liveRoleBadge(h),wx+1,wy+1,rb,rb);
-  const P=FPLT[i],py=Y((P[0]+P[1]/2)/100*ih),st=h.crew?'CREW':SL(h);
-  g.font='900 '+Math.max(7,Math.min(10,fw/7))+'px Game,system-ui';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(st,fx+fw/2,py+3.5);g.fillStyle=GR.c;g.fillText(st,fx+fw/2,py+3.5);
-  if(ready){g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.42);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.42);}
-  if(u.dead){g.globalAlpha=1;g.font='900 22px Game,system-ui';g.fillText('💀',x+cw/2,wy+wh*.42);}
-  return true;}
+function drawFCard0(u,x,y,cw,ch,ready,t,M){
+ const h=u.h,i=h.crew?0:Math.min(5,h.gr|0),im=FRM[i];
+ if(!im.complete||!im.naturalWidth)return false;
+ const vx=x+3,vy=y,vw=Math.max(9,cw-6),vh=Math.min(vw*1.27,ch-34),wx=vx+2.5,wy=vy+2.5,ww=vw-5,wb=y+ch-14,wh=vh-4;
+ const gr=TE().GRADES[i],name=String(h.n).split(',')[0];
+ const status=()=>{
+  const r=Math.min(13,vw*.24);g.drawImage(liveRoleBadge(h),vx+3,y+ch-14,r,r);
+  const st=h.crew?'CREW':SL(h),fs=Math.min(9,vw/6.7);g.font='900 '+fs+'px Game,system-ui';g.textAlign='center';g.fillStyle=gr.c;g.fillText(st,x+cw*.56,y+ch-4,Math.max(14,vw-r-5));
+ };
+ if(M)FCG={wx,wy,ww,wh,wb};
+ if(M===2){status();return true;}
+ if(M===3){g.save();g.shadowColor=gr.c;g.shadowBlur=15;g.drawImage(im,vx,vy,vw,vh);g.restore();return true;}
+ const bg=g.createLinearGradient(0,vy,0,y+ch);bg.addColorStop(0,gr.d);bg.addColorStop(.7,'#1c1420');bg.addColorStop(1,'#110e18');
+ g.fillStyle=bg;rr(g,vx,vy,vw,ch,7);g.fill();g.strokeStyle=gr.c+'60';g.lineWidth=.85;g.stroke();
+ const pc=portraitCv(h);
+ if(pc){
+  const n=pc.naturalWidth||pc.width,sh=pc.naturalHeight||pc.height,ar=ww/wh,cr=n/sh;
+  const sampledW=ar<cr?sh*ar:n,sampledH=ar>cr?n/ar:sh;
+  const sx=clamp((FACE[h.id]||.55)*n-sampledW/2,0,n-sampledW),sy=clamp(sh*.43-sampledH/2,0,sh-sampledH);
+  g.save();g.beginPath();rr(g,wx,wy,ww,wh,4);g.clip();g.drawImage(pc,sx,sy,sampledW,sampledH,wx,wy,ww,wh);g.restore();
+ }
+ g.drawImage(im,vx,vy,vw,vh);
+ const fs=Math.min(9.5,cw/6.6);g.font='900 '+fs+'px Game,system-ui';g.textAlign='center';g.fillStyle='#fff0db';
+ // The name and the two status bars sit under the portrait.
+ g.fillText(name,x+cw/2,wb-17,vw-4);
+ if(M===1)return true;
+ const bx=wx+3,bw=ww-6;
+ g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-13,bw,5);g.fillStyle='#66bb6a';g.fillRect(bx,wb-13,bw*Math.max(0,u.hp/u.max),5);
+ g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-7,bw,5);g.fillStyle=u.en>=100?'#ffd54a':'#ff9800';g.fillRect(bx,wb-7,bw*u.en/100,5);
+ status();
+ if(ready){g.save();g.shadowColor=gr.c;g.shadowBlur=10;g.drawImage(im,vx,vy,vw,vh);g.restore();g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.77);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.77);}
+ if(u.dead){g.globalAlpha=1;g.font='900 22px Game,system-ui';g.fillText('💀',x+cw/2,wy+wh*.48);}
+ return true;}
 // Card cache (test 3 dec 2026): the hero cards at the bottom barely change, but were fully redrawn every frame
 // (frame 3×, portrait, gradients, name + stars with outline = ~15% of a budget phone's frame). Now the still parts are
 // drawn once into small canvases (pixel-aligned, so they look the same) and only HP / energy / TAP! are drawn each frame.
@@ -3796,10 +3789,10 @@ function drawFCard(u,x,y,cw,ch,ready,t){const h=u.h,im=FRM[h.crew?0:Math.min(5,h
   const {wx,wy,ww,wh,wb}=G,bx=wx+3,bw=ww-6;
   g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-13,bw,5);g.fillStyle='#66bb6a';g.fillRect(bx,wb-13,bw*Math.max(0,u.hp/u.max),5);
   g.fillStyle='rgba(0,0,0,.8)';g.fillRect(bx,wb-7,bw,5);g.fillStyle=u.en>=100?'#ffd54a':'#ff9800';g.fillRect(bx,wb-7,bw*u.en/100,5);
-  if(ready){g.fillStyle='rgba(255,179,0,'+(.18+.15*Math.sin(t*8))+')';g.fillRect(wx,wy,ww,wh);}
+  if(ready){g.fillStyle='rgba(255,209,111,'+(.20+.15*Math.sin(t*8))+')';g.fillRect(bx,wb-7,bw,5);}
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(C.b,X0,Y0);g.restore();
-  if(ready){g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.42);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.42);}
-  if(u.dead){g.globalAlpha=1;g.font='900 22px Game,system-ui';g.fillText('💀',x+cw/2,wy+wh*.42);}
+  if(ready){g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.77);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.77);}
+  if(u.dead){g.globalAlpha=1;g.font='900 22px Game,system-ui';g.fillText('💀',x+cw/2,wy+wh*.77);}
   return true;}
 function drawBanner(t){const b=B.banner;if(!b)return;if(b.img){const im=fxImg(b.img);if(im.complete&&im.naturalWidth){const k=b.t,al=k<.12?k/.12:k>1.05?Math.max(0,(1.3-k)/.25):1,bw=Math.min(W*.98,520*S),bh=bw*im.naturalHeight/im.naturalWidth,sc=k<.18?1.35-.35*(k/.18):1+.03*Math.sin(k*18)*Math.max(0,1-k),y=H*.3; // v16-237: Marius's banner pictures
     g.save();g.globalAlpha=al;g.translate(W/2,y);g.scale(sc,sc);g.drawImage(im,-bw/2,-bh/2,bw,bh);g.restore();return;}}if(FX2&&b.u)return drawBanner2(t,b);const k=b.t,a=k<.15?k/.15:k>1.05?Math.max(0,(1.3-k)/.25):1;const y=H*.3;
@@ -3974,7 +3967,7 @@ function finish(win,retreat){running=false;cancelAnimationFrame(raf);if(B.tw)ret
       ${si<NST-1?'<div class="anx" data-a="atog"><span>⟳ AUTO NEXT</span><i id="anxC"></i><b id="anxS"></b></div>':''}
       <div class="cpRow">${si<NST-1?'<button class="cpGo" data-a="next">NEXT ▶</button>':''}<button class="cpGo alt" data-a="map">CAMPAIGN</button></div>${gtk?'<button class="cpGo alt" data-a="gsum">'+GTKI+' GEAR SUMMON</button>':''}${drops.length?'<button class="cpGo alt" data-a="gear">'+IMGI(glyphURL('bag','#ffd9b0'))+' EQUIP GEAR</button>':''}</div>`;}
   else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">STAGE ${lab} · ${S0.n.toUpperCase()}<small>HOW TO GET STRONGER – tap one</small></div>
-      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>works only in battles</span></div>
+      <div class="rsDB b0" data-a="gear"><img src="img/raidbrand/relic-forge.webp"><span><b>Equip & upgrade gear</b>works only in battles</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more mechanics</b>higher color = much stronger · duplicates +1 star</span></div>
       <div class="rsDB b2" data-a="team"><img src="img/ui9/essence.webp"><span><b>Level up your heroes</b>Essence → LEVEL UP · Ascension every 20 levels</span></div>
       <button class="rsGo" data-a="retry">RETRY</button></div>
@@ -4358,12 +4351,12 @@ function gPage(p){gpg=p;$('cpGear').classList.toggle('mixRoster',!p);if(!p&&wind
 let svPick=null,svSkip=new Set();const svGG=()=>{const g=GR();if(!g.svG)g.svG=[1,1,0,0,0,0];return g.svG;};
 function svList(all){const g=GR(),G0=svGG(),L=g.inv.filter(it=>!ownerOf(it)&&it.r<6&&G0[it.r]&&!svSkip.has(it.id)).sort((a,b)=>a.r-b.r||a.lv-b.lv);return all?L:L.slice(0,20);}
 const svAuto=it=>{const g=GR();return !!g.asv&&it.r<6&&svGG()[it.r];};
-function svFx(n,sum){const T=TE(),b=$('svGo');try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}const o=document.createElement('div');o.className='svFx';o.innerHTML=`<img src="img/ui2/i_scrap.webp"><b>+${GPN(sum)}</b><small>${n} item${n>1?'s':''} salvaged</small>`;$('gSalv').appendChild(o);setTimeout(()=>o.remove(),1700);}
+function svFx(n,sum){const T=TE(),b=$('svGo');try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}const o=document.createElement('div');o.className='svFx';o.innerHTML=`<img src="img/ui9/gparts.webp"><b>+${GPN(sum)}</b><small>${n} item${n>1?'s':''} salvaged</small>`;$('gSalv').appendChild(o);setTimeout(()=>o.remove(),1700);}
 function renderSalv(){const T=TE(),svG=svGG();const L=svList(),A=svPick=svList(1);let sum=0;A.forEach(it=>sum+=salvageV(it));
   $m('svSlots').innerHTML=Array.from({length:20},(_,k)=>{const it=L[k];return `<div class="svS" style="left:${[8.5,25.6,42.7,59.6,76.7][k%5]}%;top:${[33.7,44.3,54.9,65.4][k/5|0]}%">${it?`<div data-sx="${it.id}">${itemCard(it)}</div>`:''}</div>`;}).join('');
   $m('svInfo').innerHTML=`<div class="svT">${A.length?`<b>${A.length}</b> item${A.length>1?'s':''} · <b class="g">+${GPN(sum)}</b> <small style="color:#ffd54a">+ ${TE().ESI} Essence</small>`:'Nothing to salvage'}</div><div class="svC">${T.GRADES.slice(0,6).map((gr,i)=>`<b data-sv="${i}" class="${svG[i]?'on':''}" style="--c:${gr.c}">${gr.n.toUpperCase()}</b>`).join('')}</div>`;
   $('svGo').innerHTML=A.length?`SALVAGE ALL ${A.length}`:'—';$('svGo').classList.toggle('dis',!A.length);
-  $m('svHelp').innerHTML=`<div class="gNote">${IMGI('img/ui2/i_scrap.webp','1.3em','-.35em')} Gear that a hero wears is never salvaged. <b>Tap the grades</b> to choose what goes in (saved) · tap an item to keep it${svSkip.size?` · <u data-g="svReset">show kept items (${svSkip.size})</u>`:''}</div><button class="svAuto${GR().asv?' on':''}" data-g="svAuto">AUTO SALVAGE · ${GR().asv?'ON':'OFF'}<small>new gear of the chosen grades (campaign + Gear Summon) is salvaged at once · set pieces never</small></button>`;}
+  $m('svHelp').innerHTML=`<div class="gNote">${IMGI('img/ui9/gparts.webp','1.3em','-.35em')} Gear that a hero wears is never salvaged. <b>Tap the grades</b> to choose what goes in (saved) · tap an item to keep it${svSkip.size?` · <u data-g="svReset">show kept items (${svSkip.size})</u>`:''}</div><button class="svAuto${GR().asv?' on':''}" data-g="svAuto">AUTO SALVAGE · ${GR().asv?'ON':'OFF'}<small>new gear of the chosen grades (campaign + Gear Summon) is salvaged at once · set pieces never</small></button>`;}
 function cmpForHero(h,ov,xp,xc){return cmpBlock(unitStats(h),unitStats(h,ov),pow(h),pow(h,ov),xp,xc);}
 let gstar='';function popItem(id,keep){const T=TE(),G=T.G,g=GR(),it=itemById(id);if(!it)return;const h=gHero(),sl=GS[it.s],st=GSTAT[sl.st],o=ownerOf(it),oh=o&&T.HB[o];gsalv=0;gstar='';
   // v16-47: Marius' item card (img/ui2/item_f.webp): icon · name plate · 4 stat lines · EQUIP (green) / UPGRADE (blue) / SALVAGE (orange)
@@ -4375,7 +4368,7 @@ let gstar='';function popItem(id,keep){const T=TE(),G=T.G,g=GR(),it=itemById(id)
   let x=`<div class="itW"><button class="itX" data-p="x">✕</button><div class="itHave" title="Your Gear Parts">${TE().GPI}<span><small>YOU HAVE</small>${T.nf(G.gp||0)}</span></div><div class="itIc">${itemCard(it)}</div>
    <div class="itNm"><b style="color:${GG(it.r).c}">${itemName(it)}</b><small>${GG(it.r).n} ${sl.n} · ${it.r>=6?starsH(it.sr||0,1,1)+' '+(it.sr||0)+'/'+GSTARMAX6+' · ':''}+${it.lv} / +${GLV_MAX}</small>${it.set?`<small class="itSet">${IMGI(RLI(affinityRole(it.set)),'1.2em','-.3em')} ${SETS[it.set].n.toUpperCase()} SET · ${affinityTitle(it.set)} affinity</small>`:''}</div>
    <div class="itSt">${rows.slice(0,4).join('')}</div>
-   <div class="itBt">${b1}<button class="b2${mx||(G.gp||0)<c||!o?' dis':''}" data-p="${mx?'':'up'}" data-it="${it.id}">${mx?'MAX +'+GLV_MAX:!o?`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>equip first</small>`:`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>${GPN(c)}</small>`}</button><button class="b3" data-p="salv" data-it="${it.id}">${IMGI('img/ui2/i_scrap.webp','1.5em','-.45em')}SALVAGE<small>+${GPN(salvageV(it))}</small></button></div></div><div class="itMore">`;
+   <div class="itBt">${b1}<button class="b2${mx||(G.gp||0)<c||!o?' dis':''}" data-p="${mx?'':'up'}" data-it="${it.id}">${mx?'MAX +'+GLV_MAX:!o?`${IMGI('img/raidbrand/relic-forge.webp','1.5em','-.45em')}UPGRADE<small>equip first</small>`:`${IMGI('img/raidbrand/relic-forge.webp','1.5em','-.45em')}UPGRADE<small>${GPN(c)}</small>`}</button><button class="b3" data-p="salv" data-it="${it.id}">${IMGI('img/ui9/gparts.webp','1.5em','-.45em')}SALVAGE<small>+${GPN(salvageV(it))}</small></button></div></div><div class="itMore">`;
   x+=`<div class="gNote slvN">🔧 The <b>+</b> belongs to the hero's <b>${sl.n.toUpperCase()} SLOT</b>, not to the piece${o?` · <b style="color:${SLV_COL[slvTier(it.lv)]}">${oh?oh.n:''} ${sl.n} slot +${it.lv}</b>`:''}. Swap the piece – the + stays on the slot.</div>`;
   if(o&&ILV_ST[sl.st]){const l=iLvOf(it);x+=`<div class="gNote">📈 <b style="color:${iLvCol(l)}">LVL ${l}</b> = level of ${oh?oh.n:'the hero'} · every LVL <b>+0.1%</b>, every 10 LVL <b>BOOST +5%</b> ${st.n} → now <b style="color:${iLvCol(l)}">+${ILV_P(l)}%</b></div>`;}
   if(h){const cur=itemById((g.eq[h.id]||{})[it.s]);
@@ -4482,7 +4475,7 @@ $('cpGear').addEventListener('click',e=>{const rf=e.target.closest('[data-rf]');
   if(el.dataset.g==='sback'){gPage('bag');return;}
   if(el.dataset.g==='svReset'){svSkip.clear();renderSalv();return;}
   if(el.dataset.g==='salvGo'){const L=svPick||[];if(!L.length)return;let sum=0;L.forEach(it=>sum+=salvageV(it));
-    pop(`<div class="pT">${IMGI('img/ui2/i_scrap.webp','1.4em','-.4em')} Salvage ${L.length} item${L.length>1?'s':''}?</div><div class="gDrop">${L.map(it=>itemCard(it)).join('')}</div><div class="pD">You get <b style="color:#ffd54a">+${GPN(sum)}</b>. Salvaged gear is gone forever.</div><button class="cpGo" data-p="svok">✓ SALVAGE</button><button class="cpGo alt" data-p="x">CANCEL</button>`);return;}
+    pop(`<div class="pT">${IMGI('img/ui9/gparts.webp','1.4em','-.4em')} Salvage ${L.length} item${L.length>1?'s':''}?</div><div class="gDrop">${L.map(it=>itemCard(it)).join('')}</div><div class="pD">You get <b style="color:#ffd54a">+${GPN(sum)}</b>. Salvaged gear is gone forever.</div><button class="cpGo" data-p="svok">✓ SALVAGE</button><button class="cpGo alt" data-p="x">CANCEL</button>`);return;}
   if(el.dataset.g==='hsum'){if(T.openSummon){const sm=document.getElementById('sm');if(sm)sm.style.zIndex=30;T.openSummon('m');}return;}
   if(el.dataset.g==='art'){const h=gHero();if(h&&window.showSplash)showSplash(h.id);return;}
   if(el.dataset.g==='tool'){const h=gHero();if(h&&window.TFORGE)TFORGE.tool(h.id);return;}
@@ -4567,7 +4560,7 @@ function gsummon(n,paid,q){const T=TE(),g=GSD();   // q = quiet (v16-237 AUTO SU
   g.hist.length=Math.min(g.hist.length,60);if(sold)T.G.gp=(T.G.gp||0)+sold;if(window.EVT){EVT.add('gear',cnt);EVT.q('sum',cnt);}try{window.TEQ&&TEQ('gear',cnt);}catch(e){}T.save();gsBadge();if(!q)renderGSum();if(T.smRefresh)T.smRefresh();if(q)return res;gsResults(res,n,sold);}
 function gsBadge(){const b=$('cpGSB');if(b)b.innerHTML='<span>'+GTKI.replace('1.15em','1.3em')+' <b>'+GSD().tk+'</b></span><small>SUMMON</small>';}
 function gsTiles(){const T=TE(),ex=['tool','helm','vest','glove','boots','chip'];
-  return GS_RATE.map((p,r)=>{const i=r,fr=T.FIN[i],pl=T.FPL[i];return `<div class="gsT" data-r="${r}"><div class="fc"><img class="ff" src="img/fr${i}.webp"><img class="fp" src="${itemIconURL(ex[(r+gsTick)%6],r)}" style="left:${fr[0]}%;top:${fr[1]}%;width:${fr[2]}%;height:${fr[3]}%"><span class="fs" style="top:${pl[0]}%;height:${pl[1]}%">${p}%</span></div><b style="color:${T.GRADES[r].c}">${GS_NAMES[r]}</b></div>`;}).join('');}
+ return GS_RATE.map((p,r)=>`<div class="gsT" data-r="${r}">${gearTileArt(r,itemIconURL(ex[(r+gsTick)%6],r),p+'%')}<b style="color:${T.GRADES[r].c}">${GS_NAMES[r]}</b></div>`).join('');}
 let gsTick=0;
 const FORGE=new Image();FORGE.src='img/ui/forge.webp';
 // v15: the GEAR FORGE picture from the player + the 6 gear pictures floating over it
@@ -4715,7 +4708,7 @@ function twFinish(win,retreat){if(B.tw&&B.tw.demo){const cb=B.tw.cb,trn=B.tw.trn
       <div class="rsU">${rws.length>4?rws.slice(4).map(q=>q[0]+' '+q[1]).join(' · ')+' · ':''}Record: floor ${t.b} / ${TW_N}</div></div>
       <div class="rsM">${f<TW_N?ANX_ROW:''}<div class="cpRow">${f<TW_N?'<button class="cpGo nf" data-a="twnext">NEXT FLOOR ▶</button>':''}<button class="cpGo alt" data-a="tw">TOWER</button></div></div>`;}
   else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">RIFT TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
-      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>works only in battles</span></div>
+      <div class="rsDB b0" data-a="gear"><img src="img/raidbrand/relic-forge.webp"><span><b>Equip & upgrade gear</b>works only in battles</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more mechanics</b>higher color = much stronger · duplicates +1 star</span></div>
       <div class="rsDB b2" data-a="team"><img src="img/ui2/i_star1.webp"><span><b>Better team & skills</b>${F.mod>=0?'this floor: '+TW_MOD[F.mod].n:'Essence → LEVEL UP · Ascension'}</span></div>
       <button class="rsGo" data-a="twretry">RETRY</button></div>
@@ -4928,7 +4921,7 @@ function ctFinish(win,retreat){const T=TE(),G=T.G,t=ctG(),F=B.tw,k=F.ct,f=F.f;le
       <div class="rsU">${setTxt?'New set piece: <b>'+setTxt+'</b> · ':''}Record: floor ${t[k]} / ${CT_N}</div></div>
       <div class="rsM">${f<CT_N&&ctOpenK(k)?ANX_ROW:''}<div class="cpRow">${f<CT_N&&ctOpenK(k)?'<button class="cpGo nf" data-a="ctnext">NEXT FLOOR ▶</button>':''}<button class="cpGo alt" data-a="ct">TOWER</button></div></div>`;}
   else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${affinityTitle(k).toUpperCase()} TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
-      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>matching set pieces help a lot</span></div>
+      <div class="rsDB b0" data-a="gear"><img src="img/raidbrand/relic-forge.webp"><span><b>Equip & upgrade gear</b>matching set pieces help a lot</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more ${affinityTitle(k)} heroes</b>only matching affinities can enter</span></div>
       <div class="rsDB b2" data-a="gear"><img src="img/ui2/i_star1.webp"><span><b>Levels & stars</b>${F.mod>=0?'this floor: '+TW_MOD[F.mod].n:'duplicates +1 star'}</span></div>
       <button class="rsGo" data-a="ctnext">RETRY</button></div>
@@ -5270,8 +5263,8 @@ const wbCss=document.createElement('style');wbCss.textContent=`
 //  SURGE SANCTUM = SURGE BLESSING (+HP & attack for 3 h in Campaign / Rift Tower / Role Towers – not Arena, Cup, World Boss or Dungeons).
 // A key is used only when you WIN (a defeat costs nothing). Gear stats come from a seeded generator → the same item every time.
 const DG_K=['mine','forge','lab'],DG_N=1000,DG_UP=1.0035,DG_UNLOCK=15,DG_FREE=2,DG_PASS=2,DG_DAYS=30,DG_NIT_H=3,DG_PRICE='€2.99';
-const DG={mine:{n:'CRYSTAL MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Tool → Helmet → … ). Deeper floors = higher grade.'},
- forge:{n:'EMBER FORGE',c:'#ffab40',pool:['canister','turbo','brute','wraith','imp','scorp'],mini:'magma',boss:'wyrm',r:'SET PIECES',d:'One SET piece every win. Class and slot change in a fixed order. Deeper floors = higher grade.'},
+const DG={mine:{n:'CRYSTAL MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Weapon → Helmet → … ). Deeper floors = higher grade.'},
+ forge:{n:'EMBER FORGE',c:'#ffab40',pool:['canister','turbo','brute','wraith','imp','scorp'],mini:'magma',boss:'wyrm',r:'SET PIECES',d:'One SET piece every win. Set and slot change in a fixed order. Deeper floors = higher grade.'},
  lab:{n:'SURGE SANCTUM',c:'#64d8ff',pool:['battery','drone','bat','snake','airbag','moth'],mini:'neonc',boss:'omega',r:'SURGE BLESSING',d:'SURGE BLESSING: +HP & +attack for '+DG_NIT_H+' hours in Campaign, Rift Tower and Role Towers (not Arena, Cup, World Boss).'}};
 const DGS={k:null,sel:0,ret:0};
 const dgOK=()=>TE().G.cp.best>=DG_UNLOCK;
@@ -5404,7 +5397,7 @@ function dgFinish(win,retreat){const T=TE(),g=dgG(),F=B.tw,k=F.dg,f=F.f,D=DG[k];
       <div class="rsU">Best: floor ${g.b[k]} / ${DG_N} · ${ky} key${ky===1?'':'s'} left</div></div>
       <div class="rsM"><div class="cpRow${ky&&f<DG_N?' n3':''}">${ky&&f<DG_N&&f+1<=g.b[k]+1?'<button class="cpGo nf" data-a="dgnext">NEXT FLOOR ▶</button>':''}${ky?'<button class="cpGo alt" data-a="dgagain">AGAIN</button>':''}<button class="cpGo alt" data-a="dg">DUNGEON</button></div></div>`;}
   else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${D.n} · FLOOR ${f}<small>NO KEY USED – tap one to get stronger</small></div>
-      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>Crystal Mine + Ember Forge give gear</span></div>
+      <div class="rsDB b0" data-a="gear"><img src="img/raidbrand/relic-forge.webp"><span><b>Equip & upgrade gear</b>Crystal Mine + Ember Forge give gear</span></div>
       <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more mechanics</b>higher color = much stronger · duplicates +1 star</span></div>
       <div class="rsDB b2" data-a="team"><img src="img/ui2/i_star1.webp"><span><b>Better team & skills</b>or try an easier floor</span></div>
       <button class="rsGo" data-a="dgagain">RETRY</button></div>

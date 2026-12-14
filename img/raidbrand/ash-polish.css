@@ -316,3 +316,58 @@ html body #onl .sk-arena .ttl h1{font-size:24px}
 .ashGrade:nth-child(3n+2){--ash-frame-phase:-2.1s}
 .ashGrade:nth-child(3n){--ash-frame-phase:-3.2s}
 .ashGrade.isHidden .ashFrameSparkTrack{display:none!important}
+
+
+/* Painted gear housing is separate from portrait motion. The art, grade, and set
+   use the same slots every time, including reward cards and the gear bag. */
+.fc.ashGearTile{isolation:isolate;border-radius:8px;overflow:hidden;background:#1a131d;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gear-color) 45%,#443448);}
+.fc.ashGearTile::before{content:"";position:absolute;inset:0 0 10%;z-index:1;pointer-events:none;
+ border-image:var(--gear-frame) 68 / clamp(5px,2.4vw,14px) / 0 stretch;border-style:solid;border-width:0;}
+.fc.ashGearTile .fp{left:4%;top:3%;width:92%;height:84%;object-fit:contain}
+.fc.ashGearTile .fs{top:auto;bottom:1%;height:13%;font-size:clamp(7px,2.1vw,12px);color:#fff3dc;z-index:2}
+.fc.ashGearTile .setB{left:3%!important;top:3%!important;width:25%!important;max-width:23px}
+.gi.sOn .fc.ashGearTile::before,.gi.sOff .fc.ashGearTile::before{content:"";inset:0 0 10%;background:none;color:transparent;display:block;width:auto;height:auto;border-radius:0;box-shadow:none;pointer-events:none;z-index:1}
+.gi.sOn .fc.ashGearTile::after{inset:0;box-shadow:inset 0 0 0 1.5px var(--sc);animation:none}
+#gBag #gFil .gf:not([data-f=all]) img{width:24px;height:24px;object-fit:contain}
+.ashGearTile[data-grade="0"]{--gear-frame:url(grade-forged-0.webp)}
+.ashGearTile[data-grade="1"]{--gear-frame:url(grade-forged-1.webp)}
+.ashGearTile[data-grade="2"]{--gear-frame:url(grade-forged-2.webp)}
+.ashGearTile[data-grade="3"]{--gear-frame:url(grade-forged-3.webp)}
+.ashGearTile[data-grade="4"]{--gear-frame:url(grade-forged-4.webp)}
+.ashGearTile[data-grade="5"]{--gear-frame:url(grade-forged-5.webp)}
+.ashGearTile[data-grade="6"]{--gear-frame:url(grade-forged-2.webp)}
+.ashGearTile[data-grade="6"]::before{filter:hue-rotate(-35deg) saturate(.72) brightness(1.38)}
+
+.fc.ashGearTile .gearAffinity{position:absolute;z-index:5;right:5%;top:6%;width:13px;height:13px;display:grid;place-items:center;
+ color:#f8ffed;background:#20452a;font:900 9px/1 Game,system-ui;border-radius:50%;box-shadow:0 0 0 1px #b4e59b;}
+.fc.ashGearTile .gearAffinity.Off{background:#56252d;box-shadow:0 0 0 1px #e2959b}
+
+html body #onl #olArena.sk-arena{
+ background:linear-gradient(180deg,#100d18a3,#100b14ee 84%),url(ash-pvp-arena.webp) center 45%/cover no-repeat;
+}
+#gBag>.skH{height:clamp(117px,34vw,151px);aspect-ratio:auto;flex:none}
+#gBag .ashBagTitle{
+ position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;inset:5px 55px auto;
+ color:#ffedc9;font:900 clamp(15px,4.5vw,22px) Game,system-ui;letter-spacing:.065em;
+}
+#gBag .ashBagTitle img{width:34px;height:34px;object-fit:contain}
+#gBag #gBagFor{top:auto;bottom:40px}
+#gBag #gFil{top:auto;bottom:4px;height:33px}
+#gBag #gFil .gf:not([data-f=all]) img{width:27px!important;height:27px!important}
+#gBag #gInv .gGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#gBag #gInv .gSlot{background:#1b141d;border:1px solid #96695b52;border-radius:10px}
+#gBag #gInv .gSlot .gi{width:88%}
+
+#gBag #gInv{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+#gBag .gBagBar{
+ left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));
+ padding:6px 12px calc(7px + env(safe-area-inset-bottom));
+ background:linear-gradient(#2c2029,#18121b);
+ border-top:1px solid #aa7c624c;
+}
+#onl .ashArenaTeamCards{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;
+ max-width:284px;margin:12px auto;text-align:center;
+}
+#onl .ashArenaTeamCards .hfc{width:100%!important;max-width:82px;margin:auto}

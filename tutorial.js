@@ -152,7 +152,7 @@ const MG={arena:`<b>ARENA</b>: your battle team fights other players' teams. 5 f
   class:`<b>ROLE TOWERS</b> are open. Build teams of matching roles and affinities for each tower!`,
   boss:`<b>WORLD BOSS</b> is open! 3 keys a day: hit the boss as hard as you can and climb the damage ranking.`,
   dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Gear, set pieces and SURGE BLESSING.`,
-  forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the JUNKYARD and the SCRAP GOLEM. Also on the hero page, under the hero.`, // v16-388
+  forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the CINDER RUINS and the CINDER GOLEM. Also on the hero page, under the hero.`, // v16-388
   raid:`<b>SERVER RAID</b>: all players of 5 servers fight the same boss. Each boss stays 3 days, then 3 days of pause, then the other boss. 3 classes deal double damage, the other 3 deal nothing (IMMUNE). AUTO TEAM picks the right heroes. The raid weapon starts again at Lv 0 with empty stats every raid – save Raid Stones to go higher.`}; // v16-408
 let hubDone=false; // max one mini-guide each time the Battle Hub is opened
 setInterval(()=>{if(!isOpen('hub')){hubDone=false;return;}if(running||hubDone||!window.__TE)return;
