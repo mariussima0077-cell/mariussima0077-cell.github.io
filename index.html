@@ -2092,7 +2092,7 @@ FIN.forEach((_,i)=>{(new Image()).src='img/fr'+i+'.webp';});
 function fbox(h,sil,s){
   if(h.cat==='m'){
     const c=GRADES[h.gr].c, a=isAwk(h)&&mTier(s||0);
-    return '<div class="fc ashHeroTile'+(s!=null?' hasRank':'')+'" style="--heroGrade:'+c+'"><img class="fp" src="'+portrait(h,sil)+'" alt="">'+
+    return '<div class="fc ashHeroTile ashGrade'+(s!=null?' hasRank':'')+'" data-grade="'+h.gr+'" style="--heroGrade:'+c+'"><img class="fp" src="'+portrait(h,sil)+'" alt="">'+
       (s!=null?'<span class="fs'+(a?' awk':'')+'">'+(a?sStars(mTier(s)):'+'+s)+'</span>':'')+'</div>';
   }
   const i=FRI(h.gr),r=FIN[i],p=FPL[i];
