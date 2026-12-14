@@ -2089,7 +2089,13 @@ const FRI=g=>Math.min(5,g);
 const FIN=[[8.5,17.5,83,61.5],[8.5,17.5,83,61.5],[8.5,18,83,61],[15.5,17.5,69,55],[14.5,20.5,71,50],[17.8,21.5,64.4,46.5],[17.2,28.2,65.5,45.7]]; // [6] = ASCENDED gear frame (v16-90)
 const FPL=[[81,11],[81,11],[81,11],[73.5,9.5],[74.5,9.5],[74.5,9],[73.5,9]];
 FIN.forEach((_,i)=>{(new Image()).src='img/fr'+i+'.webp';});
-function fbox(h,sil,s){const i=FRI(h.gr),r=FIN[i],p=FPL[i];
+function fbox(h,sil,s){
+  if(h.cat==='m'){
+    const c=GRADES[h.gr].c, a=isAwk(h)&&mTier(s||0);
+    return '<div class="fc ashHeroTile'+(s!=null?' hasRank':'')+'" style="--heroGrade:'+c+'"><img class="fp" src="'+portrait(h,sil)+'" alt="">'+
+      (s!=null?'<span class="fs'+(a?' awk':'')+'">'+(a?sStars(mTier(s)):'+'+s)+'</span>':'')+'</div>';
+  }
+  const i=FRI(h.gr),r=FIN[i],p=FPL[i];
   return '<div class="fc"><img class="ff" src="img/fr'+i+'.webp"><img class="fp" src="'+portrait(h,sil)+'" style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%">'+
     (s!=null?'<span class="fs'+(isAwk(h)&&mTier(s)?' awk':'')+'" style="top:'+p[0]+'%;height:'+p[1]+'%">'+(isAwk(h)&&mTier(s)?sStars(mTier(s)):'+'+s)+'</span>':'')+'</div>';}
 function card(h,o,extra,big){const g=GRADES[h.gr];
