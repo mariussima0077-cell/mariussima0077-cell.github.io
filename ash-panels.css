@@ -210,3 +210,5 @@
 #sheet.sk-vip #shSkH>.hi{display:none}
 #sheet.sk-vip #shSkT{inset:0;width:100%;height:auto;min-width:0;font:900 clamp(20px,7vw,32px)/1.08 Game,system-ui;color:#ffe0b6}
 #sheet.sk-vip #shSkT small{color:#f6cbac;font-size:.44em;margin-top:3px}
+#wb #wbBox{background:linear-gradient(180deg,#1d142340 10%,#1d142315 28%,#211828cf 59%,#1b1522 100%),url(img/bbg/bg_boss_arena.webp) center 30%/cover}
+#wb #wbBox>.gsBg{display:none!important}
