@@ -39,6 +39,10 @@ const GAP={tap:.045,open:.12,close:.12,deny:.25,coin:.08,reward:.3,upgrade:.3,le
   sk_tank:.25,sk_warrior:.25,sk_ranger:.25,sk_mage:.25,sk_support:.25,ult:.5,
   alarm:1.2,whistle:.5,punch:.07,bark:.22,cuffs:.25,escape:.5,cash:.3,horn:2,chop:.11,scare:.3,siren:1.5,badge:.5,heat:.6,engine:.5,stun:.3};
 const K={
+  // Ashfront: a rising blade ring, a descending drum and a rough enrage octave.
+  ashClash(C,t,p){noise(C,t,.22,.21,480,.8,5700,.075);tone(C,t+.085,188*p,.29,.26,'sine',52);tone(C,t+.09,1580*p,.35,.08,'triangle',1380);tone(C,t+.09,2410*p,.25,.04,'sine',2200);},
+  ashBoss(C,t,p){tone(C,t,161*p,.54,.32,'sine',38);noise(C,t,.45,.28,1100,.6,130);tone(C,t+.08,310,.27,.12,'triangle',57);},
+  ashRage(C,t,p){noise(C,t,.4,.24,270,.7,2800,.06);tone(C,t,94*p,.38,.16,'triangle',215);tone(C,t+.07,172*p,.4,.16,'triangle',48);},
   // ---- interface
   tap(C,t,p){tone(C,t,880*p,.045,.16,'triangle',620*p);noise(C,t,.02,.07,4200,1);},
   open(C,t,p){noise(C,t,.16,.10,900,.8,3200,.03);tone(C,t,420*p,.12,.07,'sine',760*p);},
@@ -49,6 +53,8 @@ const K={
   reward(C,t){arp(C,t,[784,988,1175,1568],.07,.32,.11);noise(C,t+.2,.4,.04,7000,.7);},
   upgrade(C,t){noise(C,t,.05,.22,2400,1.4);tone(C,t,300,.12,.14,'triangle',200);noise(C,t+.13,.05,.22,2800,1.4);tone(C,t+.13,340,.12,.14,'triangle',220);arp(C,t+.28,[523,659,784,1046],.06,.3,.1);},
   levelup(C,t){arp(C,t,[392,523,659,784,1046],.06,.34,.11);tone(C,t,196,.45,.1,'sine',392);},
+  rift_charge(C,t){noise(C,t,.59,.19,220,.8,3500,.16);tone(C,t,86,.69,.14,'sine',52,.12);arp(C,t+.12,[294,440,587,880],.105,.28,.044,'triangle');},
+  rift_break(C,t){noise(C,t,.30,.22,4000,1.3,630);tone(C,t,112,.51,.25,'sine',36);for(const [f,v] of [[523,.10],[784,.07],[1046,.065],[1568,.028]])tone(C,t+.019,f,.51,v,'sine');},
   summon(C,t){noise(C,t,.55,.12,500,.7,5200,.25);tone(C,t,180,.55,.1,'sawtooth',720,.2);arp(C,t+.5,[1046,1318,1568,2093],.05,.4,.09);},
   // ---- battle
   hit(C,t,p){const f=470*p;for(const [m,v] of [[1,.2],[2.76,.09],[5.4,.045]])tone(C,t,f*m,.2/m+.05,v,'triangle');noise(C,t,.05,.24,2500,1.2);tone(C,t,150,.07,.12,'sine',70);},
@@ -133,7 +139,7 @@ const css=document.createElement('style');css.textContent=`
 #stg{position:fixed;inset:0;z-index:9400;display:none;flex-direction:column;background:#0b1118 url(img/forge/forge_bg.webp) center top/cover no-repeat;color:#fff;font:700 13px Body,system-ui}#stg::before{content:"";position:absolute;inset:0;background:linear-gradient(#000a,#000c);pointer-events:none}#stg>*{position:relative} /* v16-394 Marius' pictures */
 #stg.open{display:flex;animation:stgIn .18s ease-out}@keyframes stgIn{from{opacity:0;transform:translateY(14px)}}
 #stg .sgH{flex:none;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 8px 4px}
-#stg .sgH button{flex:none;width:56px;height:40px;border:0;background:url(img/ui8/ic_back.webp) center/contain no-repeat;font-size:0}
+#stg .sgH button{flex:none;width:56px;height:40px;border:0;background:url(img/raidbrand/ash-return.svg) center/contain no-repeat;font-size:0}
 #stg .sgH b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #stg .sgH img{flex:1;min-width:0;width:100%;height:auto;max-height:84px;object-fit:contain;filter:drop-shadow(0 3px 6px #000a)}
 #stg .sgB{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 12px calc(env(safe-area-inset-bottom) + 24px)}
@@ -155,7 +161,7 @@ function row(k,ttl,sub,on){return '<div class="sgR" data-sg="'+k+'"><div><b>'+tt
 function render(){const B=$('stgB');if(!B)return;const G=window.GFX||{man:'auto',eff:'std'},TN={hd:'HD',std:'STANDARD',low:'LOW'},lang=window.TE_LANG||'en';
   B.innerHTML='<h3>SOUND</h3>'+
     row('mus','🎵 MUSIC','Game music on the map and in battles',ST.mus)+
-    row('sfx','🔊 SOUND EFFECTS','Taps, hits, skills, rewards and thieves',ST.sfx)+
+    row('sfx','🔊 SOUND EFFECTS','Taps, hits, skills and rewards',ST.sfx)+
     '<h3>GAME</h3>'+
     row('cam','🎥 CAMERA ON THIEVES','When thieves come, the map moves to them by itself',ST.cam)+
     '<h3>GRAPHICS</h3>'+[['auto','⚙️ AUTO · recommended','The game checked your phone → <b>'+TN[G.man==='auto'?G.eff:(G.tier==='lo'?'low':'std')]+'</b> for you'],['hd','✨ HD · MAX QUALITY','Sharpest picture on good phones · uses more battery and memory'],['std','🖼️ STANDARD','Sharp picture, normal battery use'],['low','🍃 LOW · SMOOTH','For older phones – lighter picture, no lag, less battery']]

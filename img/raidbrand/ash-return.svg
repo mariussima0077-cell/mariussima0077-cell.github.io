@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44">
+<defs>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#ffe4a3"/><stop offset=".48" stop-color="#b97547"/><stop offset="1" stop-color="#583338"/></linearGradient>
+<linearGradient id="ore" x2=".2" y2="1"><stop stop-color="#583441"/><stop offset=".55" stop-color="#271925"/><stop offset="1" stop-color="#160f1c"/></linearGradient>
+</defs>
+<path d="M4 21 16 4H52L60 13V31L52 40H16Z" fill="url(#ore)" stroke="url(#rim)" stroke-width="2"/>
+<path d="M8 21 18 7H51L56 13 22 17Z" fill="#fcb484" opacity=".16"/>
+<path d="m18 22 15-12-2 8h13l5 4-5 4H31l2 8Z" fill="#ffda91" stroke="#9e5533"/>
+<path d="m20 22 12-10-2 7h14l3 3Z" fill="#ffefd1"/>
+</svg>

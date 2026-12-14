@@ -1,0 +1,72 @@
+/* Ashfront • keep the engine's floor list, key counters and purchase handlers. */
+#dgBox {container-type:size}
+#dgBox .dgBk {min-width:40px;min-height:40px}
+#dgBox .dgBk[data-dg=info] {right:5px;left:auto!important}
+#dgBox .ashFrameTitle {top:0!important;height:13%!important;left:0!important;width:100%!important}
+#dgBox .dgPB {top:15%!important;height:7%!important;min-height:40px}
+#dgBox .dgPS {top:23%!important;left:3%!important;width:94%!important;height:6%!important;font:700 clamp(10px,3cqw,14px)/1.2 Game,system-ui;background:#1a101aaa}
+#dgBox .dgPS span {white-space:normal}
+#dgBox .dgC {top:31%!important;width:30%!important;height:54%!important;overflow:hidden;border:1px solid var(--rim);border-radius:50% 50% 10px 10px / 11% 11% 10px 10px;box-shadow:0 6px 12px #080507cc;background:#1d141c;box-sizing:border-box}
+#dgBox [data-dk=mine] {left:3%!important;--rim:#7de3ff}
+#dgBox [data-dk=forge] {left:35%!important;--rim:#ffab58}
+#dgBox [data-dk=lab] {left:67%!important;--rim:#d5a5ff}
+#dgBox .dgC>img {height:68%;object-fit:cover}
+#dgBox .dgC::before {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 3px #20141d99,inset 0 0 0 4px #ffdea339}
+#dgBox .dgC strong {position:absolute;inset:40% 0 auto;height:25%;display:grid;place-items:end center;text-align:center;padding:0 6% 3%;background:linear-gradient(transparent,#190f19ed 62%,#1d141c);color:var(--rim);font:900 clamp(12px,4cqw,21px)/1.05 Game,system-ui;text-shadow:0 2px 3px #000}
+#dgBox .dgCP {inset:67% 4% auto;height:20%;border-block:1px solid #e8ad6644;gap:3px}
+#dgBox .dgCP :is(b,span) {font:900 clamp(10px,3cqw,15px) Game,system-ui}
+#dgBox .dgCP span img {height:clamp(16px,5cqw,24px)}
+#dgBox .dgCR {inset:87% 2% 1%;display:grid;place-items:center;color:var(--rim)!important;font:800 clamp(9px,2.7cqw,13px)/1.1 Game,system-ui}
+#dgBox .dgC em,#dgBox .dgRow>img,#dgBox .dgBtn>img:not(.lk),#dgBox .dgBar>img {display:none}
+#dgBox .dgC .rdx {right:10%!important;top:10%!important}
+#dgBox .dgBar {top:88%!important;left:3%!important;width:94%!important;height:8%!important;background:#21151ce8;border:1px solid var(--ash-edge);border-radius:9px}
+#dgBox .dgBar span {white-space:normal;font-size:clamp(10px,3cqw,14px);flex-wrap:wrap;align-content:center}
+#dgBox .dgOC {object-fit:cover;border-radius:10px;border:1px solid #d5ab7d}
+#dgBox .dgP {background:linear-gradient(#32212af2,#17111ae8);box-shadow:0 0 0 1px #b67f59,0 6px 15px #110914b3;overflow:auto;justify-content:safe center}
+#dgBox .dgN {font-size:4.7cqw;line-height:1.04;padding-right:24px}
+#dgBox .dgD {font-size:max(10px,2.8cqw);color:#e2cabb}
+#dgBox .dgL {font-size:max(10px,2.8cqw)}
+#dgBox .dgRow {height:max(44px,11cqw);background:var(--ash-pane);border:1px solid var(--ash-edge);border-radius:8px;box-sizing:border-box}
+#dgBox .dgRow.cur {background:linear-gradient(100deg,#723a25,#2e1b21);border-color:#f6b871}
+#dgBox .dgRow.lock {background:#17131aef}
+#dgBox .dgRow.lock::after {content:"";background:url(../ui7/lock_big.webp) center/contain no-repeat;position:absolute;right:2%;top:24%;height:52%;width:7%}
+#dgBox .dgRN {border-right:1px solid var(--ash-edge);font-size:3.8cqw;padding-right:1%}
+#dgBox .dgRT>b {font-size:max(11px,3cqw)}
+#dgBox .dgRT .twRw {font-size:max(10px,2.7cqw)}
+#dgBox .dgBtn,#dgBox .dgPB,#fgW .fgGo,#fgPB .fgGo,#fgW .fgTr .a button,#dgPwBox .dgPBy,#fgW .fjC button,#fgJR .fgGo {
+ border-image:none;border:1px solid #dfaa72;background:linear-gradient(#a0512f,#713521 55%,#4b231e);box-shadow:inset 0 0 0 3px #32151070,inset 0 2px 4px #ffca7c77,0 3px 8px #0e080e99;border-radius:9px;color:#ffe8bc;text-shadow:0 1px 2px #150911;font-style:normal
+}
+#dgBox .dgBtn {display:grid;place-items:center;font:900 clamp(14px,4.4cqw,22px) Game,system-ui;min-height:40px}
+#dgBox .dgBtn[data-dg=sweep] {background:linear-gradient(#654975,#352438);border-color:#c49cda}
+#dgBox .dgBtn:has(img[src$="b_lock.webp"]),#fgW button.off,#fgPB button.off {filter:grayscale(.95) brightness(.77)}
+#fg #fgW {background:url(../forge/forge_bg.webp) center/cover!important}
+#fg #fgW::before {background:linear-gradient(#14091180,#1c101646 30%,#110913e0)}
+#fgW .fgTb button {min-height:44px;font-size:clamp(11px,3.2vw,14px);font-style:normal}
+#fgW .fgTb button.on {background:linear-gradient(#854930,#47241e)!important;box-shadow:inset 0 0 0 1px #efa85f!important}
+#fgW .fgGr {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#fgW .fgC {font-size:11px;overflow-wrap:anywhere}
+#fgW .fgC.lk {opacity:.78;filter:saturate(.45)}
+#fgW .fgC .fr {border:1px solid var(--gc);background:radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--gc),transparent 66%),transparent 65%),#1b131cf0;box-shadow:inset 0 0 0 3px #1e141ccc,inset 0 0 0 4px #ffc27761;border-radius:13px 3px;box-sizing:border-box}
+#fgW .fgC .fr img {width:86%;height:86%;top:7%;left:7%}
+#fgW :is(.fgBx,.fgTr,.fjC),html body #fgP #fgPB {border-image:none;border:1px solid #b27b53;border-radius:12px;background:linear-gradient(120deg,#32232bed,#19121bf7)!important;box-shadow:inset 0 0 0 3px #140b123d,0 5px 10px #130a16aa;padding:12px}
+#fgW :is(.fgRow:not(.on),.fgBx p,.fgTr .m) {color:#dfcabc}
+#fgW .fgBs {border:1px solid #f6a460;background:url(../forge/forge_bg.webp) center 64%/cover;height:clamp(168px,30vh,230px)}
+#fgW .fgBs b {font-size:17px;color:#ffe6b7}
+html body #fgP #fgPB {box-sizing:border-box;padding:22px 14px}
+#fgPB::before {display:none}
+#fgPB .fgX {width:40px;height:40px;top:4px;right:4px}
+#fgPB :is(.fgSt div,.fgNx) {background:#170f19;border:1px solid var(--ash-edge)}
+@media(prefers-reduced-motion:reduce){
+ #fgW *,#dgBox * {animation:none!important;transition:none!important}
+ #dgBox :is(.dgBtn,.dgC,.dgPB):active {transform:none}
+}
+#fgW .fjC {filter:none;border-color:var(--gc);padding-top:17px}
+#fgW .fjC .fjA {min-height:44px;background:var(--ash-pane)}
+#fgW .fjC button.off {color:#ebdede;background:#312837;border-color:#967f76}
+#fgW .fjC .fjG {font-size:13px;box-shadow:inset 0 0 0 1px var(--gc)}
+#dgPwBox {background:linear-gradient(transparent 35%,#21151d 49%),url(../dg/depths-pass.webp) top center/100% auto no-repeat #21151d;border:1px solid #d5a574;border-radius:14px;box-shadow:inset 0 0 0 4px #1d121ad4;overflow:hidden}
+#dgPwBox>img {display:none}
+#dgPwBox::before {content:"DUNGEON PASS";position:absolute;inset:40% 0 auto;text-align:center;color:#ffe4ad;font:900 calc(var(--u)*61) Game,system-ui;text-shadow:0 2px 6px #000}
+#dgPwBox :is(.dgPD,.dgPR span) {color:var(--ash-ivory)}
+#dgPwBox .dgPR {background:#140e16;border:1px solid var(--ash-edge);border-radius:8px}
+#dgPwBox .dgPR img.w {width:15%;height:auto}

@@ -1,0 +1,65 @@
+/* Private style study: Home and base Heroes roster only. */
+:root{--mixDeep:#12131b;--mixIvory:#fcdfac;--mixTone:#a68564;--mixFine:#e9b37761;--mixDockH:calc(65px + env(safe-area-inset-bottom))}
+.mixIcon{display:block;width:24px;height:24px;flex:none}
+.mixDock,#side.mixDock{width:min(100%,560px);margin:0 auto;height:var(--mixDockH);box-sizing:border-box;box-shadow:0 -8px 25px #0e0505a8;background:linear-gradient(180deg,#201a21,#10121a);border-top:1px solid #bc926c77;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0!important;padding:4px 5px max(5px,env(safe-area-inset-bottom));left:0!important;right:0!important;bottom:0!important}
+#side.mixDock{position:fixed;z-index:5}
+.mixDock .mixNavBtn,#side.mixDock .mixNavBtn{position:relative;display:grid!important;grid-template-rows:25px 13px;gap:3px;align-content:center;justify-items:center;min-height:44px;width:100%!important;height:100%!important;min-width:0;margin:0;padding:0 2px;background:none;border:0;border-radius:4px;color:#e5cdaa;box-shadow:none;filter:none;opacity:1;font:900 clamp(9px,2.7vw,12px)/1 Game,system-ui;letter-spacing:.045em;cursor:pointer}
+.mixDock .mixNavBtn:hover,#side.mixDock .mixNavBtn:hover{background:#ffcb8410}
+.mixDock .mixNavBtn.mixSelected,#side.mixDock .mixNavBtn.mixSelected{color:#fff0d9;background:linear-gradient(180deg,#d9af6338,#d59a4e0b);box-shadow:inset 0 -2px #ffc47d}
+.mixDock .mixLabel{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#side.mixDock .teLb{display:none!important}
+#side.mixDock .mixNavBtn>i{right:11%;top:5%;left:auto;bottom:auto;pointer-events:none}
+#home{background:#191117}
+#home #hmRd{width:100%;background-image:url(ashfront-home.webp);background-repeat:no-repeat;background-size:cover;background-position:center 55%;animation:none;will-change:auto}
+#home #hmCv{top:53%;height:34%}
+#home .hmShade{background:linear-gradient(180deg,#0d090fbb,#10090a10 21%,#06090d00 61%,#16101732 77%,#100c11fc 95%)}
+#home .hmGo{display:grid;grid-template-columns:34px minmax(0,1fr) 22px;gap:0 10px;justify-items:start;left:50%;bottom:calc(var(--mixDockH) + 10px);width:min(94%,510px);height:64px;min-width:0;box-sizing:border-box;padding:8px 13px;color:var(--mixIvory);text-align:left;background:linear-gradient(108deg,#20191d 10%,#1d1719ee 56%,#6e2923),linear-gradient(#1b1319,#201b21);border:1px solid #b17a50;border-radius:11px;box-shadow:0 6px 15px #0f050c, inset 0 1px #ffd5a337;transform:translateX(-50%)}
+#home .hmGo:active{transform:translateX(-50%) scale(.98)}
+#home .hmGo .mixIcon:first-child{width:28px;height:28px;grid-row:1/3;align-self:center}
+#home .hmGo .mixIcon:last-child{width:20px;height:20px;grid-column:3/4;grid-row:1/3;align-self:center;justify-self:end}
+#home .hmGo strong,#home .hmGo #hmSt{grid-column:2/3;line-height:1.04}
+#home .hmGo strong{align-self:end;color:#fff4d5;font:900 clamp(16px,5vw,24px)/1.06 Game,system-ui;letter-spacing:.06em}
+#home .hmGo #hmSt{align-self:start;margin-top:3px;font:800 12px/1 Game,system-ui;letter-spacing:.1em;color:#eac18d}
+.mixAction{box-sizing:border-box;display:grid;place-items:center;gap:1px;min-width:44px;height:42px;padding:3px 6px;color:var(--mixIvory);background:linear-gradient(#2c242a,#17151b);border:1px solid var(--mixFine);border-radius:8px;box-shadow:0 3px 9px #0e070b99;font:900 10px/1 Game,system-ui;cursor:pointer}
+.mixAction .mixIcon{width:20px;height:20px}
+#home .mixCheck{position:absolute;right:max(12px,calc((100vw - 522px)/2));top:calc(77px + env(safe-area-inset-top));z-index:1}
+#hud{box-sizing:border-box;top:env(safe-area-inset-top);width:min(100%,540px);left:50%;transform:translateX(-50%);height:57px!important;padding:7px 54px 5px 10px;gap:6px;max-width:none;align-items:center}
+#hud #hudAv{height:42px!important;width:42px;margin:0;box-shadow:none;border:1px solid #bd955d;border-radius:50%}
+#hud #hudBar{background:linear-gradient(180deg,#221a22eb,#10111ae8)!important;box-shadow:0 3px 9px #08080ca8;position:relative;border:1px solid #c38d6762;border-radius:9px;width:calc(100% - 48px);height:42px;aspect-ratio:auto;max-height:none;box-sizing:border-box}
+#hud #hudNm{top:10%;left:5%;width:35%;height:42%;font:900 13px/1.35 Game,system-ui;text-align:left;color:#fff0cb}
+#hud #hudEd{top:10%;left:36%;width:7%;height:35%}
+#hud #hudVip{left:4%;top:54%;width:8%;height:36%}
+#hud #hudTt{left:14%;top:54%;width:29%;height:38%;font:800 10px/1.22 Game,system-ui}
+#hud #dmH,#hud #essH{left:50%;width:31%;height:43%;top:5%;font:900 13px/1 Game,system-ui}
+#hud #essH{top:49%;font-size:11px}
+#hud #hIc1,#hud #hIc2{width:14px;left:45%;top:10%}
+#hud #hIc2{top:52%;height:13px;width:13px}
+#hud #shopBtn{width:32px;height:34px;right:3px;left:auto;top:3px;display:grid;place-items:center;color:#ffdfab;cursor:pointer;border:1px solid #d5ab775d;border-radius:6px}
+#hud #shopBtn .mixIcon{width:18px;height:18px}
+#mnBtn.pic{top:calc(8px + env(safe-area-inset-top));right:max(8px,calc((100vw - 524px)/2));height:42px;width:42px;box-sizing:border-box;background:linear-gradient(#2c242a,#17151b);border:1px solid var(--mixFine);border-radius:8px;color:var(--mixIvory);filter:none;display:grid;place-items:center}
+#mnBtn.pic .mixIcon{width:21px;height:21px}
+html body #side2{top:calc(61px + env(safe-area-inset-top))!important}
+#cpGear.mixRoster>.skH{height:clamp(225px,73vw,340px);aspect-ratio:auto;flex:0 0 auto;overflow:hidden;border-bottom:1px solid var(--mixFine)}
+#cpGear.mixRoster>.skH .hi{width:100%;height:100%;object-fit:cover;object-position:center 56%;position:absolute;inset:0}
+#cpGear .mixPads{position:absolute;inset:0;pointer-events:none}
+.mixPads .mixPad{position:absolute;width:25%;height:10%;transform:translate(-50%,-40%);border-radius:50%;background:radial-gradient(ellipse,#c491eb1c 32%,#8c66ed52 58%,#b895ff9e 66%,#564bc03b 74%,transparent 77%);border-bottom:1px solid #ceabff8a}
+#cpGear.mixRoster .gPed{width:24%;height:30%;top:auto;transform:translate(-50%,-82%);cursor:pointer}
+#cpGear.mixRoster .gPed i{top:28%;right:0}
+#cpGear.mixRoster .gPed .pp{height:60%;width:auto;margin:0}
+#cpGear.mixRoster .gPed b{margin-bottom:13%}
+#cpGear.mixRoster .gPed span{font-size:10px;line-height:1.1;margin-bottom:0;background:#100d16cb;color:#fbdfbd}
+#cpGear.mixRoster .gTop2{align-items:center;gap:7px;padding:3px 9px;min-height:42px;color:var(--mixIvory)}
+#cpGear.mixRoster .gTop2 .mixAction{width:42px;min-width:42px}
+#cpGear.mixRoster .gTi{height:auto;transform:none;margin:0;margin-left:auto;max-width:100%;color:#ffebc5;font:900 clamp(18px,5.3vw,26px)/1 Game,system-ui;letter-spacing:.085em;text-shadow:0 2px 6px #0a0310}
+#cpGear.mixRoster .gTi .mixIcon{display:none}
+#cpGear.mixRoster #gMoney{margin-left:auto;background:#201621d9;border:1px solid var(--mixFine);border-radius:8px;color:#ffdaab;font-size:11px}
+#cpGear.mixRoster>.skBg{background:none}
+#cpGear.mixRoster #gBody{min-height:0;flex:1 1 auto;padding:0 12px 10px;margin-bottom:var(--mixDockH);border:0;border-image:none;background:linear-gradient(180deg,#1d1725,#11121a)}
+#cpGear.mixRoster .lkBox{background:linear-gradient(90deg,#2c222e,#211823);border:1px solid var(--mixFine);border-radius:8px}
+#cpGear.mixRoster .lkH b,#cpGear.mixRoster .gSecH{color:var(--mixIvory)}
+#cpGear.mixRoster>.mixDock{position:absolute;z-index:6}
+#cpGear:not(.mixRoster)>.mixDock{display:none}
+@media (max-height:680px){:root{--mixDockH:calc(57px + env(safe-area-inset-bottom))}#home .hmGo{height:53px;bottom:calc(var(--mixDockH) + 6px)}}
+#side.mixDock .mixNavBtn.mixSelected{background:linear-gradient(180deg,#d9af6338,#d59a4e0b)!important}
+#hud #hudAv .p{inset:1px;border-radius:50%}#hud #hudAv .f{display:none}
+#home #hmRd{animation:none!important;transform:none!important;}

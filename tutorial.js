@@ -149,10 +149,10 @@ const wait=setInterval(()=>{const ld=document.getElementById('loader');if(!ld||!
 const MG={arena:`<b>ARENA</b>: your battle team fights other players' teams. 5 fights a day – climb from BRONZE to LEGEND!`,
   cup:`<b>ARENA CUP</b>: every weekend the best Arena players fight in a tournament for big prizes.`,
   tower:`<b>RIFT TOWER</b> is open! Climb floor by floor – every floor is harder and gives better rewards.`,
-  class:`<b>CLASS TOWERS</b> are open: a tower for every hero class. Build strong teams for each one!`,
+  class:`<b>ROLE TOWERS</b> are open. Build teams of matching roles and affinities for each tower!`,
   boss:`<b>WORLD BOSS</b> is open! 3 keys a day: hit the boss as hard as you can and climb the damage ranking.`,
   dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Gear, set pieces and SURGE BLESSING.`,
-  forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the JUNKYARD and the SCRAP GOLEM. Also on the hero page, under the hero.`, // v16-388
+  forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the CINDER RUINS and the CINDER GOLEM. Also on the hero page, under the hero.`, // v16-388
   raid:`<b>SERVER RAID</b>: all players of 5 servers fight the same boss. Each boss stays 3 days, then 3 days of pause, then the other boss. 3 classes deal double damage, the other 3 deal nothing (IMMUNE). AUTO TEAM picks the right heroes. The raid weapon starts again at Lv 0 with empty stats every raid – save Raid Stones to go higher.`}; // v16-408
 let hubDone=false; // max one mini-guide each time the Battle Hub is opened
 setInterval(()=>{if(!isOpen('hub')){hubDone=false;return;}if(running||hubDone||!window.__TE)return;
@@ -184,7 +184,7 @@ const PG={
   // v16-274 (Marius): EVENTS HUB
   evhub:{ok:()=>isOpen('ev')&&!!document.querySelector('#ev .evHt'),t:`<b>EVENTS</b>: every event that is running now has its own banner – <b>tap it</b> to open its page. The <b>📅 EVENT CALENDAR</b> below shows what comes next and when.`},
   evcal:{ok:()=>isOpen('ev')&&!!document.querySelector('#ev .evCal'),t:`<b>📅 EVENT CALENDAR</b> (under the event banners): see the next events with their exact dates. New event: <b>DUNGEON RUSH</b> – every Dungeon key you use counts.`},
-  tw500:{ok:()=>isOpen('tw')||isOpen('ct'),t:`<b>TOWERS</b> now have <b>500 floors</b>. The higher the floor, the bigger every reward. Class Towers: a <b>Mythic set piece</b> every 20 floors after 100 and a full <b style="color:#2ef3ff">ASCENDED SET</b> at floors 350-500.`},
+  tw500:{ok:()=>isOpen('tw')||isOpen('ct'),t:`<b>TOWERS</b> now have <b>500 floors</b>. The higher the floor, the bigger every reward. Role Towers: a <b>Mythic set piece</b> every 20 floors after 100 and a full <b style="color:#2ef3ff">ASCENDED SET</b> at floors 350-500.`},
   // v16-164
   bagfull:{ok:()=>isOpen('gBag')&&!isOpen('cpPop'),t:`<b>🎒 GEAR BAG</b>: battles never lose gear – the bag can go <b>over its limit</b>. When the counter is <b style="color:#ff6b6b">red</b>, only <b>GEAR SUMMON</b> is locked until you <b>SALVAGE</b>. Turn on <b>AUTO SALVAGE</b> to keep the bag clean.`},
   // v16-166
@@ -197,7 +197,7 @@ setglow:{ok:()=>isOpen('cpGear')&&!isOpen('cpPop')&&!!document.querySelector('#g
   // v16-179 (Marius 22 nov: more Dungeon floors, harder, more rewards)
   dg100:{ok:()=>isOpen('dg'),t:`<b>DUNGEONS</b> now have <b>100 floors</b>! After floor 30 the monsters get much stronger – and the rewards much bigger: <b style="color:#ff6b6b">MYTHIC</b> gear and set pieces from floor <b>61</b>, NITRO up to <b>+30%</b>, more Essence and Gear Parts, and <b>×2</b> on every boss floor (40, 50 … 100).`},
   // v16-203 (Marius 23 nov: more stages per chapter)
-  ch30:{ok:()=>isOpen('cp')&&!isOpen('cpPop')&&!isOpen('bt')&&!isOpen('cpGear')&&!isOpen('cpRes'),t:`<b>CAMPAIGN</b>: every chapter now has <b>30 stages</b> (was 20) – mini-boss at stage <b>15</b>, chapter boss at <b>30</b>, with bigger rewards. <b>2250 stages</b> in total (NORMAL and HARD). Your progress and stars are kept – only the stage numbers changed.`},
+  ch30:{ok:()=>isOpen('cp')&&!isOpen('cpPop')&&!isOpen('bt')&&!isOpen('cpGear')&&!isOpen('cpRes'),t:`<b>CAMPAIGN</b>: every chapter now has <b>30 stages</b> (was 20) – mini-boss at stage <b>15</b>, chapter boss at <b>30</b>, with bigger rewards. <b>3000 stages</b> in total (NORMAL and HARD). Your progress and stars are kept – only the stage numbers changed.`},
   // v16-237 (Marius 23 nov: automatic summon button)
   autosum:{ok:()=>isOpen('sm')&&!isOpen('res')&&!isOpen('pop')&&!!document.querySelector('#sm .smAuto'),t:`<b style="color:#43e97b">⚡ AUTO SUMMON</b>: summons ×10 again and again with your tickets – and <b>diamonds</b> too if you choose a limit (NO / 10K / 50K / ALL). Choose when it stops – first <b>Legendary</b>, first <b style="color:#ff6b6b">Mythic</b> or all tickets. Tap <b>■ STOP</b> any time.`},
   // v16-235 (Marius 23 nov: the monsters need brains – MINI BOSS + ENRAGE)

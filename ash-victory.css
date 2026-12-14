@@ -1,0 +1,58 @@
+/* Campaign, Rift Tower, class towers and dungeons share the same result card.
+   Move the complete card so the missing-star masks always track the artwork. */
+#cpResBox .rsV > img.hi,
+#cpResBox .rsV > .rsS { animation:none }
+#cpResBox .rsV > .ashResultName {
+  top:4%;
+  color:#ffe3a2;
+  text-shadow:0 2px 0 #692814,0 3px 4px #0e0808,0 0 16px #fa833778;
+}
+#cpResBox .rsV::before,
+#cpResBox .rsV::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:9%;
+  width:82%;
+  top:37%;
+  height:17.5%;
+}
+#cpResBox .rsV::before {
+  background:
+    radial-gradient(ellipse,#f79d485c,transparent 62%),
+    linear-gradient(90deg,transparent 3%,#de9666 37%,#fff5b8 50%,#de9666 63%,transparent 97%) center/100% 1px no-repeat,
+    radial-gradient(circle at 26% 50%,#ffda88 0 2px,transparent 3px),
+    radial-gradient(circle at 74% 50%,#ffda88 0 2px,transparent 3px),
+    radial-gradient(circle at 31% 50%,#ffda88 0 1px,transparent 2px),
+    radial-gradient(circle at 69% 50%,#ffda88 0 1px,transparent 2px);
+}
+#cpResBox .rsV::after {
+  background:url("img/raidbrand/relic-cup.webp") center/contain no-repeat;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.ashLow) #cpResBox .rsV { animation:ashWinEnter 310ms ease-out backwards }
+  html:not(.ashLow) #cpResBox .rsV::before { animation:ashWinLine 420ms 120ms ease-out backwards }
+  html:not(.ashLow) #cpResBox .rsV::after { animation:ashWinCup 490ms 100ms cubic-bezier(.2,.8,.25,1) backwards }
+  html:not(.ashLow) #cpResBox .rsV > .ashResultName { animation:ashWinTitle 380ms 60ms ease-out backwards }
+  html:not(.ashLow) #cpResBox .rsV > .rsS { animation:ashWinLoot 260ms 280ms ease-out backwards }
+  html:not(.ashLow) #cpResBox .rsV > .rsS + .rsS { animation-delay:340ms }
+  html:not(.ashLow) #cpResBox .rsV > .rsS + .rsS + .rsS { animation-delay:400ms }
+  html:not(.ashLow) #cpResBox .rsV > .rsS + .rsS + .rsS + .rsS { animation-delay:460ms }
+}
+@keyframes ashWinEnter {
+  from { opacity:0; transform:translateY(8px) scale(.96) }
+}
+@keyframes ashWinLine {
+  from { opacity:0; transform:scaleX(.12) }
+}
+@keyframes ashWinCup {
+  from { opacity:0; transform:translateY(12%) scale(.48) }
+  60% { opacity:1; transform:scale(1.09) }
+}
+@keyframes ashWinTitle {
+  from { opacity:0; transform:translateY(-13%) scale(1.12) }
+}
+@keyframes ashWinLoot {
+  from { opacity:0; transform:translateY(8px) scale(.8) }
+  70% { opacity:1; transform:scale(1.04) }
+}

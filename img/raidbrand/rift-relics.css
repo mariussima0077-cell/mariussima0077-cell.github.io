@@ -1,0 +1,28 @@
+/* Painted assets enhance the same buttons, with independent status dots and native labels. */
+.mixIcon.riftRelic{object-fit:contain;filter:drop-shadow(0 2px 3px #010109be);user-select:none;pointer-events:none}
+#side.mixDock [data-relic],.mixDock [data-relic],#side.mixDock .mixIcon,.mixDock .mixIcon{width:37px;height:37px}
+#side.mixDock .mixNavBtn,.mixDock .mixNavBtn{grid-template-rows:37px 13px;gap:1px}
+#side.mixDock .mixSelected [data-relic],.mixDock .mixSelected [data-relic]{filter:drop-shadow(0 0 6px #eeba8f65)}
+.ashDuelMark img.mixIcon,.ashHubBtn img.mixIcon{width:40px;height:40px}
+html body #side2 button:has(>img.riftRelic){background:linear-gradient(145deg,#263048,#1c162b)!important;border:1px solid #b9845599!important;border-radius:11px!important;display:grid;place-items:center}
+html body #side2 button>img.riftRelic{width:112%!important;max-width:none;height:112%!important;position:absolute;inset:-6%}
+html body #side2 button:has(>img.riftRelic)>small{z-index:1}
+.riftSceneRelic{position:absolute;inset:2% 2% auto auto;width:65px;height:65px;z-index:1}
+.riftPlay{--rift:126,43,223;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;background:radial-gradient(ellipse at 50% 43%,rgba(var(--rift),.22),#0b0615 43%,#060510 75%);overflow:hidden;color:#f5eafa;isolation:isolate}
+.riftCine::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b0615,transparent 39%,#0b0615 86%),url(ash-summon-portal.webp) center 42% / auto 90% no-repeat;opacity:.34;z-index:-1}
+.riftPlay::backdrop{background:#090514}
+.riftPlay[data-tier=legendary]{--rift:204,127,45}
+.riftPlay[data-tier=mythic]{--rift:206,53,107}
+.riftCine{position:absolute;inset:0 0 8%;display:grid;place-items:center;overflow:hidden}
+.riftCine canvas,.riftBloom{grid-area:1/1;width:min(95vw,65vh,490px);aspect-ratio:1;pointer-events:none}
+.riftCine canvas{opacity:0;filter:drop-shadow(0 0 7px rgba(var(--rift),.73))}
+.riftBloom{opacity:0;background:radial-gradient(circle,#fff7 0%,rgba(var(--rift),.85) 13%,rgba(var(--rift),.37) 37%,transparent 68%)}
+.riftSkip{position:absolute;bottom:max(28px,calc(env(safe-area-inset-bottom) + 10px));left:50%;transform:translateX(-50%);white-space:nowrap;min-height:44px;padding:0 15px;border:1px solid #d5ace470;border-radius:7px;background:#1a1025;color:#f4e3ff;font:700 13px/1 system-ui}
+@media(max-height:680px){#side.mixDock [data-relic],.mixDock [data-relic],#side.mixDock .mixIcon,.mixDock .mixIcon{width:31px;height:31px}#side.mixDock .mixNavBtn,.mixDock .mixNavBtn{grid-template-rows:31px 13px;gap:0}.riftSceneRelic{width:49px;height:49px}}
+html body #side2 :is(#evBtn,#mlBtn):has(>img.riftRelic){background:linear-gradient(145deg,#2c263b,#191423)!important}
+html body #side2 :is(#evBtn,#mlBtn):has(>img.riftRelic)>small{display:block!important;position:absolute;inset:auto 0 -4px;border-radius:4px;padding:1px 0;background:#321721;color:#fff4d8;text-shadow:0 1px 2px #000;font:800 8px/1.2 Game,system-ui}
+#side.mixDock button>img.riftRelic,.mixDock button>img.riftRelic{width:37px!important;height:37px!important;align-self:center}
+#side.mixDock .mixNavBtn>.teLb,html body #side2 :is(#evBtn,#mlBtn):has(>img.riftRelic)>.teLb{display:none!important}
+#home .hmGo img.riftRelic:first-child{width:40px;height:40px}
+@media(max-height:680px){#side.mixDock button>img.riftRelic,.mixDock button>img.riftRelic{width:31px!important;height:31px!important}}
+dialog.riftPlay[open]{display:block!important}

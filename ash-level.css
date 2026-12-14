@@ -1,0 +1,62 @@
+/* A burst of light above the meter, with a warmer accent for Ascension. */
+#cpPop .lvW:is(.ash-level,.ash-ascend) {
+  --ash-light: #8cf7ff;
+  --ash-flare: #7578ff;
+}
+#cpPop .lvW.ash-ascend {
+  --ash-light: #ffe485;
+  --ash-flare: #ff853d;
+}
+#cpPop :is(.ash-level,.ash-ascend) .lvN {
+  position: relative;
+  animation: ashLevelGlow .76s ease-out;
+}
+#cpPop :is(.ash-level,.ash-ascend) .lvBar {
+  position: relative;
+}
+@keyframes ashLevelGlow {
+  0%,35% {color: #fff; text-shadow: 0 2px 2px #150625,0 0 6px var(--ash-light),0 0 18px var(--ash-flare)}
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cpPop .ash-level .lvBar i {
+    transform-origin: left;
+    animation: ashLevelFill .46s cubic-bezier(.15,.7,.25,1);
+  }
+  #cpPop :is(.ash-level,.ash-ascend) .lvBar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 20%,var(--ash-flare) 43%,white 50%,var(--ash-light) 55%,transparent 80%);
+    animation: ashLevelSweep .66s ease-out both;
+  }
+  #cpPop :is(.ash-level,.ash-ascend) .lvN::before,
+  #cpPop :is(.ash-level,.ash-ascend) .lvN::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 6%;
+    width: 14px;
+    height: 18px;
+    background: radial-gradient(white 12%,var(--ash-light) 30%,var(--ash-flare) 75%);
+    clip-path: polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);
+    pointer-events: none;
+    animation: ashLevelSpark .72s ease-out both;
+  }
+  #cpPop :is(.ash-level,.ash-ascend) .lvN::after {
+    left: auto;
+    right: 6%;
+    animation-delay: .08s;
+  }
+  @keyframes ashLevelFill {from {transform: scaleX(var(--ash-start))}}
+  @keyframes ashLevelSweep {
+    from {transform: translateX(-85%); opacity: 0}
+    30% {opacity: .94}
+    to {transform: translateX(85%); opacity: 0}
+  }
+  @keyframes ashLevelSpark {
+    from {transform: translateY(10px) scale(.25); opacity: 0}
+    35% {transform: translateY(-8px) scale(1.25); opacity: 1}
+    to {transform: translateY(-24px) scale(.45); opacity: 0}
+  }
+}
