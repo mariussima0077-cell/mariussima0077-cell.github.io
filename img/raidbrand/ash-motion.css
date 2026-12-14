@@ -1,0 +1,89 @@
+/* Ashfront v2: common navigation, section hierarchy, and nonblocking motion. */
+:root{--ash-motion:160ms;--ash-motion-ease:cubic-bezier(.22,.62,.3,1)}
+button:focus-visible,[role=button]:focus-visible{outline:2px solid #ffdcad;outline-offset:2px}
+.mixDock .mixNavBtn{transition:color var(--ash-motion) var(--ash-motion-ease),background-color var(--ash-motion) var(--ash-motion-ease);isolation:isolate}
+.mixDock .mixNavBtn::after{content:'';position:absolute;inset:auto 21% 0;height:2px;border-radius:4px;background:#ffc58c;opacity:0;transform:scaleX(.65);transition:opacity 135ms,transform 150ms}
+.mixDock .mixNavBtn.mixSelected::after,.mixDock .mixNavBtn[aria-current=page]::after{opacity:1;transform:scaleX(1)}
+.mixDock .mixNavBtn:active .mixIcon{transform:translateY(1px) scale(.93)}
+.ashTabs{display:flex;align-items:stretch;gap:4px;width:auto;box-sizing:border-box;min-height:44px;background:#150f17;padding:3px;border:1px solid #956b554d;border-radius:12px}
+.ashTab,.ashTabs>button{min-width:0;flex:1;position:relative;display:grid;place-items:center;min-height:37px;padding:5px 6px;border:0;border-radius:8px;color:#cbb6aa;background:transparent;font:900 clamp(10px,2.8vw,13px)/1.14 Game,system-ui;letter-spacing:.045em;cursor:pointer;transition:color 145ms,background-color 145ms}
+.ashTab[aria-pressed=true],.ashTabs>button[aria-pressed=true],.ashTab.on{color:#ffebc7;background:#594037;border-bottom:1px solid #d5a176}
+.ashTab:active,.ashChip:active{transform:translateY(1px)}
+.ashChip{position:relative;min-height:32px;min-width:44px;padding:4px 8px;background:#251a23;border:1px solid var(--ash-edge);border-radius:8px;color:var(--ash-ivory);font:900 11px/1 Game,system-ui;letter-spacing:.06em;cursor:pointer}
+.ashChip:hover,.ashTab:hover{background:#5b3c374f}
+.ashResponsive{width:min(100%,560px)!important;height:100%!important;max-height:100%;border-radius:0!important}
+.ashResponsive>.ashFlow{position:relative!important;display:flex;flex-direction:column;inset:auto;width:100%;height:100%;overflow:hidden;color:var(--ash-ivory);background:radial-gradient(ellipse at 50% -11%,#57302a,#211820 34%,#18131b 80%)}
+.ashFlow .motionDock{position:relative;flex:0 0 var(--mixDockH)}
+.ashFlow .ashTabs{flex:none;margin:5px 12px 4px}
+.ashFlowContent{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:7px 12px 14px;scrollbar-width:thin}
+.ashScreenHead{position:relative;flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) minmax(44px,auto);align-items:center;gap:7px;min-height:55px;padding:calc(7px + env(safe-area-inset-top)) 10px 6px;border-bottom:1px solid var(--ash-edge);background:linear-gradient(180deg,#2c2029,#211922)}
+.ashScreenHead>[data-a=back],.ashScreenHead>[data-close]{width:44px!important;height:39px!important;padding:0}
+.ashScreenTitle{margin:0;color:#ffebc9;text-align:center;font:900 clamp(13px,4.7vw,22px)/1 Game,system-ui;letter-spacing:.04em}
+.ashBalances{display:grid;gap:2px}.ashFlow .ashBalances .smTop{position:static!important;width:auto!important;min-height:15px;height:auto!important;padding:2px 6px!important;font:900 11px Game,system-ui;display:flex;align-items:center;justify-content:center;gap:2px}
+.ashBalances .tki,.ashBalances img{width:13px!important;height:13px!important;margin:0!important}
+.ashSummonScene{isolation:isolate;position:relative;height:clamp(130px,28vh,285px);overflow:hidden;background:linear-gradient(0deg,#181019 0,transparent 35%),url(ash-summon-portal.webp) center 51%/cover;border-radius:12px;border:1px solid var(--ash-edge)}
+.ashShowcasePortraits{position:absolute;inset:auto 2.5% 10%;height:54%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:0;z-index:1}
+.ashShowcasePortraits .smP{position:relative!important;inset:auto!important;margin:0!important;width:100%!important;height:auto!important;box-sizing:border-box;aspect-ratio:1;align-self:end;border:1px solid;border-radius:13px;overflow:hidden;background:#1a141c}
+.ashShowcasePortraits .smP img{width:100%;height:100%;object-fit:cover}.ashShowcasePortraits .smP.ashLead{align-self:center;z-index:2;transform:translateY(-21%) scale(1.34);box-shadow:0 4px 16px #2b140ecc}
+.ashShowcasePortraits .smP:nth-child(2),.ashShowcasePortraits .smP:nth-child(4){transform:translateY(-14%)}
+.ashFlow .ashRowHeading{display:flex;align-items:center;gap:5px;font:900 12px Game,system-ui;letter-spacing:.045em;margin:8px 0 5px}
+.ashRowHeading span{margin-right:auto}.ashTiers{display:flex;justify-content:space-between;gap:3px}
+.ashTier{flex:1;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;min-height:40px;padding:4px 1px;color:#cfbeb3;background:#241924;border:1px solid #9a6d565c;border-radius:7px;cursor:pointer;font:800 clamp(6px,1.7vw,9px)/1 Game,system-ui}
+.ashTier .smTi{display:grid;place-items:center;position:relative!important;inset:auto!important;width:clamp(20px,7vw,32px)!important;height:auto!important;aspect-ratio:1}.ashTier .smTi img{max-width:100%;max-height:100%;object-fit:contain}
+.ashTier .smTi i{font-size:7px!important}
+.ashSummonFoot{margin-top:7px}.ashPityGrid,.ashSummonActions,.ashSummonTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0}
+.ashFlow :is(.smPity,.smBig,.smAutoW,.smCol){position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-width:0;pointer-events:auto!important}
+.ashFlow .smPity{min-height:23px;color:var(--ash-ivory);padding:0;background:#221825;border-radius:7px;border:1px solid var(--ash-edge)}
+.ashFlow .smPity .pBar{width:100%;height:21px;border-radius:7px}
+.ashFlow .smPity .pBar span{font:800 clamp(8px,2.45vw,12px)/1 Game,system-ui;left:2px;right:2px;margin:0;text-align:center}
+.ashFlow .smBig{min-height:45px;padding:3px 4px;font:900 clamp(12px,4.2vw,20px)/1.03 Game,system-ui;display:grid;place-items:center}
+.ashFlow .smBig span{font:800 10px Game,system-ui;margin:0}
+.ashFlow .smAutoW button,.ashFlow .smCol{width:100%;min-height:36px;font:900 clamp(9px,2.9vw,13px)/1.1 Game,system-ui;display:grid;align-content:center;justify-items:center}
+.ashFlow .smCol small{font:700 8px Game,system-ui;margin:2px}
+.ashQuests .ashScreenHead>.dqT{height:auto;min-width:40px;font:900 10px Game,system-ui}
+.ashQuestList{display:grid;gap:6px}
+.ashQuestRow{display:grid;grid-template-columns:47px minmax(0,1fr) 64px;gap:7px;align-items:center;min-height:58px;padding:4px 5px;border:1px solid var(--ash-edge);border-radius:11px;background:var(--ash-pane)}
+.ashQuestRow :is(.dqI,.dqN,.dqB,.dqR){position:relative!important;inset:auto!important;width:100%!important;height:auto!important;line-height:1.12}
+.ashQuestRow .dqI{padding:1px;display:grid;place-items:center;height:45px!important;color:#ffe8c8;border:0;background:#312029;border-radius:8px}
+.ashQuestRow .dqI:not(.go) .dqGo{display:none}
+.ashQuestRow .dqI img{max-height:31px;object-fit:contain}.ashQuestRow .dqI.go img{max-height:25px}
+.ashQuestRow .dqI.go .dqGo{position:static;font:900 8px Game,system-ui;color:#ffd9ac;background:none;line-height:1;padding:0}
+.ashQuestRow .dqN{font:800 clamp(10px,3.3vw,14px)/1.1 Game,system-ui;white-space:normal;margin:0 0 4px}
+.ashQuestRow .dqB{height:16px!important;border-radius:7px;overflow:hidden}
+.ashQuestRow .dqB span{font:800 9px/15px Game,system-ui;color:#ffe4c1}
+.ashQuestRow .dqR{color:#e6c6a9;font:900 12px/1 Game,system-ui;min-height:37px;display:grid;align-content:center;justify-items:center;border:0;background:transparent}
+.ashQuestRow .dqR.claim{background:var(--ash-cta);border-radius:8px;cursor:pointer}
+.ashQuestRow .dqR small{font:800 8px/1 Game,system-ui}
+.ashQuestTotal{margin-top:9px;display:grid;gap:7px;background:var(--ash-pane);border:1px solid var(--ash-edge);border-radius:11px;padding:7px;color:var(--ash-ivory);font:900 11px Game,system-ui;letter-spacing:.05em}
+.ashGiftRail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ashGiftCell :is(.dqG,.dqC){position:relative!important;inset:auto!important;width:100%!important;height:auto!important;font:900 11px Game,system-ui}
+.ashGiftCell .dqG{min-height:35px;color:#ffce96}
+.ashQuestTotal .dqAll{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:34px;font:900 13px Game,system-ui}
+#hubBox.ashHubBox{overflow:hidden}
+#hubBox.ashHubBox>.ashHub{height:100%;min-height:0;box-sizing:border-box;padding:0;overflow:hidden}
+.ashHubHead{min-height:clamp(62px,13cqh,114px);padding:calc(12px + env(safe-area-inset-top)) 45px 11px;margin:0}
+.ashHubHead>strong{font-size:clamp(20px,6.6cqw,33px)}
+.ashHubBody{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:10px 12px 10px}
+.ashHubBody .ashTabs{flex:none}
+.ashHub .motionDock{flex:0 0 var(--mixDockH);position:relative}
+.ashHub .ashCampaignPoster{min-height:clamp(100px,20cqh,178px);flex:none;align-content:end;align-items:end;position:relative;isolation:isolate;background:linear-gradient(0deg,#150c14f5 4%,#1e101984 50%,transparent 100%),url(ash-expedition.webp) center 52%/cover;border-color:#c995685d}
+.ashHub .ashCampaignPoster strong{font-size:clamp(15px,5.6cqw,26px)}
+.ashHub .ashCampaignPoster small{padding-top:3px;color:#efceb0}
+.ashHub .ashHubBtn{min-height:clamp(50px,8.5cqh,76px)}
+.ashHub [hidden]{display:none!important}
+.ashHeroTabs{position:relative;z-index:3;margin:7px 0}
+#cpGear.ashSquad #gHeroes .gh:not(.tm){display:none}
+#cpGear .ashHeroTabs+.gSumRow{margin-top:0}
+/* Existing submenus keep their handlers but use the same selected-state logic. */
+html body :is(.fgTb,#onl .tabs,.evTabs){gap:4px!important;border:1px solid var(--ash-edge)!important;border-radius:10px;background:#1b141d!important;padding:4px!important}
+html body :is(.fgTb button,#onl .tabs b,.evTabs button){border-radius:8px!important;border:0!important;border-image:none!important;box-shadow:none!important;background:#241a24!important;color:#e3cec0!important;min-height:32px}
+html body :is(.fgTb button.on,#onl .tabs b.on,.evTabs button.on){color:#fff1d2!important;background:#594037!important;border-bottom:1px solid #d5a176!important}
+@media (max-height:690px){.ashSummonScene{height:clamp(116px,23vh,165px)}.ashScreenHead{min-height:49px}.ashFlowContent{padding-inline:7px}.ashHubBody{padding:6px 8px}.ashHubGrid{gap:5px}}
+@media (prefers-reduced-motion:reduce){.mixDock .mixNavBtn,.mixDock .mixNavBtn::after,.ashTab,.ashChip{transition:none!important;animation:none!important}}
+.motionDock .ashDockBadge{position:absolute;top:3px;right:9%;left:auto;bottom:auto;min-width:9px;min-height:9px;border-radius:20px;padding:2px 3px;color:#ffe9d4;background:#ad3d32;border:1px solid #ffc9a099;font:900 8px/1 Game,system-ui;font-style:normal;text-shadow:none}
+.motionDock .ashDockBadge:empty{width:7px;height:7px;padding:0}
+.ashFlow .smPity .pBar{border:0!important;background:#241922!important;background-image:none!important;box-shadow:none!important}
+.ashFlow .smPity .pBar i{background:linear-gradient(90deg,#9c5e40,#e2ad73)!important}
+.ashFlow .smPity .pBar i.pm{background:linear-gradient(90deg,#8e413d,#d57b59)!important}
+/* Don't briefly display the campaign under a newly opening hub. */
+#cp:has(#hub.open) #cpMap,#cp:has(#cpGear.open) #cpMap{visibility:hidden}

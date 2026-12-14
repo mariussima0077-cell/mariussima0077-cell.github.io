@@ -51,6 +51,17 @@ try{document.documentElement.lang=L;}catch(e){}
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){fix(document.documentElement,1);});go();}else go();
 })();
 window.TE_LANG_LOAD=function(D){
+  const names={
+    fr:['Mine de cristal','Forge de braise','Sanctuaire de flux'],
+    es:['Mina de cristal','Forja de brasas','Santuario del poder'],
+    pt:['Mina de cristal','Forja de brasas','Santuário do poder'],
+    ja:['水晶鉱山','残り火の鍛冶場','力の聖域'],
+    ko:['수정 광산','불씨 대장간','힘의 성소']
+  }[L];
+  if(names)['Crystal Mine','Ember Forge','Surge Sanctum'].forEach((key,i)=>{
+    D[key]=names[i];D[key.toUpperCase()]=names[i].toUpperCase();
+  });
+
   var NUM=/\d[\d.,]*/g,CACHE=new Map(),MISS=window.__MISS=new Set();
   /* v16-461: an UPPER-CASE label with no key of its own ("✓ NEW TIRES" on the map) uses the key of the same words in sentence case ("New tires") */
   function look(c){var r=look0(c);if(r!=null)return r;if(/[A-Z]{2}/.test(c)&&c===c.toUpperCase()){var sc=c.charAt(0)+c.slice(1).toLowerCase();if(sc!==c){r=look0(sc);if(r!=null)return r.toUpperCase();}}return null;}

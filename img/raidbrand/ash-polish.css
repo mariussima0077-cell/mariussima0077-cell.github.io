@@ -1,0 +1,373 @@
+/* Ashfront: larger controls, forged badges and a proper PvP landing page. */
+:root{--mixDockH:calc(71px + env(safe-area-inset-bottom));--ash-ivory:#ffe6c0;--ash-edge:#b1866681}
+.mixDock,#side.mixDock{width:min(100%,620px)}
+.mixDock :is(.mixNavBtn),#side.mixDock .mixNavBtn{font-size:clamp(10px,2.85vw,13px);grid-template-rows:30px 14px;gap:4px;padding-top:1px}
+.mixDock .mixIcon,#side.mixDock .mixIcon{width:28px;height:28px}
+.ashForged .badgeEdge{fill:#151019;stroke:#9b6549;stroke-width:1}
+.ashForged .badgeLight{fill:#f4c27e;opacity:.19}
+.ashForged .badgeMetal{fill:#e2af79;stroke:#22131a;stroke-width:.7;stroke-linejoin:round;stroke-linecap:round}
+.ashForged .badgeGlint{fill:none;stroke:#ffe5b6;stroke-width:1.04;stroke-linecap:round;opacity:.78}
+.ashForged .badgeShadow{fill:none;stroke:#8d553e;stroke-width:.85;stroke-linecap:round}
+.mixDock .mixSelected .badgeEdge{stroke:#f3bd83;fill:#3b2727}
+.ashTabs{min-height:53px;padding:4px}
+.ashTab,.ashTabs>button{min-height:44px;font-size:clamp(12px,3.55vw,15px)}
+.ashChip{min-height:41px;font-size:12px;padding-inline:9px}
+.ashScreenHead{min-height:63px}
+.ashScreenHead>[data-a=back],.ashScreenHead>[data-close],.mixAction{min-height:44px}
+.ashScreenTitle{font-size:clamp(17px,5.75vw,26px)}
+.ashFlow .ashFlowContent{padding:10px 10px 18px}
+.ashFlow .ashRowHeading{font-size:14px}
+.ashResponsive,#hubBox.ashHubBox{width:min(100%,620px)!important}
+.ashSummonScene{height:clamp(146px,32vh,310px)}
+.ashShowcasePortraits{inset-inline:1.8%;height:55%}
+.ashShowcasePortraits .smP.ashLead{border-color:#eebd83!important}
+.ashTier{min-height:49px;font-size:clamp(7px,2.1vw,10px)}
+.ashFlow .smBig{min-height:54px}
+.ashFlow .smAutoW button,.ashFlow .smCol{min-height:44px;font-size:clamp(11px,3vw,15px)}
+.ashQuestRow{min-height:72px;grid-template-columns:52px minmax(0,1fr) 64px}
+.ashQuestRow .dqI{height:50px!important}
+.ashQuestRow .dqN{font-size:clamp(11px,3.6vw,16px)}
+#cpGear.mixRoster>.skH{height:clamp(242px,80vw,372px)}
+#cpGear.mixRoster #gHeroes{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 7px!important}
+#cpGear.mixRoster #gHeroes .gh .lv{font-size:clamp(10px,2.75vw,13px)!important}
+#cpGear.mixRoster #gHeroes .gh span{font-size:clamp(10px,2.85vw,13px)!important}
+.ashHubHead{min-height:clamp(58px,10.5cqh,105px)}
+.ashHubBody{padding-inline:9px}
+.ashHub .ashCampaignPoster{min-height:clamp(125px,25cqh,205px)}
+.ashHub .ashHubBtn{min-height:clamp(64px,9.3cqh,86px);grid-template-columns:34px minmax(0,1fr);padding:7px;gap:3px 8px}
+.ashHubBtn .mixIcon{width:31px;height:31px}
+.ashHubBtn strong{font:900 clamp(11px,3.64cqw,17px)/1.07 Game,system-ui}
+.ashHubBtn small{font-size:clamp(9px,2.9cqw,13px)}
+.ashHubCamp .mixIcon{width:30px;height:30px}
+.ashHubBody.ashPvp .ashHubGrid{grid-template-columns:1fr}
+.ashHubBody.ashPvp .ashHubBtn{min-height:74px;padding:8px 11px;grid-template-columns:40px 1fr}
+.ashHubBody.ashPvp .ashHubBtn .mixIcon{width:37px;height:37px}
+.ashDuelStage{position:relative;isolation:isolate;overflow:hidden;flex:none;min-height:clamp(154px,34cqh,295px);display:flex;align-items:flex-end;padding:14px 13px;margin:9px 0;color:#ffebc9;border:1px solid #c18b6695;border-radius:12px;background:linear-gradient(180deg,#0c101522,#150e17 96%);box-shadow:0 6px 12px #100a13c7}
+.ashDuelStage::before{content:'';position:absolute;inset:-1.5%;z-index:-3;background:url(ash-pvp-arena.webp) center 51%/cover}
+.ashDuelStage::after{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(12deg,#170d16 7%,#160e16bd 36%,#25161a15 69%)}
+.ashDuelTitle{display:grid;gap:3px}
+.ashDuelTitle small{font:900 11px/1.1 Game,system-ui;letter-spacing:.13em;color:#eac18e}
+.ashDuelTitle strong{font:900 clamp(26px,8cqw,40px)/1 Game,system-ui;letter-spacing:.06em;text-shadow:0 3px #201218,0 6px 10px #0f0a10}
+.ashDuelGlow{pointer-events:none;position:absolute;inset:-2%;z-index:-1;background:radial-gradient(ellipse at 68% 32%,#ffc36d42,transparent 58%);opacity:.28;transform-origin:68% 32%}
+.ashDuelStage[hidden]{display:none!important}
+.ashDuelStage .ashDuelMark{position:absolute;top:11px;right:11px;color:#ffe7bd;width:48px;height:48px;display:grid;place-items:center;background:linear-gradient(#482c30d9,#21151bb8);border:1px solid #e6a27564;border-radius:13px}
+.ashDuelStage .ashDuelMark svg{width:36px;height:36px}
+@media (prefers-reduced-motion:no-preference){html:not(.ashLow) .ashDuelStage:not([hidden]) .ashDuelGlow{animation:duelPulse 3.8s ease-in-out infinite alternate}html:not(.ashLow) .ashDuelStage:not([hidden]) .ashDuelMark{animation:duelMark 240ms cubic-bezier(.15,.55,.3,1) both}}
+@keyframes duelPulse{to{opacity:.68;transform:scale(1.035)}}
+@keyframes duelMark{from{transform:translateY(-5px) scale(.93);opacity:.4}to{transform:none;opacity:1}}
+html body #onl .sk-arena .top{background:linear-gradient(0deg,#1d131d 0,#140e166b 60%),url(ash-pvp-arena.webp) center 47%/cover;min-height:100px;border-bottom:1px solid var(--ash-edge)}
+html body #onl .sk-arena .ttl h1{font-size:24px}
+@media(max-height:680px){:root{--mixDockH:calc(58px + env(safe-area-inset-bottom))}.mixDock :is(.mixNavBtn),#side.mixDock .mixNavBtn{grid-template-rows:25px 13px;gap:1px}.mixDock .mixIcon,#side.mixDock .mixIcon{width:25px;height:25px}.ashSummonScene{height:clamp(123px,25vh,164px)}.ashFlow .ashFlowContent{padding-inline:7px}.ashQuestRow{min-height:60px}}
+
+/* Portrait-first Ashfront roster. */
+#cpGear.mixRoster.hv2>.skH{height:clamp(196px,62vw,319px)}
+#cpGear.mixRoster.hv2 #gHeroes{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:12px 9px!important;padding:10px 3px 16px!important;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh{
+ --border:#d59185;--rim:#88584f;--accent:#f4cba3;--foot:#1d141d;
+ height:auto!important;aspect-ratio:auto;min-width:0;display:block;
+ box-sizing:border-box;padding:3px 3px 0;border:1px solid var(--rim)!important;
+ border-radius:11px!important;opacity:1!important;transform:none;
+ background:linear-gradient(180deg,#271b24,#120f16 80%);box-shadow:none!important;
+ overflow:hidden;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.tm{border-color:var(--border)!important}
+#cpGear.mixRoster.hv2 #gHeroes .gh.on{outline:2px solid #fff0c8;outline-offset:1px}
+#cpGear.mixRoster.hv2 #gHeroes .gh[data-grade="0"]{--border:#a6adb7;--rim:#68727f}
+#cpGear.mixRoster.hv2 #gHeroes .gh[data-grade="1"]{--border:#91cfac;--rim:#457453}
+#cpGear.mixRoster.hv2 #gHeroes .gh[data-grade="2"]{--border:#8cccfa;--rim:#48688f}
+#cpGear.mixRoster.hv2 #gHeroes .gh[data-grade="3"]{--border:#d3a6ff;--rim:#70518b}
+#cpGear.mixRoster.hv2 #gHeroes .gh[data-grade="4"]{--border:#ffc975;--rim:#9d7544}
+#cpGear.mixRoster.hv2 #gHeroes .gh::before{
+ content:"";position:absolute;inset:2px;z-index:3;pointer-events:none;border-radius:8px;
+ background:
+ linear-gradient(90deg,var(--border),transparent) top left/13px 2px,
+ linear-gradient(180deg,var(--border),transparent) top left/2px 13px,
+ linear-gradient(270deg,var(--border),transparent) top right/13px 2px,
+ linear-gradient(180deg,var(--border),transparent) top right/2px 13px;
+ background-repeat:no-repeat;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh::after{content:none}
+#cpGear.mixRoster.hv2 #gHeroes .gh>img:first-child{
+ position:relative;inset:auto;display:block;width:100%;height:auto;
+ aspect-ratio:1.04;object-fit:cover;object-position:center 42%;border-radius:7px 7px 2px 2px;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh span{
+ position:static;display:block;background:transparent;
+ font:900 13px/1.1 Game,system-ui!important;padding:6px 6px 0;
+ text-align:left;color:#fff4e3;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh .lv{
+ position:static;display:flex;align-items:center;margin:0 0 0 16px;
+ min-height:21px;padding:0 2px 1px;line-height:1!important;
+ background:none;color:#dac1aa;font-size:10px!important;box-shadow:none;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh .lv.up{color:#a7e6ac}
+#cpGear.mixRoster.hv2 #gHeroes .gh>img.rr{
+ left:7px;top:auto;bottom:5px;width:11px!important;height:11px!important;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh i{left:auto;right:5px;bottom:6px;width:12px;height:12px}
+#cpGear.mixRoster.hv2 #gHeroes .gh .rdt{
+ right:21px!important;bottom:8px!important;top:auto!important;left:auto!important;
+ font-size:0!important;line-height:0;border:0!important;border-radius:50%;
+ min-width:0;width:5px;height:5px;padding:0;white-space:nowrap;overflow:hidden;
+ transform:none!important;
+ background:#ffbe72!important;box-shadow:0 0 4px #ffbe7266!important;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh .pw{display:none}
+#cpGear.mixRoster.hv2 #gHeroes .gh{display:flex;flex-direction:column;align-items:stretch}
+#cpGear.mixRoster.hv2 #gHeroes .gh span{order:1}
+#cpGear.mixRoster.hv2 #gHeroes .gh .lv{order:2}
+/* The roster already signals available upgrades on the card footers. */
+#cpGear.mixRoster.hv2 .gPed .rdt{display:none!important}
+
+/* Same portrait and clean grade edge in compact hero-only contexts. */
+.fc.ashHeroTile{
+  background:#1b141b;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--heroGrade) 64%,#775b53);
+  border-radius:9px;overflow:hidden;
+}
+.fc.ashHeroTile .fp{
+  left:3%;top:3%;width:94%;height:94%;border-radius:7px;object-position:center 42%;
+}
+.fc.ashHeroTile.hasRank .fp{height:80%}
+.fc.ashHeroTile .fs{top:84%;height:14%;font-size:clamp(7px,2.4vw,12px);color:#fff0d9}
+.fc.ashHeroTile .fs.awk img.awS{height:76%!important}
+#gColl .gcHs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#gColl .gcHs img{
+  box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;
+  border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 62%,#8c6b59);
+}
+#gColl .gcHs img.no{border-color:#48414e}
+
+/* Ashfront rarity frames: a small carved silhouette and crest per rank. */
+.ashGrade{--rank-size:21px;position:relative}
+.ashGrade::before{
+ content:"";position:absolute;inset:1px;z-index:3;pointer-events:none;
+ background:var(--rank-left) left top/var(--rank-size) auto no-repeat,
+            var(--rank-right) right top/var(--rank-size) auto no-repeat;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade{
+ border-color:var(--rank-edge)!important;
+ background:linear-gradient(180deg,var(--rank-chase),#171019 77%);
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade.tm{border-color:var(--rank-metal)!important}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::before{
+ inset:1px;filter:drop-shadow(0 1px 1px #170e15);
+ background:var(--rank-left) left top/var(--rank-size) auto no-repeat,
+            var(--rank-right) right top/var(--rank-size) auto no-repeat;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::after{
+ content:"";position:absolute;left:63%;right:auto;bottom:2px;width:18px;height:18px;z-index:1;pointer-events:none;
+ background:var(--rank-crest) center/contain no-repeat;opacity:1;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="5"]{--rank-size:25px}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="4"]{--rank-size:23px}
+.fc.ashHeroTile.ashGrade{--rank-size:15px;box-shadow:inset 0 0 0 1px var(--rank-edge)}
+.fc.ashHeroTile.ashGrade.hasRank::after{
+ content:"";position:absolute;z-index:2;right:4%;bottom:2.5%;width:13%;height:13%;pointer-events:none;
+ background:var(--rank-crest) center/contain no-repeat;
+}
+#gColl .gcHs .ashGrade{--rank-size:14px;display:block;min-width:0;line-height:0;border-radius:8px}
+#gColl .gcHs .ashGrade img{border-color:var(--rank-edge)}
+#gColl .gcHs .ashGrade.isHidden::before{opacity:.42}
+@media(max-width:350px){
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::after{left:58%;width:15px;height:15px;bottom:4px}
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade{--rank-size:16px}
+}
+.ashGrade[data-grade="0"]{--rank-metal:#c7ccd1;--rank-chase:#696e7b;--rank-edge:#4a4650;--rank-left:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23c7ccd1%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23696e7b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23c7ccd1%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2019V2H19L15%205H5V15Z%22/%3E%3C/svg%3E");--rank-right:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cg%20transform=%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23c7ccd1%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23696e7b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23c7ccd1%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2019V2H19L15%205H5V15Z%22/%3E%3C/g%3E%3C/svg%3E");--rank-crest:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2021%2021%22%3E%3Cg%20fill=%22%23696e7b%22%20stroke=%22%23c7ccd1%22%20stroke-width=%221%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2210%22%20cy=%2210%22%20r=%225.9%22/%3E%3Ccircle%20cx=%2210%22%20cy=%2210%22%20r=%222%22%20fill=%22%23faf7ed%22/%3E%3C/g%3E%3C/svg%3E")}
+.ashGrade[data-grade="1"]{--rank-metal:#b9e8a4;--rank-chase:#507c50;--rank-edge:#345945;--rank-left:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23b9e8a4%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23507c50%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23b9e8a4%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2020V4L5%202H21L15%205H6V14Z%20M5%2015Q7%207%2015%205Q15%2012%205%2015Z%22/%3E%3C/svg%3E");--rank-right:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cg%20transform=%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23b9e8a4%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23507c50%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23b9e8a4%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2020V4L5%202H21L15%205H6V14Z%20M5%2015Q7%207%2015%205Q15%2012%205%2015Z%22/%3E%3C/g%3E%3C/svg%3E");--rank-crest:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2021%2021%22%3E%3Cg%20fill=%22%23507c50%22%20stroke=%22%23b9e8a4%22%20stroke-width=%221%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2015Q1%205%2016%203Q19%2013%208%2016L4%2018Z%22/%3E%3Cpath%20d=%22M5%2016L14%207%22%20fill=%22none%22%20stroke=%22%23f1ffdb%22/%3E%3C/g%3E%3C/svg%3E")}
+.ashGrade[data-grade="2"]{--rank-metal:#a4e9ff;--rank-chase:#5075a4;--rank-edge:#324469;--rank-left:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23a4e9ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%235075a4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23a4e9ff%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2020V8L8%202H22L17%205H10L5%2010V17Z%20M8%208L12%203L16%208L12%2013Z%22/%3E%3C/svg%3E");--rank-right:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cg%20transform=%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23a4e9ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%235075a4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23a4e9ff%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2020V8L8%202H22L17%205H10L5%2010V17Z%20M8%208L12%203L16%208L12%2013Z%22/%3E%3C/g%3E%3C/svg%3E");--rank-crest:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2021%2021%22%3E%3Cg%20fill=%22%235075a4%22%20stroke=%22%23a4e9ff%22%20stroke-width=%221%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M10%201.8L17%209L10%2018.2L3%209Z%22/%3E%3Cpath%20d=%22M10%203V16M4%209H16%22%20fill=%22none%22%20stroke=%22%23def9ff%22%20opacity=%22.8%22/%3E%3C/g%3E%3C/svg%3E")}
+.ashGrade[data-grade="3"]{--rank-metal:#e4b7ff;--rank-chase:#8d5fa6;--rank-edge:#613477;--rank-left:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23e4b7ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%238d5fa6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23e4b7ff%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2022V10L10%202H23L19%205H12L5%2012V19Z%20M5%2014Q16%2014%2015%203Q20%2011%2013%2017Q9%2020%205%2014Z%22/%3E%3C/svg%3E");--rank-right:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cg%20transform=%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23e4b7ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%238d5fa6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23e4b7ff%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2022V10L10%202H23L19%205H12L5%2012V19Z%20M5%2014Q16%2014%2015%203Q20%2011%2013%2017Q9%2020%205%2014Z%22/%3E%3C/g%3E%3C/svg%3E");--rank-crest:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2021%2021%22%3E%3Cg%20fill=%22%238d5fa6%22%20stroke=%22%23e4b7ff%22%20stroke-width=%221%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M13%202C4%201%201%206%202%2011C3%2018%2012%2020%2016%2014C8%2016%205%208%2013%202Z%22/%3E%3Cpath%20d=%22M16%204L17.3%207L20%208L17.3%209L16%2012L15%209L12%208L15%207Z%22%20fill=%22%23ffebfa%22/%3E%3C/g%3E%3C/svg%3E")}
+.ashGrade[data-grade="4"]{--rank-metal:#ffdc83;--rank-chase:#a56639;--rank-edge:#875324;--rank-left:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23ffdc83%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23a56639%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23ffdc83%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2023V10L10%202H23L20%206H14L10%2010L6%2014V20Z%20M3%2016L12%207L19%205L18%2010L10%2013L7%2019Z%20M13%207L15%203L19%207L16%2011Z%22/%3E%3C/svg%3E");--rank-right:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cg%20transform=%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23ffdc83%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23a56639%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23ffdc83%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2023V10L10%202H23L20%206H14L10%2010L6%2014V20Z%20M3%2016L12%207L19%205L18%2010L10%2013L7%2019Z%20M13%207L15%203L19%207L16%2011Z%22/%3E%3C/g%3E%3C/svg%3E");--rank-crest:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2021%2021%22%3E%3Cg%20fill=%22%23a56639%22%20stroke=%22%23ffdc83%22%20stroke-width=%221%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M2%205L6%209L10%203L14%209L18%205L16%2015H4Z%22/%3E%3Cpath%20d=%22M5%2013H15%22%20fill=%22none%22%20stroke=%22%23fff4b1%22/%3E%3Ccircle%20cx=%2210%22%20cy=%2210.6%22%20r=%221.25%22%20fill=%22%23fff6bd%22/%3E%3C/g%3E%3C/svg%3E")}
+.ashGrade[data-grade="5"]{--rank-metal:#ffd5a1;--rank-chase:#c66a5e;--rank-edge:#9a4f53;--rank-left:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23ffd5a1%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23c66a5e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23ffd5a1%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2023V11L11%202H24L19%207H14L8%2013V19Z%20M3%2018L9%208L15%205L22%204L18%2010L12%2012L12%2016L7%2021Z%20M10%208L15%203L19%208L14%2013Z%22/%3E%3C/svg%3E");--rank-right:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cg%20transform=%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22l%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23ffd5a1%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23c66a5e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23l%29%22%20stroke=%22%23ffd5a1%22%20stroke-width=%22.58%22%20stroke-linejoin=%22round%22%20d=%22M2%2023V11L11%202H24L19%207H14L8%2013V19Z%20M3%2018L9%208L15%205L22%204L18%2010L12%2012L12%2016L7%2021Z%20M10%208L15%203L19%208L14%2013Z%22/%3E%3C/g%3E%3C/svg%3E");--rank-crest:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2021%2021%22%3E%3Cg%20fill=%22%23c66a5e%22%20stroke=%22%23ffd5a1%22%20stroke-width=%221%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M2%206L6%208L10%202L14%208L18%206L16%2012L12%2013L10%2018L8%2013L4%2012Z%22/%3E%3Cpath%20fill=%22%23e7526b%22%20d=%22M10%205L13%209L10%2014L7%209Z%22/%3E%3Cpath%20d=%22M10%206V12%22%20stroke=%22%23fff5c3%22%20fill=%22none%22/%3E%3C/g%3E%3C/svg%3E")}
+
+/* Painted Forge overlay: no changes to hero portraits or bindings. */
+.ashGrade[data-grade="0"]{--forged-grade:url(grade-forged-0.webp)}
+.ashGrade[data-grade="1"]{--forged-grade:url(grade-forged-1.webp)}
+.ashGrade[data-grade="2"]{--forged-grade:url(grade-forged-2.webp)}
+.ashGrade[data-grade="3"]{--forged-grade:url(grade-forged-3.webp)}
+.ashGrade[data-grade="4"]{--forged-grade:url(grade-forged-4.webp)}
+.ashGrade[data-grade="5"]{--forged-grade:url(grade-forged-5.webp)}
+
+.ashGrade[data-grade]::before{
+ inset:0;background:none;filter:none;border:0 solid transparent;
+ border-image:var(--forged-grade) 68 / 12px / 0 stretch;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade{
+ border-color:transparent!important;
+ background:linear-gradient(180deg,var(--rank-chase),#171019 78%);
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade.tm{border-color:transparent!important}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::before{
+ inset:0;background:none;filter:none;border:0 solid transparent;
+ border-image:var(--forged-grade) 68 / 17px / 0 stretch;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="5"]::before{border-image-width:19px}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="4"]::before{border-image-width:18px}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="0"]::before{border-image-width:14px}
+.fc.ashHeroTile.ashGrade::before{border-image-width:clamp(7px,3vw,13px)}
+#gColl .gcHs .ashGrade::before{border-image-width:clamp(7px,2.4vw,12px)}
+#gColl .gcHs .ashGrade.isHidden::before{opacity:.42}
+@media(max-width:350px){
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]::before{border-image-width:14px}
+}
+
+/* The ornament ends at the portrait. The name and level live below it. */
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::before{
+ inset:0 0 auto;height:auto;aspect-ratio:1.04;
+}
+.fc.ashHeroTile.ashGrade.hasRank::before{inset:0 0 15%}
+
+/* One large battle-role emblem per card, real power in its own line. Stage
+   ornament density increases by rarity, without implying a stat buff. */
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade{--grade-frame:16px;--grade-depth:#3b3038}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="0"]{--grade-frame:10px;--grade-depth:#222a36}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="1"]{--grade-frame:12px;--grade-depth:#23362d}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="2"]{--grade-frame:14px;--grade-depth:#203853}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="3"]{--grade-frame:16px;--grade-depth:#422958}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="4"]{--grade-frame:18px;--grade-depth:#654324}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="5"]{--grade-frame:21px;--grade-depth:#702f2c}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]{
+ background:linear-gradient(180deg,var(--rank-chase),#171019 74%,var(--grade-depth));
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]::before{
+ border-image-width:var(--grade-frame);aspect-ratio:1.04;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade > .rr{
+ width:19px!important;height:19px!important;bottom:5px;left:5px;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .lv{display:none!important}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .pw{
+ display:flex;align-items:center;order:2;position:static;min-height:28px;
+ font:900 12px/1 Game,system-ui!important;text-align:left;
+ color:#fff1cf;margin:0 20px 0 25px;white-space:nowrap;letter-spacing:.015em;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::after{content:none}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade i{bottom:8px;right:4px}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .rdt{right:7px!important;bottom:23px!important}
+#cpGear.mixRoster #gFlt .tFb img{width:26px;height:26px;object-fit:contain}
+@media(max-width:350px){
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]::before{border-image-width:calc(var(--grade-frame)*.82)}
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .pw{font-size:11px!important}
+}
+
+/* Rarity motion is on the painted frame only, never on the hero or footer. */
+@media (prefers-reduced-motion:no-preference){
+ html:not(.ashLow) .ashGrade[data-frame-active]:not(.isHidden)::before{
+  animation:ashFrameLuster var(--ash-frame-period,6s) var(--ash-frame-phase,0s) ease-in-out infinite;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="1"]{--ash-frame-period:5.7s;--ash-frame-peak:1.26}
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="2"]{--ash-frame-period:5s;--ash-frame-peak:1.42}
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="3"]{--ash-frame-period:4.7s;--ash-frame-peak:1.58}
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="4"]{
+  --ash-frame-period:4.3s;--ash-frame-peak:1.68;--ash-ember:#fff0a5;--ash-ember-halo:#ffad35;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="5"]{
+  --ash-frame-period:3.8s;--ash-frame-peak:1.71;--ash-ember:#fff2cb;--ash-ember-halo:#ff3b16;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active] .ashFrameSparkTrack{display:block}
+ html:not(.ashLow) .ashGrade[data-frame-active] .ashFrameSpark{
+  animation:ashFrameOrbit var(--ash-frame-period) var(--ash-frame-phase,0s) linear infinite;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active] .ashFrameSpark + .ashFrameSpark{
+  animation-name:ashFrameOrbitBack;
+ }
+}
+.ashFrameSparkTrack{
+ display:none;position:absolute;inset:0;pointer-events:none;z-index:4;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade>.ashFrameSparkTrack{
+ inset:0 0 auto;height:auto;aspect-ratio:1.04;z-index:4;
+}
+.ashHeroTile.hasRank>.ashFrameSparkTrack{bottom:15%}
+.ashFrameSpark{
+ position:absolute;display:block;left:0;top:0;width:5px;height:5px;
+ opacity:0;border-radius:50%;pointer-events:none;
+ background:var(--ash-ember);
+ box-shadow:0 0 3px 1px var(--ash-ember),0 0 8px 2px var(--ash-ember-halo);
+ offset-path:inset(5px round 8px);
+ offset-anchor:center;
+ offset-rotate:0deg;
+}
+@keyframes ashFrameLuster{
+ 0%,45%,100%{filter:brightness(1)}
+ 17%{filter:brightness(var(--ash-frame-peak,1.16))}
+ 32%{filter:brightness(1.04)}
+}
+@keyframes ashFrameOrbit{
+ 0%{offset-distance:0%;opacity:0}
+ 13%{opacity:.9}
+ 44%{opacity:.93}
+ 59%{opacity:0}
+ 60%,100%{offset-distance:100%;opacity:0}
+}
+@keyframes ashFrameOrbitBack{
+ 0%,11%{offset-distance:52%;opacity:0}
+ 21%,41%{opacity:.75}
+ 68%,100%{offset-distance:0%;opacity:0}
+}
+
+#cpGear:not(.mixRoster) #gHeroes .ashGrade::before{animation:none!important}
+#cpGear:not(.mixRoster) #gHeroes .ashFrameSparkTrack{display:none!important}
+
+.ashGrade:nth-child(3n+1){--ash-frame-phase:-.85s}
+.ashGrade:nth-child(3n+2){--ash-frame-phase:-2.1s}
+.ashGrade:nth-child(3n){--ash-frame-phase:-3.2s}
+.ashGrade.isHidden .ashFrameSparkTrack{display:none!important}
+
+
+/* Painted gear housing is separate from portrait motion. The art, grade, and set
+   use the same slots every time, including reward cards and the gear bag. */
+.fc.ashGearTile{isolation:isolate;border-radius:8px;overflow:hidden;background:#1a131d;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gear-color) 45%,#443448);}
+.fc.ashGearTile::before{content:"";position:absolute;inset:0 0 10%;z-index:1;pointer-events:none;
+ border-image:var(--gear-frame) 68 / clamp(5px,2.4vw,14px) / 0 stretch;border-style:solid;border-width:0;}
+.fc.ashGearTile .fp{left:4%;top:3%;width:92%;height:84%;object-fit:contain}
+.fc.ashGearTile .fs{top:auto;bottom:1%;height:13%;font-size:clamp(7px,2.1vw,12px);color:#fff3dc;z-index:2}
+.fc.ashGearTile .setB{left:3%!important;top:3%!important;width:25%!important;max-width:23px}
+.gi.sOn .fc.ashGearTile::before,.gi.sOff .fc.ashGearTile::before{content:"";inset:0 0 10%;background:none;color:transparent;display:block;width:auto;height:auto;border-radius:0;box-shadow:none;pointer-events:none;z-index:1}
+.gi.sOn .fc.ashGearTile::after{inset:0;box-shadow:inset 0 0 0 1.5px var(--sc);animation:none}
+#gBag #gFil .gf:not([data-f=all]) img{width:24px;height:24px;object-fit:contain}
+.ashGearTile[data-grade="0"]{--gear-frame:url(grade-forged-0.webp)}
+.ashGearTile[data-grade="1"]{--gear-frame:url(grade-forged-1.webp)}
+.ashGearTile[data-grade="2"]{--gear-frame:url(grade-forged-2.webp)}
+.ashGearTile[data-grade="3"]{--gear-frame:url(grade-forged-3.webp)}
+.ashGearTile[data-grade="4"]{--gear-frame:url(grade-forged-4.webp)}
+.ashGearTile[data-grade="5"]{--gear-frame:url(grade-forged-5.webp)}
+.ashGearTile[data-grade="6"]{--gear-frame:url(grade-forged-2.webp)}
+.ashGearTile[data-grade="6"]::before{filter:hue-rotate(-35deg) saturate(.72) brightness(1.38)}
+
+.fc.ashGearTile .gearAffinity{position:absolute;z-index:5;right:5%;top:6%;width:13px;height:13px;display:grid;place-items:center;
+ color:#f8ffed;background:#20452a;font:900 9px/1 Game,system-ui;border-radius:50%;box-shadow:0 0 0 1px #b4e59b;}
+.fc.ashGearTile .gearAffinity.Off{background:#56252d;box-shadow:0 0 0 1px #e2959b}
+
+html body #onl #olArena.sk-arena{
+ background:linear-gradient(180deg,#100d18a3,#100b14ee 84%),url(ash-pvp-arena.webp) center 45%/cover no-repeat;
+}
+#gBag>.skH{height:clamp(117px,34vw,151px);aspect-ratio:auto;flex:none}
+#gBag .ashBagTitle{
+ position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;inset:5px 55px auto;
+ color:#ffedc9;font:900 clamp(15px,4.5vw,22px) Game,system-ui;letter-spacing:.065em;
+}
+#gBag .ashBagTitle img{width:34px;height:34px;object-fit:contain}
+#gBag #gBagFor{top:auto;bottom:40px}
+#gBag #gFil{top:auto;bottom:4px;height:33px}
+#gBag #gFil .gf:not([data-f=all]) img{width:27px!important;height:27px!important}
+#gBag #gInv .gGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#gBag #gInv .gSlot{background:#1b141d;border:1px solid #96695b52;border-radius:10px}
+#gBag #gInv .gSlot .gi{width:88%}
+
+#gBag #gInv{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+#gBag .gBagBar{
+ left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));
+ padding:6px 12px calc(7px + env(safe-area-inset-bottom));
+ background:linear-gradient(#2c2029,#18121b);
+ border-top:1px solid #aa7c624c;
+}
+#onl .ashArenaTeamCards{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;
+ max-width:284px;margin:12px auto;text-align:center;
+}
+#onl .ashArenaTeamCards .hfc{width:100%!important;max-width:82px;margin:auto}

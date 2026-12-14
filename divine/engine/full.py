@@ -4,7 +4,7 @@ import hashlib,sys
 here=Path(__file__).resolve().parent
 repo=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else here.parents[1]
 data=(repo/'battle.js').read_bytes()
-assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='85773365c92a2135e12fcd89c3605b2b3693ca7f','Inspect changes in battle.js before rebuilding'
+assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='fbda72ce27bc5edcc6b9c90e1a90eb403bf5e383','Inspect changes in battle.js before rebuilding'
 src=data.decode()
 def patch(old,new):
  global src
@@ -27,5 +27,5 @@ out.write_text("""<!doctype html><meta name="viewport" content="width=device-wid
 <base href="../../">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; style-src 'unsafe-inline'; media-src 'self' file:; connect-src 'none'">
 <title>Aureon · Raidshift Training</title><style>body{background:#161021;color:#ffe7b0;font:bold 18px system-ui;margin:0;text-align:center}#result{position:fixed;top:44%;width:100%;cursor:pointer}</style>
-<div id="result">DIVINE · Loading…</div><script src="divine/fx/fx.js"></script><script>"""+src+"</script>",encoding="utf-8")
+<div id="result">DIVINE · Loading…</div><script src="img/raidbrand/campaign.js"></script><script src="divine/fx/fx.js"></script><script>"""+src+"</script>",encoding="utf-8")
 print(out.as_uri())

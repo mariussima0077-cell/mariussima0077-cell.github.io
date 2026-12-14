@@ -27,9 +27,9 @@ const wkS=()=>{const d=Math.floor(now()/DAY);return (d-((d+3)%7))*DAY;}; // Mond
 const EVD=3;const per=()=>{const d=dayN(),P=Math.floor(d/EVD),on=P%2===0,P0=on?P:P+1;return {P,on,P0,R:on?P:P-1,k:(P0/2)%2?'B':'A',st:P0*EVD*DAY,end:(P0+1)*EVD*DAY,day:on?d-P*EVD+1:0};};
 const BOSS={
   A:{k:'A',n:'IRON COLOSSUS',m:'rdA',good:['elec','paint','tuning'],bad:['engine','inspect','service'],wn:'COLOSSUS BREAKER',col:'#ff9100',
-     d:'A walking fortress of crushed trucks. Electric shocks, paint and speed break its armour – brute force, scanners and medics bounce off.'},
+     d:'A walking fortress with layered armour. Storm Mages, Prism Mages and Warriors can break through.'},
   B:{k:'B',n:'PHANTOM ENGINE',m:'rdB',good:['engine','inspect','service'],bad:['elec','paint','tuning'],wn:'PHANTOM PIERCER',col:'#b388ff',
-     d:'A ghost engine that flickers in and out of the smoke. Heavy hits, scanners and medics find it – shocks, paint and racers pass right through.'}};
+     d:'A phantom that flickers in and out of the smoke. Tanks, Rangers and Supports can strike it.'}};
 const curK=()=>per().k;   // boss of the running raid, or of the next one during the pause
 // pictures – Marius' images replace the placeholders (IMG.has = picture exists)
 const IMG={card:'img/raid/m_raid.webp',stone:'img/raid/stone.webp',bg:'img/raid/raid_bg.webp',arena:'img/raid/raid_arena.webp',
@@ -87,9 +87,9 @@ function S(){const G=T().G;if(!G.rd)G.rd={st:0,w:{},d:{},k:{},b:{},pend:[]};cons
 const save=()=>{try{T().save();}catch(e){}};
 function sfx(k){try{if(window.TE_SFX)TE_SFX(k);}catch(e){}}
 const SI=h=>'<img class="rdI" src="'+im('stone')+'" alt=""'+(h?' style="height:'+h+'"':'')+'>';
-const CI=k=>'<img class="rdC" src="img/ui4/cls_'+k+'.webp" alt="">';
+const CI=k=>'<img class="rdC" src="'+CAMPAIGN.affinityIcon(k)+'" alt="">';
 const RN=k=>{try{return CAMPAIGN.roleName?CAMPAIGN.roleName(k):k;}catch(e){return k;}};
-const CLN={engine:'Bruiser',tuning:'Racer',inspect:'Scanner',service:'Medic',paint:'Sprayer',elec:'Shocker'};
+const raidRole=k=>CAMPAIGN.affinityTitle(k);
 const fd=n=>{try{return CAMPAIGN.fmtD(n);}catch(e){return String(Math.round(n||0));}};
 // HP bar = ½ power of TODAY's raid team, fixed for the day at the first look (like the World Boss) – the bars are fair for every team
 const LAY=()=>{const r=S();if(!r.d.L){try{r.d.L=CAMPAIGN.rdLayer(team(curK()));}catch(e){r.d.L=1000;}}return r.d.L||1000;};
@@ -152,7 +152,7 @@ const css=document.createElement('style');css.textContent=`
 .rdHd{position:relative;padding:calc(env(safe-area-inset-top) + 8px) 8px 4px;display:flex;align-items:center;gap:6px}
 .rdHd .tt{flex:1;text-align:center;font-size:24px;font-weight:900;color:#ff5c8a;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 10px #ff2b6a88}
 .rdHd img{flex:1;min-width:0;max-height:62px;object-fit:contain}
-.rdBk{width:56px;height:38px;flex:none;border:0;background:url(img/ui8/ic_back.webp) center/contain no-repeat;font-size:0}
+.rdBk{width:56px;height:38px;flex:none;border:0;background:url(img/raidbrand/ash-return.svg) center/contain no-repeat;font-size:0}
 .rdRb{position:relative;display:flex;justify-content:center;gap:12px;padding:5px 8px;font-size:13px;font-weight:900;background:#0009;border-top:1px solid #ff5c8a44;border-bottom:1px solid #ff5c8a44}
 .rdTb{position:relative;display:flex;gap:6px;padding:8px 10px}
 .rdTb button{flex:1;height:40px;--bh:40px;border-style:solid;border-color:transparent;border-width:0;border-image:url(img/ui8/btn_grey_s.webp) 0 100 fill/0 calc(var(--bh)*1.08) stretch;background:none;color:#e8edf2;font:900 13px Game,system-ui;position:relative}
@@ -259,10 +259,10 @@ const NODES={};function node(k){const u=im(k);if(!u)return null;if(!NODES[k]){co
 function raidTab(r,k,B0){const L=LAY(),E=per();let h='';
   const bi=im('boss'+k);
   h+='<div class="rdBs" style="--bc:'+B0.col+'"><b>'+B0.n+'</b>'+(bi?'<i class="rdPH" data-ph="boss'+k+'" style="height:88%;display:flex;align-items:flex-end"></i>':'<div class="q">👹</div>')+'<small>'+(E.on?'<span>RAID DAY</span> '+E.day+'/'+EVD+' · <span>ends in</span> '+left(E.end-now()):'<span>PAUSE · NEXT RAID IN</span> '+left(E.st-now()))+'</small></div>';
-  h+='<div class="rdBx"><div class="rdCl g"><span class="l">×2 DAMAGE</span>'+B0.good.map(c=>CI(c)+'<span class="n">'+CLN[c]+'</span>').join('')+'</div><div class="rdCl b"><span class="l">IMMUNE · 0</span>'+B0.bad.map(c=>CI(c)+'<span class="n">'+CLN[c]+'</span>').join('')+'</div><p>'+B0.d+'</p></div>';
+  h+='<div class="rdBx"><div class="rdCl g"><span class="l">×2 DAMAGE</span>'+B0.good.map(c=>CI(c)+'<span class="n">'+raidRole(c)+'</span>').join('')+'</div><div class="rdCl b"><span class="l">IMMUNE · 0</span>'+B0.bad.map(c=>CI(c)+'<span class="n">'+raidRole(c)+'</span>').join('')+'</div><p>'+B0.d+'</p></div>';
   const tm=team(k),HB=T().HB,O=T().G.h.own;let pw=0;try{pw=autoTeam(k).filter(x=>tm.includes(x.id)).reduce((a,x)=>a+x.pw,0);}catch(e){}
   h+='<div class="rdBx"><h4><span>RAID TEAM</span><button class="rdGo bl rdSm" data-r="auto">AUTO TEAM</button></h4><div class="rdTm">'+[0,1,2,3,4,5].map(i=>{const id=tm[i],H=id&&HB[id];if(!H)return '<div class="e"></div>';let u='';try{u=CAMPAIGN.portraitURL(H);}catch(e){}return '<div style="--gc:'+(['#9e9e9e','#4cdc4c','#29b6f6','#d05cff','#ffd21a','#ff3b3b'][H.gr||0])+'"><img src="'+u+'" alt=""></div>';}).join('')+'</div>'+
-    '<p>'+(tm.length?'<span>Only for the raid – your battle team does not change.</span>'+(pw?' · <span>POWER</span> '+fd(pw):''):'<span>No heroes of these classes yet – summon some!</span>')+'</p></div>';
+    '<p>'+(tm.length?'<span>Only for the raid – your battle team does not change.</span>'+(pw?' · <span>POWER</span> '+fd(pw):''):'<span>No heroes with these affinities yet – summon some!</span>')+'</p></div>';
   const tl=TRY-r.d.n;
   if(!E.on)h+='<button class="rdGo off" data-r="fight"><span>PAUSE · NEXT RAID IN</span> '+left(E.st-now())+'</button><div class="rdBx"><p><span>Every boss stays 3 days, then 3 days of pause. When a new raid starts, its weapon starts again at Lv 0 with empty stat slots – only your Raid Stones are kept. Save stones in the pause to go higher!</span></p></div>';
   else{h+='<button class="rdGo'+(tl>0&&tm.length?'':' off')+'" data-r="fight">'+(tl>0?'<span>ATTACK · 60 s</span> ('+tl+'/'+TRY+')':'<span>NO ATTACKS LEFT · NEW TOMORROW</span>')+(tl>0&&tm.length?'<i class="rdDot"></i>':'')+'</button>';
@@ -313,7 +313,7 @@ function shopTab(r){let h='<div class="rdBx"><h4><span>RAID STONES</span><b>'+SI
   h+='</div>';return h;}
 // ---------------------------------------------------------------- actions
 function fight(){const r=S(),k=curK();if(!per().on){T().toast('Pause · the next raid starts soon',2400);return;}if(r.d.n>=TRY){T().toast('No attacks left today · new tomorrow',2400);return;}
-  const tm=team(k);if(!tm.length){T().toast('No heroes of these classes yet',2400);return;}
+  const tm=team(k);if(!tm.length){T().toast('No heroes with these affinities yet',2400);return;}
   if(!window.CAMPAIGN||!CAMPAIGN.rdGo)return;CUR=k;r.d.n++;save();closePage();
   if(!CAMPAIGN.rdGo(LAY(),k,tm)){r.d.n--;save();open('raid');}}
 function done(dmg,bk){const r=S(),L=LAY(),bars=dmg/L,st=Math.max(1,Math.min(10,Math.round(1+bars/5)));

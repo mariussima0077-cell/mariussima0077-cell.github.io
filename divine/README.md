@@ -1,6 +1,6 @@
 # Aureon — The Fallen God
 
-Warrior, gradul Divine 6. Primul test izolat pentru Raidshift. Baza este commitul 48529c8. Tot ce ține de test se află în directorul divine. Jocul principal, salvările, backend-ul, dropurile și economia rămân intacte.
+Warrior, gradul Divine 6. Primul test izolat pentru Raidshift. Baza inițială a fost 48529c8. Integrarea include actualizarea Ashfront 47e7e3c. Funcțiile de luptă extrase au rămas identice. Tot ce ține de test se află în directorul divine. Jocul principal, salvările, backend-ul, dropurile și economia rămân intacte.
 
 ## Cum se joacă
 
@@ -28,7 +28,7 @@ Preview-ul portabil și MP4 folosesc aceleași funcții extrase din battle.js pe
 
 ## Verificări și limite
 
-În WebKitGTK desktop la 390 × 844, duelul Auto a avut o mediană de 60 FPS și un minim de 47 FPS în ferestre de aproximativ o secundă. La ambele viteze a ajuns la victorie fără erori JS. În testul manual am parcurs două succesiuni de comenzi. Motorul nativ a raportat victorie la 7,058 s în ultima probă. În testul determinist, Shield a absorbit 1752, iar Godfall a calculat 1688 la 12,20 s și a epuizat ultimele 1317 HP. Fișierele qa/webkit.json, qa/timeline.json și qa/mythic.md conțin măsurătorile. Comparația vizuală din qa/comparison.jpg include toți cei 12 Mythic.
+În WebKitGTK desktop la 390 × 844, duelul Auto a avut o mediană de 60 FPS și un minim de 47 FPS în ferestre de aproximativ o secundă. La ambele viteze a ajuns la victorie fără erori JS. În testul manual am parcurs două succesiuni de comenzi. Motorul nativ a raportat victorie la 10,141 s în ultima probă Ashfront. În testul determinist, Shield a absorbit 1752, iar Godfall a calculat 1688 la 12,20 s și a epuizat ultimele 1317 HP. Fișierele qa/webkit.json, qa/timeline.json și qa/mythic.md conțin măsurătorile. Comparația vizuală din qa/comparison.jpg include toți cei 12 Mythic.
 
 Pe telefon fizic rămân de măsurat frecvența reală, încălzirea, memoria și sincronizarea audio. Atlasurile decodate integral folosesc circa 101 MiB RGBA înainte de decor și UI. Se preîncarcă texturile, iar sunetele, particulele, imaginile luminoase și obiectul de desen al Titanului se reutilizează. Înregistrarea are 900 cadre, H.264 și AAC stereo. Redarea prin difuzor nu a fost verificată aici.
 

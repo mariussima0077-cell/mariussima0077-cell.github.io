@@ -1,5 +1,5 @@
 // Isolated training fixture. No live globals, storage, network or rewards.
-// Engine source 85773365c92a2135e12fcd89c3605b2b3693ca7f, copied by build.py.
+// Engine source fbda72ce27bc5edcc6b9c90e1a90eb403bf5e383, copied by build.py.
 globalThis.divineBattle=function divineBattle(){
   'use strict';
   const window={},TE=()=>({G:{h:{own:{}}}}),none=()=>0,empty=()=>ZB,
