@@ -252,3 +252,67 @@ html body #onl .sk-arena .ttl h1{font-size:24px}
  #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]::before{border-image-width:calc(var(--grade-frame)*.82)}
  #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .pw{font-size:11px!important}
 }
+
+/* Rarity motion is on the painted frame only, never on the hero or footer. */
+@media (prefers-reduced-motion:no-preference){
+ html:not(.ashLow) .ashGrade[data-frame-active]:not(.isHidden)::before{
+  animation:ashFrameLuster var(--ash-frame-period,6s) var(--ash-frame-phase,0s) ease-in-out infinite;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="1"]{--ash-frame-period:5.7s;--ash-frame-peak:1.26}
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="2"]{--ash-frame-period:5s;--ash-frame-peak:1.42}
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="3"]{--ash-frame-period:4.7s;--ash-frame-peak:1.58}
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="4"]{
+  --ash-frame-period:4.3s;--ash-frame-peak:1.68;--ash-ember:#fff0a5;--ash-ember-halo:#ffad35;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active][data-grade="5"]{
+  --ash-frame-period:3.8s;--ash-frame-peak:1.71;--ash-ember:#fff2cb;--ash-ember-halo:#ff3b16;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active] .ashFrameSparkTrack{display:block}
+ html:not(.ashLow) .ashGrade[data-frame-active] .ashFrameSpark{
+  animation:ashFrameOrbit var(--ash-frame-period) var(--ash-frame-phase,0s) linear infinite;
+ }
+ html:not(.ashLow) .ashGrade[data-frame-active] .ashFrameSpark + .ashFrameSpark{
+  animation-name:ashFrameOrbitBack;
+ }
+}
+.ashFrameSparkTrack{
+ display:none;position:absolute;inset:0;pointer-events:none;z-index:4;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade>.ashFrameSparkTrack{
+ inset:0 0 auto;height:auto;aspect-ratio:1.04;z-index:4;
+}
+.ashHeroTile.hasRank>.ashFrameSparkTrack{bottom:15%}
+.ashFrameSpark{
+ position:absolute;display:block;left:0;top:0;width:5px;height:5px;
+ opacity:0;border-radius:50%;pointer-events:none;
+ background:var(--ash-ember);
+ box-shadow:0 0 3px 1px var(--ash-ember),0 0 8px 2px var(--ash-ember-halo);
+ offset-path:inset(5px round 8px);
+ offset-anchor:center;
+ offset-rotate:0deg;
+}
+@keyframes ashFrameLuster{
+ 0%,45%,100%{filter:brightness(1)}
+ 17%{filter:brightness(var(--ash-frame-peak,1.16))}
+ 32%{filter:brightness(1.04)}
+}
+@keyframes ashFrameOrbit{
+ 0%{offset-distance:0%;opacity:0}
+ 13%{opacity:.9}
+ 44%{opacity:.93}
+ 59%{opacity:0}
+ 60%,100%{offset-distance:100%;opacity:0}
+}
+@keyframes ashFrameOrbitBack{
+ 0%,11%{offset-distance:52%;opacity:0}
+ 21%,41%{opacity:.75}
+ 68%,100%{offset-distance:0%;opacity:0}
+}
+
+#cpGear:not(.mixRoster) #gHeroes .ashGrade::before{animation:none!important}
+#cpGear:not(.mixRoster) #gHeroes .ashFrameSparkTrack{display:none!important}
+
+.ashGrade:nth-child(3n+1){--ash-frame-phase:-.85s}
+.ashGrade:nth-child(3n+2){--ash-frame-phase:-2.1s}
+.ashGrade:nth-child(3n){--ash-frame-phase:-3.2s}
+.ashGrade.isHidden .ashFrameSparkTrack{display:none!important}

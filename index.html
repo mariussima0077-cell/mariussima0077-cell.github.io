@@ -1522,7 +1522,7 @@ function mKids(a,b){const an=a.childNodes,bn=[...b.childNodes];
   for(let i=0;i<bn.length;i++){const o=an[i],n=bn[i];if(!o){a.appendChild(n);continue;}
     if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){a.replaceChild(n,o);continue;}
     if(o.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;continue;}
-    for(const at of [...o.attributes])if(!n.hasAttribute(at.name))o.removeAttribute(at.name);
+    for(const at of [...o.attributes])if(!n.hasAttribute(at.name)&&!(at.name==='data-frame-active'&&n.classList.contains('ashGrade')))o.removeAttribute(at.name);
     for(const at of n.attributes)if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);
     mKids(o,n);}
   while(an.length>bn.length)a.removeChild(a.lastChild);}
@@ -2093,7 +2093,7 @@ function fbox(h,sil,s){
   if(h.cat==='m'){
     const c=GRADES[h.gr].c, a=isAwk(h)&&mTier(s||0);
     return '<div class="fc ashHeroTile ashGrade'+(s!=null?' hasRank':'')+'" data-grade="'+h.gr+'" style="--heroGrade:'+c+'"><img class="fp" src="'+portrait(h,sil)+'" alt="">'+
-      (s!=null?'<span class="fs'+(a?' awk':'')+'">'+(a?sStars(mTier(s)):'+'+s)+'</span>':'')+'</div>';
+      (s!=null?'<span class="fs'+(a?' awk':'')+'">'+(a?sStars(mTier(s)):'+'+s)+'</span>':'')+(!sil?(window.ASH_FRAME_SPARKS?.(h.gr)||''):'')+'</div>';
   }
   const i=FRI(h.gr),r=FIN[i],p=FPL[i];
   return '<div class="fc"><img class="ff" src="img/fr'+i+'.webp"><img class="fp" src="'+portrait(h,sil)+'" style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%">'+

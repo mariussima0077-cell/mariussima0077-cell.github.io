@@ -82,3 +82,26 @@
  watch('side2',menuIcons);watch('stg',decorateTitles);watch('olCupB',decorateTitles);
  document.addEventListener('click',e=>{if(e.target.closest('#side2,#mixCheck,#shopBtn'))requestAnimationFrame(decorateTitles);},true);
 })();
+
+// Only visible frames are animated; the state survives the game's DOM morph.
+(() => {
+ window.ASH_FRAME_SPARKS=grade=>grade<4||grade>5?'':'<div class="ashFrameSparkTrack" aria-hidden="true"><b class="ashFrameSpark"></b>'+(grade===5?'<b class="ashFrameSpark"></b>':'')+'</div>';
+ if(!window.IntersectionObserver||!window.MutationObserver)return;
+ const selector='.ashGrade[data-grade]';
+ const tracker=new WeakSet();
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const io=new IntersectionObserver(entries=>{
+   for(const e of entries)e.target.toggleAttribute('data-frame-active',e.isIntersecting&&e.intersectionRatio>=.24&&!reduce.matches&&!window.GFX?.low);
+ },{threshold:[0,.24]});
+ function each(root,cb){if(root.nodeType!==1)return;if(root.matches(selector))cb(root);root.querySelectorAll(selector).forEach(cb);}
+ function add(c){if(!tracker.has(c)){tracker.add(c);io.observe(c);}}
+ function remove(c){if(!c.isConnected){io.unobserve(c);tracker.delete(c);}}
+ function refresh(){document.querySelectorAll(selector).forEach(c=>{io.unobserve(c);io.observe(c);});}
+ const root=document.documentElement;
+ const scan=()=>each(root,add);
+ scan();document.addEventListener('DOMContentLoaded',scan,{once:true});
+ new MutationObserver(changes=>{
+  for(const rec of changes){rec.removedNodes.forEach(n=>each(n,remove));rec.addedNodes.forEach(n=>each(n,add));}
+ }).observe(root,{childList:true,subtree:true});
+ reduce.addEventListener?.('change',refresh);
+})();
