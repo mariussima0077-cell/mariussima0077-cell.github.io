@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; style-src 'unsafe-inline'; media-src 'self' file: data:; connect-src 'none'">
+<title>Raidshift • Aureon</title>
+<style>
+*{box-sizing:border-box}body{display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse,#251437,#070511);margin:0;color:#ffe7b0;font:bold 16px system-ui}
+main{width:min(100vw,71.42857vh);width:min(100vw,71.42857dvh);aspect-ratio:5/7;position:relative;box-shadow:0 0 70px #000b}
+canvas{width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+aside{position:absolute;inset:0;display:grid;align-content:end;justify-items:center;gap:12px;padding:7% 3%;background:linear-gradient(transparent 73%,#0a0517 89%)}
+[hidden]{display:none}button{background:linear-gradient(#58348c,#2c1545);font:inherit;color:inherit;padding:12px 20px;cursor:pointer;border:1px solid #e8bf7c;border-radius:6px;min-width:110px}
+button:first-child{background:linear-gradient(#ffebae,#d59950);color:#28112d}
+button:disabled{opacity:.55}small{font-size:12px;color:#dfcafa}
+</style>
+<main><canvas width="900" height="1260" aria-label="Aureon versus Junkyard Titan"></canvas>
+<aside><div><button disabled>Play</button> <button disabled>Auto</button></div><small>Loading…</small></aside></main>
+<script src="counts.js"></script><script src="engine/adapter.js"></script><script src="fx/fx.js"></script><script src="arena.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false}),menu=document.querySelector('aside'),msg=document.querySelector('small'),images={},audioPool={},src=k=>window.bundle?.[k]||k;
+let playing=false,mark=0,start=0,n=0;
+const pixels=Math.min(900,Math.max(400,Math.round(canvas.clientWidth*devicePixelRatio/5)*5));
+canvas.width=pixels;canvas.height=Math.round(pixels*1.4);c.scale(pixels/900,pixels/900);
+window.metrics={fps:[],errors:[]};
+window.onerror=m=>metrics.errors.push(m);
+function playClip(s){
+ if(!playing)return;
+ let a=audioPool[s];a.pause();a.currentTime=0;a.play().catch(()=>{});
+}
+function tick(t){
+ if(mark)app.advance(Math.min(.1,(t-mark)/1000));
+ mark=t;if(!start)start=t;else n++;
+ if(t-start>=1000){const f=Math.round(n*1000/(t-start));app.setFPS(f);metrics.fps.push(f);if(metrics.fps.length>120)metrics.fps.shift();n=0;start=t}
+ app.render();requestAnimationFrame(tick)
+}
+function begin(auto){
+ if(!window.app||playing)return;
+ playing=true;menu.hidden=true;app.reset(auto);requestAnimationFrame(tick)
+}
+canvas.onpointerdown=e=>{
+ if(!playing)return;
+ let r=canvas.getBoundingClientRect(),old=app.info;
+ let x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*1260/r.height;
+ if(y>=1130&&x>238&&x<450||y>=1130&&x>660)Object.values(audioPool).forEach(a=>a.pause());
+ app.press(x,y);
+ if(old.paused!==app.info.paused)for(let a of Object.values(audioPool)){
+ if(!a.paused){a.dataset.resume='1';a.pause()}else if(!app.info.paused&&a.dataset.resume){delete a.dataset.resume;a.play().catch(()=>{})}
+ }
+ for(let a of Object.values(audioPool))a.playbackRate=app.info.speed
+};
+for(const s of sounds){const a=new Audio();a.preload='auto';a.src=src('fx/'+s+'.wav');audioPool[s]=a}
+Promise.all(Object.entries(assets).map(async([k,url])=>{const im=new Image();im.src=src(url);await im.decode();images[k]=im})).then(()=>{
+ divineFX.preload();window.app=duel(c,images,playClip);app.advance(2.42);app.render(true);
+ document.querySelectorAll('button').forEach((el,j)=>{el.disabled=false;el.onclick=()=>begin(j===1)});
+ msg.textContent='Play to choose skills  •  Auto for the full duel'
+}).catch(e=>{msg.textContent='Load failed • '+e;metrics.errors.push(String(e))})
+</script></html>

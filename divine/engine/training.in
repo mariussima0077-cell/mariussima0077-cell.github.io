@@ -1,0 +1,64 @@
+// Isolated training fixture. No live globals, storage, network or rewards.
+// Engine source 85773365c92a2135e12fcd89c3605b2b3693ca7f, copied by build.py.
+globalThis.divineBattle=function divineBattle(){
+  'use strict';
+  const window={},TE=()=>({G:{h:{own:{}}}}),none=()=>0,empty=()=>ZB,
+        heroGear=()=>[],gearBon=empty,setBon=empty,collBon=empty,
+        sprOf=none,lookOf=none,pasN=none,pasCls=none,talLv=none,
+        smoke=none,msprLoad=id=>MSPR[id],msprOK=()=>true,m60=none,frameV3=none,debris=none,shake=none,punch=none,sparks=none,
+        S=1,FX2=false,ULT2=false,HM=false,TAU=Math.PI*2,MROWK={jtitan:[.84,1,1,1,1,.903]},
+        rnd=(a,b)=>(a+b)/2,headY=none,dsc=()=>1,sxy=u=>[u.x,0],
+        B={sim:true,tw:{mul:.2048},si:0,fx:[],heroes:[],nums:[{}],wave:1,deaths:0,t:0},
+        num=none,MSPR={jtitan:{w:280,h:187,ax:140,ay:178,ih:176}},MON={
+/*TITAN*/
+        };
+  let MQ=Math.floor;
+  MON.titan.sp='jtitan'; MON.titan.h=215; MON.titan.n='JUNKYARD TITAN';
+/*ENGINE*/
+  // Training only: Ronin profile +4% base ATK/HP, same effective DEF and lifesteal.
+  GMUL[6]=GMUL[5]*1.04;
+  MYTH_RK.aureon={...MYTH_RK.m5_11,def:1.2*1.6/1.72};
+  MYTH_ROLE.aureon='warrior'; RB_LS[6]=RB_LS[5];
+  const hero=mkHeroUnit({id:'aureon',gr:6,n:'Aureon',cat:'m',sp:'all'},0,1);
+  B.heroes.push(hero);
+  const enemy=mkMon('titan',0,1);
+  enemy.atk=4375; // tuned sparring dummy; normal chapter HP multiplier also scales ATK
+  B.mons=[enemy];
+  const compare=['m5_2','m5_8','m5_11','aureon'].map(id=>{
+    const h={id,gr:id==='aureon'?6:5,sp:'all'},s=unitStats(h);
+    return {id,hp:s.hp,atk:s.atk,def:s.def,power:pow(h)};
+  });
+  const multipliers=Object.freeze({basic:1,cleave:1.85,godfall:3.45,hit:1});
+  function strike(state){
+    if(hero.dead||enemy.dead)return 0;
+    if(state==='shield'){hero.shield=Math.round(hero.max*.17);return 0}
+    if(!Object.hasOwn(multipliers,state))return 0;
+    const incoming=state==='hit',target=incoming?hero:enemy;
+    const shield=target.shield||0;
+    const raw=damage(incoming?enemy:hero,target,multipliers[state],{sure:true,noCrit:true,skill:state==='godfall'||state==='cleave'});
+    return Math.max(0,raw-shield);
+  }
+  // Atlas V8 metadata, one descriptor per decoded image. h = standing height.
+  const layouts=new WeakMap();
+  function drawHero(ctx,im,x,y,h,frame,cols=4,rows=4){
+    let d=layouts.get(im);
+    if(!d){
+      const cw=im.width/cols,ch=im.height/rows;
+      d={im,v8:{cw,uw:640,ax:280,rows:Array.from({length:rows},(_,i)=>[i*ch,ch,512,458])}};
+      layouts.set(im,d);
+    }
+    ctx.save();ctx.translate(x,y);
+    sprBlit(ctx,d,Math.floor(frame/cols),frame%cols,h/390);
+    ctx.restore();
+  }
+  const proxy={};
+  function drawTitan(ctx,im,x,y,h,t,st='idle',ap=0,hurt=0,deadT=0){
+    MSPR.jtitan.im=im;
+    Object.assign(proxy,enemy);
+    proxy.k=0;proxy.st=st;proxy.ap=ap;proxy.hurt=hurt;proxy.deadT=deadT;
+    ctx.save();ctx.translate(x,y);ctx.scale(-h/215,h/215);
+    drawSprMon(ctx,proxy,t,'jtitan');
+    ctx.restore();
+  }
+  return {hero,enemy,strike,compare,drawHero,drawTitan,monsterFrame:(t,pose)=>msprFrame({...enemy,k:0,...pose},t)};
+};

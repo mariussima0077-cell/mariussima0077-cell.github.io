@@ -1,0 +1,1 @@
+globalThis.counts={"godfall": 24, "run": 16, "victory": 16, "ko": 16, "cleave": 16, "idle": 16, "shield": 16, "hit": 8, "basic": 16};
