@@ -161,7 +161,7 @@ function row(k,ttl,sub,on){return '<div class="sgR" data-sg="'+k+'"><div><b>'+tt
 function render(){const B=$('stgB');if(!B)return;const G=window.GFX||{man:'auto',eff:'std'},TN={hd:'HD',std:'STANDARD',low:'LOW'},lang=window.TE_LANG||'en';
   B.innerHTML='<h3>SOUND</h3>'+
     row('mus','🎵 MUSIC','Game music on the map and in battles',ST.mus)+
-    row('sfx','🔊 SOUND EFFECTS','Taps, hits, skills, rewards and thieves',ST.sfx)+
+    row('sfx','🔊 SOUND EFFECTS','Taps, hits, skills and rewards',ST.sfx)+
     '<h3>GAME</h3>'+
     row('cam','🎥 CAMERA ON THIEVES','When thieves come, the map moves to them by itself',ST.cam)+
     '<h3>GRAPHICS</h3>'+[['auto','⚙️ AUTO · recommended','The game checked your phone → <b>'+TN[G.man==='auto'?G.eff:(G.tier==='lo'?'low':'std')]+'</b> for you'],['hd','✨ HD · MAX QUALITY','Sharpest picture on good phones · uses more battery and memory'],['std','🖼️ STANDARD','Sharp picture, normal battery use'],['low','🍃 LOW · SMOOTH','For older phones – lighter picture, no lag, less battery']]

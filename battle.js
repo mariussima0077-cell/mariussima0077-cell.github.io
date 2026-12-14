@@ -5104,7 +5104,7 @@ function wbRender(){const T=TE(),w=wbG(),Bo=WBOSS[wbCur()],M=wbMap(),bx=$('wbBox
   h+='<div class="wbD" style="'+gbx(152,800,720,168)+'"><img src="img/wb/dmg.webp" alt=""><div><small>TODAY\'S DAMAGE</small><b>'+fmtD(w.dmg)+'</b><small>'+(w.dmg/w.L).toFixed(1)+' HP BARS · BEST HIT '+fmtD(w.best)+'</small></div></div>';
   const ms=new Date();ms.setHours(24,0,0,0);const left=ms-Date.now();
   h+='<div class="wbK" style="'+gbx(112,972,800,70)+'">'+Array.from({length:wbKMax()},(q,i)=>i).map(i=>'<img src="img/wb/key.webp" alt="" class="'+(i<wbKeys()?'':'off')+'">').join('')+'<span><b>'+wbKeys()+'/'+wbKMax()+'</b> BOSS KEYS · new in '+Math.floor(left/36e5)+'h '+Math.floor(left%36e5/6e4)+'m</span></div>';
-  h+='<img class="wbTD" src="img/wb/t_daily.webp" alt="DAILY REWARDS" style="'+gbx(172,1046,680,108)+'">';
+  h+='<div class="wbTD" role="heading" aria-level="2" style="'+gbx(172,1046,680,108)+'">DAILY REWARDS</div>';
   h+='<div class="wbList" style="'+gbx(56,1160,912,182)+'">';
   WB_TIER.forEach((q,i)=>{const st=wbTierSt(i);
     h+='<div class="wbRow s'+st+'" data-wt="'+i+'"><img class="wbRI" src="img/wb/row_'+['l','r','c'][st]+'.webp" alt=""><div class="wbRT"><b>DAMAGE '+fmtD(q.b*w.L)+' <i>· '+q.b+' BAR'+(q.b>1?'S':'')+'</i></b><span>'+wbRwHtml(q)+'</span></div>'+(st===1?'<em>CLAIM</em><i class="rdd" style="right:6px;top:6px"></i>':'')+'</div>';});

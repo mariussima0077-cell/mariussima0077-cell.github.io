@@ -132,7 +132,7 @@
   border-bottom-color: var(--ash-edge);
 }
 #xpBody .new .nwH {
-  background: var(--ash-head) center 47% / cover;
+  background: url(img/raidbrand/ash-header.webp) center 47% / cover;
 }
 #xpBody .nwH em {
   background: #972e24;
@@ -180,3 +180,29 @@
   color: #2f1e14;
   text-shadow: none;
 }
+
+/* Ashfront final: secondary game screens, scoped to presentation. */
+#ev .evBan.pic{border:1px solid color-mix(in srgb,var(--c,#efad70) 58%,#38252b);border-radius:16px;background-image:var(--b);background-size:cover;background-position:center;box-shadow:0 6px 16px #0f0b17a0,inset 0 0 0 3px #20172456;min-height:110px}
+#ev .evBan .evT,#ev .evBan .evHs,#ev .evBan h3{text-shadow:0 2px 3px #130d1c,0 0 12px #160c17}
+#ev .evBan h3{max-width:63%;line-height:1.04;overflow-wrap:normal}
+#ev .evCal{border-left:3px solid var(--c,#e9aa77);background:linear-gradient(110deg,#352730,#201922 80%);box-shadow:0 3px 8px #0e0a13a3}
+#ev .evM{background:linear-gradient(110deg,#34272e,#231c26 75%);border-color:#6b493d}
+#ev .evM.ok{border-color:color-mix(in srgb,var(--c,#db9866) 72%,#362933)}
+#sheet.sk-vip .skB{border:1px solid #a47764;border-radius:20px;background:linear-gradient(150deg,#443046,#261e2d 52%,#1d1922);box-shadow:inset 0 0 0 4px #c7845f22,0 12px 28px #100a18a3}
+#sheet.sk-vip>.skBg{background-image:url(img/raidbrand/ash-header.webp);background-position:center top;background-size:cover}
+#sheet.sk-vip .vipGift{background:linear-gradient(125deg,#573541,#292132);border-color:#be8968}
+#wb :is(.wbR,.wbP,.wbRw,.wbLb){scroll-margin-block:12px}
+
+#wb #wbBox .wbList{padding:3px 4px;box-sizing:border-box;mask:none;-webkit-mask:none;border:1px solid #6f4a42;border-radius:12px;background:#1a1524f0;scrollbar-color:#ad7860 #2a1d2b;scrollbar-width:thin}
+#wb #wbBox .wbRow{width:100%;margin:0 0 4px;box-sizing:border-box;border:1px solid #61495c;border-radius:9px;background:linear-gradient(112deg,#35283b,#231c2b 82%)}
+#wb #wbBox .wbRI{display:none}
+#wb #wbBox .wbRow.s1{border-color:#f4b77b;background:linear-gradient(108deg,#5d3b3e,#302239 80%)}
+#wb #wbBox .wbRow.s2{border-color:#6d9979;background:linear-gradient(106deg,#273e3c,#242334 80%)}
+#wb #wbBox .wbRow em{box-shadow:0 0 0 1px #ffc594;background:linear-gradient(#ffdaa9,#e49f65);color:#281822}
+#wb #wbBox .wbTD{font:900 clamp(12px,4.2vw,20px)/1.1 Game,system-ui;color:#ffddbd;letter-spacing:.075em;display:grid;place-items:center;text-align:center;text-shadow:0 2px 6px #160e1d}
+#gpx .gpAshTitle,.gpEntry .gpAshTitle{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(20px,7vw,42px)/1 Game,system-ui;letter-spacing:.075em;color:#ffe4c5;text-shadow:0 3px 0 #442335,0 6px 12px #100a17;pointer-events:none}
+#ev #evBody .evM{background:linear-gradient(110deg,#34272e,#231c26 75%)!important;border:1px solid #6b493d;border-radius:12px}
+#ev #evBody .evM.ok{background:linear-gradient(110deg,#52372e,#31232e 75%)!important;border-color:color-mix(in srgb,var(--c,#db9866) 72%,#362933)}
+#ev #evBody .evM.done{background:linear-gradient(110deg,#253b36,#29232e 75%)!important;border-color:#567a66}
+#ev #evBody .evBan.pic{background-size:100% 100%}
+#ev #evBody .evS{border:1px solid #9a6a55;border-image:none;border-radius:8px;background:linear-gradient(100deg,#382533,#503444 50%,#382533);color:#ffe0b6}
