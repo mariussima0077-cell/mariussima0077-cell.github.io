@@ -206,3 +206,7 @@
 #ev #evBody .evM.done{background:linear-gradient(110deg,#253b36,#29232e 75%)!important;border-color:#567a66}
 #ev #evBody .evBan.pic{background-size:100% 100%}
 #ev #evBody .evS{border:1px solid #9a6a55;border-image:none;border-radius:8px;background:linear-gradient(100deg,#382533,#503444 50%,#382533);color:#ffe0b6}
+#sheet.sk-vip #shSkH{height:clamp(112px,33vw,154px);background:linear-gradient(180deg,#1d142303,#211824aa),url(img/raidbrand/ash-header.webp) center 44%/cover;border-bottom:1px solid #9a6a55}
+#sheet.sk-vip #shSkH>.hi{display:none}
+#sheet.sk-vip #shSkT{inset:0;width:100%;height:auto;min-width:0;font:900 clamp(20px,7vw,32px)/1.08 Game,system-ui;color:#ffe0b6}
+#sheet.sk-vip #shSkT small{color:#f6cbac;font-size:.44em;margin-top:3px}
