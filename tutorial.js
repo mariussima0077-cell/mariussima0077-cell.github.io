@@ -149,7 +149,7 @@ const wait=setInterval(()=>{const ld=document.getElementById('loader');if(!ld||!
 const MG={arena:`<b>ARENA</b>: your battle team fights other players' teams. 5 fights a day – climb from BRONZE to LEGEND!`,
   cup:`<b>ARENA CUP</b>: every weekend the best Arena players fight in a tournament for big prizes.`,
   tower:`<b>RIFT TOWER</b> is open! Climb floor by floor – every floor is harder and gives better rewards.`,
-  class:`<b>CLASS TOWERS</b> are open: a tower for every hero class. Build strong teams for each one!`,
+  class:`<b>ROLE TOWERS</b> are open. Build teams of matching roles and affinities for each tower!`,
   boss:`<b>WORLD BOSS</b> is open! 3 keys a day: hit the boss as hard as you can and climb the damage ranking.`,
   dg:`<b>DUNGEONS</b> are open! 2 free keys a day in each dungeon – unused keys stack up. Gear, set pieces and SURGE BLESSING.`,
   forge:`<b>THE FORGE</b> is open! Every MYTHIC hero gets a <b>SIGNATURE TOOL</b> – level it up with <b>Molten Core</b> from the JUNKYARD and the SCRAP GOLEM. Also on the hero page, under the hero.`, // v16-388
@@ -184,7 +184,7 @@ const PG={
   // v16-274 (Marius): EVENTS HUB
   evhub:{ok:()=>isOpen('ev')&&!!document.querySelector('#ev .evHt'),t:`<b>EVENTS</b>: every event that is running now has its own banner – <b>tap it</b> to open its page. The <b>📅 EVENT CALENDAR</b> below shows what comes next and when.`},
   evcal:{ok:()=>isOpen('ev')&&!!document.querySelector('#ev .evCal'),t:`<b>📅 EVENT CALENDAR</b> (under the event banners): see the next events with their exact dates. New event: <b>DUNGEON RUSH</b> – every Dungeon key you use counts.`},
-  tw500:{ok:()=>isOpen('tw')||isOpen('ct'),t:`<b>TOWERS</b> now have <b>500 floors</b>. The higher the floor, the bigger every reward. Class Towers: a <b>Mythic set piece</b> every 20 floors after 100 and a full <b style="color:#2ef3ff">ASCENDED SET</b> at floors 350-500.`},
+  tw500:{ok:()=>isOpen('tw')||isOpen('ct'),t:`<b>TOWERS</b> now have <b>500 floors</b>. The higher the floor, the bigger every reward. Role Towers: a <b>Mythic set piece</b> every 20 floors after 100 and a full <b style="color:#2ef3ff">ASCENDED SET</b> at floors 350-500.`},
   // v16-164
   bagfull:{ok:()=>isOpen('gBag')&&!isOpen('cpPop'),t:`<b>🎒 GEAR BAG</b>: battles never lose gear – the bag can go <b>over its limit</b>. When the counter is <b style="color:#ff6b6b">red</b>, only <b>GEAR SUMMON</b> is locked until you <b>SALVAGE</b>. Turn on <b>AUTO SALVAGE</b> to keep the bag clean.`},
   // v16-166

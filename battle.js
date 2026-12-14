@@ -941,7 +941,7 @@ const EG={camp:116.046,hard:0.87,tw:17358.44,ct:10463.592}; // v16-294: ×6.10 (
 const EGK=(K,x,a,b)=>K===1||x<=a?1:Math.pow(K,Math.min(1,(x-a)/(b-a)));
 // v16-203: stages 1501-2250 (acts 11-15 got 30 stages per chapter) – a second ramp on top: NORMAL 2250 = 1.0 × max, HARD 2250 = 2.0 × max
 const EG2={camp:1.398,hard:0.92}; // EG2-LINE (written by tools/endgame.py)
-// v16-420 (Marius 29 nov: „mărești puterea la WB, dungeons etc., la battle rămâne”): gear +100 / Ascended enhance / stronger Awakening → Rift Tower, Class Towers and Dungeons
+// v16-420 (Marius 29 nov: „mărești puterea la WB, dungeons etc., la battle rămâne”): gear +100 / Ascended enhance / stronger Awakening → Rift Tower, Role Towers and Dungeons
 // get NC_K more (ramped: tower floors 50 → 300, Dungeon floors 1 → 30) + the endgame ramp EG.tw / EG.ct re-measured (tools/endgame.py). The CAMPAIGN is NOT changed.
 const NC_K=1.17,NC_X=(f,a,b)=>1+(NC_K-1)*Math.min(1,Math.max(0,(f-a)/(b-a)));
 const MONX=1.25,DG_HARD=1.3; // v16-190 (Marius 22 nov): campaign monsters +25%, Dungeons +30%
@@ -959,7 +959,7 @@ const TRK=i=>1+.07*Math.min(1,Math.max(0,i-15)/45); // v16-136: TEAM ROLES – a
 // v16-161 (Marius 22 nov: "the power got bigger → make every stage and tower stronger, nobody should reach the end fast"): PK follows how much a normal team of that stage gained
 // with Legendary +10, Mythic AWAKENING, Mythic +15%, Ascended +20% and the stronger collections (measured with tools/endgame.py: Epic teams +4%, Legendary +6…+10 / Mythic copies ≈ ×2)
 const PKP=[[0,1.04],[100,1.06],[300,1.3],[600,1.7],[900,2]],PK=i=>{if(i<=0)return PKP[0][1];for(let k=1;k<PKP.length;k++){const [a,va]=PKP[k-1],[b,vb]=PKP[k];if(i<=b)return va+(vb-va)*(i-a)/(b-a);}return PKP[PKP.length-1][1];};
-const MON_SETX=1.3; // v16-246 (Marius): every piece is a set piece now → all monsters +30% (campaign, towers, Class Towers, Dungeons, World Boss)
+const MON_SETX=1.3; // v16-246 (Marius): every piece is a set piece now → all monsters +30% (campaign, towers, Role Towers, Dungeons, World Boss)
 const T6K=i=>i<30?1:i>=90?1.2:1+.2*(i-30)/60; // v16-377 (Marius 27 nov): 6th hero in the team (+~20% power) → monsters +20%, ramped in stages 30-90 (the start stays as it was)
 const stageMul0=i=>T6K(i)*MON_SETX*stageMulB(i)*GK(i)*TRK(i)*PK(i)*(TE().expMul?TE().expMul(i):1); // v16-99: monsters follow the hero level the game expects at this stage
 const stageMulB=i=>{if(i<20)return Math.pow(1.1,i);for(let k=1;k<SMK.length;k++){const [a,va]=SMK[k-1],[b,vb]=SMK[k];if(i<=b)return va*Math.pow(vb/va,(i-a)/(b-a));}return SMK[SMK.length-1][1];};
@@ -1253,7 +1253,7 @@ function itWarm(){try{const g=GR(),L=[],seen=new Set();for(const it of g.inv){co
   const step=d=>{let n=0;while(i<L.length&&(n<1||d.timeRemaining()>6)){const it=L[i];if(it.set?stOK(it.set,it.s):itOK(it.s)){itemIconURL(it.s,it.r,it.set);i++;n++;}else if(++w>20){i++;}else{setTimeout(()=>ric(step),400);return;}}if(i<L.length)ric(step);};ric(step);}catch(e){}}
 (function itWarmGo(){const l=document.getElementById('loader');if(!l||!l.classList.contains('hide')||!window.__TE){setTimeout(itWarmGo,1500);return;}setTimeout(itWarm,3000);})();
 function itemCard(it,extra,cls,ss){const T=TE(),i=Math.min(6,it.r),r=T.FIN[i],p=T.FPL[i];
-  return `<div class="gi ${cls||''}${it.r>=6?' asc':''}${it.set&&ss?' s'+ss:''}" data-it="${it.id}"${it.set&&ss==='On'?` style="--sc:${GG(it.r).c}"`:''}><div class="fc"><img class="ff" src="img/fr${i}.webp">${it.sr?gStars(it):''}<img class="fp" src="${itemIconURL(it.s,it.r,it.set)}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"><span class="fs" style="top:${p[0]}%;height:${p[1]}%">${gLvTxt(it)}</span>${it.set?`<img class="setB" src="${roleBadge(it.set,48)}" alt="SET">`:''}</div>${extra||''}</div>`;}
+  return `<div class="gi ${cls||''}${it.r>=6?' asc':''}${it.set&&ss?' s'+ss:''}" data-it="${it.id}"${it.set&&ss==='On'?` style="--sc:${GG(it.r).c}"`:''}><div class="fc"><img class="ff" src="img/fr${i}.webp">${it.sr?gStars(it):''}<img class="fp" src="${itemIconURL(it.s,it.r,it.set)}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"><span class="fs" style="top:${p[0]}%;height:${p[1]}%">${gLvTxt(it)}</span>${it.set?`<img class="setB" src="${RLI(affinityRole(it.set))}" alt="SET">`:''}</div>${extra||''}</div>`;}
 
 // ---------------------------------------------------------------- team helpers
 function myMechs(){const T=TE(),o=[];
@@ -1278,6 +1278,15 @@ const MYTH_RNG={m5_0:{rng:195,hp:.85,def:.8,as:1,col:'#ffd54a',w:4},m5_2:{rng:19
 function bRoleOf(h){if(!h||h.crew)return null;return MYTH_ROLE[h.id]||CLS2ROLE[roleOf(h)]||null;}
 const isRngH=h=>((MYTH_RNG[h.id]&&MYTH_RNG[h.id].rng)||ROLE[roleOf(h)].rng)>=80; // v16-384: Mythic ranged heroes show 'Ranged'
 const RLI=k=>'img/ui12/role_'+k+'.webp';
+const roleTitle=h=>{const r=BROLE[bRoleOf(h)];return r?r.n[0]+r.n.slice(1).toLowerCase():h?.crew?'Crew':'';};
+const affinityRole=k=>CLS2ROLE[k]||'tank';
+const affinityTitle=k=>k==='paint'?'Prism Mage':k==='elec'?'Storm Mage':(BROLE[affinityRole(k)].n[0]+BROLE[affinityRole(k)].n.slice(1).toLowerCase());
+const heroRoleIcon=h=>bRoleOf(h)?RLI(bRoleOf(h)):'img/ui5/cls_crew.webp';
+const roleMark=h=>bRoleOf(h)?IMGI(heroRoleIcon(h),'1.2em','-.25em')+' '+roleTitle(h):roleTitle(h);
+const ROLEIC=Object.fromEntries(Object.keys(BROLE).map(k=>{const im=new Image();im.src=RLI(k);return[k,im]}));
+const readyRoleIcon=k=>!!(ROLEIC[k]?.complete&&ROLEIC[k].naturalWidth);
+const liveRoleBadge=h=>{const k=bRoleOf(h);return readyRoleIcon(k)?ROLEIC[k]:badgeCv(({tank:'shield',warrior:'swords',ranger:'scan',mage:'bolt',support:'heart'})[k]||'star',BROLE[k]?.c||'#e4ae75',64);};
+
 const TR_BON=[0,0,0,.05,.10,.15];   // TEAM ROLES: 3 different roles +5% · 4 → +10% · all 5 → +15% (attack + HP)
 // v16-439 BONDS (Marius 29 nov: "a tank with a mage… something considerable so they don't die so fast"): pairs of DIFFERENT roles protect each other.
 // Each hero is in max 1 bond, max 3 bonds per team (6 heroes = 3 pairs). Order = priority when a hero fits several bonds.
@@ -2058,13 +2067,8 @@ function glyphURL(k,col,sz){if(STAT_IMG[k])return 'img/ui13/st_'+STAT_IMG[k]+'.w
 const PWU='img/ui/power.webp'; // v16-177: Marius' POWER icon
 const IMGI=(src,h,va)=>`<img src="${src}" style="height:${h||'1.2em'};vertical-align:${va||'-.28em'}">`;
 const ROLECOL={engine:'#ff7043',tuning:'#29b6f6',inspect:'#3d7cf0',service:'#00a58e',paint:'#e0457b',elec:'#18b26b',all:'#ffb300',crew:'#ef6c00'};
-const ROLEGL={engine:'cog',tuning:'flag',inspect:'scan',service:'wrench',paint:'brush',elec:'bolt',all:'star',crew:'nut'};
 // v16-52: Marius' class icons with the English name (img/ui4/cls_<class>.webp); Crew keeps the drawn badge
 // v16-53: CREW (Rookie) has its own class icon too (img/ui5/cls_crew.webp)
-const CLSU=k=>k==='crew'?'img/ui5/cls_crew.webp':'img/ui4/cls_'+k+'.webp';
-const CLSI={};['engine','tuning','inspect','service','paint','elec','all','crew'].forEach(k=>{const i=new Image();i.src=CLSU(k);CLSI[k]=i;});
-const roleBadge=(r,sz)=>CLSI[r]?CLSU(r):badge(ROLEGL[r],ROLECOL[r],sz||64);
-const roleBadgeCv=r=>CLSI[r]&&CLSI[r].complete&&CLSI[r].naturalWidth?CLSI[r]:badgeCv(ROLEGL[r],ROLECOL[r],64);
 
 // ---------------------------------------------------------------- hero look
 function lookOf(h){const T=TE();let sd=hash(h.id)||1;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
@@ -2729,7 +2733,7 @@ function fxAura(u){const col=ROLECOL[u.role]||'#ffb300',x=u.x,y=fy(u.d),h=dsc(u.
 
 // ---------------------------------------------------------------- v16-235 MINI BOSS + ENRAGE (Marius 23 nov: "38 M team beats 107 M monsters – the monsters need some brains")
 // Every battle compares the monsters' POWER with your team's POWER (B.pw0, with NEVER GIVE UP / NITRO). Only in the CAMPAIGN (Normal + Hard),
-// RIFT TOWER and CLASS TOWERS – never in Dungeons, World Boss or Arena. If YOUR team is stronger nothing happens (upgrades always help).
+// RIFT TOWER and ROLE TOWERS – never in Dungeons, World Boss or Arena. If YOUR team is stronger nothing happens (upgrades always help).
 //  monsters > ×1.3 your power → when the LAST wave drops under 50% HP a MINI BOSS joins (HP / attack grow with the gap)
 //  monsters > ×2   your power → ENRAGE: at 70% of the last wave every monster hits harder and faster, and the mini boss comes right then
 // Winning with a mini boss on the field = a small Essence bonus.
@@ -3735,7 +3739,7 @@ function drawFCard0(u,x,y,cw,ch,ready,t,M){const h=u.h,i=h.crew?0:Math.min(5,h.g
   const Y=sy=>sy<=a?y+sy*s:sy>=b?y+sy*s+ex:y+a*s+(sy-a)/(b-a)*mid;
   const F=FWIN[i],wx=fx+F[0]/100*fw,ww=F[2]/100*fw,wy=Y(F[1]/100*ih),wb=Y((F[1]+F[3])/100*ih),wh=wb-wy;
   const GR=TE().GRADES[h.crew?0:h.gr]||TE().GRADES[0];
-  if(M){FCG={wx,wy,ww,wh,wb};if(M===2){const rb=Math.min(18,ww*.34);g.drawImage(roleBadgeCv(u.role),wx+1,wy+1,rb*1.25,rb*1.25);
+  if(M){FCG={wx,wy,ww,wh,wb};if(M===2){const rb=Math.min(18,ww*.34);g.drawImage(liveRoleBadge(h),wx+1,wy+1,rb,rb);
     const P=FPLT[i],py=Y((P[0]+P[1]/2)/100*ih),st=h.crew?'CREW':SL(h);
     g.font='900 '+Math.max(7,Math.min(10,fw/7))+'px Game,system-ui';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(st,fx+fw/2,py+3.5);g.fillStyle=GR.c;g.fillText(st,fx+fw/2,py+3.5);return true;}
     if(M===3){g.save();g.shadowColor='#ffb300';g.shadowBlur=24;g.drawImage(im,0,0,iw,a,fx,y,fw,a*s);g.drawImage(im,0,a,iw,b-a,fx,y+a*s,fw,mid);g.drawImage(im,0,b,iw,ih-b,fx,y+a*s+mid,fw,(ih-b)*s);g.restore();return true;}}
@@ -3761,7 +3765,7 @@ function drawFCard0(u,x,y,cw,ch,ready,t,M){const h=u.h,i=h.crew?0:Math.min(5,h.g
   if(ready){g.fillStyle='rgba(255,179,0,'+(.18+.15*Math.sin(t*8))+')';g.fillRect(wx,wy,ww,wh);}
   g.restore();
   // role badge (top-left of the window) · +stars on the bottom plate
-  const rb=Math.min(18,ww*.34);g.drawImage(roleBadgeCv(u.role),wx+1,wy+1,rb*1.25,rb*1.25);
+  const rb=Math.min(18,ww*.34);g.drawImage(liveRoleBadge(h),wx+1,wy+1,rb,rb);
   const P=FPLT[i],py=Y((P[0]+P[1]/2)/100*ih),st=h.crew?'CREW':SL(h);
   g.font='900 '+Math.max(7,Math.min(10,fw/7))+'px Game,system-ui';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(st,fx+fw/2,py+3.5);g.fillStyle=GR.c;g.fillText(st,fx+fw/2,py+3.5);
   if(ready){g.font='900 '+Math.round(cw/4.6)+'px Game,system-ui';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('TAP!',x+cw/2,wy+wh*.42);g.fillStyle='#fff3c4';g.fillText('TAP!',x+cw/2,wy+wh*.42);}
@@ -3778,7 +3782,7 @@ function drawFCard(u,x,y,cw,ch,ready,t){const h=u.h,im=FRM[h.crew?0:Math.min(5,h
   const m=g.getTransform?g.getTransform():null;
   if(window.__NOFC||!m||m.b||m.c||Math.abs(m.a-DPR)>1e-6||Math.abs(m.d-DPR)>1e-6)return drawFCard0(u,x,y,cw,ch,ready,t);
   const pc=portraitCv(h),fo=!document.fonts||document.fonts.check('900 10px Game'),X0=Math.floor(m.e+x*DPR),Y0=Math.floor(m.f+y*DPR);
-  const key=[h.id,h.n,h.crew?'C':SL(h),h.gr,u.role,cw,ch,x,y,DPR,m.e,m.f,!!pc,fo,roleBadgeCv(u.role)===CLSI[u.role]].join('|');
+  const key=[h.id,h.n,h.crew?'C':SL(h),h.gr,u.role,cw,ch,x,y,DPR,m.e,m.f,!!pc,fo,readyRoleIcon(bRoleOf(h))].join('|');
   let C=u._fc;
   if(!C||C.key!==key){C=u._fc={key};
     C.a=fcLayer(cw,ch,0,X0,Y0,m,()=>drawFCard0(u,x,y,cw,ch,false,t,1));C.geo=FCG;
@@ -4040,6 +4044,7 @@ function monPreview(t){const c=document.createElement('canvas');c.width=136;c.he
     if(!msprOK(M.sp)){msprLoad(M.sp).im.addEventListener('load',()=>{x.clearRect(0,0,68,58);GA=1;drawMonster(x,u,1.3);},{once:true});}}
   GA=1;drawMonster(x,u,1.3);return c;}
 // v16-387: power in K / M / B / T (23.63B instead of 23 626 005 323) – Marius
+function cardPower(v){return v>=100000?pwF(v):v>=1000?(Math.round(v/100)/10)+'K':pwF(v);}
 function pwF(v){v=Math.round(+v||0);const a=Math.abs(v),f=(d,s)=>{const x=v/d;return (Math.abs(x)>=100?x.toFixed(1):x.toFixed(2)).replace(/\.?0+$/,"")+s;};return a>=1e12?f(1e12,"T"):a>=1e9?f(1e9,"B"):a>=1e6?f(1e6,"M"):a>=1e5?f(1e3,"K"):v.toLocaleString("en");}
 function openCard(i){cbgPre(i);const T=TE(),G=T.G,PX=CPX(),s=STAGES[i],C=CHAP[s.c],first=i>=PX.best,R=REWARDX(i);const types=[...new Set(s.w.flat())];
   const tp=teamPower(curTeamList()),ep=enemyPower(i);
@@ -4083,9 +4088,9 @@ function pop(html){popHost();$('cpPopBox').className='cpBox';$('cpPopBox').inner
 function closePop(){$('cpPop').classList.remove('open');}
 const heroOf=id=>!id?null:id.startsWith('crew')?crewHero(+id.slice(4)):TE().HB[id];
 const gcol=h=>h.crew?'#8d6e63':TE().GRADES[h.gr].c;
-function heroLine(h,right){return `<div class="hl"><img class="mp" src="${portraitURL(h)}" style="border-color:${gcol(h)}"><span><b style="color:${gcol(h)}">${h.n}</b> ${h.crew?'':'<small>'+SL(h)+'</small>'}<br><small>${IMGI(roleBadge(clsOf(h)),'1.25em')} ${ROLE[clsOf(h)].n}</small></span><em>${right||''}</em></div>`;}
+function heroLine(h,right){return `<div class="hl"><img class="mp" src="${portraitURL(h)}" style="border-color:${gcol(h)}"><span><b style="color:${gcol(h)}">${h.n}</b> ${h.crew?'':'<small>'+SL(h)+'</small>'}<br><small>${roleMark(h)}</small></span><em>${right||''}</em></div>`;}
 function miniCard(h,lab){if(!h)return `<div class="mc"><div class="mcI empty">—</div><b>empty</b><small>${lab}</small></div>`;
-  return `<div class="mc"><div class="mcI" style="border-color:${gcol(h)}"><img src="${portraitURL(h)}"><img class="rb" src="${roleBadge(clsOf(h))}"></div><b style="color:${gcol(h)}">${h.n}</b><small>${lab}</small></div>`;}
+  return `<div class="mc"><div class="mcI" style="border-color:${gcol(h)}"><img src="${portraitURL(h)}"><img class="rb" src="${heroRoleIcon(h)}" alt="${roleTitle(h)}"></div><b style="color:${gcol(h)}">${h.n}</b><small>${lab}</small></div>`;}
 const bigN=v=>{v=Math.round(v);const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(2)+'M':v.toLocaleString();}; // v16-113: 1.67M instead of 1 668 436 (fits on a phone)
 const STROWS=[['heart','HP',s=>s.hp,bigN],['atk','Attack',s=>s.atk,bigN],['shield','Defense',s=>s.def,v=>Math.round(v)],
  ['crit','Crit chance',s=>s.crit*100,v=>v.toFixed(1)+'%'],['cdmg','Crit damage',s=>(s.cdm||CRIT_DM)*100,v=>Math.round(v)+'%'],['aspd','Attack speed',s=>1/s.as,v=>v.toFixed(2)+'/s'],['energy','Skill damage',s=>((s.sd||1)-1)*100,v=>'+'+Math.round(v)+'%']];
@@ -4103,7 +4108,7 @@ function cmpBlock(sa,sb,pa,pb,extraPros,extraCons,hideZero){const pros=[...(extr
   return t;}
 
 // ---------------------------------------------------------------- team select (with before / after before every change)
-let tsel=[],tsi=0,TCX=null; // v16-99: TCX = team screen opened from Tower / Class Towers / Dungeons / World Boss {t,ep,pool,get,set,best,go,back}
+let tsel=[],tsi=0,TCX=null; // v16-99: TCX = team screen opened from Tower / Role Towers / Dungeons / World Boss {t,ep,pool,get,set,best,go,back}
 const tPool=()=>TCX?TCX.pool():[...myMechs(),...[0,1,2,3,4].map(crewHero)],tEP=()=>TCX?TCX.ep():enemyPower(tsi),tBest=()=>TCX?TCX.best():bestTeam();
 function tSave(){const T=TE();if(TCX)TCX.set(tsel.slice());else T.G.cp.team=tsel.slice();T.save();teamSync();}
 let tSyncT=0;function teamSync(){clearTimeout(tSyncT);tSyncT=setTimeout(()=>{try{if(window.ONLINE&&ONLINE.sync)ONLINE.sync();}catch(e){}},1500);} // v16-386: new team → Arena defense / profile updated at once (not after 5 min)
@@ -4111,16 +4116,19 @@ const isTank=r=>r==='engine'||r==='all';
 function curTeamList(){const T=TE(),G=T.G;let ids=(G.cp.team||[]).filter(id=>!id.startsWith('crew')&&T.HB[id]&&G.h.own[id]);
   // v16-378 (Marius 27 nov: „obligă jucătorii să mai adauge unul”): old 5-hero teams get their 6th hero by themselves (the strongest one not in the team), once
   if(ids.length&&ids.length<TMAX&&!G.cp.t6){G.cp.t6=1;const add=myMechs().filter(h=>!ids.includes(h.id)).slice(0,TMAX-ids.length).map(h=>h.id);if(add.length){ids=ids.concat(add);G.cp.team=ids.slice();try{T.save();setTimeout(()=>T.toast('🦸 BATTLE TEAM: 6 places now – your 6th hero joined the team!',3500),2500);}catch(e){}}}if(!ids.length)ids=bestTeam();return ids.slice(0,TMAX).map(heroOf);}
-function teamDiff(Lb,La){const cb=Lb.map(h=>roleOf(h)),ca=La.map(h=>roleOf(h)),pros=[],cons=[];
-  const med=l=>l.filter(r=>r==='service').length,tank=l=>l.filter(isTank).length,rng=l=>l.filter(r=>ROLE[r].rng>=80).length;
-  if(med(cb)&&!med(ca))cons.push('No Medic left – nobody heals the team');if(!med(cb)&&med(ca))pros.push('Team gets a Medic – heals everybody');
-  if(tank(cb)&&!tank(ca))cons.push('No tank (Bruiser / Legend) – monsters hit your weak mechanics');if(!tank(cb)&&tank(ca))pros.push('Team gets a tank in front');
-  if(rng(ca)>rng(cb)&&rng(ca)>=4)cons.push('Many ranged mechanics, few in front');
+function teamDiff(Lb,La){
+  const pros=[],cons=[],has=(L,k)=>L.some(h=>bRoleOf(h)===k);
+  if(has(Lb,'support')&&!has(La,'support'))cons.push('No Support left on the team');
+  if(!has(Lb,'support')&&has(La,'support'))pros.push('Team gains a Support');
+  if(has(Lb,'tank')&&!has(La,'tank'))cons.push('No Tank left on the front line');
+  if(!has(Lb,'tank')&&has(La,'tank'))pros.push('Team gains a Tank in front');
+  const ranged=L=>L.filter(isRngH).length;
+  if(ranged(La)>ranged(Lb)&&ranged(La)>=4)cons.push('Many ranged heroes, few in front');
   return {pros,cons};}
 function popTeamCmp(k,newId){const T=TE(),si=tsi,ep=tEP();const Lb=tsel.map(heroOf);const La=Lb.slice();const oldH=Lb[k]||null,newH=heroOf(newId);
   if(newH){const j=tsel.indexOf(newId);if(j>=0&&j!==k){T.toast('Already in the team',1600);return;}La[k]=newH;}else La.splice(k,1);
   const tpb=teamPower(Lb),tpa=teamPower(La);const tag=p=>p>=ep*1.15?'<span style="color:#66bb6a">EASY</span>':p>=ep*.85?'<span style="color:#ffb300">EVEN</span>':'<span style="color:#ff5252">HARD</span>';
-  const td=teamDiff(Lb,La);const ro=oldH&&roleOf(oldH),rn=newH&&roleOf(newH);
+  const td=teamDiff(Lb,La);
   const xp=[...td.pros],xc=[...td.cons];
   if(oldH&&newH&&skOf(oldH).sk!==skOf(newH).sk){xp.push(`New skill: <b>${skOf(newH).sk}</b> – ${skOf(newH).skd}`);xc.push(`Loses skill: <b>${skOf(oldH).sk}</b>`);}
   if(newH)pasOf(newH).forEach(p=>{if(!oldH||!pasOf(oldH).some(q=>q.n===p.n&&q.d===p.d))xp.push(`Passive: <b>${p.ic} ${p.n}</b> – ${p.d}`);});
@@ -4130,7 +4138,7 @@ function popTeamCmp(k,newId){const T=TE(),si=tsi,ep=tEP();const Lb=tsel.map(hero
   if(oldH&&!oldH.crew&&heroGear(oldH.id).length)xc.push(`${oldH.n}'s gear stays with ${oldH.n}`);
   let x=`<div class="pT">Before / After</div><div class="pD">${newH?(oldH?'Replace in the battle team':'Add to the battle team'):'Remove from the battle team'} · ${TCX?TCX.t:'stage '+sLabel(si)}</div>
    <div class="cmp">${miniCard(oldH,'BEFORE')}<div class="cmA">➜</div>${miniCard(newH,'AFTER')}</div>`;
-  x+=`<div class="ct tx"><div class="ch"><span></span><b>Before</b><b>After</b></div><div><span>Role</span><b>${oldH?IMGI(roleBadge(ro),'1.1em','-.22em')+' '+ROLE[ro].n:'—'}</b><b>${newH?IMGI(roleBadge(rn),'1.1em','-.22em')+' '+ROLE[rn].n:'—'}</b></div>
+  x+=`<div class="ct tx"><div class="ch"><span></span><b>Before</b><b>After</b></div><div><span>Role</span><b>${oldH?roleMark(oldH):'—'}</b><b>${newH?roleMark(newH):'—'}</b></div>
    <div><span>Skill</span><b>${oldH?skOf(oldH).sk:'—'}</b><b>${newH?skOf(newH).sk:'—'}</b></div><div><span>Range</span><b>${oldH?(isRngH(oldH)?'Ranged':'Melee'):'—'}</b><b>${newH?(isRngH(newH)?'Ranged':'Melee'):'—'}</b></div></div>`;
   x+=cmpBlock(oldH&&unitStats(oldH),newH&&unitStats(newH),oldH?pow(oldH):0,newH?pow(newH):0,xp,xc);
   x+=`<div class="tpw">${IMGI(PWU,'1.2em','-.25em')} TEAM POWER <b>${pwF(tpb)}</b> ${tag(tpb)} ➜ <b>${pwF(tpa)}</b> ${tag(tpa)} <small>vs ${pwF(ep)}</small></div>`;
@@ -4150,7 +4158,7 @@ function popAutoBest(){const T=TE(),nb=tBest(),Lb=tsel.map(heroOf),La=nb.map(her
   const out=Lb.filter(h=>!nb.includes(h.id)),inn=La.filter(h=>!tsel.includes(h.id));
   if(!out.length&&!inn.length){T.toast('⚡ This is already your best team',1800);return;}
   const tpb=teamPower(Lb),tpa=teamPower(La),td=teamDiff(Lb,La);
-  pop(`<div class="pT">Auto best – before / after</div><div class="pD">The strongest mechanics by power.</div>
+  pop(`<div class="pT">Auto best – before / after</div><div class="pD">The strongest heroes by power.</div>
    <div class="cpSec">LEAVE THE TEAM</div>${out.length?out.map(h=>heroLine(h,'<b class="dn">−'+pwF(pow(h))+'</b>')).join(''):'<div class="pD">nobody</div>'}
    <div class="cpSec">JOIN THE TEAM</div>${inn.length?inn.map(h=>heroLine(h,'<b class="up">+'+pwF(pow(h))+'</b>')).join(''):'<div class="pD">nobody</div>'}
    <div class="pc"><div class="pro"><h4>✅ ADVANTAGES</h4>${tpa>tpb?'<p>Team power +'+pwF((tpa-tpb))+'</p>':''}${td.pros.map(x=>'<p>'+x+'</p>').join('')||(tpa>tpb?'':'<p class="no">none</p>')}</div><div class="con"><h4>❌ DISADVANTAGES</h4>${tpa<tpb?'<p>Team power −'+pwF((tpb-tpa))+'</p>':''}${td.cons.map(x=>'<p>'+x+'</p>').join('')||(tpa<tpb?'':'<p class="no">none</p>')}</div></div>
@@ -4158,15 +4166,15 @@ function popAutoBest(){const T=TE(),nb=tBest(),Lb=tsel.map(heroOf),La=nb.map(her
    <button class="cpGo" data-p="bok">✓ CONFIRM</button><button class="cpGo alt" data-p="x">CANCEL</button>`);}
 function openTeam(si,cx){const T=TE(),G=T.G;tsi=si;TCX=cx||null;cleanGear();tsel=TCX?TCX.get():curTeamList().map(h=>h.id);
   const render=()=>{const pool=tPool();const list=tsel.map(heroOf);
-    const card=(h,cls,extra,k)=>`<div class="${cls}" style="border-color:${gcol(h)}" ${k!=null?'data-slot="'+k+'"':'data-id="'+h.id+'"'}><img src="${portraitURL(h)}"><span class="r" style="color:${gcol(h)}">${h.crew?'CREW':SL(h)+' <small style="color:#e2c6ff">Lv'+TE().lvOf(h.id)+'</small>'}</span><img class="rl" src="${roleBadge(clsOf(h))}">${extra||''}<span class="n">${h.n}</span></div>`;
+    const card=(h,cls,extra,k)=>`<div class="${cls}" style="border-color:${gcol(h)}" ${k!=null?'data-slot="'+k+'"':'data-id="'+h.id+'"'}><img src="${portraitURL(h)}"><span class="r" style="color:${gcol(h)}">${h.crew?'CREW':SL(h)+' <small style="color:#e2c6ff">Lv'+TE().lvOf(h.id)+'</small>'}</span><img class="rl" src="${heroRoleIcon(h)}" alt="${roleTitle(h)}">${extra||''}<span class="n">${h.n}</span></div>`;
     let sl='';for(let k=0;k<TMAX;k++){const h=list[k];sl+=h?card(h,'slot f','',k):'<div class="slot">+</div>';}
     const ep=tEP(),tp=teamPower(list),col=tp>=ep*1.15?'#66bb6a':tp>=ep*.85?'#ffb300':'#ff5252';
-    $('cpTeamBox').innerHTML=`<button class="stX" data-a="back" aria-label="close">✕</button><h2>${TCX&&TCX.done?'EDIT BATTLE TEAM':'CHOOSE YOUR TEAM'}</h2><div class="sub">${TCX?TCX.t:'STAGE '+sLabel(si)} · max ${TMAX} · ${TCX&&TCX.done?'tap a mechanic below to add him · tap a team slot to change him':'tap a hero in the team to change him'}</div><div class="cpSec">TEAM</div><div class="slots">${sl}</div>
+    $('cpTeamBox').innerHTML=`<button class="stX" data-a="back" aria-label="close">✕</button><h2>${TCX&&TCX.done?'EDIT BATTLE TEAM':'CHOOSE YOUR TEAM'}</h2><div class="sub">${TCX?TCX.t:'STAGE '+sLabel(si)} · max ${TMAX} · ${TCX&&TCX.done?'tap a hero below to add them · tap a team slot to change him':'tap a hero in the team to change him'}</div><div class="cpSec">TEAM</div><div class="slots">${sl}</div>
      <div id="cpPow">${IMGI(glyphURL('swords','#ffd54a'),'1em','-.12em')} ${pwF(tp)} <span style="color:#9a8">vs</span> <span style="color:#ff8a80">${pwF(ep)}</span> <span style="color:${col}">${tp>=ep*1.15?'· EASY':tp>=ep*.85?'· EVEN':'· HARD'}</span>${mbWarn(ep,tp,1)}</div>
      <div class="cpSec" style="display:flex;justify-content:space-between;align-items:center;gap:6px">YOUR HEROES <span style="display:flex;gap:6px">${TCX?'':`<button class="cpB sm" data-a="gear">`}${TCX?'':`${IMGI(glyphURL('bag','#ffd54a'))} GEAR</button>`}<button class="cpB sm" data-a="best">${IMGI(glyphURL('bolt','#ffd54a'))} AUTO BEST</button></span></div>
      ${F3T()?`<div class="tFl">${['all','tank','warrior','ranger','mage','support'].map(k=>`<button class="tFb${(openTeam.flt||'all')===k?' on':''}" data-f="${k}">${k==='all'?'ALL':`<img src="${RLI(k)}" alt="">`}</button>`).join('')}</div>`:''}
      <div class="pool">${pool.filter(h=>!F3T()||!openTeam.flt||openTeam.flt==='all'||bRoleOf(h)===openTeam.flt).map(h=>card(h,'pick'+(tsel.includes(h.id)?' on':''))).join('')}</div>
-     <div class="roles">${Object.entries(ROLE).filter(([k])=>k!=='crew'&&(!TCX||!TCX.cls||k===TCX.cls)).map(([k,r])=>'<div>'+IMGI(roleBadge(k),'1.5em','-.4em')+' <span>'+r.n+'</span> <b>'+r.sk+'</b></div>').join('')}</div>
+     <div class="roles" aria-label="Battle roles">${Object.keys(BROLE).filter(k=>!TCX?.cls||k===affinityRole(TCX.cls)).map(k=>'<div>'+IMGI(RLI(k),'1.6em','-.4em')+' <span>'+BROLE[k].n+'</span></div>').join('')}</div>
      <div class="cpRow tmRow">${TCX&&TCX.done?'':'<button class="cpGo alt" data-a="back">BACK</button>'}<button class="cpGo${TCX&&TCX.done?' tm':''}" data-a="go">${TCX&&TCX.done?'✓ DONE':IMGI(glyphURL('swords','#2a1000'),'1em','-.12em')+' FIGHT!'}</button></div>`;};
   render();openTeam.render=render;$('cpTeam').classList.add('open');
   $('cpTeamBox').onclick=e=>{const fb=e.target.closest('[data-f]');if(fb){openTeam.flt=fb.dataset.f;render();return;} // v16-448 TEST: role filter
@@ -4214,7 +4222,7 @@ function popLvl(h){const T=TE(),G=T.G,id=h.id;if(T.isLinked&&T.isLinked(id)&&!(G
   if(TAL[id]){const tl=talLvOf(lv),TA=TAL[id];x+=`<div class="talB"><div class="talH"><img src="img/ui9/tal_${id}.webp" onerror="this.style.display='none'" alt=""><b>TALENT · ${TA.n}</b>${tl?` <span>${['','I','II','III'][tl]}</span>`:''}</div><div class="talD">${TA.d(TA.v[Math.max(0,tl-1)])}</div><div class="talP">${TAL_LV.map((l,k)=>`<i class="${tl>k?'on':lv<l&&(k===0||tl===k)?'nx':''}">${['I','II','III'][k]} · Lv ${l} · ${Math.round(TA.v[k]*100)}%${tl>k?' ✓':''}</i>`).join('')}</div></div>`;}
   if(T.isMM(id))x+=`<div class="pD" style="text-align:left">${T.MCI} <b>MYTHIC HEROES → Lv 400</b>: after Lv 300 levels and 5 <b>Core Ascensions</b> cost <b>Mythic Core</b> (+0.4% all stats a level, +4% and +1 skill level each Core Ascension). Mythic Core comes from duplicates of heroes at their max (rare – a Mythic duplicate gives ${T.MC_N[5]}).</div>`;
   const geq=Object.keys(GR().eq[id]||{}).length;if(lv>1||a>0||geq)x+=`<button class="cpGo red" data-p="hreb" data-h="${id}" style="margin:6px auto 2px">♻ REBIRTH</button>`;
-  x+=`<div class="pD" style="text-align:left">${T.ESI} <b>Essence</b> comes from Idle Rewards, campaign stages, Rift Tower, Class Towers, all Dungeons, the Essence event and duplicates of maxed heroes. Levels work in every battle.</div><button class="cpGo alt" data-p="x">CLOSE</button>`;
+  x+=`<div class="pD" style="text-align:left">${T.ESI} <b>Essence</b> comes from Idle Rewards, campaign stages, Rift Tower, Role Towers, all Dungeons, the Essence event and duplicates of maxed heroes. Levels work in every battle.</div><button class="cpGo alt" data-p="x">CLOSE</button>`;
   pop(x);}
 
 // ---------------------------------------------------------------- GEAR page (separate page · gear works only in battles)
@@ -4273,19 +4281,19 @@ function renderGear(){const T=TE(),G=T.G,g=GR(),h=gHero();
   {const C=collInfo();$m('gColS').textContent=C.reduce((a,c)=>a+c.n,0)+' / '+C.reduce((a,c)=>a+c.tot,0);}
   $m('gCnt').textContent=L.length+' heroes';
   {const K=T.linkInfo?T.linkInfo():null;$m('gLink').innerHTML=K&&K.on?`<div class="lkBox" data-g="lkInfo"><div class="lkH"><b>🔗 HERO LINK · Lv ${K.lv}${K.a?' · ASC '+K.a:''}</b><span>${K.max?'MAXED ✓ · all heroes Lv 300':(L.length-5)+' heroes linked · tap = info'}</span></div><div class="lkC">${K.ids.map(id=>{const h=T.HB[id];return `<div style="--c:${gcol(h)}" data-h="${id}"><img src="${portraitURL(h)}" alt=""><b>Lv ${T.lvOf(id)}</b></div>`;}).join('')}</div><div class="lkT">CORE 5 = your 5 strongest heroes · all the others get the level of the weakest one</div></div>`:'';}
-  {const fe=$('gFlt');if(fe)fe.innerHTML=F3T()?`<div class="tFl" style="margin:6px 12px 0">${['all','tank','warrior','ranger','mage','support'].map(k=>`<button class="tFb${(openTeam.flt||'all')===k?' on':''}" data-rf="${k}">${k==='all'?'ALL':`<img src="${RLI(k)}" alt="">`}</button>`).join('')}</div>`:'';} // v16-449 TEST: role filter on the HEROES page too
+  {const fe=$('gFlt');if(fe)fe.innerHTML=F3T()?`<div class="tFl" style="margin:6px 12px 0">${['all','tank','warrior','ranger','mage','support'].map(k=>`<button class="tFb${(openTeam.flt||'all')===k?' on':''}" data-rf="${k}" aria-label="${BROLE[k]?.n||'ALL HEROES'}" title="${BROLE[k]?.n||'ALL HEROES'}" aria-pressed="${(openTeam.flt||'all')===k}">${k==='all'?'ALL':`<img src="${RLI(k)}" alt="">`}</button>`).join('')}</div>`:'';} // v16-449 TEST: role filter on the HEROES page too
   if(F3T()&&openTeam.flt&&openTeam.flt!=='all')L=L.filter(h=>bRoleOf(h)===openTeam.flt);
   $m('gSort').innerHTML=`<b data-g="best" class="gAB">${IMGI(glyphURL('bolt','#ffffff'),'1.1em','-.2em')} AUTO BEST</b>`+[['pow','POWER'],['gr','GRADE']].map(([k,n])=>`<b data-sort="${k}" class="${gsort===k?'on':''}">${n}</b>`).join('');   // v16-516 (Marius 7 dec: „nu mai avem auto pentru echipa cea mai bună”): AUTO BEST înapoi pe pagina HEROES
   const fz=T.canFuse?T.canFuse:()=>false;
   const HV2=HV2T();{const cg=$('cpGear');if(cg)cg.classList.toggle('hv2',HV2);if(HV2){const r1=document.querySelector('#gBody .gSumRow'),cb=document.querySelector('#gBody .gsGo.col');if(r1&&cb&&cb.parentNode!==r1)r1.appendChild(cb);}} // v16-451 TEST: HEROES page rework (less clutter)
-  if(HV2){$m('gHeroes').innerHTML=L.length?L.map(m=>{const lk=T.isLinked&&T.isLinked(m.id),lu=lvCan(m.id);return `<div class="gh ashGrade${m.id===gsel?' on':''}${team.includes(m.id)?' tm':''}" data-h="${m.id}" data-grade="${m.gr}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}" alt="">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>'+IMGI('img/ui5/ok.webp','10px','-1px')+'</i>':''}${RDT(team.includes(m.id)?heroWhy(m):'')}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="lv${lu?' up':''}${lk?' lk':''}">Lv ${T.lvOf(m.id)}${lu?' ▲':''}</em><em class="st">${SL(m)}</em><b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n.split(',')[0]}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';}
-  else $m('gHeroes').innerHTML=L.length?L.map(m=>{const ng=heroGear(m.id).length;return `<div class="gh${m.id===gsel?' on':''}" data-h="${m.id}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}"><img class="rb" src="${roleBadge(clsOf(m))}">${bRoleOf(m)?`<img class="rr" src="${RLI(bRoleOf(m))}">`:''}${team.includes(m.id)?'<i>TEAM</i>'+RDT(heroWhy(m)):''}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="st">${SL(m)}</em><em class="lv${lvCan(m.id)?' up':''}${T.isLinked&&T.isLinked(m.id)?' lk':''}">${T.isLinked&&T.isLinked(m.id)?'🔗':''}Lv ${T.lvOf(m.id)}${lvCan(m.id)?' ▲':''}</em>${ng?`<em class="gc">⚙${ng}</em>`:''}<b class="pw">⚔ ${pwF(pow(m))}</b><span>${m.n}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';
+  if(HV2){$m('gHeroes').innerHTML=L.length?L.map(m=>{const lk=T.isLinked&&T.isLinked(m.id),lu=lvCan(m.id);return `<div class="gh ashGrade${m.id===gsel?' on':''}${team.includes(m.id)?' tm':''}" data-h="${m.id}" data-grade="${m.gr}" style="border-color:${gcol(m)}"><img src="${portraitURL(m)}" alt="">${bRoleOf(m)?`<img class="rr" src="${heroRoleIcon(m)}" alt="${roleTitle(m)}" title="${roleTitle(m)}">`:''}${team.includes(m.id)?'<i>'+IMGI('img/ui5/ok.webp','10px','-1px')+'</i>':''}${RDT(team.includes(m.id)?heroWhy(m):'')}${fz(m.id)?'<b class="up">FUSE ✓</b>':''}<em class="lv${lu?' up':''}${lk?' lk':''}">Lv ${T.lvOf(m.id)}${lu?' ▲':''}</em><em class="st">${SL(m)}</em><b class="pw" title="Power: ${Math.round(pow(m)).toLocaleString('en')}" aria-label="Power ${Math.round(pow(m))}">${cardPower(pow(m))}</b><span>${m.n.split(',')[0]}</span></div>`;}).join(''):'<div class="gEmpty" style="grid-column:1/-1">No heroes yet – summon your first heroes!</div>';}
+
   $m('gHSB').innerHTML='<b>HERO SUMMON</b><span><img src="img/ticket.webp" alt="">'+T.G.h.tk.toLocaleString()+'</span>';
   if(!h){$m('gMain').innerHTML=`<div class="gEmpty">You have no heroes yet.<br><br>${TKI} Summon your first heroes – they fight and wear gear.</div>`;$m('gStats').innerHTML='';$m('gBtns').innerHTML='';$m('gInfo').innerHTML='';$m('gHName').innerHTML='';renderBag(null);if(gpg==='hero')gPage('');if(gpg==='coll')renderColl();return;}
   const eq=g.eq[h.id]||{};const HSK_=setKeyOf(h,heroGear(h.id));const slotBox=sl=>{const it=itemById(eq[sl.k]),lv=SLV(h.id,sl.k),tr=slvTier(lv);return `<div class="gsl q-${sl.k}" data-s="${sl.k}">${it?itemCard(it,'','',it.set?(it.set===HSK_?'On':'Off'):''):''}${lv>1?`<b class="slvB${tr>=10?' mx':''}" style="--c:${SLV_COL[tr]}">+${lv}</b>`:''}</div>`;}; // v16-280: slot + in the corner, a new colour every +5 // v16-240 (Marius): set piece on the right class glows all the time
   const st=unitStats(h),st0=unitStats(h,{tool:null,helm:null,vest:null,glove:null,boots:null,chip:null});
   $m('gMain').innerHTML=GSLOT.map(slotBox).join('')+(hasSpr(h.id)?'':`<div class="gPor">${T.fbox(h,0,stars(h))}</div>`)+(T.SPLASH&&T.SPLASH[h.id]?'<button class="gArt2" data-g="art">🖼<small>ART</small></button>':'')+(window.TFORGE&&TFORGE.on()&&h.gr===5&&!h.crew&&!gPrev?TFORGE.slot(h.id):''); // fara-garaje: no TUNING bar any more → the Signature Tool always here // v16-403: with TUNING on (test account) the tool + chips live in the TUNING bar under SKILLS
-  $m('gHName').innerHTML=`<b style="color:${gcol(h)}">${h.n} <em>${SL(h,1)}</em></b><small style="color:#e2c6ff;font-weight:900">Lv ${T.lvOf(h.id)}/${T.lvCap(h.id)}${T.ascOf(h.id)?' · <img class="ascI" src="img/ui9/asc_badge.webp" alt="Ascension"> ASC '+T.ascOf(h.id):''} · SKILL ${T.skLv(h.id)}</small><small>${IMGI(roleBadge(clsOf(h)),'1.3em','-.3em')} ${T.GRADES[h.gr||0]?T.GRADES[h.gr||0].n+' · ':''}${ROLE[clsOf(h)].n}${h.gr===5?' '+awkLine(h,1):''}</small>${rTag(h)}<small class="rBon" style="display:block;color:#9fe8ff;font-weight:800;font-size:.78em">${roleBonTxt(h)}</small><div class="gPow">${IMGI(PWU,'1.2em','-.22em')} ${pow(h).toLocaleString()}</div>`;
+  $m('gHName').innerHTML=`<b style="color:${gcol(h)}">${h.n} <em>${SL(h,1)}</em></b><small style="color:#e2c6ff;font-weight:900">Lv ${T.lvOf(h.id)}/${T.lvCap(h.id)}${T.ascOf(h.id)?' · <img class="ascI" src="img/ui9/asc_badge.webp" alt="Ascension"> ASC '+T.ascOf(h.id):''} · SKILL ${T.skLv(h.id)}</small><small>${T.GRADES[h.gr||0]?.n||''}${h.gr===5?' '+awkLine(h,1):''}</small>${rTag(h,'1.6em')}<small class="rBon" style="display:block;color:#9fe8ff;font-weight:800;font-size:.78em">${roleBonTxt(h)}</small><div class="gPow">${IMGI(PWU,'1.2em','-.22em')} ${pow(h).toLocaleString()}</div>`;
   $m('gInfo').innerHTML=hsPanel(h); // fara-garaje: Dyno / Tuning Chips bar removed (v16-403) // v16-303 (Marius 25 nov): hero page = skills, gear, stats only – SKILLS panel (4 fixed frames for all heroes); set info only in the gear popup
   $m('gStats').innerHTML=STROWS.map(([ic,n,f,fmt])=>{const a=f(st0),b=f(st),d=b-a;return `<div><span>${IMGI(glyphURL(ic,'#ffcc80'),'1.15em','-.25em')} ${n}</span><b>${fmt(b)}</b><em>${Math.abs(d)>1e-6?'+'+String(fmt(d)).replace('+',''):''}</em></div>`;}).join('');
   const inT=team.includes(h.id);
@@ -4365,7 +4373,7 @@ let gstar='';function popItem(id,keep){const T=TE(),G=T.G,g=GR(),it=itemById(id)
   const mx=it.lv>=gMax(it),c=mx?0:gpCost(it);
   let b1='';if(h){b1=o===h.id?`<button class="b1" data-p="ueq" data-it="${it.id}">UNEQUIP</button>`:`<button class="b1" data-p="eq" data-it="${it.id}">EQUIP<small>on ${h.n}</small></button>`;}else b1='<button class="b1 dis">EQUIP</button>';
   let x=`<div class="itW"><button class="itX" data-p="x">✕</button><div class="itHave" title="Your Gear Parts">${TE().GPI}<span><small>YOU HAVE</small>${T.nf(G.gp||0)}</span></div><div class="itIc">${itemCard(it)}</div>
-   <div class="itNm"><b style="color:${GG(it.r).c}">${itemName(it)}</b><small>${GG(it.r).n} ${sl.n} · ${it.r>=6?starsH(it.sr||0,1,1)+' '+(it.sr||0)+'/'+GSTARMAX6+' · ':''}+${it.lv} / +${GLV_MAX}</small>${it.set?`<small class="itSet">${IMGI(roleBadge(it.set),'1.2em','-.3em')} ${SETS[it.set].n.toUpperCase()} SET · ${ROLE[it.set].n} only</small>`:''}</div>
+   <div class="itNm"><b style="color:${GG(it.r).c}">${itemName(it)}</b><small>${GG(it.r).n} ${sl.n} · ${it.r>=6?starsH(it.sr||0,1,1)+' '+(it.sr||0)+'/'+GSTARMAX6+' · ':''}+${it.lv} / +${GLV_MAX}</small>${it.set?`<small class="itSet">${IMGI(RLI(affinityRole(it.set)),'1.2em','-.3em')} ${SETS[it.set].n.toUpperCase()} SET · ${affinityTitle(it.set)} affinity</small>`:''}</div>
    <div class="itSt">${rows.slice(0,4).join('')}</div>
    <div class="itBt">${b1}<button class="b2${mx||(G.gp||0)<c||!o?' dis':''}" data-p="${mx?'':'up'}" data-it="${it.id}">${mx?'MAX +'+GLV_MAX:!o?`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>equip first</small>`:`${IMGI('img/ui2/i_forge.webp','1.5em','-.45em')}UPGRADE<small>${GPN(c)}</small>`}</button><button class="b3" data-p="salv" data-it="${it.id}">${IMGI('img/ui2/i_scrap.webp','1.5em','-.45em')}SALVAGE<small>+${GPN(salvageV(it))}</small></button></div></div><div class="itMore">`;
   x+=`<div class="gNote slvN">🔧 The <b>+</b> belongs to the hero's <b>${sl.n.toUpperCase()} SLOT</b>, not to the piece${o?` · <b style="color:${SLV_COL[slvTier(it.lv)]}">${oh?oh.n:''} ${sl.n} slot +${it.lv}</b>`:''}. Swap the piece – the + stays on the slot.</div>`;
@@ -4375,7 +4383,7 @@ let gstar='';function popItem(id,keep){const T=TE(),G=T.G,g=GR(),it=itemById(id)
     else{const xc=[],xp=[];if(cur)xc.push(`Replaces <b style="color:${GG(cur.r).c}">${itemName(cur)}</b> Lv ${cur.lv} (goes back to the bag)`);
       if(oh){const d=pow(oh)-pow(oh,{[it.s]:null});xc.push(`Taken from <b>${oh.n}</b> (his power −${pwF(d)})`);}
       x+=`<div class="cpSec">BEFORE / AFTER ON ${h.n.toUpperCase()}</div>`+cmpForHero(h,{[it.s]:it},xp,xc);}}
-  if(it.set&&SETS[it.set]){const L=h&&setKeys(h).includes(it.set)?heroGear(h.id).filter(o=>o.set===it.set):[],same=setSame(L.some(o=>o.id===it.id)?L:[...L,it]);const inL=L.some(o=>o.id===it.id);x+=`<div class="cpSec">${SETS[it.set].n.toUpperCase()} SET · ${ROLE[it.set].n.toUpperCase()} HEROES ONLY</div>`+(inL?'':`<div class="setBl"><div class="on"><b>${setIco(it)}</b><span>SET STAT of this piece: ${GSTAT[it.ss||'atk'].n} +${setPct(it,same)}%</span><i>✦</i></div></div>`)+(L.length?`<div class="pD" style="margin:4px 0 0">Set pieces on ${h.n}:</div>`+setBlock(it.set,L.length,L,it.id):'');}
+  if(it.set&&SETS[it.set]){const L=h&&setKeys(h).includes(it.set)?heroGear(h.id).filter(o=>o.set===it.set):[],same=setSame(L.some(o=>o.id===it.id)?L:[...L,it]);const inL=L.some(o=>o.id===it.id);x+=`<div class="cpSec">${SETS[it.set].n.toUpperCase()} SET · ${affinityTitle(it.set).toUpperCase()} AFFINITY</div>`+(inL?'':`<div class="setBl"><div class="on"><b>${setIco(it)}</b><span>SET STAT of this piece: ${GSTAT[it.ss||'atk'].n} +${setPct(it,same)}%</span><i>✦</i></div></div>`)+(L.length?`<div class="pD" style="margin:4px 0 0">Set pieces on ${h.n}:</div>`+setBlock(it.set,L.length,L,it.id):'');}
   // v16-89: STARS (merge an identical free piece) and ASCEND (Mythic ★5 + 1 more Mythic of the same slot)
   {const sr=it.sr||0,f=starFood(it),nm=`${GG(it.r).n} ${sl.n}`,fx=f?`<div class="iFood">${itemCard(f)}<span>uses <b style="color:${GG(f.r).c}">${itemName(f)}</b> ${gLvTxt(f)}<br><small>free piece from the bag · it is gone after</small></span></div>`:`<div class="pD">Needs one more <b style="color:${GG(it.r).c}">${nm}</b> in the bag (not worn).</div>`;
    const SM=gsMax(it);if(sr<SM){x+=`<div class="cpSec">${STI('on')} STARS ${sr} / ${SM}<button class="gGd" data-p="gguide" data-it="${it.id}">?</button></div><div class="iUp">${st.n}: <b>+${mainV(it)}%</b> ➜ <b class="up">+${mainV({...it,sr:sr+1})}%</b> <small>(★${sr} ➜ ★${sr+1}${' · +'+((ASC_STEP-1)*100).toFixed(1)+'% each star'+((sr+1)%5===0&&sr+1>5?' · NEW STAR COLOR + NEW STAT':'')})</small></div>${fx}<button class="cpGo${f?'':' dis'}" data-p="${f?'star':''}" data-it="${it.id}">${STI('on')} STAR UP</button>`;}
@@ -4399,7 +4407,7 @@ let gdBack='';function gearGuide(back){gdBack=back||'';const T=TE(),sl='tool',st
    <div class="gdL">${L}</div></div>
   <div class="gdS"><div class="gdH"><i>3</i>${STI('asc')} <span style="color:${ASC.c}">ASCENDED · WHERE TO FIND</span></div>
    <div class="gdEq">${itemCard(A0)}<em class="vs">🎁<small>DROP<br>ONLY</small></em></div>
-   <div class="gdT"><b style="color:${ASC.c}">ASCENDED</b> pieces cannot be made – they only <b>drop</b>:<br>• <b>Gear Summon</b> (0.02%)<br>• <b>Campaign battles</b> from stage ${sLabel(ASC_CH*20)} (more and more up to stage ${sLabel(999)})<br>• <b>Idle Rewards</b> from stage ${sLabel(ASC_CH*20)} (small chance for every hour in the chest)<br>• <b>Class Towers</b> floors 350 · 380 · 410 · 440 · 470 · 500 (a full Ascended set of the class)<br>Ascended pieces go up to <b>★20</b> (new star color + new stat every 5).<br>Open an Ascended piece ➜ <b>${STI('asc')} STAR UP</b> at the bottom of its window.<br>SALVAGE never takes Ascended pieces.</div></div>
+   <div class="gdT"><b style="color:${ASC.c}">ASCENDED</b> pieces cannot be made – they only <b>drop</b>:<br>• <b>Gear Summon</b> (0.02%)<br>• <b>Campaign battles</b> from stage ${sLabel(ASC_CH*20)} (more and more up to stage ${sLabel(999)})<br>• <b>Idle Rewards</b> from stage ${sLabel(ASC_CH*20)} (small chance for every hour in the chest)<br>• <b>Role Towers</b> floors 350 · 380 · 410 · 440 · 470 · 500 (a full Ascended set of the class)<br>Ascended pieces go up to <b>★20</b> (new star color + new stat every 5).<br>Open an Ascended piece ➜ <b>${STI('asc')} STAR UP</b> at the bottom of its window.<br>SALVAGE never takes Ascended pieces.</div></div>
   <div class="cpRow">${gdBack?'<button class="cpGo alt" data-p="gdback">↩ BACK</button>':''}<button class="cpGo" data-p="x">GOT IT</button></div></div>`;
   pop(x);}
 // v16-42: GEAR UPGRADE animation (Marius: "I see nothing when I upgrade – only after I leave and come back")
@@ -4610,7 +4618,7 @@ function gsResults(res,n,sold,hd){const T=TE(),best=Math.max(...res.map(o=>o.it.
    <div class="cpRow"><button class="cpGo${GSD().tk+Math.floor((TE().G.dm||0)/TE().DM_SUM)<n?' dis':''}" data-p="gsAgain" data-n="${n}" style="white-space:nowrap;overflow:hidden;padding:0 12px 0 22px">AGAIN ×${n} ${GTKI}</button><button class="cpGo alt" data-p="gsGear">${IMGI(glyphURL('bag','#ffd9b0'))} EQUIP</button></div><button class="cpGo alt" data-p="x">CLOSE</button>`;
   pop(x);}
 function gsRates(){const T=TE();popW('SUMMON RATES','<div class="wS">GEAR · FOR BATTLES ONLY</div>'+GS_RATE.map((p,r)=>wRowB(r,'<b style="color:'+GG(r).c+'">'+GS_NAMES[r]+'</b>',p+'%',(r>=6?'+'+GLV_MAX+' · ★20':'+'+GLV_MAX)+(GSUBN[r]?' · +'+GSUBN[r]+' stat'+(GSUBN[r]>1?'s':''):''))).join('')+
-  `<div class="wP"><div>Every summon gives 1 random gear piece (Weapon, Helmet, Battle Armor, Gloves, Boots or Power Rune).</div><div><b>Summon x10</b> gives <b>11</b> pieces.</div><div><b>Every piece is a SET piece</b> – the 6 class sets have the same chance (${(100/SETK.length).toFixed(1)}% each):</div><div class="gsSetR">${SETK.map(k=>'<span>'+IMGI(roleBadge(k),'1.5em','-.45em')+' '+SETS[k].n+'</span>').join('')}</div><div>${SET_RULE}</div><div>Guaranteed: a <b>Legendary</b> every ${GS_PITY.l} summons and a <b style="color:#ff3b3b">Mythic</b> every ${GS_PITY.m} summons (now ${GSD().pity.l||0}/${GS_PITY.l} · ${GSD().pity.m||0}/${GS_PITY.m}).</div><div>⬆ <b>Enhance</b>: every grade (Ascended too) goes to <b>+${GLV_MAX}</b> with Gear Parts, a bonus every +5. ★ <b>Stars</b> only on Ascended.</div><div style="color:#2ef3ff">✦ <b>Ascended</b> (above Mythic): 0.02% in the summon, or it drops in campaign battles and Idle Rewards from stage ${sLabel(ASC_CH*20)}. Ascended pieces go up to <b>★20</b>: every 5 stars a new star color (gold → red → purple → rainbow) + a new bonus stat.</div><div>No tickets? <b>${T.DM_SUM}</b> ${T.DMI} = 1 summon – you are always asked first.</div></div>
+  `<div class="wP"><div>Every summon gives 1 random gear piece (Weapon, Helmet, Battle Armor, Gloves, Boots or Power Rune).</div><div><b>Summon x10</b> gives <b>11</b> pieces.</div><div><b>Every piece is a SET piece</b> – the 6 gear sets have the same chance (${(100/SETK.length).toFixed(1)}% each):</div><div class="gsSetR">${SETK.map(k=>'<span>'+IMGI(RLI(affinityRole(k)),'1.5em','-.45em')+' '+SETS[k].n+'</span>').join('')}</div><div>${SET_RULE}</div><div>Guaranteed: a <b>Legendary</b> every ${GS_PITY.l} summons and a <b style="color:#ff3b3b">Mythic</b> every ${GS_PITY.m} summons (now ${GSD().pity.l||0}/${GS_PITY.l} · ${GSD().pity.m||0}/${GS_PITY.m}).</div><div>⬆ <b>Enhance</b>: every grade (Ascended too) goes to <b>+${GLV_MAX}</b> with Gear Parts, a bonus every +5. ★ <b>Stars</b> only on Ascended.</div><div style="color:#2ef3ff">✦ <b>Ascended</b> (above Mythic): 0.02% in the summon, or it drops in campaign battles and Idle Rewards from stage ${sLabel(ASC_CH*20)}. Ascended pieces go up to <b>★20</b>: every 5 stars a new star color (gold → red → purple → rainbow) + a new bonus stat.</div><div>No tickets? <b>${T.DM_SUM}</b> ${T.DMI} = 1 summon – you are always asked first.</div></div>
   <div class="wS">WHERE TO GET ${GTKI} GEAR TICKETS</div><div class="wP">First clear of every campaign stage: <b>+1</b> · mini-boss (X-10): <b>+3</b> · boss (X-20): <b>+5</b> · Daily Check-in: <b>+10</b> every day<br>Start: 10 tickets.</div><button class="wHist" data-p="gsHist">📜 SUMMON HISTORY</button>`);}
 function gsHist(){const T=TE(),g=GSD();popW('SUMMON HISTORY','<div class="wS">Last '+g.hist.length+' of '+g.sum+' gear summons</div>'+(g.hist.length?g.hist.map(o=>wRowB(o.r,'<img src="'+itemIconURL(o.s,o.r)+'" alt=""> <b style="color:'+GG(o.r).c+'">'+GNAMES[o.s][o.r]+'</b>',null,GS_NAMES[o.r])).join(''):'<div class="wP">Nothing yet.</div>'));}
 
@@ -4749,8 +4757,8 @@ function twBtn(){const sd=$('side');if(!sd||$('twBtn'))return;const b=document.c
   const ar=$('arBtn'),cp=$('cpBtn'),ref=ar||cp;if(ref&&ref.nextSibling)sd.insertBefore(b,ref.nextSibling);else sd.appendChild(b);}
 setTimeout(twBtn,0);setTimeout(()=>{const b=$('twBtn'),ar=$('arBtn');if(b&&ar&&ar.nextSibling!==b)ar.parentNode.insertBefore(b,ar.nextSibling);else twBtn();},1500);
 
-// ---------------------------------------------------------------- v16-55: BATTLE HUB + CLASS TOWERS (Marius' pictures in img/ui7/)
-// BATTLE button on the map → one page with all battle modes (Campaign · Arena · Rift Tower · Class Towers · Arena Cup · Coming soon).
+// ---------------------------------------------------------------- v16-55: BATTLE HUB + ROLE TOWERS (Marius' pictures in img/ui7/)
+// BATTLE button on the map → one page with all battle modes (Campaign · Arena · Rift Tower · Role Towers · Arena Cup · Coming soon).
 // The separate ARENA / TOWER buttons on the map are gone (fewer icons on the main page).
 const HUBS={from:0};
 const hubEl=document.createElement('div');hubEl.id='hub';hubEl.innerHTML='<div id="hubBox"></div>';root.appendChild(hubEl);
@@ -4781,11 +4789,11 @@ function hubTodo(){const o={};try{
  }catch(e){}return o;}
 function hubRender(){const T=TE(),G=T.G;tallBox('hubBox');const TD=hubTodo();
   const st={camp:'STAGE '+sLabel(Math.min(G.cp.best,NST-1)),arena:arOK()?'PvP · ONLINE':'🔒 STAGE '+sLabel(AR_UNLOCK),tower:twOK()?'FLOOR '+Math.min(TW_N,twG().b+1)+' / '+TW_N:'🔒 STAGE '+sLabel(TW_UNLOCK),
-    class:ctOK()?(ctToday().length>=6?'TODAY: ALL CLASSES':'TODAY: '+ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),raid:window.RAID&&RAID.sub?RAID.sub():'',
+    class:ctOK()?(ctToday().length>=6?'TODAY: ALL ROLES':'TODAY: '+ctToday().map(k=>affinityTitle(k).toUpperCase()).join(' · ')):'🔒 STAGE '+sLabel(CT_UNLOCK),cup:arOK()?'EVERY WEEKEND':'🔒 STAGE '+sLabel(AR_UNLOCK),soon:'',forge:fgOK()?(window.TFORGE&&TFORGE.sub?TFORGE.sub():''):'🔒 STAGE '+sLabel(FG_UNLOCK),raid:window.RAID&&RAID.sub?RAID.sub():'',
     boss:wbOK()?WBOSS[wbCur()].n+' · KEYS '+wbKeys()+'/'+wbKMax():'🔒 STAGE '+sLabel(WB_UNLOCK-1),
     dg:dgOK()?'KEYS '+DG_K.reduce((a,k)=>a+dgDay(k),0)+'/'+DG_K.length*dgMax()+((t=>t?' +'+t:'')(DG_K.reduce((a,k)=>a+dgBon(k),0))):'🔒 STAGE '+sLabel(DG_UNLOCK)};
   const icon=k=>window.ASH_POLISH.make(k).outerHTML;
-  const title={arena:'ARENA',tower:'RIFT TOWER',class:'CLASS TOWERS',cup:'ARENA CUP',boss:'WORLD BOSS',dg:'DUNGEONS',forge:'THE FORGE',raid:'SERVER RAID'};
+  const title={arena:'ARENA',tower:'RIFT TOWER',class:'ROLE TOWERS',cup:'ARENA CUP',boss:'WORLD BOSS',dg:'DUNGEONS',forge:'THE FORGE',raid:'SERVER RAID'};
   const locked={arena:!arOK(),cup:!arOK(),tower:!twOK(),class:!ctOK(),boss:!wbOK(),dg:!dgOK(),forge:!fgOK()};
   const esc=s=>String(s||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c]);
   const m=HUBM.map(k=>'<button type="button" class="hubM ashHubBtn'+(locked[k]?' lk':'')+'" data-hb="'+k+'">'+icon(k)+'<strong>'+title[k]+'</strong><small>'+esc(st[k])+'</small>'+(TD[k]&&!locked[k]?'<i aria-hidden="true"></i>':'')+'</button>');
@@ -4804,7 +4812,7 @@ function hubGo(k){if(k==='back'){hubClose();return;}
   if(k==='forge'){if(!fgOK()){TE().toast('🔒 THE FORGE opens after campaign stage '+sLabel(FG_UNLOCK),2600);return;}if(window.TFORGE)TFORGE.open();return;}
   if(k==='soon'){TE().toast('🔒 New battle modes are coming soon!',2200);return;}
   if(k==='tower'&&!twOK()){TE().toast('🔒 RIFT TOWER opens after campaign stage '+sLabel(TW_UNLOCK),2600);return;}
-  if(k==='class'&&!ctOK()){TE().toast('🔒 CLASS TOWERS open after campaign stage '+sLabel(CT_UNLOCK),2600);return;}
+  if(k==='class'&&!ctOK()){TE().toast('🔒 ROLE TOWERS open after campaign stage '+sLabel(CT_UNLOCK),2600);return;}
   if(k==='boss'&&!wbOK()){TE().toast('🔒 WORLD BOSS opens after campaign stage '+sLabel(WB_UNLOCK-1),2600);return;}
   if(k==='dg'&&!dgOK()){TE().toast('🔒 DUNGEONS open after campaign stage '+sLabel(DG_UNLOCK),2600);return;}
   if((k==='arena'||k==='cup')&&!arOK()){TE().toast('🔒 '+(k==='arena'?'ARENA':'ARENA CUP')+' opens after campaign stage '+sLabel(AR_UNLOCK),2600);return;}
@@ -4819,13 +4827,13 @@ hubEl.addEventListener('click',e=>{const el=e.target.closest('[data-hb]');if(el)
 // back from a mode that was opened from the hub → the hub again
 function backToHub(){if(HUBS.from){HUBS.from=0;hubEl.classList.add('open');hubRender();hubIn();return true;}return false;}
 
-// ---- CLASS TOWERS: one tower per class (Bruiser · Racer · Scanner · Medic · Sprayer · Shocker), 100 floors each,
+// ---- ROLE TOWERS: one tower per class (Bruiser · Racer · Scanner · Medic · Sprayer · Shocker), 100 floors each,
 // only heroes of that class (+ Legend heroes) may fight. Each tower is open on 2 days a week, Sunday all are open.
 // FIXED rewards on the first clear (nothing random): 💎 + coins every floor, a SET PIECE of that class every 5th floor
 // (slot in a fixed order, grade Rare → Epic → Legendary → Mythic), 💎 + gear ticket every 10th. Saved in G.ct = {class: floors cleared}.
 const CT_K=['engine','tuning','inspect','service','paint','elec'],CT_N=1000,CT_UNLOCK=20,CT_UP=1.0065; // v16-312 (Marius 25 nov): 1000 floors – 501+ ×1.0065 per floor, max MYTHIC set pieces
  // v16-161 (Marius 22 nov): 100 → 500 floors
-const AR_UNLOCK=20,arOK=()=>TE().G.cp.best>=AR_UNLOCK; // v16-120: ARENA + ARENA CUP open with the Class Towers (end of chapter 1) – new players are not thrown into PvP
+const AR_UNLOCK=20,arOK=()=>TE().G.cp.best>=AR_UNLOCK; // v16-120: ARENA + ARENA CUP open with the Role Towers (end of chapter 1) – new players are not thrown into PvP
 const CT_DAYS={engine:[1,4],tuning:[1,4],inspect:[2,5],service:[2,5],paint:[3,6],elec:[3,6]};
 const DAYN=['SUN','MON','TUE','WED','THU','FRI','SAT'],DAYL=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 const ctOK=()=>TE().G.cp.best>=CT_UNLOCK;
@@ -4843,7 +4851,7 @@ function ctFloor(k,f){const ci=CT_K.indexOf(k),R=seeded(7001+ci*1009+f*97),pk=a=
   const mod=f<=10?-1:(boss||mini||R()<.4)?Math.floor(R()*6):-1;
   const fe=Math.min(f,500),eq=Math.min(NST-1,Math.round(fe<=100?2+fe*2.4:242+(fe-100)*3.14)),mul=stageMul0(eq)*(boss?.78:mini?.9:1)*(mod>=0?.92:1)*.85*EGK(EG.ct,fe,300,500)*NC_X(fe,50,300)*(f>500?Math.pow(CT_UP,f-500):1); // v16-161: endgame ramp floors 300-500
  
-  return {f,ct:k,w,mod,eq,mul,boss,mini,st:{n:ROLE[k].n.toUpperCase()+' '+f+(mod>=0?' · '+TW_MOD[mod].n:''),bio:18,w,boss,mini}};}
+  return {f,ct:k,w,mod,eq,mul,boss,mini,st:{n:affinityTitle(k).toUpperCase()+' '+f+(mod>=0?' · '+TW_MOD[mod].n:''),bio:18,w,boss,mini}};}
 const CT_GR=f=>f<=30?2:f<=60?3:f<=90?4:f<=300||f>500?5:6;const ctSetF=f=>f<=100?f%5===0:f<=300?f%20===0:f<=500?f>=350&&(f-350)%30===0:f%50===0; // v16-312: 501-1000 = a MYTHIC set piece every 50th floor (never Ascended) // v16-161 (Marius): 101-300 a MYTHIC set piece every 20 floors (10) · 350, 380 … 500 = the 6 pieces of an ASCENDED set
 const ctSlot=f=>f<=100?f/5-1:f<=300?(f-100)/20-1:f<=500?(f-350)/30:(f-500)/50-1;
 function ctRew(k,f0){const F=ctFloor(k,f0),f=Math.min(f0,500),r={dm:3+Math.floor(f/100),gtk:0,set:null}; // v16-312: 501-1000 pay like floor 500
@@ -4858,25 +4866,25 @@ function ctRewHtml(k,r,big){const T=TE(),a=EGI(r);if(r.set)a.push(ctSetHtml({k,s
 function ctDaysTxt(k){return CT_DAYS[k].map(d=>DAYN[d]).join(' · ')+' · SUN';}
 // list of the 6 towers
 function ctRenderList(){const t=ctG(),d=ctDay();tallBox('ctBox');
-  let h=tallBg()+'<div class="ashFrameTitle" style="'+gbx(0,0,1024,270)+'">'+(window.ASH_POLISH?.make("class")?.outerHTML||"")+'<span>CLASS TOWERS</span></div>';
+  let h=tallBg()+'<div class="ashFrameTitle" style="'+gbx(0,0,1024,270)+'">'+(window.ASH_POLISH?.make("class")?.outerHTML||"")+'<span>ROLE TOWERS</span></div>';
   h+='<button class="cpB hubBk" data-ct="back" style="'+gbx(14,250,96,96)+'">↩</button>';
-  h+='<div class="ctDay" style="'+gbx(62,366,900,126)+'"><img src="img/ui7/bar_long.webp" alt=""><b>TODAY · '+DAYL[d]+'</b><small>'+(d===0?'ALL TOWERS ARE OPEN':ctToday().map(k=>ROLE[k].n.toUpperCase()).join(' & ')+' OPEN · SUNDAY ALL')+'</small></div>';
+  h+='<div class="ctDay" style="'+gbx(62,366,900,126)+'"><img src="img/ui7/bar_long.webp" alt=""><b>TODAY · '+DAYL[d]+'</b><small>'+(d===0?'ALL TOWERS ARE OPEN':ctToday().map(k=>affinityTitle(k).toUpperCase()).join(' & ')+' OPEN · SUNDAY ALL')+'</small></div>';
   CT_K.forEach((k,i)=>{const op=ctOpenK(k),x=37+(i%3)*325,y=510+HX*.14+Math.floor(i/3)*(425+HX*.14);
     h+='<div class="ctC'+(op?'':' cl')+'" data-ck="'+k+'" style="'+gbx(x,y,300,404)+'"><div class="ashCtEmblem"><svg class="mixIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14l-2-4V8l2-2V2h-4v3h-2V2h-2v3H9V2H5v4l2 2v10zm5 0v-5h4v5"/></svg></div>'+
-      '<b class="ctN"><img src="img/ui4/cls_'+k+'.webp" alt="">'+ROLE[k].n.toUpperCase()+'</b><span class="ctF">'+(op?'FLOOR '+Math.min(CT_N,t[k]+1)+(t[k]>=CT_N?' ✓':''):ctDaysTxt(k))+'</span></div>';});
+      '<b class="ctN"><img src="'+RLI(affinityRole(k))+'" alt="">'+affinityTitle(k).toUpperCase()+'</b><span class="ctF">'+(op?'FLOOR '+Math.min(CT_N,t[k]+1)+(t[k]>=CT_N?' ✓':''):ctDaysTxt(k))+'</span></div>';});
   h+='<div class="ctBt" data-ct="rew" style="'+gbx(60,1372+HX*.92,430,140)+'"><img src="img/ui7/btn_grey.webp" alt=""><b>REWARDS</b></div>';
   h+='<div class="ctBt" data-ct="heroes" style="'+gbx(534,1372+HX*.92,430,140)+'"><img src="img/ui7/btn_green.webp" alt=""><b>HEROES</b></div>';
   $('ctBox').innerHTML=h;}
 // one tower
 function ctRenderTower(k){const T=TE(),t=ctG(),cur=Math.min(CT_N,t[k]+1),done=t[k]>=CT_N,op=ctOpenK(k);tallBox('ctBox');const Y=HX*.04;
   let h=tallBg();
-  h+='<div class="ctTi" style="'+gbx(12,10,1000,300)+'"><img src="img/ui7/bar_gold.webp" alt=""><b><img src="img/ui4/cls_'+k+'.webp" alt="">'+ROLE[k].n.toUpperCase()+' TOWER</b></div>';
+  h+='<div class="ctTi" style="'+gbx(12,10,1000,300)+'"><img src="img/ui7/bar_gold.webp" alt=""><b><img src="'+RLI(affinityRole(k))+'" alt="">'+affinityTitle(k).toUpperCase()+' TOWER</b></div>';
   h+='<button class="cpB hubBk" data-ct="list" style="'+gbx(14,250,96,96)+'">↩</button>';
   h+='<img class="ctTw" src="img/ui7/ct_'+k+'.webp" alt="" style="'+gbx(40,300+Y,300,366)+(op?'':'filter:grayscale(1) brightness(.6)')+'">';
   h+='<div class="ctRec" style="'+gbx(370,300+Y,620,222)+'"><img src="img/ui7/bar_crown.webp" alt=""><span>RECORD</span><span><b>'+t[k]+'</b>/'+CT_N+'</span></div>';
   const tm=ctTeam(k),my=teamPower(tm),pw=ctPower(k,cur);
-  h+='<div class="ctTeam" style="'+gbx(360,532+Y,640,150)+'">'+(tm.length?tm.map(x=>'<img src="'+portraitURL(x)+'" alt="">').join(''):'<i>NO '+ROLE[k].n.toUpperCase()+' HEROES YET – summon some!</i>')+'</div>';
-  h+='<div class="ctRule" style="'+gbx(360,684+Y,640,40)+'">ONLY '+ROLE[k].n.toUpperCase()+' HEROES (MYTHIC TOO) · BEST 5 FIGHT</div>';
+  h+='<div class="ctTeam" style="'+gbx(360,532+Y,640,150)+'">'+(tm.length?tm.map(x=>'<img src="'+portraitURL(x)+'" alt="">').join(''):'<i>NO '+affinityTitle(k).toUpperCase()+' HEROES YET – summon some!</i>')+'</div>';
+  h+='<div class="ctRule" style="'+gbx(360,684+Y,640,40)+'">ONLY '+affinityTitle(k).toUpperCase()+' AFFINITY (MYTHIC TOO) · BEST 6 FIGHT</div>';
   h+='<div class="twList" id="ctList" style="'+gbx(56,738+Y,914,560+HX*.86)+'">';
   const lo=Math.max(1,cur-10),hi=Math.min(CT_N,cur+10);
   for(let f=hi;f>=lo;f--){const F=ctFloor(k,f),r=ctRew(k,f),st=f<=t[k]?3:f===cur&&!done?1:F.boss||F.mini?2:4,boss=F.boss||F.mini;
@@ -4891,37 +4899,37 @@ function ctRenderTower(k){const T=TE(),t=ctG(),cur=Math.min(CT_N,t[k]+1),done=t[
   $('ctBox').innerHTML=h;const L=$('ctList'),c=L.querySelector('.cur');if(c)L.scrollTop=c.offsetTop-L.clientHeight/2+c.offsetHeight/2;
   CT_K.length;tm.forEach(x=>{try{const d=sprOf(x);if(d)sprLoad(d);}catch(e){}});}
 function ctRender(){if(CTS.k)ctRenderTower(CTS.k);else ctRenderList();}
-function ctOpen(k){if(!ctOK()){TE().toast('🔒 CLASS TOWERS open after campaign stage '+sLabel(CT_UNLOCK),2600);return;}rootOn();twArenaImg();CTS.k=k||null;ctEl.classList.add('open');ctRender();}
+function ctOpen(k){if(!ctOK()){TE().toast('🔒 ROLE TOWERS open after campaign stage '+sLabel(CT_UNLOCK),2600);return;}rootOn();twArenaImg();CTS.k=k||null;ctEl.classList.add('open');ctRender();}
 function ctClose(){ctEl.classList.remove('open');if(!backToHub())close();}
-function ctRules(){const T=TE();let x='<div class="wS">HOW IT WORKS</div><div class="wP"><div>6 towers, one per class · <b>'+CT_N+' floors</b> each.</div><div>Only heroes of that class + <b>Legend</b> heroes fight (your best 5).</div><div>Each tower is open on 2 days a week · <b>SUNDAY all towers are open</b>.</div></div><div class="wS">SCHEDULE</div>';
-  CT_K.forEach(k=>x+=wRowB(CT_K.indexOf(k)%6,'<b>'+ROLE[k].n.toUpperCase()+'</b>',null,ctDaysTxt(k)));
-  x+='<div class="wS">FIXED REWARDS · FIRST CLEAR</div><div class="wP"><div>Every floor: '+T.DMI+' <b>3</b> + coins</div><div>Floors 1-100, every 5th floor: <b>1 SET PIECE</b> of that class (Rare → Epic → Legendary → Mythic)</div><div>Floors 101-300: a <b>MYTHIC SET PIECE</b> every 20th floor</div><div>Floors 350 · 380 · 410 · 440 · 470 · 500: the 6 pieces of an <b style="color:#2ef3ff">ASCENDED SET</b> of that class</div><div>Floors 501-1000: a <b>MYTHIC SET PIECE</b> every 50th floor · very hard, the last floors are for the future</div><div>Every 10th floor (boss): '+T.DMI+' <b>50+</b> · '+GTKI+' <b>1+</b></div><div>Every 50th floor: + '+T.DMI+' <b>200+</b></div><div>The higher the floor, the bigger every reward.</div><div>Nothing is random. Each floor gives its reward only once.</div></div>';
-  popW('CLASS TOWERS',x);}
-function ctTRew(k){const t=ctG();let x='<div class="wS">'+ROLE[k].n.toUpperCase()+' TOWER · NEXT SET PIECES</div>';
+function ctRules(){const T=TE();let x='<div class="wS">HOW IT WORKS</div><div class="wP"><div>6 towers, one per affinity · <b>'+CT_N+' floors</b> each.</div><div>Only heroes of the matching affinity enter, including matching Mythic heroes. Prism and Storm are the two Mage affinities.</div><div>Each tower is open on 2 days a week · <b>SUNDAY all towers are open</b>.</div></div><div class="wS">SCHEDULE</div>';
+  CT_K.forEach(k=>x+=wRowB(CT_K.indexOf(k)%6,'<b>'+affinityTitle(k).toUpperCase()+'</b>',null,ctDaysTxt(k)));
+  x+='<div class="wS">FIXED REWARDS · FIRST CLEAR</div><div class="wP"><div>Every floor: '+T.DMI+' <b>3</b> + coins</div><div>Floors 1-100, every 5th floor: <b>1 SET PIECE</b> of that affinity (Rare → Epic → Legendary → Mythic)</div><div>Floors 101-300: a <b>MYTHIC SET PIECE</b> every 20th floor</div><div>Floors 350 · 380 · 410 · 440 · 470 · 500: the 6 pieces of an <b style="color:#2ef3ff">ASCENDED SET</b> of that class</div><div>Floors 501-1000: a <b>MYTHIC SET PIECE</b> every 50th floor · very hard, the last floors are for the future</div><div>Every 10th floor (boss): '+T.DMI+' <b>50+</b> · '+GTKI+' <b>1+</b></div><div>Every 50th floor: + '+T.DMI+' <b>200+</b></div><div>The higher the floor, the bigger every reward.</div><div>Nothing is random. Each floor gives its reward only once.</div></div>';
+  popW('ROLE TOWERS',x);}
+function ctTRew(k){const t=ctG();let x='<div class="wS">'+affinityTitle(k).toUpperCase()+' TOWER · NEXT SET PIECES</div>';
   for(let f=Math.ceil((t[k]+1)/5)*5,n=0;f<=CT_N&&n<8;f+=5){const r=ctRew(k,f);if(!r.set)continue;n++;const it=SETS[k].p[GSLOT.findIndex(s=>s.k===r.set.s)];
     x+=wRowB(r.set.r,'<b>FLOOR '+f+'</b> '+it,null,ctRewHtml(k,r));}
-  x+='<div class="wS">SET · '+SETS[k].n.toUpperCase()+'</div><div class="wP"><div>'+SET_RULE+'</div><div>The bonus works only on '+ROLE[k].n+' heroes.</div></div>';
-  popW(ROLE[k].n.toUpperCase()+' TOWER',x);}
+  x+='<div class="wS">SET · '+SETS[k].n.toUpperCase()+'</div><div class="wP"><div>'+SET_RULE+'</div><div>The bonus works only on '+affinityTitle(k)+' heroes.</div></div>';
+  popW(affinityTitle(k).toUpperCase()+' TOWER',x);}
 function ctFloorInfo(k,f){const T=TE(),F=ctFloor(k,f),t=ctG(),types=[...new Set(F.w.flat())];
   let x='<div class="wS">FLOOR '+f+' · '+F.w.length+' WAVES</div><div class="wP">'+types.map(q=>MON[q].n).join(' · ')+'</div>';
   if(F.mod>=0)x+='<div class="wS">MODIFIER</div><div class="wP twMP"><img src="img/ui6/tw_m'+F.mod+'.webp" alt=""><span><b>'+TW_MOD[F.mod].n+'</b><br>'+TW_MOD[F.mod].d+'</span></div>';
   x+='<div class="wS">'+(f<=t[k]?'CLEARED':'FIRST CLEAR REWARD')+'</div><div class="wP">'+ctRewHtml(k,ctRew(k,f),1)+'</div><div class="wP">Enemy power '+(window.PWI||'⚡')+' '+pwF(ctPower(k,f))+'</div>';
   popW('FLOOR '+f,x);}
 function ctGo(k,direct){const t=ctG();if(t[k]>=CT_N)return;if(!ctOpenK(k)){TE().toast('🔒 This tower is closed today · open: '+ctDaysTxt(k),2600);return;}
-  if(!ctPool(k).length){TE().toast('You have no '+ROLE[k].n+' heroes yet – summon some!',2600);return;}
+  if(!ctPool(k).length){TE().toast('You have no '+affinityTitle(k)+' heroes yet – summon some!',2600);return;}
   const f=t[k]+1;CTS.k=k;ctEl.classList.remove('open');const F=ctFloor(k,f);safeStart(F.eq,ctTeam(k),F);}
 function ctFinish(win,retreat){const T=TE(),G=T.G,t=ctG(),F=B.tw,k=F.ct,f=F.f;let html;
   if(win&&f===t[k]+1){const r=ctRew(k,f);t[k]=f;giveEG(r);if(r.dm)G.dm=(G.dm||0)+r.dm;if(r.gtk)GSD().tk+=r.gtk;
     let setTxt='';if(r.set){const g=GR(),it=newItem(r.set.s,r.set.r,k);ascBrag([it],'tower');if(g.inv.length>=GHARD_()&&r.set.r<6){ /* v16-161: an ASCENDED piece is never salvaged – it goes into the bag even when it is full */const v=salvageV(it);G.gp=(G.gp||0)+v;setTxt='BAG FULL → '+GPN(v);}else{g.inv.push(it);setTxt=itemName(it);}}
     T.save();
     const rws=[[T.ESI,'+'+T.nf(r.ess)],[T.DMI,'+'+r.dm],[T.GPI,'+'+T.nf(r.gp)]];if(r.gtk)rws.push([GTKI,'+'+r.gtk]);if(r.set)rws.push([ctSetHtml({k,s:r.set.s,r:r.set.r}),'SET']);
-    html=`<div class="rsV"><img class="hi" src="img/raidbrand/ash-victory-frame.svg" alt=""><b class="ashTitle ashResultName">VICTORY</b><div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>${f>=CT_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
+    html=`<div class="rsV"><img class="hi" src="img/raidbrand/ash-victory-frame.svg" alt=""><b class="ashTitle ashResultName">VICTORY</b><div class="rsL">${affinityTitle(k).toUpperCase()} TOWER · FLOOR ${f}<small>${f>=CT_N?'THE TOWER IS CLEARED!':'FLOOR '+(f+1)+' IS OPEN'}</small></div>
       ${rws.slice(0,4).map((q,i)=>`<div class="rsS" style="left:${[10.7,31.3,51.6,72][i]}%">${q[0]}<b>${q[1]}</b></div>`).join('')}
       <div class="rsU">${setTxt?'New set piece: <b>'+setTxt+'</b> · ':''}Record: floor ${t[k]} / ${CT_N}</div></div>
       <div class="rsM">${f<CT_N&&ctOpenK(k)?ANX_ROW:''}<div class="cpRow">${f<CT_N&&ctOpenK(k)?'<button class="cpGo nf" data-a="ctnext">NEXT FLOOR ▶</button>':''}<button class="cpGo alt" data-a="ct">TOWER</button></div></div>`;}
-  else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${ROLE[k].n.toUpperCase()} TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
-      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>set pieces of this class help a lot</span></div>
-      <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more ${ROLE[k].n} heroes</b>only this class (+ Legend) fights here</span></div>
+  else{html=`<div class="rsD"><img class="hi" src="img/raidbrand/ash-defeat-frame.svg" alt=""><b class="ashTitle ashResultName">DEFEAT</b>${retreat?'<div class="rsR">RETREAT</div>':''}<div class="rsL">${affinityTitle(k).toUpperCase()} TOWER · FLOOR ${f}<small>HOW TO GET STRONGER – tap one</small></div>
+      <div class="rsDB b0" data-a="gear"><img src="img/ui2/i_forge.webp"><span><b>Equip & upgrade gear</b>matching set pieces help a lot</span></div>
+      <div class="rsDB b1" data-a="hsum">${TKI}<span><b>Summon more ${affinityTitle(k)} heroes</b>only matching affinities can enter</span></div>
       <div class="rsDB b2" data-a="gear"><img src="img/ui2/i_star1.webp"><span><b>Levels & stars</b>${F.mod>=0?'this floor: '+TW_MOD[F.mod].n:'duplicates +1 star'}</span></div>
       <button class="rsGo" data-a="ctnext">RETRY</button></div>
       <div class="rsM"><div class="cpRow"><button class="cpGo alt" data-a="gear">${IMGI('img/ui2/i_star1.webp','1.3em','-.35em')} HEROES</button><button class="cpGo alt" data-a="ct">TOWER</button></div></div>`;}
@@ -5100,7 +5108,7 @@ function wbRender(){const T=TE(),w=wbG(),Bo=WBOSS[wbCur()],M=wbMap(),bx=$('wbBox
   h+='<button class="cpB wbBk wbI" data-wb="info" style="'+gbx(910,18,96,96)+'">?</button>';
   h+='<div class="wbN" style="'+gbx(112,288,800,64)+'">'+Bo.n+'</div>';
   h+='<canvas id="wbCv" style="'+gbx(62,318,900,400)+'"></canvas>';
-  h+='<div class="wbW" data-wb="info" style="'+gbx(170,712,684,84)+'"><img src="img/wb/t_weak.webp" alt="WEAK TO"><span>'+'<img src="'+CLSU(Bo.weak)+'" alt="">'+'<b>'+ROLE[Bo.weak].n.toUpperCase()+'</b> +30%</span></div>';
+  h+='<div class="wbW" data-wb="info" style="'+gbx(170,712,684,84)+'"><img src="img/wb/t_weak.webp" alt="WEAK TO"><span>'+'<img src="'+RLI(affinityRole(Bo.weak))+'" alt="">'+'<b>'+affinityTitle(Bo.weak).toUpperCase()+'</b> +30%</span></div>';
   h+='<div class="wbD" style="'+gbx(152,800,720,168)+'"><img src="img/wb/dmg.webp" alt=""><div><small>TODAY\'S DAMAGE</small><b>'+fmtD(w.dmg)+'</b><small>'+(w.dmg/w.L).toFixed(1)+' HP BARS · BEST HIT '+fmtD(w.best)+'</small></div></div>';
   const ms=new Date();ms.setHours(24,0,0,0);const left=ms-Date.now();
   h+='<div class="wbK" style="'+gbx(112,972,800,70)+'">'+Array.from({length:wbKMax()},(q,i)=>i).map(i=>'<img src="img/wb/key.webp" alt="" class="'+(i<wbKeys()?'':'off')+'">').join('')+'<span><b>'+wbKeys()+'/'+wbKMax()+'</b> BOSS KEYS · new in '+Math.floor(left/36e5)+'h '+Math.floor(left%36e5/6e4)+'m</span></div>';
@@ -5125,7 +5133,7 @@ function wbOpen(){if(!wbOK()){TE().toast('🔒 WORLD BOSS opens after campaign s
   rootOn();twArenaImg();wbEl.classList.add('open');wbRender();wbSend().then(()=>{if(wbEl.classList.contains('open'))wbRender();});}
 function wbClose(){wbEl.classList.remove('open');cancelAnimationFrame(WBS.raf);if(!backToHub())close();}
 function wbInfo(){const Bo=WBOSS[wbCur()],w=wbG();
-  let x='<div class="wS">'+Bo.n+' · THIS WEEK\'S BOSS</div><div class="wP">'+Bo.d+'</div><div class="wP twMP"><img src="'+CLSU(Bo.weak)+'" alt=""><span><b>WEAK TO '+ROLE[Bo.weak].n.toUpperCase()+'</b><br>'+ROLE[Bo.weak].n+' heroes deal <b>+30%</b> damage to it.</span></div>';
+  let x='<div class="wS">'+Bo.n+' · THIS WEEK\'S BOSS</div><div class="wP">'+Bo.d+'</div><div class="wP twMP"><img src="'+RLI(affinityRole(Bo.weak))+'" alt=""><span><b>WEAK TO '+affinityTitle(Bo.weak).toUpperCase()+'</b><br>'+affinityTitle(Bo.weak)+' heroes with the matching weakness deal <b>+30%</b> damage to it.</span></div>';
   x+='<div class="wS">HOW IT WORKS</div><div class="wP"><div>'+KEYI()+' <b>3 BOSS KEYS</b> a day – one key = one attack of <b>60 seconds</b> with your battle team.</div><div>The boss cannot be killed: every bar you empty fills again. Only your <b>damage</b> counts.</div><div>One HP bar = <b>'+fmtD(w.L)+'</b> today (it grows with your heroes).</div><div>Daily rewards are <b>fixed</b> – nothing is random.</div><div>⚡ <b>SWEEP</b>: uses one key, no fight – deals your <b>best hit of this week</b>.</div></div>';
   x+='<div class="wS">WEEKLY DAMAGE RANKING · REWARDS BY MAIL</div>'+WB_RANK.map((r,i)=>wRowB(5-i,'<b>'+(r[0]===r[1]?'#'+r[0]:'#'+r[0]+' – '+r[1])+'</b>',null,wbRwHtml(r[2]))).join('');
   x+='<div class="wP">The week ends on Monday 00:00 UTC (01:00 Paris). A new boss comes every week.</div>';
@@ -5219,7 +5227,7 @@ function wbHUD(t,top){const b=B.wbB,L=B.tw.L,d=B.wbD,lay=Math.floor(d/L),fr=1-(d
   const sec=Math.ceil(B.wbT),low=sec<=10,tx=bx+bw-4,ty=py+ph*.5;
   g.textAlign='right';g.font='900 '+Math.round(ph*.42*(low?1+.08*Math.sin(t*12):1))+'px Game,system-ui';const ts='⏱ 0:'+String(sec).padStart(2,'0');
   g.strokeText(ts,tx,ty);g.fillStyle=low?'#ff5252':'#fff';g.fillText(ts,tx,ty);
-  if(B.tw.weak){g.font='800 '+Math.round(ph*.22)+'px Game,system-ui';const wt='WEAK: '+ROLE[B.tw.weak].n.toUpperCase()+' +30%';g.strokeText(wt,tx,ty+ph*.42);g.fillStyle='#80d8ff';g.fillText(wt,tx,ty+ph*.42);}
+  if(B.tw.weak){g.font='800 '+Math.round(ph*.22)+'px Game,system-ui';const wt='WEAK: '+affinityTitle(B.tw.weak).toUpperCase()+' +30%';g.strokeText(wt,tx,ty+ph*.42);g.fillStyle='#80d8ff';g.fillText(wt,tx,ty+ph*.42);}
   g.textBaseline='alphabetic';}
 const wbCss=document.createElement('style');wbCss.textContent=`
 #wb{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#05070c}#wb.open{display:flex}
@@ -5259,12 +5267,12 @@ const wbCss=document.createElement('style');wbCss.textContent=`
 // 3 dungeons (fara-garaje: was 4, CASH VAULT gave only cash) · 100 floors each (v16-176, was 30) · 2 free keys a day per dungeon (DUNGEON PASS: +2 keys and SWEEP, 30 days, real money).
 // Rewards are FIXED and never diamonds or tickets (Play: the pass is paid → nothing random, nothing that buys a summon):
 //  (CASH VAULT = cash – removed with the garages, fara-garaje) · SCRAP MINE = one gear piece (slot in a fixed order) · GEAR FORGE = one SET piece (class + slot in a fixed order)
-//  SURGE SANCTUM = SURGE BLESSING (+HP & attack for 3 h in Campaign / Rift Tower / Class Towers – not Arena, Cup, World Boss or Dungeons).
+//  SURGE SANCTUM = SURGE BLESSING (+HP & attack for 3 h in Campaign / Rift Tower / Role Towers – not Arena, Cup, World Boss or Dungeons).
 // A key is used only when you WIN (a defeat costs nothing). Gear stats come from a seeded generator → the same item every time.
 const DG_K=['mine','forge','lab'],DG_N=1000,DG_UP=1.0035,DG_UNLOCK=15,DG_FREE=2,DG_PASS=2,DG_DAYS=30,DG_NIT_H=3,DG_PRICE='€2.99';
 const DG={mine:{n:'CRYSTAL MINE',c:'#9be7a0',pool:['tire','spider','brute','gearbox','brake','crab'],mini:'sludge',boss:'plow',r:'GEAR',d:'One gear piece every win. The slot changes in a fixed order (Tool → Helmet → … ). Deeper floors = higher grade.'},
  forge:{n:'EMBER FORGE',c:'#ffab40',pool:['canister','turbo','brute','wraith','imp','scorp'],mini:'magma',boss:'wyrm',r:'SET PIECES',d:'One SET piece every win. Class and slot change in a fixed order. Deeper floors = higher grade.'},
- lab:{n:'SURGE SANCTUM',c:'#64d8ff',pool:['battery','drone','bat','snake','airbag','moth'],mini:'neonc',boss:'omega',r:'SURGE BLESSING',d:'SURGE BLESSING: +HP & +attack for '+DG_NIT_H+' hours in Campaign, Rift Tower and Class Towers (not Arena, Cup, World Boss).'}};
+ lab:{n:'SURGE SANCTUM',c:'#64d8ff',pool:['battery','drone','bat','snake','airbag','moth'],mini:'neonc',boss:'omega',r:'SURGE BLESSING',d:'SURGE BLESSING: +HP & +attack for '+DG_NIT_H+' hours in Campaign, Rift Tower and Role Towers (not Arena, Cup, World Boss).'}};
 const DGS={k:null,sel:0,ret:0};
 const dgOK=()=>TE().G.cp.best>=DG_UNLOCK;
 function dgG(){const G=TE().G;if(!G.dg)G.dg={d:'',n:{},b:{},c:{mine:0,forge:0},nt:0,np:0};const g=G.dg,d=wbDay();
@@ -5350,7 +5358,7 @@ function dgRenderOne(k){const T=TE(),g=dgG(),D=DG[k],M=dgMap(),bx=$('dgBox'),cur
   p+='<div class="dgL"><b>'+dgDay(k)+'/'+dgMax()+'</b> KEYS · new in '+dgLeft()+(dgBon(k)?' · <b class="dgBn">+'+dgBon(k)+' BONUS</b>':'')+'</div>';
   p+='<div class="dgL">BEST <b>'+g.b[k]+'</b> / '+DG_N+'</div>';
   if(k==='lab'){const nt=dgNitTxt();p+='<div class="dgL">'+(nt?'<b>'+nt+'</b>':'SURGE BLESSING: off')+'</div>';}
-  if(k==='mine'||k==='forge'){const q=dgRew(k,f).gear;p+='<div class="dgL">NEXT: <b>'+(q.set?ROLE[q.set].n.toUpperCase()+' SET · ':'')+GS[q.s].n.toUpperCase()+'</b></div>';}
+  if(k==='mine'||k==='forge'){const q=dgRew(k,f).gear;p+='<div class="dgL">NEXT: <b>'+(q.set?affinityTitle(q.set).toUpperCase()+' SET · ':'')+GS[q.s].n.toUpperCase()+'</b></div>';}
   h+='<div class="dgP" style="'+gbx(316,46,680,560)+'">'+p+'</div>';
   h+='<div class="dgList" id="dgList" style="'+gbx(62,632,900,630)+'">';
   for(let i=Math.max(1,cur-40);i<=Math.min(DG_N,cur+40);i++){const F=dgFloor(k,i),st=i===f?'cur':i<=g.b[k]?'done':i>cur?'lock':F.boss||F.mini?'boss':'norm';
@@ -5529,9 +5537,9 @@ function trainFight(){const T=TE(),team=TRN.ids.map(heroOf).filter(Boolean),si=T
 function homeUnits(){let L=[];try{L=curTeamList();}catch(e){}return L.filter(Boolean).map((h,i)=>{const d=sprOf(h);if(d)try{if(studioFrames[h.id])studioLoad(h.id);else sprLoad(d);}catch(e){}
   return {hero:1,h,spr:d,land:0,role:roleOf(h),look:lookOf(h),k:i*1.7,st:'run',wph:i*1.3,face:1,sx:0,sy:0,sc:1,act:null,dead:false,deadT:0,stun:0,hurt:0,ap:0,post:0,rcl:0,flash:0,rng:0,awk:0};});}
 function homeDraw(g,u,t){const ga=GA;GA=1;try{drawHero(g,u,t);}catch(e){}GA=ga;}
-window.CAMPAIGN={homeUnits,homeDraw,heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gpg!=='hero')return null;const h=gHero();return h?{id:h.id,n:h.n,p:pow(h)}:null;}catch(e){return null;}},inFight:()=>{const b=$('bt');return !!(b&&b.classList.contains('open'));},fgOK:()=>fgOK(),fgGo,fgL:()=>wbLayer(),fmtD:n=>fmtD(n),gRefresh:()=>{try{if($('cpGear').classList.contains('open'))renderGear();}catch(e){}},ustats:h=>unitStats(typeof h==='string'?TE().HB[h]:h),demoFight,trainRoom,tutSetFor:id=>{const h=TE().HB[id];const k=h?clsOf(h):'';return SETS[k]?k:SETK[0];},todo:()=>{const o=hubTodo();return o.boss||o.dg||o.arena;},dgTodo:()=>!!hubTodo().dg,peekGear,peekSkill,roleOfId:id=>{const h=TE().HB[id];return h?ROLE[clsOf(h)].n:'';},giftAsc:(hid,set)=>{const g=GR();GSLOT.forEach(sl=>{const it=newItem(sl.k,6,set);g.inv.push(it);equip(hid,it);});TE().save();},freeMem,idleAsc:h=>idleAsc(h),itemName:it=>itemName(it),heroes:()=>{if(!root.classList.contains('open')){open();collHome=1;}openGear();},heroDot:()=>{try{return curTeamList().some(h=>h&&heroWhy(h));}catch(e){return false;}},heroWhy:()=>{try{const a=[...new Set(curTeamList().map(heroWhy).filter(Boolean))];return a.length>1?'×'+a.length:a[0]||'';}catch(e){return '';}},hubWhy:()=>{const o=hubTodo();return o.dg?'':o.boss?'BOSS':o.arena?'FIGHT':'';},gs:{guide:()=>gearGuide(),d:GSD,sum:n=>gsummon(n),sumQ:n=>gsummon(n,0,1),sumQP:n=>gsummon(n,1,1),res:(r,n,s,hd)=>gsResults(r,n,s,hd),rates:()=>gsRates(),icon:(sl,r)=>itemIconURL(sl,r),RATE:GS_RATE,PITY:GS_PITY.l,PITYM:GS_PITY.m,get INV(){return GINV_();},GTKI,bag:()=>gsBag()},spr:id=>SPRD[id]||null,gearSum:()=>{if(!root.classList.contains('open')){open();gsHome=1;}if(!$('cpGear').classList.contains('open'))openGear();openGSum();},openColl:()=>{if(!root.classList.contains('open')){open();collHome=1;}if(!$('cpGear').classList.contains('open'))openGear();gPage('coll');},passives:pasOf,skill:h=>skOf(h),roleName:h=>ROLE[clsOf(h)].n,open,close,openGear,arenaTeam,pose,hasSpr,sLabel:i=>sLabel(Math.max(0,Math.min(NST-1,i))),NST:()=>NST,heroOf,portraitURL,teamPower:()=>teamPower(curTeamList().filter(Boolean)),best:()=>TE().G.cp.best,tower:()=>twOpen(),hub:()=>hubOpen(),classTowers:k=>ctOpen(k),worldBoss:()=>wbOpen(),dungeons:k=>dgOpen(k),wbReady:()=>{try{return wbReady();}catch(e){return false;}}};
+window.CAMPAIGN={homeUnits,homeDraw,heroPow:()=>{try{if(!$('cpGear').classList.contains('open')||gpg!=='hero')return null;const h=gHero();return h?{id:h.id,n:h.n,p:pow(h)}:null;}catch(e){return null;}},inFight:()=>{const b=$('bt');return !!(b&&b.classList.contains('open'));},fgOK:()=>fgOK(),fgGo,fgL:()=>wbLayer(),fmtD:n=>fmtD(n),gRefresh:()=>{try{if($('cpGear').classList.contains('open'))renderGear();}catch(e){}},ustats:h=>unitStats(typeof h==='string'?TE().HB[h]:h),demoFight,trainRoom,tutSetFor:id=>{const h=TE().HB[id];const k=h?clsOf(h):'';return SETS[k]?k:SETK[0];},todo:()=>{const o=hubTodo();return o.boss||o.dg||o.arena;},dgTodo:()=>!!hubTodo().dg,peekGear,peekSkill,roleOfId:id=>roleTitle(TE().HB[id]),giftAsc:(hid,set)=>{const g=GR();GSLOT.forEach(sl=>{const it=newItem(sl.k,6,set);g.inv.push(it);equip(hid,it);});TE().save();},freeMem,idleAsc:h=>idleAsc(h),itemName:it=>itemName(it),heroes:()=>{if(!root.classList.contains('open')){open();collHome=1;}openGear();},heroDot:()=>{try{return curTeamList().some(h=>h&&heroWhy(h));}catch(e){return false;}},heroWhy:()=>{try{const a=[...new Set(curTeamList().map(heroWhy).filter(Boolean))];return a.length>1?'×'+a.length:a[0]||'';}catch(e){return '';}},hubWhy:()=>{const o=hubTodo();return o.dg?'':o.boss?'BOSS':o.arena?'FIGHT':'';},gs:{guide:()=>gearGuide(),d:GSD,sum:n=>gsummon(n),sumQ:n=>gsummon(n,0,1),sumQP:n=>gsummon(n,1,1),res:(r,n,s,hd)=>gsResults(r,n,s,hd),rates:()=>gsRates(),icon:(sl,r)=>itemIconURL(sl,r),RATE:GS_RATE,PITY:GS_PITY.l,PITYM:GS_PITY.m,get INV(){return GINV_();},GTKI,bag:()=>gsBag()},spr:id=>SPRD[id]||null,gearSum:()=>{if(!root.classList.contains('open')){open();gsHome=1;}if(!$('cpGear').classList.contains('open'))openGear();openGSum();},openColl:()=>{if(!root.classList.contains('open')){open();collHome=1;}if(!$('cpGear').classList.contains('open'))openGear();gPage('coll');},passives:pasOf,skill:h=>skOf(h),roleName:roleTitle,affinityTitle,affinityIcon:k=>RLI(affinityRole(k)),open,close,openGear,arenaTeam,pose,hasSpr,sLabel:i=>sLabel(Math.max(0,Math.min(NST-1,i))),NST:()=>NST,heroOf,portraitURL,teamPower:()=>teamPower(curTeamList().filter(Boolean)),best:()=>TE().G.cp.best,tower:()=>twOpen(),hub:()=>hubOpen(),classTowers:k=>ctOpen(k),worldBoss:()=>wbOpen(),dungeons:k=>dgOpen(k),wbReady:()=>{try{return wbReady();}catch(e){return false;}}};
 // v16-280: VIP set box – 6 pieces of one class set, grade r, into the bag (not equipped)
-CAMPAIGN.sets=()=>SETK.map(k=>({k,n:SETS[k].n,c:SETCOL[k],cls:({engine:'Engine',tuning:'Tuning',inspect:'Inspection',service:'Service',paint:'Body & Paint',elec:'Electronics'})[k]||k}));
+CAMPAIGN.sets=()=>SETK.map(k=>({k,n:SETS[k].n,c:SETCOL[k],cls:affinityTitle(k)}));
 CAMPAIGN.giftSet=(set,r)=>{const g=GR();const L=GSLOT.map(sl=>newItem(sl.k,r,set));L.forEach(it=>g.inv.push(it));TE().save();return L;};
 CAMPAIGN.rdGo=rdGo;CAMPAIGN.rdLayer=ids=>Math.max(500,Math.round(teamPower((ids||[]).map(heroOf).filter(Boolean))*WB_LK));CAMPAIGN.rdBest=rdBest;CAMPAIGN.clsOf=h=>clsOf(h);CAMPAIGN.wbLayer=()=>wbLayer();CAMPAIGN.portraitURL=h=>portraitURL(h);CAMPAIGN.teamIds=()=>teamHeroes().map(h=>h.id);
 CAMPAIGN.ascOne=()=>{const g=GR();const it=newItem(GSLOT[Math.floor(Math.random()*6)].k,6);g.inv.push(it);TE().save();return it;};   // v16-192: Grand Prix Gold/Platinum – 1 Ascended piece
@@ -5539,7 +5547,7 @@ CAMPAIGN.ascOne=()=>{const g=GR();const it=newItem(GSLOT[Math.floor(Math.random(
 CAMPAIGN.giftGear=(set,slots,r,sr)=>{const g=GR();const out=slots.map(sk=>{const it=newItem(sk,r,set);if(r>=6&&sr)it.sr=sr;g.inv.push(it);return it;});TE().save();return out.map(it=>({s:it.s,r:it.r,set:it.set,ss:it.ss,sr:it.sr||0,n:itemName(it),ic:itemIconURL(it.s,it.r,it.set),pct:SET_P[it.r],sn:GSTAT[it.ss]?GSTAT[it.ss].n:it.ss}));};
 CAMPAIGN.gearSlots=()=>GSLOT.map(sl=>({k:sl.k,n:sl.n}));
 CAMPAIGN.setIcon=(k,sl,r)=>itemIconURL(sl,r,k);
-CAMPAIGN.setBadge=k=>roleBadge(k);
+CAMPAIGN.setBadge=k=>RLI(affinityRole(k));
 if(window.SEC&&SEC.TEST_MODE)window.__PW={sv:L=>salvPkGive(L),ap:(h,t)=>autoPlan(h,t),pa:id=>{if(id)gsel=id;const h=gHero();popAuto();const p=document.querySelector(".cpPop.open,#cpPop,.pop.open");return (h?h.n:"nohero")+" | "+((document.getElementById("cpPopBox")||{}).textContent.slice(0,500))+" | "+[...document.querySelectorAll("[class*=pop],[id*=op]")].filter(e=>e.offsetParent).map(e=>e.id||e.className).slice(0,8).join(",");},own:it=>ownerOf(it),ref:aeRefill,ep:enemyPower,tw:twPower,ct:ctPower,dg:dgPower,tp:()=>teamPower(curTeamList()),pw:h=>pow(h),hm:v=>{HM=v?1:0;},ni:newItem,eqp:equip,GSLOT,GMAXR,rol:h=>roleOf(h),SETS,hof:id=>heroOf(id),gr:GR,EG,EG2,CT_K,DGK:DG_K,NST,twR:twRew,ctR:ctRew,coll:()=>collBon()}; // v16-161: for tools/endgame.py
 if(window.SEC&&SEC.TEST_MODE)window.__DEV={gearT:()=>({GR,equip,newItem,slvSync,pow,SLV,popItem,renderGear,gpCost,unitStats}),heroPg:id=>{root.classList.add('open');window.__BATTLE_ON=true;openGear();gsel=id;gpgFrom='';renderGear();gPage('hero');},hm:v=>{HM=v?1:0;},getB:()=>B,fin:w=>finish(w),card:i=>{rootOn();showMap();openCard(i);},ctOpen:k=>ctOpen(k),twOpen:()=>twOpen(),popItem:id=>popItem(id),openGSum:()=>{root.classList.add('open');window.__BATTLE_ON=true;openGear();openGSum();},CP:()=>window.CAMPAIGN,startBattle:(si,ids)=>{root.classList.add('open');window.__BATTLE_ON=true;startBattle(si,(ids||bestTeam()).map(heroOf));},get B(){return B;},gr:()=>GR(),newItem,gPage,openGear,sel:id=>{gsel=id;renderGear();gPage('hero');},tower:f=>{root.classList.add('open');window.__BATTLE_ON=true;const F=twFloor(f);startBattle(F.eq,bestTeam().map(heroOf),F);},twFloor:f=>twFloor(f),ctFloor,ct:(k,f)=>{root.classList.add('open');window.__BATTLE_ON=true;const F=ctFloor(k,f);startBattle(F.eq,ctTeam(k).length?ctTeam(k):bestTeam().map(heroOf),F);},wb:()=>{root.classList.add('open');window.__BATTLE_ON=true;const w=wbG();w.n=0;wbGo();},wbG:()=>wbG(),dg:(k,f)=>{root.classList.add('open');window.__BATTLE_ON=true;startBattle(dgEq(f),bestTeam().map(heroOf),dgFloor(k,f));},dgG:()=>dgG(),dgOpen:k=>{const G=TE().G;G.cp.best=Math.max(G.cp.best,DG_UNLOCK);dgOpen(k);},dgPass:()=>dgPassWin(),wbSet:i=>{WBF=i;},wbOpen:()=>{const G=TE().G;G.cp.best=Math.max(G.cp.best,WB_UNLOCK);wbOpen();},towerW:(w,mul)=>{root.classList.add('open');window.__BATTLE_ON=true;const F=twFloor(1);F.w=[w];F.st.w=F.w;F.mod=-1;F.st.n='TEST';F.mul=mul||.2;startBattle(F.eq,bestTeam().map(heroOf),F);},simRun:(si,ids,t)=>{window.__SIM=1;try{return simRun(si,(ids||bestTeam()).map(heroOf),t);}finally{window.__SIM=0;}}};
 })();

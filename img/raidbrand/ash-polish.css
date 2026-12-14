@@ -219,3 +219,36 @@ html body #onl .sk-arena .ttl h1{font-size:24px}
  inset:0 0 auto;height:auto;aspect-ratio:1.04;
 }
 .fc.ashHeroTile.ashGrade.hasRank::before{inset:0 0 15%}
+
+/* One large battle-role emblem per card, real power in its own line. Stage
+   ornament density increases by rarity, without implying a stat buff. */
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade{--grade-frame:16px;--grade-depth:#3b3038}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="0"]{--grade-frame:10px;--grade-depth:#222a36}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="1"]{--grade-frame:12px;--grade-depth:#23362d}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="2"]{--grade-frame:14px;--grade-depth:#203853}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="3"]{--grade-frame:16px;--grade-depth:#422958}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="4"]{--grade-frame:18px;--grade-depth:#654324}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade="5"]{--grade-frame:21px;--grade-depth:#702f2c}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]{
+ background:linear-gradient(180deg,var(--rank-chase),#171019 74%,var(--grade-depth));
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]::before{
+ border-image-width:var(--grade-frame);aspect-ratio:1.04;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade > .rr{
+ width:19px!important;height:19px!important;bottom:5px;left:5px;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .lv{display:none!important}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .pw{
+ display:flex;align-items:center;order:2;position:static;min-height:28px;
+ font:900 12px/1 Game,system-ui!important;text-align:left;
+ color:#fff1cf;margin:0 20px 0 25px;white-space:nowrap;letter-spacing:.015em;
+}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade::after{content:none}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade i{bottom:8px;right:4px}
+#cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .rdt{right:7px!important;bottom:23px!important}
+#cpGear.mixRoster #gFlt .tFb img{width:26px;height:26px;object-fit:contain}
+@media(max-width:350px){
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade[data-grade]::before{border-image-width:calc(var(--grade-frame)*.82)}
+ #cpGear.mixRoster.hv2 #gHeroes .gh.ashGrade .pw{font-size:11px!important}
+}
