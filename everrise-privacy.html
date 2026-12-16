@@ -33,6 +33,8 @@ section{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--rule)}p{
 <p>We check the app, device and licence to protect the game from tampering and unauthorised access. The app creates a random installation ID and sends Google Play a one-time challenge that includes part of the ID and the request time. Google Play Integrity processes app information, signing details, licensing status and device security information.</p>
 <p>The app sends our verification service the installation ID, challenge and Google Play Integrity token over HTTPS. Cloudflare hosts the service. It asks Google to verify the token. These requests expose network information such as your IP address to the services handling the connection. A failed check can prevent the game from opening.</p>
 <p>Google Play also uses device information, the app version and installed modules or asset packs to check for updates and estimate download sizes. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</p>
+<h2>Content updates in version 1.5 and later</h2>
+<p>When the game opens and periodically while you play, it requests signed event data and game media over HTTPS from GitHub Pages. GitHub receives network information such as your IP address. These requests do not include the installation ID, your progress or your inventory. The game caches verified content on your device. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
 </section>
 <section>
 <h2>How long information stays</h2>
