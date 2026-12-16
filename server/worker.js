@@ -14,7 +14,7 @@
 // Secrets (Settings → Variables): ADMIN_KEY, SAVE_SALT, GOOGLE_SA (service account JSON), PACKAGE_NAME (e.g. com.torqueempire.game)
 
 import { ember } from './ember.js';
-import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
+import {online, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
 import * as er116 from './everrise-presence.mjs';
 import {eaApi} from './ea.js';   // 2 dec 2026: ETERNAL ASCENT online ranking (own table ea_rank)
@@ -141,7 +141,14 @@ export default {
       if (url.pathname.startsWith('/api/') && req.method === 'POST') { let pid = ''; try { const b = await req.clone().json(); pid = b && b.pid ? String(b.pid).slice(0, 64) : ''; } catch (e) {}
         if (rlHit('i:' + (req.headers.get('cf-connecting-ip') || '-'), 1500) || (pid && rlHit('p:' + pid, 240))) return json({err:'slow'}, 429); }
       if (url.pathname === '/api/err' && req.method === 'POST') return json(await errReport(await req.json(), req, env));
-      if (url.pathname === '/api/report' && req.method === 'POST') return json(await report(await req.json(), env, req.cf && req.cf.country));
+      // End of the previous campaign. Never re-import its saves or restart its rankings.
+      // Account deletion, login, support, receipts and the shared Play checks stay available.
+      const path = url.pathname;
+      if (req.method === 'POST' && (path === '/api/report' || path === '/api/cloud/save'
+          || path.startsWith('/api/xfer/') || (path.startsWith('/api/on/') && path !== '/api/on/help'))) {
+        return json({err:'update', retired:true}, 410);
+      }
+
       if (url.pathname === '/api/purchase' && req.method === 'POST') return json(await purchase(await req.json(), env));
       if (url.pathname.startsWith('/api/cloud/') && req.method === 'POST') { const op = url.pathname.slice(11), b = await req.json();
         if (op === 'save' && await isWiped(env, b && b.pid)) return json({err:'wiped', wipe:1});   // v16-215: the old save must not come back
@@ -154,16 +161,16 @@ export default {
         return json(await online(op, b, env)); }
       if (url.pathname === '/api/ember' && req.method === 'POST') return json(await ember(await req.json(), req, env));   // Discord helper Ember (GitHub OIDC)
       if (url.pathname.startsWith('/api/ea/') && req.method === 'POST') return json(await eaApi(url.pathname.slice(8), await req.json(), env));   // Eternal Ascent ranking
-      if (url.pathname.startsWith('/api/xfer/') && req.method === 'POST') return json(await xfer(url.pathname.slice(10), await req.json(), env));
+
       if (url.pathname === '/admin/chat') return env.ADMIN_KEY && url.searchParams.get('key') === env.ADMIN_KEY ? onlineAdmin(url, env) : new Response('no', {status:403});
-      // 7 dec 2026 (Marius: „jucători live, la câteva secunde”): small JSON for the live counter on /admin (the game syncs every 5 min → window 6 min)
-      if (url.pathname === '/admin/live') { if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('no', {status:403});
-        const n = Date.now(), r = await env.DB.prepare('SELECT SUM(last>?) on6, SUM(last>?) d1 FROM players').bind(n - 36e4, n - 864e5).first();
-        // 7 dec 2026 (Marius: „să vedem și numele la jucători”): names of the players online now
-        const op = (await env.DB.prepare('SELECT pid,cc FROM players WHERE last>? ORDER BY last DESC LIMIT 60').bind(n - 36e4).all()).results, ON = await pnames(env.DB, op.map(x => x.pid));
-        return new Response(JSON.stringify({everrise:await er116.counts(env,n), on:r.on6 || 0, d:r.d1 || 0, t:n, names:op.map(x => (ON[x.pid] || '(no name)') + (x.cc ? ' ' + flagOf(x.cc).split(' ')[0] : ''))}), {headers:{'content-type':'application/json', 'cache-control':'no-store'}}); }
+      // Owner-only aggregate. The dashboard must never ask for previous game records.
+      if (url.pathname === '/admin/live') {
+        if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('no', {status:403});
+        const t = Date.now(), everrise = await er116.counts(env,t);
+        return Response.json({everrise,t}, {headers:{'cache-control':'private, no-store', 'x-content-type-options':'nosniff'}});
+      }
       if (url.pathname === '/admin') return admin(url, env);
-      if (url.pathname === '/') return json({ok:true, name:'Torque Guard', time:Date.now()});
+      if (url.pathname === '/') return json({ok:true, name:'EverRise Guard', time:Date.now()});
       if (url.pathname === '/api/health') return json(await healthApi(url, env));   // v16-318
       if (url.pathname === '/api/diag') return json(await diag(env));   // v16-82: is the Play API reachable? (no secrets in the answer)
       return json({err:'not found'}, 404);
@@ -172,7 +179,7 @@ export default {
   async scheduled(ev, env, ctx) { await ensureG(env);
     ctx.waitUntil(er116.purge(env).catch(() => console.warn('EverRise presence cleanup unavailable')));
     ctx.waitUntil(scan(env).catch(e => srvErr(env, 'Cron: anti-cheat scan', e)));
-    ctx.waitUntil(onlineCron(env).catch(e => srvErr(env, 'Cron: online (Cup, rewards, bots)', e)));
+    // Retired cup and ranking jobs must not repopulate archived progress.
     ctx.waitUntil(healthCron(env).catch(e => srvErr(env, 'Cron: health tests', e))); }   // v16-318
 };
 
@@ -949,17 +956,10 @@ async function admin(url, env) {
   const shw = url.searchParams.get('shadow'), ush = url.searchParams.get('unshadow');
   if (shw) { await db.prepare('UPDATE players SET shadow=2 WHERE pid=?').bind(shw).run(); await db.prepare('INSERT INTO events(pid,t,kind,detail) VALUES(?,?,?,?)').bind(shw, Date.now(), 'flag', 'hidden (shadow) by admin').run(); return Response.redirect(url.origin + '/admin?key=' + k + '&p=' + encodeURIComponent(shw), 302); }
   if (ush) { await db.prepare('UPDATE players SET shadow=0 WHERE pid=?').bind(ush).run(); return Response.redirect(url.origin + '/admin?key=' + k + '&p=' + encodeURIComponent(ush), 302); }
-  const rst = url.searchParams.get('reset');   // v16-215: 🔄 RESET (asks first, then ok=1)
-  if (rst) { const e3 = x => String(x ?? '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-    const nm = (await pnames(db, [rst]))[rst] || rst.slice(0, 13);
-    if (url.searchParams.get('ok') !== '1') return new Response(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Reset</title><style>body{font-family:system-ui;background:#0b1019;color:#eee;padding:16px}.c{background:#141c2b;border:1px solid #ff525288;border-radius:12px;padding:14px;font-size:15px;line-height:1.5}a.b{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;background:#ff5252;color:#fff;font-weight:bold;text-decoration:none}a{color:#9fd3ff}</style>
-<a href="/admin?key=${k}&p=${encodeURIComponent(rst)}">← back</a><div class=c><h2>🔄 RESET “${e3(nm)}”?</h2>Everything goes back to 0: local save on the phone, cloud save, rankings, Arena, chat messages, Mail.<br>VIP Passes are removed. The other paid packs stay (VIP mechanic, VIP car…).<br>The phone starts a <b>NEW GAME</b> the next time the game is open and online.<br><a class=b href="/admin?key=${k}&reset=${encodeURIComponent(rst)}&ok=1">YES, RESET</a></div>`, {headers:{'content-type':'text/html;charset=utf-8'}});
-    await wipePlayer(env, rst);
-    return new Response(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;background:#0b1019;color:#eee;padding:16px}a{color:#9fd3ff}</style><h2>✅ “${e3(nm)}” reset</h2><p>New game at the next start (game open + internet).</p><a href="/admin?key=${k}">← back to admin</a>`, {headers:{'content-type':'text/html;charset=utf-8'}}); }
+
   if (url.searchParams.has('gcnew') || url.searchParams.has('gcoff')) return gcodeAct(url, env);   // v16-320 gift codes
   if (url.searchParams.has('gift')) return giftPage(url, env);
-  if (url.searchParams.has('launch')) return launchPage(url, env);   // v16-461: 🚀 LAUNCH RESET (asks first)
-  if (url.searchParams.has('bc')) return bcastPage(url, env);   // v16-275: 📢 Mail to ALL players (asks first)   // v16-233b: 💎 SEND DIAMONDS (asks first)
+  if (['launch','bc','reset'].some(key => url.searchParams.has(key))) return new Response('Campaign ended', {status:410});
   if (url.searchParams.get('p')) return playerCard(url, env, url.searchParams.get('p'));
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().slice(0, 20);   // v16-179: search a player by name
   if (q) { let rs = []; try { rs = (await db.prepare('SELECT pid,name,best,lv,t FROM prof WHERE nlow LIKE ? ORDER BY t DESC LIMIT 30').bind('%' + q + '%').all()).results; } catch (e) {}
@@ -974,70 +974,76 @@ async function admin(url, env) {
     return new Response('deleted ' + del, {headers:{'content-type':'text/plain'}}); }
   const ban = url.searchParams.get('ban');
   if (ban) { await db.prepare('UPDATE players SET banned=1, score=999, reason=? WHERE pid=?').bind('banned by admin', ban).run(); return Response.redirect(url.origin + '/admin?key=' + k, 302); }
-  const tot = await db.prepare('SELECT COUNT(*) n, SUM(last>?) d FROM players').bind(Date.now() - 864e5).first();
-  const bad = (await db.prepare('SELECT * FROM players WHERE score>0 ORDER BY banned DESC, score DESC LIMIT 100').all()).results;
-  const ev = (await db.prepare("SELECT * FROM events WHERE kind NOT IN ('review','dual','multi','stshop') ORDER BY t DESC LIMIT 40").all()).results;
-  const rv = (await db.prepare("SELECT * FROM events WHERE kind IN ('review','dual','multi') AND t>? ORDER BY t DESC LIMIT 30").bind(Date.now() - 3 * 864e5).all()).results;
-  // last battle receipt of every flagged player: team power vs. monsters
-  const lastR = {}; for (const p of bad) { const r = await db.prepare('SELECT * FROM rcpt WHERE pid=? ORDER BY t DESC LIMIT 1').bind(p.pid).first(); if (r) lastR[p.pid] = r; }
-  const NM = await pnames(db, [...bad.map(p => p.pid), ...rv.map(e => e.pid), ...ev.map(e => e.pid)]), who = id => NM[id] ? `<b style="color:#fff">${esc(NM[id])}</b>` : '<small>(no name)</small>';
-  const buys = await db.prepare("SELECT COUNT(*) n FROM purchases WHERE state='ok'").first();
-  await ensureInteg(env); const ig = await db.prepare('SELECT COUNT(*) n, SUM(ok) g FROM integ WHERE t>?').bind(Date.now() - 3 * 864e5).first();
-  // v16-120: WHY phones fail Play Integrity (reason → count) + the last 15 checks
-  const igr = (await db.prepare(`SELECT CASE WHEN ok=1 THEN '✅ OK' WHEN err IS NOT NULL AND err NOT LIKE 'stale%' AND err<>'old or foreign token' THEN err
-      ELSE 'app=' || COALESCE(NULLIF(app,''),'-') || ' dev=' || COALESCE(NULLIF(dev,''),'none') || ' lic=' || COALESCE(NULLIF(lic,''),'-') || CASE WHEN err IS NULL THEN '' ELSE ' · ' || err END END r,
-      COUNT(*) n FROM integ WHERE t>? GROUP BY r ORDER BY n DESC LIMIT 20`).bind(Date.now() - 3 * 864e5).all()).results;
-  const igl = (await db.prepare('SELECT pid,t,app,dev,lic,ok,err FROM integ ORDER BY t DESC LIMIT 15').all()).results;
+
   const esc = s => String(s ?? '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
   const d = t => new Date(t).toISOString().slice(5, 16).replace('T', ' ');
-  let st = null; try { st = await dailyStats(env); } catch (e) {}
+
   const errs = await errList(env);   // v16-263
   const tks = (await db.prepare('SELECT * FROM tickets WHERE st=0 OR t>? ORDER BY st, t DESC LIMIT 40').bind(Date.now() - 3 * 864e5).all()).results;   // v16-265
   const TN = await pnames(db, tks.map(t => t.pid));
-  let quitH = '', buyH = '', verH = ''; try { buyH = await buyHtml(env); } catch (e) {}   // v16-275
+
   const TC = {bug:'🐞 Bug', buy:'💳 Purchase', acc:'👤 Account', pl:'🚩 Player', idea:'💡 Idea', oth:'❓ Other'};
-  // 7 dec 2026 (Marius: „prea multe chestii”): only health, support, errors, players, purchases, cheaters, gift codes
-  // v16-313 (Marius 25 nov: "fă pagina mai easy, nu așa încărcată"): summary on top, quick menu, every section folds (tap to open)
+
   const SEC = (id, t, b, open) => `<details id=${id} class=sec${open ? ' open' : ''}><summary>${t}</summary>${b}</details>`;
-  const noH = x => String(x || '').replace(/^\s*<h3[^>]*>[\s\S]*?<\/h3>/, '');
-  let progH = '', ecoH = '', eur7 = {d:0, m:0}; 
-  try { const now = Date.now(), td = parisDay(now); for (const r of (await db.prepare("SELECT sku,t FROM purchases WHERE state='ok' AND t>?").bind(now - 32 * 864e5).all()).results) { const v = PLAY_EUR[r.sku] || 0, dd = parisDay(r.t); if (dd === td) eur7.d += v; if (dd.slice(0, 7) === td.slice(0, 7)) eur7.m += v; } } catch (e) {}
+
   let HH = {banner:'', sec:'', red:false, title:'🩺 Server health'}; try { HH = await healthHtml(env, k); } catch (e) { HH.banner = '<div class=c>health: ' + escH(String(e)) + '</div>'; }   // v16-318
-  const openT = tks.filter(t => !t.st).length, nBan = bad.filter(p => p.banned).length, nFlag = bad.length - nBan;
-  const stats = !st ? '<div class=c>no stats yet</div>' : `<div class=c>🟢 online now (10 min): <b>${st.on.m10 || 0}</b> · last hour: <b>${st.on.h1 || 0}</b> · 7 days: <b>${st.on.d7 || 0}</b> · 30 days: <b>${st.on.d30 || 0}</b></div>
-<div class=c><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#ffd54a;text-align:left"><th>Day</th><th>Active</th><th>New</th><th>Back next day</th><th>Back after 7 days</th></tr>${st.days.map(x => { const r = st.ret[x], r7 = st.ret7[x];
-  return `<tr style="border-top:1px solid #ffffff14"><td>${x.slice(5)}</td><td><b>${st.dau[x] ?? '–'}</b></td><td>${st.fresh[x] || 0}</td><td>${r && r.n ? `${r.b}/${r.n} (${Math.round(100 * r.b / r.n)}%)` : '–'}</td><td>${r7 && r7.n ? `${r7.b}/${r7.n} (${Math.round(100 * r7.b / r7.n)}%)` : '–'}</td></tr>`; }).join('')}</table>
-<small>“Back next day” / “Back after 7 days” = new players of that day who opened the game again 1 day / 7 days later (good games: ~35% and ~15%).</small></div>`;
-  // 7 dec 2026 (Marius: „la pagina admin adaugă să vedem și numele la jucători”): who played in the last 24 h, with names
-  const pl24 = (await db.prepare('SELECT pid,last,best,lv,vip,banned,cc FROM players WHERE last>? ORDER BY last DESC LIMIT 150').bind(Date.now() - 864e5).all()).results, PN = await pnames(db, pl24.map(x => x.pid));
-  const pT = t => new Date(t).toLocaleString('sv-SE', {timeZone:'Europe/Paris'}).slice(5, 16);
-  const plH = pl24.length ? `<div class=c><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#ffd54a;text-align:left"><th></th><th>Name</th><th>Country</th><th>Stage</th><th>VIP</th><th>Last seen</th></tr>${pl24.map(x => `<tr style="border-top:1px solid #ffffff14"><td>${Date.now() - x.last < 36e4 ? '🟢' : ''}${x.banned ? '🚫' : ''}</td><td><a href="?key=${k}&p=${encodeURIComponent(x.pid)}">${PN[x.pid] ? `<b style="color:#fff">${esc(PN[x.pid])}</b>` : '<small>(no name)</small>'}</a></td><td>${flagOf(x.cc) || '<small>–</small>'}</td><td>${x.best || 0}</td><td>${x.vip || 0}</td><td><small>${pT(x.last)}</small></td></tr>`).join('')}</table><small>🟢 = online now (seen in the last 6 min) · tap a name for the player card · last 24 h, max 150</small></div>` : '<div class=c>Nobody in the last 24 h.</div>';
-  const chip = (h, t, c) => `<a class=chip href="#${h}" onclick="var e=document.getElementById('${h}');if(e)e.open=true"${c ? ` style="border-color:${c}"` : ''}>${t}</a>`;
-  const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Torque Guard</title>
+  const html = `<!doctype html><html lang="ro"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>EverRise Guard</title>
 <style>body{font-family:system-ui;background:#0b1019;color:#eee;margin:0;padding:12px}h1{color:#ffd54a;font-size:22px;margin:4px 0 8px}.c{background:#141c2b;border:1px solid #e0a82e55;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}.b{color:#ff8a80}.f{color:#ffd54a}a{color:#9fd3ff}small{color:#9fb0c0}
 .sec{margin:8px 0;border-radius:12px;background:#101724;border:1px solid #ffffff1a}.sec>summary{padding:12px;font-weight:800;font-size:15px;cursor:pointer;list-style:none}.sec>summary::-webkit-details-marker{display:none}.sec>summary:after{content:'▸';float:right;color:#ffd54a}.sec[open]>summary:after{content:'▾'}.sec[open]{padding:0 8px 6px}
-.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.kp div{background:#141c2b;border:1px solid #e0a82e55;border-radius:12px;padding:8px;text-align:center;font-size:11px;color:#9fb0c0}.kp b{display:block;font-size:19px;color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chip{padding:7px 10px;border-radius:999px;background:#1b2537;border:1px solid #ffffff22;text-decoration:none;color:#e8f2ff;font-size:13px;font-weight:700}</style>
-<h1>🛡️ Torque Guard</h1>
+
+*{box-sizing:border-box}
+body{max-width:760px;margin:auto;padding:clamp(14px,4vw,32px);font-size:15px;line-height:1.45;color:#edf6ff;background:#0b1524}
+header,footer,.metric{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:24px;color:#ffdd91;margin:2px 0;letter-spacing:-.4px}
+small{font-size:13px;color:#b1c6df}
+#refresh{border:1px solid #6390b9;color:#e5f4ff;background:#16314a;border-radius:10px;padding:12px 15px;font:inherit;cursor:pointer}
+.metric{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.metric article{background:#122743;border:1px solid #305075;border-radius:16px;padding:clamp(13px,3vw,23px)}
+.metric article:first-child{background:#0e343d;border-color:#236362}
+.metric b{display:block;color:#a6d9ff;font-size:clamp(34px,9vw,54px);font-variant-numeric:tabular-nums}
+#erOnline{color:#7ef0c2}
+footer{padding:10px 0;flex-wrap:wrap;gap:4px}
+.note{font-size:14px;color:#bad1e6;margin:8px 0 24px}
+details{overflow-wrap:anywhere;overflow:auto}
+summary{cursor:pointer}
+</style><body>
+<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116</small></div><button id="refresh" type="button">Actualizează</button></header>
+<main><div class="metric">
+<article>Online acum<b id="erOnline">—</b><small>Ultimele 150 s</small></article>
+<article>Active în 24 h<b id="erDay">—</b><small>Instalări distincte</small></article>
+</div>
+<footer><small id="erStatus" role="status">Se verifică…</small><small>Actualizare la 5 s</small></footer>
+<p class="note">Sunt numărate doar instalările verificate care au activat opțiunea „Player counts” în setările jocului. Un jucător cu două telefoane poate apărea de două ori.</p>
+</main>
 ${HH.banner}
-${er116.panel()}
-<div class=kp><div><b id=liveOn>${st ? st.on.m10 || 0 : '–'}</b>🟢 online now <small id=liveT>live</small></div><div><b id=liveD>${tot.d || 0}</b>active 24h</div><div><b>${tot.n}</b>players</div>
-<div><b style="color:#7dff8a">${eur(eur7.d)}</b>today</div><div><b style="color:#7dff8a">${eur(eur7.m)}</b>this month</div><div><b style="color:${openT ? '#ff8a80' : '#fff'}">${openT}</b>support open</div>
-<div><b style="color:${errs.length ? '#ffb74d' : '#fff'}">${errs.length}</b>game errors</div><div><b style="color:${nFlag ? '#ffd54a' : '#fff'}">${nFlag}</b>flagged</div><div><b>${nBan}</b>banned</div></div>
-<div class=c id=liveN style="display:none"></div>
-<form class=c style="display:flex;gap:6px"><input type=hidden name=key value="${esc(env.ADMIN_KEY)}"><input name=q placeholder="🔎 player name" style="flex:1;padding:8px;border-radius:8px;border:0;font-size:15px"><button style="padding:8px 12px;border-radius:8px;border:0;background:#ffd54a;font-weight:bold">Search</button></form>
-<div class=chips>${chip('health', HH.title, HH.red ? '#ff5252' : '')}${chip('sup', '🆘 Support' + (openT ? ' (' + openT + ')' : ''), openT ? '#ff8a80' : '')}${chip('errs', '🐞 Errors' + (errs.length ? ' (' + errs.length + ')' : ''), errs.length ? '#ffb74d' : '')}${chip('gcode', '🎟️ Codes')}${chip('plist', '👥 Who plays')}${chip('stats', '📊 Players')}${chip('buys', '💳 Purchases')}${chip('bad', '⚠️ Cheaters')}<a class=chip href="/admin/chat?key=${k}">💬 Chat</a></div>
-${SEC('sup', `🆘 Support (${tks.filter(t => !t.st).length} open)`, `${tks.length ? tks.map(t => { let I = {}; try { I = JSON.parse(t.info || '{}'); } catch (e) {}
+${SEC('sup', `Asistență · ${tks.filter(t => !t.st).length} deschise`, `${tks.length ? tks.map(t => { let I = {}; try { I = JSON.parse(t.info || '{}'); } catch (e) {}
   return `<div class=c style="${t.st ? 'opacity:.55' : 'border-color:#ff8a80'}"><b>${TC[t.cat] || t.cat}</b> · <a href="?key=${k}&p=${encodeURIComponent(t.pid)}"><b style="color:#fff">${esc(TN[t.pid] || I.name || '(no name)')}</b></a> <small>${d(t.t)} · v${I.cv || '?'} · ${esc(I.g || '')} · S${I.srv || '?'}</small><br>${esc(t.txt)}<br><small>${esc(String(I.ua || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 90))}</small>
-  ${t.st === 1 ? `<br><small style="color:#7dff8a">✅ answered ${d(t.tr)}: ${esc(t.reply)}</small>` : t.st === 2 ? '<br><small>closed</small>' : `<form style="margin-top:6px"><input type=hidden name=key value="${esc(env.ADMIN_KEY)}"><input type=hidden name=tans value="${t.id}"><textarea name=msg rows=3 placeholder="Answer (goes to his MAIL)" style="width:100%;box-sizing:border-box;border-radius:8px;padding:6px"></textarea><button style="padding:6px 14px;border-radius:8px;border:0;background:#ffd54a;font-weight:800">SEND ANSWER</button> <a href="?key=${k}&tcls=${t.id}">close without answer</a></form>`}</div>`; }).join('') : '<div class=c>No messages 👍</div>'}`, openT > 0)}
-${SEC('health', HH.title, HH.sec, HH.red)}
-${SEC('errs', `🐞 Game errors (${errs.length})`, `${errs.length > 1 ? `<div class=c><a href="?key=${k}&efix=all">👍 mark ALL as done</a></div>` : ''}${errs.length ? errs.map(r => `<div class=c><a href="?key=${k}&efix=${encodeURIComponent(r.h)}" onclick="return confirm('Problem solved? The error will be hidden (it comes back by itself if a newer version still has it).')" style="float:right;padding:4px 10px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-weight:800">👍 DONE</a><span style="display:inline-block;padding:2px 8px;border-radius:8px;background:${r.fx ? '#c62828' : '#ef6c00'};color:#fff;font-weight:800;font-size:12px;margin-bottom:4px">${r.fx ? '↩️ CAME BACK after the fix' : '🔧 OPEN – to fix'}</span><br><b class=f>${r.n}×</b> <small>v${r.cv} · last ${d(r.t)} · first ${d(r.t0)}${r.gfx ? ' · ' + esc(r.gfx) : ''}</small><br>${esc(r.m)}<br><small>${esc(r.src)} · ${esc(String(r.ua || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 90))}</small>${r.st ? `<br><small style="font-family:monospace;color:#9fb3c8;word-break:break-all">📍 ${esc(r.st)}</small>` : ''}</div>`).join('') : '<div class=c>No errors 👍</div>'}`, errs.length > 0)}
-${SEC('gcode', '🎟️ Gift codes', await gcodeHtml(env))}
-${SEC('plist', `👥 Who plays – last 24 h (${pl24.length})`, plH, true)}
-${SEC('stats', '📊 Players per day', stats)}
-${SEC('buys', '💳 Purchases', noH(buyH) || '<div class=c>No purchases yet.</div>')}
-${SEC('bad', '⚠️ Flagged / banned (' + bad.length + ')', `<small>👻 = hidden (shadow): plays normally but is out of rankings, opponents and prizes. 🚨 Since v16-413 the bot NEVER bans by itself: score ≥ 100 with a PROOF or 2 kinds of signs → you get an alert in Discord #admin-alerts and YOU decide here (BAN or ✅). Points go down 10 a day with honest play.</small>${bad.map(p => { const r = lastR[p.pid], pv = r ? powLine(r) : '';
-  return `<div class=c><b class="${p.banned ? 'b' : 'f'}">${p.banned ? '🚫 BANNED' : '⚠️ score ' + p.score}</b>${p.shadow ? ' 👻' : ''} · ${who(p.pid)} <small>${esc(p.pid).slice(0, 13)}…</small><br>${esc(p.reason)}<br><small>kinds: <b>${esc(p.sig || '–')}</b>${(p.sig || '').includes('proof') || (p.sig || '').split(',').length >= 2 ? ' (ban possible)' : ' (1 kind → no automatic ban)'} · flags: ${esc(p.flags)}</small><br>${pv ? pv + '<br>' : ''}<small>money ${p.money} · lv ${p.lv} · stage ${p.best} · last ${d(p.last)}</small><br><a href="?key=${k}&p=${encodeURIComponent(p.pid)}">📈 player card</a> · ${p.banned ? `<a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">✅ unban</a>` : `<a href="?key=${k}&ban=${encodeURIComponent(p.pid)}">🚫 ban</a> · <a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">clear</a>`}</div>`; }).join('') || '<div class=c>Nobody flagged 👍</div>'}` + `<h4 style="margin:10px 4px 2px">🔎 To check (no points, 3 days)</h4>${rv.map(e => `<div class=c><small>${d(e.t)} · ${esc(e.kind)} · ${e.pid !== '-' ? `<a href="?key=${k}&p=${encodeURIComponent(e.pid)}">${NM[e.pid] ? esc(NM[e.pid]) : esc(e.pid).slice(0, 10)}</a>` : ''}</small><br>${esc(e.detail)}</div>`).join('') || '<div class=c>Nothing 👍</div>'}`)}
-<script>(function(){var K=${JSON.stringify(env.ADMIN_KEY)};${er116.client()}function f(){if(document.hidden)return;fetch('/admin/live?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){erUpdate(j);document.getElementById('liveOn').textContent=j.on;document.getElementById('liveD').textContent=j.d;var N=document.getElementById('liveN');if(j.names&&j.names.length){N.style.display='';N.textContent='🟢 online now: '+j.names.join(', ')}else N.style.display='none';var t=new Date(j.t);document.getElementById('liveT').textContent='live · '+t.toLocaleTimeString('fr-FR')}).catch(function(){})}setInterval(f,5000);f();})()</script>`;
-  return new Response(html, {headers:{'content-type':'text/html;charset=utf-8'}});
+  ${t.st === 1 ? `<br><small style="color:#7dff8a">✅ answered ${d(t.tr)}: ${esc(t.reply)}</small>` : t.st === 2 ? '<br><small>closed</small>' : `<form style="margin-top:6px"><input type=hidden name=key value="${esc(env.ADMIN_KEY)}"><input type=hidden name=tans value="${t.id}"><textarea name=msg rows=3 placeholder="Answer (goes to his MAIL)" style="width:100%;box-sizing:border-box;border-radius:8px;padding:6px"></textarea><button style="padding:6px 14px;border-radius:8px;border:0;background:#ffd54a;font-weight:800">SEND ANSWER</button> <a href="?key=${k}&tcls=${t.id}">close without answer</a></form>`}</div>`; }).join('') : '<div class=c>Nu sunt mesaje.</div>'}`, tks.some(t=>!t.st))}
+${SEC('health', HH.red ? 'Starea serverului · Alertă' : 'Starea serverului', HH.sec, HH.red)}
+${SEC('errs', `Erori de joc · ${errs.length}`, `${errs.length > 1 ? `<div class=c><a href="?key=${k}&efix=all">👍 mark ALL as done</a></div>` : ''}${errs.length ? errs.map(r => `<div class=c><a href="?key=${k}&efix=${encodeURIComponent(r.h)}" onclick="return confirm('Problem solved? The error will be hidden (it comes back by itself if a newer version still has it).')" style="float:right;padding:4px 10px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-weight:800">👍 DONE</a><span style="display:inline-block;padding:2px 8px;border-radius:8px;background:${r.fx ? '#c62828' : '#ef6c00'};color:#fff;font-weight:800;font-size:12px;margin-bottom:4px">${r.fx ? '↩️ CAME BACK after the fix' : '🔧 OPEN – to fix'}</span><br><b class=f>${r.n}×</b> <small>v${r.cv} · last ${d(r.t)} · first ${d(r.t0)}${r.gfx ? ' · ' + esc(r.gfx) : ''}</small><br>${esc(r.m)}<br><small>${esc(r.src)} · ${esc(String(r.ua || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 90))}</small>${r.st ? `<br><small style="font-family:monospace;color:#9fb3c8;word-break:break-all">📍 ${esc(r.st)}</small>` : ''}</div>`).join('') : '<div class=c>Nu sunt erori.</div>'}`, errs.length > 0)}
+<script>
+(function(){
+  const online=document.getElementById('erOnline'), day=document.getElementById('erDay'), status=document.getElementById('erStatus');
+  let active, expires;
+  function clear(){online.textContent=day.textContent='—';status.textContent='Date indisponibile'}
+  async function poll(){
+    if (document.hidden || active) return;
+    const ac=active=new AbortController(), timer=setTimeout(()=>ac.abort(),8000);
+    try {
+      const r=await fetch('/admin/live'+location.search,{cache:'no-store',signal:ac.signal,mode:'same-origin',referrerPolicy:'no-referrer'});
+      if (!r.ok) throw Error();
+      const {everrise:v,t}=await r.json();
+      if (!v || ![v.online,v.day,t].every(Number.isSafeInteger) || v.online<0 || v.day<v.online) throw Error();
+      online.textContent=v.online;day.textContent=v.day;
+      status.textContent='Actualizat la '+new Date(t).toLocaleTimeString('ro-RO');
+      clearTimeout(expires);expires=setTimeout(clear,16000);
+    } catch {clear()} finally {clearTimeout(timer);active=null}
+  }
+  document.getElementById('refresh').onclick=poll;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else poll()});
+  setInterval(poll,5000);poll();
+})();
+</script></body></html>`;
+  return new Response(html, {headers:{'content-type':'text/html;charset=utf-8','cache-control':'private, no-store','referrer-policy':'no-referrer','x-frame-options':'DENY'}});
 }
