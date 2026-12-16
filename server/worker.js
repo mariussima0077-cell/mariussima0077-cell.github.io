@@ -16,6 +16,7 @@
 import { ember } from './ember.js';
 import {online, onlineCron, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
+import * as er116 from './everrise-presence.mjs';
 import {eaApi} from './ea.js';   // 2 dec 2026: ETERNAL ASCENT online ranking (own table ea_rank)
 import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml, guardAlert} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
 
@@ -132,6 +133,7 @@ const json = (o, s=200) => new Response(JSON.stringify(o), {status:s, headers:{'
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/everrise/presence') return er116.heartbeat(req, env, skHash, rlHit);
     if (req.method === 'OPTIONS') return json({});
     try {
       await ensureG(env);   // v16-157: new columns / tables (once per server start)
@@ -159,7 +161,7 @@ export default {
         const n = Date.now(), r = await env.DB.prepare('SELECT SUM(last>?) on6, SUM(last>?) d1 FROM players').bind(n - 36e4, n - 864e5).first();
         // 7 dec 2026 (Marius: „să vedem și numele la jucători”): names of the players online now
         const op = (await env.DB.prepare('SELECT pid,cc FROM players WHERE last>? ORDER BY last DESC LIMIT 60').bind(n - 36e4).all()).results, ON = await pnames(env.DB, op.map(x => x.pid));
-        return new Response(JSON.stringify({on:r.on6 || 0, d:r.d1 || 0, t:n, names:op.map(x => (ON[x.pid] || '(no name)') + (x.cc ? ' ' + flagOf(x.cc).split(' ')[0] : ''))}), {headers:{'content-type':'application/json', 'cache-control':'no-store'}}); }
+        return new Response(JSON.stringify({everrise:await er116.counts(env,n), on:r.on6 || 0, d:r.d1 || 0, t:n, names:op.map(x => (ON[x.pid] || '(no name)') + (x.cc ? ' ' + flagOf(x.cc).split(' ')[0] : ''))}), {headers:{'content-type':'application/json', 'cache-control':'no-store'}}); }
       if (url.pathname === '/admin') return admin(url, env);
       if (url.pathname === '/') return json({ok:true, name:'Torque Guard', time:Date.now()});
       if (url.pathname === '/api/health') return json(await healthApi(url, env));   // v16-318
@@ -168,6 +170,7 @@ export default {
     } catch (e) { await srvErr(env, areaOf(url.pathname), e); return json({err:String(e)}, 500); }   // v16-318: every crash → /admin 🩺 + alert
   },
   async scheduled(ev, env, ctx) { await ensureG(env);
+    ctx.waitUntil(er116.purge(env).catch(() => console.warn('EverRise presence cleanup unavailable')));
     ctx.waitUntil(scan(env).catch(e => srvErr(env, 'Cron: anti-cheat scan', e)));
     ctx.waitUntil(onlineCron(env).catch(e => srvErr(env, 'Cron: online (Cup, rewards, bots)', e)));
     ctx.waitUntil(healthCron(env).catch(e => srvErr(env, 'Cron: health tests', e))); }   // v16-318
@@ -496,6 +499,8 @@ async function integrity(b, env) {
     const sk = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
     await db.prepare('INSERT OR REPLACE INTO integsk(h,pid,t) VALUES(?,?,?)').bind(await skHash(sk), b.pid, now).run();
     await db.prepare('DELETE FROM integsk WHERE t<?').bind(now - 3 * 864e5).run();
+    // Optional stats are isolated from the existing verification and its response.
+    try { await er116.register(env, b, p, await skHash(sk), now); } catch { console.warn('EverRise presence session unavailable'); }
     return {ok:true, good, sk}; }
   return {ok:true, good};
 }
@@ -1015,6 +1020,7 @@ async function admin(url, env) {
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chip{padding:7px 10px;border-radius:999px;background:#1b2537;border:1px solid #ffffff22;text-decoration:none;color:#e8f2ff;font-size:13px;font-weight:700}</style>
 <h1>🛡️ Torque Guard</h1>
 ${HH.banner}
+${er116.panel()}
 <div class=kp><div><b id=liveOn>${st ? st.on.m10 || 0 : '–'}</b>🟢 online now <small id=liveT>live</small></div><div><b id=liveD>${tot.d || 0}</b>active 24h</div><div><b>${tot.n}</b>players</div>
 <div><b style="color:#7dff8a">${eur(eur7.d)}</b>today</div><div><b style="color:#7dff8a">${eur(eur7.m)}</b>this month</div><div><b style="color:${openT ? '#ff8a80' : '#fff'}">${openT}</b>support open</div>
 <div><b style="color:${errs.length ? '#ffb74d' : '#fff'}">${errs.length}</b>game errors</div><div><b style="color:${nFlag ? '#ffd54a' : '#fff'}">${nFlag}</b>flagged</div><div><b>${nBan}</b>banned</div></div>
@@ -1032,6 +1038,6 @@ ${SEC('stats', '📊 Players per day', stats)}
 ${SEC('buys', '💳 Purchases', noH(buyH) || '<div class=c>No purchases yet.</div>')}
 ${SEC('bad', '⚠️ Flagged / banned (' + bad.length + ')', `<small>👻 = hidden (shadow): plays normally but is out of rankings, opponents and prizes. 🚨 Since v16-413 the bot NEVER bans by itself: score ≥ 100 with a PROOF or 2 kinds of signs → you get an alert in Discord #admin-alerts and YOU decide here (BAN or ✅). Points go down 10 a day with honest play.</small>${bad.map(p => { const r = lastR[p.pid], pv = r ? powLine(r) : '';
   return `<div class=c><b class="${p.banned ? 'b' : 'f'}">${p.banned ? '🚫 BANNED' : '⚠️ score ' + p.score}</b>${p.shadow ? ' 👻' : ''} · ${who(p.pid)} <small>${esc(p.pid).slice(0, 13)}…</small><br>${esc(p.reason)}<br><small>kinds: <b>${esc(p.sig || '–')}</b>${(p.sig || '').includes('proof') || (p.sig || '').split(',').length >= 2 ? ' (ban possible)' : ' (1 kind → no automatic ban)'} · flags: ${esc(p.flags)}</small><br>${pv ? pv + '<br>' : ''}<small>money ${p.money} · lv ${p.lv} · stage ${p.best} · last ${d(p.last)}</small><br><a href="?key=${k}&p=${encodeURIComponent(p.pid)}">📈 player card</a> · ${p.banned ? `<a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">✅ unban</a>` : `<a href="?key=${k}&ban=${encodeURIComponent(p.pid)}">🚫 ban</a> · <a href="?key=${k}&unban=${encodeURIComponent(p.pid)}">clear</a>`}</div>`; }).join('') || '<div class=c>Nobody flagged 👍</div>'}` + `<h4 style="margin:10px 4px 2px">🔎 To check (no points, 3 days)</h4>${rv.map(e => `<div class=c><small>${d(e.t)} · ${esc(e.kind)} · ${e.pid !== '-' ? `<a href="?key=${k}&p=${encodeURIComponent(e.pid)}">${NM[e.pid] ? esc(NM[e.pid]) : esc(e.pid).slice(0, 10)}</a>` : ''}</small><br>${esc(e.detail)}</div>`).join('') || '<div class=c>Nothing 👍</div>'}`)}
-<script>(function(){var K=${JSON.stringify(env.ADMIN_KEY)};function f(){if(document.hidden)return;fetch('/admin/live?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){document.getElementById('liveOn').textContent=j.on;document.getElementById('liveD').textContent=j.d;var N=document.getElementById('liveN');if(j.names&&j.names.length){N.style.display='';N.textContent='🟢 online now: '+j.names.join(', ')}else N.style.display='none';var t=new Date(j.t);document.getElementById('liveT').textContent='live · '+t.toLocaleTimeString('fr-FR')}).catch(function(){})}setInterval(f,5000);f();})()</script>`;
+<script>(function(){var K=${JSON.stringify(env.ADMIN_KEY)};${er116.client()}function f(){if(document.hidden)return;fetch('/admin/live?key='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){erUpdate(j);document.getElementById('liveOn').textContent=j.on;document.getElementById('liveD').textContent=j.d;var N=document.getElementById('liveN');if(j.names&&j.names.length){N.style.display='';N.textContent='🟢 online now: '+j.names.join(', ')}else N.style.display='none';var t=new Date(j.t);document.getElementById('liveT').textContent='live · '+t.toLocaleTimeString('fr-FR')}).catch(function(){})}setInterval(f,5000);f();})()</script>`;
   return new Response(html, {headers:{'content-type':'text/html;charset=utf-8'}});
 }
