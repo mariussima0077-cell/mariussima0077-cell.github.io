@@ -1025,7 +1025,7 @@ footer{padding:10px 0;flex-wrap:wrap;gap:4px}
 details{overflow-wrap:anywhere;overflow:auto}
 summary{cursor:pointer}
 </style><body>
-<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–118</small></div><button id="refresh" type="button">Actualizează</button></header>
+<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–119</small></div><button id="refresh" type="button">Actualizează</button></header>
 <main><div class="metric">
 <article>Online acum<b id="erOnline">—</b><small>Ultimele 150 s</small></article>
 <article>Active în 24 h<b id="erDay">—</b><small>Instalări distincte</small></article>
