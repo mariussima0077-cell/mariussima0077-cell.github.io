@@ -18,7 +18,9 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS er116_active (actor TEXT PRIMARY KEY, seen INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS er116_seen ON er116_active(seen)'),
     db.prepare('CREATE TABLE IF NOT EXISTS er117_auth (h TEXT PRIMARY KEY, expires INTEGER NOT NULL)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS er117_auth_expires ON er117_auth(expires)')
+    db.prepare('CREATE INDEX IF NOT EXISTS er117_auth_expires ON er117_auth(expires)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS er118_auth (h TEXT PRIMARY KEY, expires INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS er118_auth_expires ON er118_auth(expires)')
   ]);
   ready.add(db);
 }
@@ -36,17 +38,18 @@ export async function register(env, body, payload, hash, now) {
   const app = payload?.appIntegrity;
   const device = payload?.deviceIntegrity?.deviceRecognitionVerdict;
   const nonce = body?.nonce;
-  const is117 = app?.versionCode === '117' || app?.versionCode === 117;
+  const is118 = app?.versionCode === '118' || app?.versionCode === 118;
+  const fullId = is118 || app?.versionCode === '117' || app?.versionCode === 117;
   if (env.PACKAGE_NAME !== PACKAGE || request?.requestPackageName !== PACKAGE ||
-      app?.packageName !== PACKAGE || ![116,'116',117,'117'].includes(app.versionCode) ||
+      app?.packageName !== PACKAGE || ![116,'116',117,'117',118,'118'].includes(app.versionCode) ||
       typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) || !Number.isSafeInteger(now) ||
       app.appRecognitionVerdict !== 'PLAY_RECOGNIZED' ||
       payload?.accountDetails?.appLicensingVerdict !== 'LICENSED' ||
       !Array.isArray(device) || !device.includes('MEETS_DEVICE_INTEGRITY') ||
       !validId(body?.pid) || typeof nonce !== 'string' ||
-      // 117 binds all 32 hex characters to the Google proof. 116 keeps
+      // 117 and 118 bind all 32 hex characters to the Google proof. 116 keeps
       // the original format and can only mint an optional counting grant.
-      !(is117 ? /^[a-f0-9]{12}[0-9a-z]{8}[a-f0-9]{20}[A-Za-z0-9_-]{32}$/.test(nonce)
+      !(fullId ? /^[a-f0-9]{12}[0-9a-z]{8}[a-f0-9]{20}[A-Za-z0-9_-]{32}$/.test(nonce)
                 && nonce.slice(20,40) === body.pid.slice(12)
               : /^[a-f0-9]{12}[0-9a-z]{8}[A-Za-z0-9_-]{32}$/.test(nonce)) ||
       !nonce.startsWith(body.pid.slice(0, 12)) ||
@@ -59,16 +62,21 @@ export async function register(env, body, payload, hash, now) {
     'INSERT OR IGNORE INTO er116_auth(h,proof,expires) VALUES (?,?,?)'
   ).bind(hash, await digest('proof', nonce), now + SESSION).run();
   if (result.meta.changes !== 1) return false;
-  if (!is117) return true;
-  // Only a freshly accepted Google proof for version 117 can reach this
-  // second insert. A failed insert cannot authorize the store or league.
+  if (!fullId) return true;
+  // A verified Google proof for 117 or 118 can mint a league and store grant.
+  // Only 118 can mint the additional World Boss grant for this exact session.
   // er116_auth keeps its nonce tombstone even after revocation.
   const grant = await env.DB.prepare(
     `INSERT OR IGNORE INTO er117_auth(h,expires)
      SELECT a.h,a.expires FROM er116_auth a ${joinGuard}
      WHERE a.h=?1 AND s.pid=?2 AND s.t=?3 AND a.expires=?4 AND ${current117}`
   ).bind(hash, body.pid, now, now+SESSION).run();
-  return grant.meta.changes === 1;
+  if (grant.meta.changes !== 1) return false;
+  if (!is118) return true;
+  const world = await env.DB.prepare(
+    'INSERT OR IGNORE INTO er118_auth(h,expires) SELECT h,expires FROM er117_auth WHERE h=? AND expires=?'
+  ).bind(hash, now+SESSION).run();
+  return world.meta.changes === 1;
 }
 
 function reply(status) {
@@ -116,22 +124,23 @@ async function boundedBody(req,limit,declared) {
 
 // Called before reading a native payload. Only the authenticated worker
 // dispatcher passes the returned digest to the corresponding module.
-// No shared identity between league, commerce, and optional player counts.
+// League, commerce, World Boss and optional player counts have distinct identities.
 export async function authorize117(req,env,skHash,rlHit) {
   try {
     const url=new URL(req.url);
     const league=url.pathname==='/api/everrise/league';
-    if (!league && url.pathname!=='/api/everrise/store') return reply(404);
+    const world=url.pathname==='/api/everrise/world';
+    if (!league && !world && url.pathname!=='/api/everrise/store') return reply(404);
     if (req.method!=='POST') return reply(405);
     if (url.protocol!=='https:' || /[?#]/.test(req.url) || req.headers.has('origin') ||
         req.headers.has('referer') || ['site','mode','dest','user'].some(s=>req.headers.has('sec-fetch-'+s)))
       return reply(403);
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers.get('content-type')||'') ||
         req.headers.has('content-encoding')) return reply(415);
-    const size=req.headers.get('content-length'), limit=league?256:72*1024;
+    const size=req.headers.get('content-length'), limit=(league||world)?256:72*1024;
     if (!req.body || req.bodyUsed || (size!==null && !/^[1-9][0-9]*$/.test(size))) return reply(400);
     if (size!==null && Number(size)>limit) return reply(413);
-    const scope=league?'league':'store', prefix='er117:'+scope+':';
+    const scope=world?'world':league?'league':'store', prefix=world?'er118:world:':'er117:'+scope+':';
     if (rlHit(prefix+'ip:'+(req.headers.get('cf-connecting-ip')||'-'),1500)) return reply(429);
     const id=req.headers.get('x-everrise-install');
     const auth=/^Bearer ([a-f0-9]{48})$/.exec(req.headers.get('authorization')||'');
@@ -143,15 +152,17 @@ export async function authorize117(req,env,skHash,rlHit) {
     await setup(env.DB);
     const session=env.DB.withSession?env.DB.withSession('first-primary'):env.DB;
     const now=Date.now();
+    const worldGrant=world?'JOIN er118_auth w ON w.h=a.h AND w.expires=a.expires':'';
     const grant=await session.prepare(
       `SELECT a.expires FROM er117_auth a ${joinGuard}
        JOIN er116_auth proof ON proof.h=a.h AND proof.expires=a.expires
+       ${worldGrant}
        WHERE a.h=?1 AND s.pid=?2 AND s.t<=?3 AND s.t>?4
          AND a.expires=s.t+1800000 AND a.expires>?3 AND ${current117}`
     ).bind(hash,id,now,now-SESSION).first();
     if (!Number.isSafeInteger(grant?.expires) || grant.expires<=Date.now()) return reply(401);
     const actor=await digest('installation',id,scope+':v1');
-    if (rlHit(prefix+'actor:'+actor,league?60:120)) return reply(429);
+    if (rlHit(prefix+'actor:'+actor,(league||world)?60:120)) return reply(429);
     return actor;
   } catch { return reply(503); }
 }
@@ -161,9 +172,9 @@ export async function authorize117(req,env,skHash,rlHit) {
 export async function revoke117(env,pid,through) {
   if (!validId(pid) || !Number.isSafeInteger(through) || through<0) return false;
   await setup(env.DB);
-  await env.DB.prepare(
-    'DELETE FROM er117_auth WHERE h IN (SELECT h FROM integsk WHERE pid=? AND t<=?)'
-  ).bind(pid,through).run();
+  await env.DB.batch(['er118_auth','er117_auth'].map(table=>env.DB.prepare(
+    'DELETE FROM '+table+' WHERE h IN (SELECT h FROM integsk WHERE pid=? AND t<=?)'
+  ).bind(pid,through)));
   return true;
 }
 
@@ -182,7 +193,7 @@ export async function heartbeat(req, env, skHash, rlHit) {
     if (rlHit('er116:actor:' + actor, 10)) return reply(429);
     await setup(env.DB);
     const now = Date.now();
-    // Require a live 116 or 117 grant, the matching Guard hash + ID, and a valid current verdict.
+    // Require a live 116, 117 or 118 grant, the matching Guard hash + ID, and a valid current verdict.
     // These checks and the upsert share one SQL statement, including on concurrent pings.
     const result = await env.DB.prepare(
       'INSERT INTO er116_active(actor,seen) SELECT ?1,?2 FROM er116_auth a ' +
@@ -216,6 +227,10 @@ export async function purge(env) {
         SELECT 1 FROM er116_auth a ${joinGuard} WHERE a.h=er117_auth.h
         AND a.expires=er117_auth.expires AND s.t<=?1 AND s.t>?2 AND ${current117})`
     ).bind(now,now-SESSION),
+    env.DB.prepare(
+      `DELETE FROM er118_auth WHERE expires<=?1 OR NOT EXISTS (
+        SELECT 1 FROM er117_auth a WHERE a.h=er118_auth.h AND a.expires=er118_auth.expires)`
+    ).bind(now),
     env.DB.prepare('DELETE FROM er116_auth WHERE expires<=?').bind(now),
     env.DB.prepare('DELETE FROM er116_active WHERE seen<=?').bind(now - DAY)
   ]);
@@ -225,7 +240,7 @@ export async function purge(env) {
 export function panel() {
   return [
     '<section style="margin:18px 0;padding:16px;background:#102b38;color:#eefafa;border:1px solid #438685;border-radius:14px">',
-    '<strong>EverRise IDLE · Google Play 116 · 117</strong>',
+    '<strong>EverRise IDLE · Google Play 116 · 117 · 118</strong>',
     '<div style="display:flex;flex-wrap:wrap;gap:26px;margin:12px 0">',
     '<span><b id="erOnline" style="font-size:26px;color:#8ef4ce">—</b> online · 150 s</span>',
     '<span><b id="erDay" style="font-size:26px;color:#aedcff">—</b> active · 24 h</span></div>',

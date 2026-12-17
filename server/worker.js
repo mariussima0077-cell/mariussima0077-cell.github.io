@@ -18,6 +18,7 @@ import {online, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEn
 import {EP_N, EP_H} from './ept.js';
 import {league117} from './league117.mjs';
 import {store117} from './store117.mjs';
+import {world118,purge118} from './world118.mjs';
 import * as er116 from './everrise-presence.mjs';
 import {eaApi} from './ea.js';   // 2 dec 2026: ETERNAL ASCENT online ranking (own table ea_rank)
 import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml, guardAlert} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
@@ -135,12 +136,14 @@ const json = (o, s=200) => new Response(JSON.stringify(o), {status:s, headers:{'
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === '/api/everrise/league' || url.pathname === '/api/everrise/store') {
+    if (url.pathname === '/api/everrise/league' || url.pathname === '/api/everrise/store' ||
+        url.pathname === '/api/everrise/world') {
       try {
         const actor = await er116.authorize117(req, env, skHash, rlHit);
         if (actor instanceof Response) return actor;
         if (typeof actor !== 'string' || !/^[0-9a-f]{64}$/.test(actor)) throw new Error('auth');
         if (url.pathname === '/api/everrise/league') return await league117(req,env,actor);
+        if (url.pathname === '/api/everrise/world') return await world118(req,env,actor);
         return await store117(req,env,gToken);
       } catch {
         return Response.json({ok:false},{status:503,headers:{'cache-control':'private, no-store'}});
@@ -190,6 +193,7 @@ export default {
     } catch (e) { await srvErr(env, areaOf(url.pathname), e); return json({err:String(e)}, 500); }   // v16-318: every crash → /admin 🩺 + alert
   },
   async scheduled(ev, env, ctx) { await ensureG(env);
+    ctx.waitUntil(purge118(env).catch(() => console.warn('EverRise World Boss cleanup unavailable')));
     ctx.waitUntil(er116.purge(env).catch(() => console.warn('EverRise presence cleanup unavailable')));
     ctx.waitUntil(scan(env).catch(e => srvErr(env, 'Cron: anti-cheat scan', e)));
     // Retired cup and ranking jobs must not repopulate archived progress.
@@ -1021,7 +1025,7 @@ footer{padding:10px 0;flex-wrap:wrap;gap:4px}
 details{overflow-wrap:anywhere;overflow:auto}
 summary{cursor:pointer}
 </style><body>
-<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–117</small></div><button id="refresh" type="button">Actualizează</button></header>
+<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–118</small></div><button id="refresh" type="button">Actualizează</button></header>
 <main><div class="metric">
 <article>Online acum<b id="erOnline">—</b><small>Ultimele 150 s</small></article>
 <article>Active în 24 h<b id="erDay">—</b><small>Instalări distincte</small></article>
