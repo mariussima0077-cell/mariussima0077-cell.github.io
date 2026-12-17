@@ -1,0 +1,43 @@
+name: EverRise World Android 118
+on:
+  push:
+    branches: [test/everrise-world-118]
+    paths: ['.github/workflows/everrise-world-118.yml']
+permissions: {}
+jobs:
+  sign:
+    if: github.repository == 'mariussima0077-cell/mariussima0077-cell.github.io' && github.actor == 'mariussima0077-cell'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      # No source checkout or network upload. Sign only the fixed SHA-256 of
+      # META-INF/ER118.SF for the reviewed World Android bundle.
+      # Unsigned AAB SHA-256 caac0414d70ea36f9e77d756a0004fec1a3cb72f17859b1ce76e83ff6ad1064f
+      - name: Sign World bundle metadata with the existing upload certificate
+        shell: bash
+        env:
+          KS_BASE64: ${{ secrets.KS_BASE64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.KS_KEY_PASS }}
+          SF_DIGEST: "1a93b73c8768b65eff279fc1b11dd8039a29e86c661ea81a41f449659077f8d2"
+          EXPECTED_CERT: "2ff921569b2bdc239c4f0202e9b635f0b59962d1eb3fe9742bff45c622e835a7"
+        run: |
+          set -eu -o pipefail
+          umask 077
+          test -n "$KS_BASE64" && test -n "$KS_PASS" && test -n "$KS_ALIAS" && test -n "$KS_KEY_PASS"
+          dir="$(mktemp -d "$RUNNER_TEMP/everrise-sign.XXXXXX")"
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s' "$KS_BASE64" | base64 -d > "$dir/upload"
+          unset KS_BASE64
+          keytool -exportcert -keystore "$dir/upload" -storepass:env KS_PASS -alias "$KS_ALIAS" -rfc > "$dir/cert.pem"
+          actual="$(openssl x509 -in "$dir/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)"
+          test "$actual" = "$EXPECTED_CERT"
+          export P12PASS="$(openssl rand -hex 32)"
+          keytool -importkeystore -noprompt -srckeystore "$dir/upload" -srcstorepass:env KS_PASS -srckeypass:env KS_KEY_PASS -srcalias "$KS_ALIAS" -destkeystore "$dir/one.p12" -deststoretype PKCS12 -deststorepass:env P12PASS -destkeypass:env P12PASS
+          unset KS_ALIAS KS_KEY_PASS KS_PASS
+          openssl cms -sign -binary -md sha256 -digest "$SF_DIGEST" -nosmimecap -signer "$dir/cert.pem" -inkey "$dir/one.p12" -passin env:P12PASS -outform DER -out "$dir/signature.der"
+          unset P12PASS
+          openssl cms -cmsout -inform DER -in "$dir/signature.der" -out /dev/null
+          # Return only the public JAR signature and certificate. There is no app data in this response.
+          echo "PUBLIC_JAR_SIGNATURE_118=$(base64 -w0 "$dir/signature.der")"
