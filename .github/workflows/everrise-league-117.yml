@@ -12,7 +12,7 @@ jobs:
     steps:
       # No source checkout or network upload. Sign only the fixed SHA-256 of
       # META-INF/ER117.SF for the reviewed League Android bundle.
-      # Unsigned AAB SHA-256 6623f66e691b7f5c9fd69756bb858f3dfe8efc929bef8f4cc730feea9c5a8697
+      # Unsigned AAB SHA-256 15653b094d113c41f3fbd32fbf5e6e6143fa062c09c7209615f74bc18ab467f6
       - name: Sign League bundle metadata with the existing upload certificate
         shell: bash
         env:
@@ -20,7 +20,7 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
           KS_ALIAS: ${{ secrets.KS_ALIAS }}
           KS_KEY_PASS: ${{ secrets.KS_KEY_PASS }}
-          SF_DIGEST: "92745ac93a6b71fa2d01429e64c42c5e3e206f074b274eea985da9e886046638"
+          SF_DIGEST: "6692cb58543941f49d902dda765ae81087b4ff664b533aacae2565f578745034"
           EXPECTED_CERT: "2ff921569b2bdc239c4f0202e9b635f0b59962d1eb3fe9742bff45c622e835a7"
         run: |
           set -eu -o pipefail
