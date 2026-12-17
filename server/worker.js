@@ -16,6 +16,8 @@
 import { ember } from './ember.js';
 import {online, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
+import {league117} from './league117.mjs';
+import {store117} from './store117.mjs';
 import * as er116 from './everrise-presence.mjs';
 import {eaApi} from './ea.js';   // 2 dec 2026: ETERNAL ASCENT online ranking (own table ea_rank)
 import {srvErr, areaOf, healthCron, healthApi, healthAct, healthHtml, guardAlert} from './health.js';   // v16-318 🩺 SERVER HEALTH   // v16-157: enemy power of every campaign stage (made by tools/ept_table.py)
@@ -133,6 +135,17 @@ const json = (o, s=200) => new Response(JSON.stringify(o), {status:s, headers:{'
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/everrise/league' || url.pathname === '/api/everrise/store') {
+      try {
+        const actor = await er116.authorize117(req, env, skHash, rlHit);
+        if (actor instanceof Response) return actor;
+        if (typeof actor !== 'string' || !/^[0-9a-f]{64}$/.test(actor)) throw new Error('auth');
+        if (url.pathname === '/api/everrise/league') return await league117(req,env,actor);
+        return await store117(req,env,gToken);
+      } catch {
+        return Response.json({ok:false},{status:503,headers:{'cache-control':'private, no-store'}});
+      }
+    }
     if (url.pathname === '/api/everrise/presence') return er116.heartbeat(req, env, skHash, rlHit);
     if (req.method === 'OPTIONS') return json({});
     try {
@@ -506,7 +519,7 @@ async function integrity(b, env) {
     const sk = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
     await db.prepare('INSERT OR REPLACE INTO integsk(h,pid,t) VALUES(?,?,?)').bind(await skHash(sk), b.pid, now).run();
     await db.prepare('DELETE FROM integsk WHERE t<?').bind(now - 3 * 864e5).run();
-    // Optional stats are isolated from the existing verification and its response.
+    // Scoped feature grants are isolated from the existing installation check.
     try { await er116.register(env, b, p, await skHash(sk), now); } catch { console.warn('EverRise presence session unavailable'); }
     return {ok:true, good, sk}; }
   return {ok:true, good};
@@ -1008,7 +1021,7 @@ footer{padding:10px 0;flex-wrap:wrap;gap:4px}
 details{overflow-wrap:anywhere;overflow:auto}
 summary{cursor:pointer}
 </style><body>
-<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116</small></div><button id="refresh" type="button">Actualizează</button></header>
+<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–117</small></div><button id="refresh" type="button">Actualizează</button></header>
 <main><div class="metric">
 <article>Online acum<b id="erOnline">—</b><small>Ultimele 150 s</small></article>
 <article>Active în 24 h<b id="erDay">—</b><small>Instalări distincte</small></article>
