@@ -17,6 +17,7 @@ import { ember } from './ember.js';
 import {online, onlineAdmin, giftDm, isGiftDm, adminGifts, agEnsure, agTxt, gcEnsure, MYTH, HC_CV} from './online.js';
 import {EP_N, EP_H} from './ept.js';
 import {league117} from './league117.mjs';
+import {purge121} from './social121.mjs';
 import {store117} from './store117.mjs';
 import {world118,purge118} from './world118.mjs';
 import * as er116 from './everrise-presence.mjs';
@@ -193,6 +194,7 @@ export default {
     } catch (e) { await srvErr(env, areaOf(url.pathname), e); return json({err:String(e)}, 500); }   // v16-318: every crash → /admin 🩺 + alert
   },
   async scheduled(ev, env, ctx) { await ensureG(env);
+    ctx.waitUntil(purge121(env).catch(() => console.warn('EverRise social cleanup unavailable')));
     ctx.waitUntil(purge118(env).catch(() => console.warn('EverRise World Boss cleanup unavailable')));
     ctx.waitUntil(er116.purge(env).catch(() => console.warn('EverRise presence cleanup unavailable')));
     ctx.waitUntil(scan(env).catch(e => srvErr(env, 'Cron: anti-cheat scan', e)));
@@ -1025,7 +1027,7 @@ footer{padding:10px 0;flex-wrap:wrap;gap:4px}
 details{overflow-wrap:anywhere;overflow:auto}
 summary{cursor:pointer}
 </style><body>
-<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–119</small></div><button id="refresh" type="button">Actualizează</button></header>
+<header><div><h1>EverRise Guard</h1><small>EverRise IDLE · Google Play 116–121</small></div><button id="refresh" type="button">Actualizează</button></header>
 <main><div class="metric">
 <article>Online acum<b id="erOnline">—</b><small>Ultimele 150 s</small></article>
 <article>Active în 24 h<b id="erDay">—</b><small>Instalări distincte</small></article>

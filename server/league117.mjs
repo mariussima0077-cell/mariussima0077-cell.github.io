@@ -1,6 +1,7 @@
 // Sky League for EverRise IDLE. Call only AFTER Guard authenticates a licensed
 // Play installation. actor is a server-derived digest specific to this league.
 // No campaign save, purchase, name, client clock or submitted score is used.
+import {socialFields,validSocial,social121,eraseSocial} from './social121.mjs';
 const DAY = 86400, WEEK = 7 * DAY, ORIGIN = 4 * DAY;
 const DAILY = 3, TURNS = DAILY * 7, COOLDOWN = 5;
 const EVENTS = [
@@ -196,9 +197,10 @@ async function read(req) {
     }
     const a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,length)));
     if (!a || typeof a!=='object' || Array.isArray(a)) return null;
-    const keys=fields.get(a.op);
+    const keys=fields.get(a.op) ?? socialFields.get(a.op);
     if (!keys || Object.keys(a).length!==keys.length+1 ||
         keys.some(k=>!Number.isSafeInteger(a[k]) || a[k]<0)) return null;
+    if (socialFields.has(a.op)) return validSocial(a)?a:null;
     if (a.op!=='status' && (a.week<ORIGIN || monday(a.week)!==a.week)) return null;
     if (a.op==='battle' && (a.turn<1 || a.turn>TURNS || a.build>2)) return null;
     return a;
@@ -220,6 +222,7 @@ export async function league117(req,env,actor) {
   const opId=crypto.randomUUID();
   try {
     const {session,q}=await connect(env.DB);
+    if (socialFields.has(a.op)) return await social121(env.DB,session,q,actor,a,opId,alias,response,error);
     const writes=a.op==='battle'?record(q,actor,week,now,a,opId):
       a.op==='claim'?claimGift(q,actor,a.week,now,opId):[];
     const batch=await session.batch([...writes,...snapshot(q,actor,week)]);
@@ -263,7 +266,9 @@ export async function eraseLeague117(env,adminProof,publicAlias) {
   const id=m?Number(m[1]):0;
   if (!Number.isSafeInteger(id) || id<1 || alias(id)!==publicAlias) throw Error('Exact league alias required');
   const {session,q}=await connect(env.DB);
+  const clean=await eraseSocial(env.DB,session,q,id);
   const result=await session.batch([
+    ...clean,
     q(`INSERT INTO er117_erased(week,points,n)
        SELECT week,points,1 FROM er117_weeks WHERE player=?1 AND week+604800<=unixepoch()
        ON CONFLICT(week,points) DO UPDATE SET n=n+1`,id),
@@ -271,5 +276,5 @@ export async function eraseLeague117(env,adminProof,publicAlias) {
     q('DELETE FROM er117_weeks WHERE player=?1',id),
     q('DELETE FROM er117_league WHERE id=?1',id)
   ]);
-  return {removed:result[3].meta.changes===1};
+  return {removed:result.at(-1).meta.changes===1};
 }

@@ -39,7 +39,7 @@ export async function register(env, body, payload, hash, now) {
   const device = payload?.deviceIntegrity?.deviceRecognitionVerdict;
   const nonce = body?.nonce;
   const version = app?.versionCode;
-  const worldEligible = [118,'118',119,'119'].includes(version);
+  const worldEligible = [118,'118',119,'119',120,'120',121,'121'].includes(version);
   const fullId = worldEligible || version === '117' || version === 117;
   if (env.PACKAGE_NAME !== PACKAGE || request?.requestPackageName !== PACKAGE ||
       app?.packageName !== PACKAGE || (!fullId && version !== '116' && version !== 116) ||
@@ -48,7 +48,7 @@ export async function register(env, body, payload, hash, now) {
       payload?.accountDetails?.appLicensingVerdict !== 'LICENSED' ||
       !Array.isArray(device) || !device.includes('MEETS_DEVICE_INTEGRITY') ||
       !validId(body?.pid) || typeof nonce !== 'string' ||
-      // 117 through 119 bind all 32 hex characters to the Google proof. 116 keeps
+      // 117 through 121 bind all 32 hex characters to the Google proof. 116 keeps
       // the original format and can only mint an optional counting grant.
       !(fullId ? /^[a-f0-9]{12}[0-9a-z]{8}[a-f0-9]{20}[A-Za-z0-9_-]{32}$/.test(nonce)
                 && nonce.slice(20,40) === body.pid.slice(12)
@@ -64,8 +64,8 @@ export async function register(env, body, payload, hash, now) {
   ).bind(hash, await digest('proof', nonce), now + SESSION).run();
   if (result.meta.changes !== 1) return false;
   if (!fullId) return true;
-  // A verified Google proof for 117 through 119 can mint a league and store grant.
-  // 118 and 119 can mint the additional World Boss grant for this exact session.
+  // A verified Google proof for 117 through 121 can mint a league and store grant.
+  // 118 through 121 can mint the additional World Boss grant for this exact session.
   // er116_auth keeps its nonce tombstone even after revocation.
   const grant = await env.DB.prepare(
     `INSERT OR IGNORE INTO er117_auth(h,expires)
@@ -194,7 +194,7 @@ export async function heartbeat(req, env, skHash, rlHit) {
     if (rlHit('er116:actor:' + actor, 10)) return reply(429);
     await setup(env.DB);
     const now = Date.now();
-    // Require a live 116–119 grant, the matching Guard hash + ID, and a valid current verdict.
+    // Require a live 116–121 grant, the matching Guard hash + ID, and a valid current verdict.
     // These checks and the upsert share one SQL statement, including on concurrent pings.
     const result = await env.DB.prepare(
       'INSERT INTO er116_active(actor,seen) SELECT ?1,?2 FROM er116_auth a ' +
@@ -241,7 +241,7 @@ export async function purge(env) {
 export function panel() {
   return [
     '<section style="margin:18px 0;padding:16px;background:#102b38;color:#eefafa;border:1px solid #438685;border-radius:14px">',
-    '<strong>EverRise IDLE · Google Play 116 · 117 · 118 · 119</strong>',
+    '<strong>EverRise IDLE · Google Play 116 · 117 · 118 · 119 · 120 · 121</strong>',
     '<div style="display:flex;flex-wrap:wrap;gap:26px;margin:12px 0">',
     '<span><b id="erOnline" style="font-size:26px;color:#8ef4ce">—</b> online · 150 s</span>',
     '<span><b id="erDay" style="font-size:26px;color:#aedcff">—</b> active · 24 h</span></div>',
